@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
+import com.choongang.univ.job.consult.dto.AvailableTimeDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselJournalListDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
@@ -203,7 +204,19 @@ public class CounselAdminController {
     }
     
     @RequestMapping("counselorList")
-    public String counselorList(){
+    public String counselorList(Model model, HttpSession session){
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if(administrationDto == null){
+            return "redirect:/portal/adminLoginPage";
+        }
+        AdministrationDto counselor = adminConsultService.getAdminInfoByCounselor(administrationDto.getId());
+        List<AvailableTimeDto> timeList = adminConsultService.getAllAvailableTimes();
+
+        model.addAttribute("counselor", counselor);
+        model.addAttribute("timeList", timeList);
+       
+        System.out.println("✅ 불러온 상담사 이름 = " + counselor.getName());
+        System.out.println("가능한 시간" + timeList);
         return "job/consult/admin/counselorList";
     }
 

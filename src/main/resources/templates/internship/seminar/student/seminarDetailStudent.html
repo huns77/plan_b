@@ -176,47 +176,25 @@
             top: 10vh; /* 위쪽 여백 조절 */
             transform: translateY(0); /* 수직 가운데 해제 */
         }
+        .gradient-icon {
+        background: linear-gradient(135deg, #478ffa, #7d3bf7); /* 원하는 컬러로! */
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: inline-block;
+        }
+        .ai-summary-btn {
+        border: 1px solid #3495ac;
+        color: #3495ac;
+        background-color: #ffffff;
+        transition: all 0.2s ease;
+        }
+
+        .ai-summary-btn:hover {
+        background-color: #3495ac;
+        color: #ffffff;
+        }
     </style>
     
-    <script>
-        // 스피너
-        document.addEventListener("DOMContentLoaded", function () {
-            const spinner = document.getElementById("page-loading-spinner");
-
-            if (!spinner) return;
-
-            // 링크 클릭 시
-            document.querySelectorAll("a[href]").forEach(function (link) {
-                if (link.target === "_blank") return;
-
-                link.addEventListener("click", function (e) {
-                    const href = link.getAttribute("href");
-
-                    if (
-                        !href ||
-                        href.startsWith("#") ||
-                        href.startsWith("javascript:") ||
-                        e.ctrlKey || e.metaKey || e.button !== 0
-                    ) return;
-
-                    spinner.classList.remove("d-none");
-                });
-            });
-
-            // 폼 제출 시
-            document.querySelectorAll("form").forEach(function (form) {
-                form.addEventListener("submit", function () {
-                    spinner.classList.remove("d-none");
-                });
-            });
-        });
-
-        window.addEventListener("pageshow", function (event) {
-            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
-            const spinner = document.getElementById("page-loading-spinner");
-            if (spinner) spinner.classList.add("d-none");
-        });
-    </script>
 
 </head>
 <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
@@ -335,11 +313,7 @@
                                 <div class="row">
                                     <div class="col fs-6 fw-bold">
                                         <span id="agencyName"></span>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col" style="font-size: smaller;">
-                                        <span id="ceoName"></span>
+                                        (<span id="ceoName"></span>)
                                     </div>
                                 </div>
                                 <div class="row">
@@ -358,7 +332,8 @@
             <!-- 상세 글 -->
             <div class="row">
                 <div class="col mt-5 mb-3">
-                    <h3 class="fw-bold mb-4"><i class="bi bi-file-earmark-text"></i> 세미나 상세 글</h3>
+                    <span class="fw-bold mb-4 fs-3 pe-4"><i class="bi bi-file-earmark-text"></i> 세미나 상세 글</span>
+                    <span id="aibutton"></span>
                     <hr style="
                     border: none;
                     height: 3px;
@@ -411,7 +386,19 @@
         </a>
     </div>
 </div>
-
+<div class="modal fade" id="aiSummaryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">AI 세미나 요약</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul id="aiSummaryList" class="list-group list-group-flush"></ul>
+            </div>
+        </div>
+    </div>
+</div>
 
 
 <!-- Footer -->
@@ -483,7 +470,7 @@
                     }
                     console.log(json);
                     const role = json.userRole;
-                    const modeltitle = document.getElementById("modeltitle").textContent = `"${json.seminar.title}"`;
+                    document.getElementById("modeltitle").textContent = `"${json.seminar.title}"`;
                     const title = document.getElementById("title").innerText = json.seminar.title;
                     console.log(title);
                     const category = document.getElementById("category").innerText = json.seminar.categoryName;
@@ -501,6 +488,16 @@
                     const email = document.getElementById("email").innerText = json.seminar.email;
                     const ceoName = document.getElementById("ceoName").innerText = json.seminar.ceoName;
                     const exRelaionImg = document.getElementById("exRelaionImg");
+                    const aibutton = document.getElementById("aibutton");
+                    const button = document.createElement("button");
+                    button.classList.add("btn", "ai-summary-btn", "mb-2");
+                    button.innerHTML = `<i class="bi bi-stars gradient-icon"></i>AI 세미나 요약 보기`;
+                    button.addEventListener("click", () => {
+                    requestAISummary(`[제목] ${title}\n[강사이름] ${manageName}\n[세미나상세설명] ${description}`);
+                    });
+
+                    // 원하는 위치에 삽입
+                    aibutton.appendChild(button);
                     const logoImg = document.createElement("img");
                     logoImg.src = json.seminar.logoImage && json.seminar.logoImage.trim() !== ""
                     ? json.seminar.logoImage
@@ -555,7 +552,7 @@
                         applyButton.innerText = `접수대기 (접수 시작 ${untilStart}일 전)`
                     }
                     //인원수가 max일때
-                    else if(currentCount === maxCount){
+                    else if(Number(currentCount) >= Number(maxCount)){
                         applyButton.disabled = false;
                         applyButton.style.backgroundColor = "";
                         applyButton.style.color = "";
@@ -566,7 +563,7 @@
                     else if (today >= recruitStart && today <= recruitEnd) {
                         applyButton.disabled = false;
                         applyButton.classList.remove("btn-secondary");
-                        applyButton.style.backgroundColor=("#cba874");
+                        applyButton.style.backgroundColor=("#3495ac");
                         applyButton.style.color=("#fff");
                         applyButton.innerText = "신청하기";
                     }
@@ -583,7 +580,6 @@
                         applyButton.disabled = true;
                         applyButton.style.backgroundColor = "";
                         applyButton.style.color = "";
-                        applyButton.classList.add("btn-");
                         applyButton.innerText = "세미나 진행중";
 
                     }
@@ -645,7 +641,42 @@
                     }
                 })
                 }
-                
+                function requestAISummary(seminarContent) {
+                    fetch("/api/student/aiService", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ content: seminarContent })
+                    })
+                    .then(res => res.text())
+                    .then(summary => {
+                        if(summary.includes("비활성화")){
+                            alert(summary);
+                            return;
+                        }
+
+                    const summaryEl = document.getElementById("aiSummaryList");
+
+                    // 문자열로 온 \n → 실제 줄바꿈으로 치환
+                    const normalized = summary.replace(/\\n/g, '\n');
+
+                    // 줄바꿈 있으면 split, 없으면 마침표 기준 fallback
+                    const lines = normalized.includes("\n")
+                        ? normalized.split("\n")
+                        : normalized.split(/(?<=\.)\s+/);
+
+                    summaryEl.innerHTML = lines
+                        .filter(line => line.trim() !== "")
+                        .map(line => `<p style="margin-bottom: 0.8em;">${line.trim()}</p>`)
+                        .join("");
+
+                    const modal = new bootstrap.Modal(document.getElementById("aiSummaryModal"));
+                    modal.show();
+                    });
+
+
+                }
+
+
                 document.addEventListener("DOMContentLoaded", async () => {
                     renderDetailSeminar();
 

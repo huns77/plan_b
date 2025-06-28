@@ -2,6 +2,7 @@ package com.choongang.univ.internship.counsel.administrator.controller;
 
 import java.io.File;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -28,6 +29,7 @@ import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 import com.choongang.univ.internship.counsel.student.service.InternshipCounselStudentService;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
 import com.choongang.univ.portal.dto.AdministrationDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -293,11 +295,19 @@ public Map<String, Object> registerChoicePlaceProcess(@RequestParam("counselId")
     
     
     @RequestMapping("allReportProcess")
-    public  List<InternshipCounselReportDto> allReportProcess() {
-       List<InternshipCounselReportDto> dataList = administratorService.allReportService();
+    public  List<Map<String,Object>> allReportProcess() {
+       List<Map<String,Object>> dataList = administratorService.allReportService();
         return dataList;
     }
     
+    @RequestMapping("searchProcess")
+    public List<Map<String,Object>> searchProcess(HttpSession session, @RequestParam("findCategory") String findCategory, @RequestParam("findProcess") String findProcess,
+    @RequestParam("findStartTime")LocalDateTime findStartTime,@RequestParam("findEndTime") LocalDateTime findEndTime) {
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        int adminId = administrationDto.getId();
+        List<Map<String,Object>> datalList = administratorService.searchService(findCategory,findProcess,findStartTime,findEndTime,adminId);
+        return datalList;
+    }
     
     
     

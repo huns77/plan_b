@@ -51,6 +51,9 @@ public interface JobProgramAdminMapper {
 
 
 
+    // 프로그램 등록 완료 페이지용
+    public List<String> findDepartmentNamesByProgramId(int programId);
+    public List<String> findGradeLevelNamesByProgramId(int programId);
 
 
 

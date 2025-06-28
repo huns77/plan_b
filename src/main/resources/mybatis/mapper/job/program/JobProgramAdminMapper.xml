@@ -8,7 +8,6 @@
         SELECT * FROM job_program_category ORDER BY created_at DESC
     </select>
 
-
     <!-- 학년 상태 조회 -->
     <select id="findAllGradeLevels" resultType="com.choongang.univ.job.program.dto.JobProgramGradeLevelDto">
         SELECT * FROM job_program_grade_level
@@ -129,6 +128,34 @@
 
 
 
+    <!-- 프로그램 등록 완료 페이지용 -->
+    <!-- 모집 학과 -->
+    <select id="findDepartmentNamesByProgramId" resultType="string">
+        SELECT d.name AS department_name
+        FROM job_program_target_department jptd
+        JOIN department d ON jptd.target_department_id = d.id
+        WHERE jptd.program_id = #{programId}
+    </select>
+
+    <!-- 모집 학년 -->
+    <select id="findGradeLevelNamesByProgramId" resultType="string">
+        SELECT jpgl.grade_level_name
+        FROM job_program_target_grade jptg
+        JOIN job_program_grade_level jpgl ON jptg.status_id = jpgl.grade_level_id
+        WHERE jptg.program_id = #{programId}
+    </select>
+
+
+
+
+
+
+
+
+
+
+
+
     <!-- 2. [관리자]프로그램 목록 관리 -->
     <!-- 2. [관리자]신청인원 수, 접수상태, 진행상태 계산 + 검색 + 필터링 (카테고리 / 접수상태 / 진행상태) -->
     <select id="findProgramListByFilters" resultType="map">
@@ -212,9 +239,37 @@
 
 
     <!-- 2. [관리자]프로그램 수정 -->
-    <select id="findProgramById" resultType="com.choongang.univ.job.program.dto.JobProgramDto">
-        SELECT * FROM job_program WHERE program_id = #{programId}
-    </select>
+<select id="findProgramById" resultType="com.choongang.univ.job.program.dto.JobProgramDto">
+    SELECT 
+        jp.program_id AS programId,
+        jp.category_id AS categoryId,
+        jp.program_title AS programTitle,
+        jp.apply_start_date AS applyStartDate,
+        jp.apply_end_date AS applyEndDate,
+        jp.run_start_date AS runStartDate,
+        jp.run_end_date AS runEndDate,
+        jp.begins_at AS beginsAt,
+        jp.ends_at AS endsAt,
+        jp.run_location AS runLocation,
+        jp.is_department_unlimited AS isDepartmentUnlimited,
+        jp.is_grade_unlimited AS isGradeUnlimited,
+        jp.applicant_count AS applicantCount,
+        jp.recruit_limit_count AS recruitLimitCount,
+        jp.is_highlight AS isHighlight,
+        jp.thumbnail_path AS thumbnailPath,
+        jp.detail_text AS detailText,
+        jp.contact_name AS contactName,
+        jp.contact_email AS contactEmail,
+        jp.contact_phone AS contactPhone,
+        jp.created_at AS createdAt,
+
+        jpc.category_name AS categoryName
+
+    FROM job_program jp
+    LEFT JOIN job_program_category jpc ON jp.category_id = jpc.category_id
+    WHERE jp.program_id = #{programId}
+</select>
+
 
     <select id="findDepartmentIdsByProgramId" resultType="int">
         SELECT department_id FROM job_program_target_department WHERE program_id = #{programId}

@@ -89,7 +89,7 @@ public class JobProgramAdminController {
             // 등록 처리 (프로그램 정보 + 대표이미지 + 상세이미지)
             int programId = jobProgramAdminService.registerFullProgram(jobProgramDto, thumbnail, detailImageFiles);
 
-            return "redirect:/job/program/admin/registerLecturePlanPage?programId=" + programId;
+            return "redirect:/job/program/admin/adminRegisterProgramCompletePage?programId=" + programId;
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -98,6 +98,19 @@ public class JobProgramAdminController {
 
     }
 
+
+    // 프로그램 등록 완료 페이지
+    @RequestMapping("adminRegisterProgramCompletePage")
+    public String adminRegisterProgramCompletePage(@RequestParam("programId") int programId, Model model) {
+        JobProgramDto program = jobProgramAdminService.getProgramByProgramId(programId);
+
+            System.out.println("🧾 카테고리명: " + program.getCategoryName());
+    System.out.println("🖼️ 썸네일: " + program.getThumbnailPath());
+
+        model.addAttribute("program", program);
+
+        return "job/program/admin/adminRegisterProgramCompletePage";
+    }
 
 
 

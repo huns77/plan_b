@@ -99,13 +99,85 @@
         }
 
         function renderTable() {
-            fetch(`/api/job/career/company/companyApplicationListPage`)
+            const searchOption = document.querySelector('.isReadSelect').value;
+            // ㅋㅋㅋ.. 밸류 값 N이랑 Y로 했더니 char타입 돼서 마이바티스에서 숫자익셉션 뜨고 난리였음... 아예 확실하게 문자열 길게 하니까 오류 안뜸
+            if(searchOption == '') {
+                return;
+            }
+            console.log(searchOption);
+
+            fetch(`/api/job/career/company/companyApplicationListPage?searchOption=${searchOption}`)
                 .then(response => response.json())
                 .then(json => {
-                    console.log(json);
+                    // 리스트 불러오기
+                    const applicationTableDiv = document.querySelector(".applicationTableDiv");
+                    applicationTableDiv.innerText = "";
+                    if(json.length > 0) {
+                        console.log(json);
+
+                        for (const data of json) {
+                            const tableRow = document.querySelector("#tableRowTemplate .tableRow").cloneNode(true);
+                            tableRow.setAttribute("onclick", `moveApplicationDetailPage(${data.id}`);
+                            let recruitment_title = data.recruitment_title;
+                            if (recruitment_title.length > 18) {
+                                recruitment_title = recruitment_title.substring(0, 18) + "...";
+                            }
+                            tableRow.querySelector(".recruitmentTitleSpan").innerText = recruitment_title;
+
+                            let dateString = data.created_at;
+                            const formattedDate = dateString.replace("T", " ").slice(0, 16);
+
+                            const detailPageBtn = tableRow.querySelector(".detailPageBtn");
+                            detailPageBtn.setAttribute("onclick", `moveApplicationDetailPage(${data.id})`);
+
+                            tableRow.querySelector(".applyIdSpan").innerText = data.id;
+                            tableRow.querySelector(".personNameSpan").innerText = data.person_name;
+                            tableRow.querySelector(".birthSpan").innerText = data.birth;
+
+
+                            tableRow.querySelector(".createdAtSpan").innerText = formattedDate;
+
+                            tableRow.querySelector(".salaryInfoSpan").innerText = data.salary_info;
+                            tableRow.querySelector(".cateNameSpan").innerText = data.major_cate_name + " > " + data.middle_cate_name;
+                            if(data.isRead == 'Y') {
+                                tableRow.querySelector(".isReadSpan").innerText = '열람';
+                            } else {
+                                tableRow.querySelector(".isReadSpan").classList.add("text-danger");
+                                tableRow.querySelector(".isReadSpan").innerText = '미열람';
+                            }
+
+                            tableRow.querySelector(".applyResultStatus").innerText = data.apply_result_status;
+                            // if(apply_result_status == "지원완료") {
+                            //     tableRow.querySelector(".applyResultStatus").classList.add("text-success");
+                            // }
+
+
+                            // tableRow.addEventListener("click", function () {
+                            //     resumeSelectRadioBtn.checked = true;
+                            //     resumeSelectRadioBtn.click(); // 없으면 changeApplyModalContent 호출 안 됨
+                            // });
+
+                            applicationTableDiv.appendChild(tableRow);
+                        }
+                    } else {
+                        const tableRow = document.querySelector("#tableNotRowTemplate .tableRow").cloneNode(true);
+                        applicationTableDiv.appendChild(tableRow);
+
+                    }
+
+
                 });
 
         }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            fetch(`/api/job/ai/getResumeScore`)
+                .then(response => response.json())
+                .then(json => {
+                    console.log(json.result);
+                });
+
+        });
 
     </script>
 
@@ -146,8 +218,9 @@
                                 <!-- 카테고리 찾기 -->
                                 <select class="form-select rounded-0 isReadSelect" onchange="renderTable()">
                                     <option value="">지원상태</option>
-                                    <option value="N">미열람</option>
-                                    <option value="Y">열람</option>
+                                    <option value="all">전체</option>
+                                    <option value="notRead">미열람</option>
+                                    <option value="yesRead">열람</option>
                                 </select>
                             </div>
                         </div>
@@ -252,7 +325,7 @@
 
     <!-- 템플릿 -->
     <div id="tableRowTemplate" class="d-none">
-        <div class="row gx-0 py-2 align-items-center border-bottom table-content-wrapper" onclick="moveApplicationDetailPage()">
+        <div class="row gx-0 py-2 align-items-center border-bottom table-content-wrapper tableRow" onclick="moveApplicationDetailPage()">
             <div class="col-1 text-center px-0" style="max-width: 80px;">
                 <span class="text-overflow font-0-9-5 font-0-9-5 applyIdSpan"></span>
             </div>
@@ -260,7 +333,7 @@
                 <span class="text-overflow font-0-9-5 px-1 personNameSpan"></span>
             </div>
             <div class="col text-center px-2" style="min-width: 200px;">
-                <span class="text-overflow font-0-9-5 recruitmentTitleSpan"></span>
+                <span class="font-0-9-5 recruitmentTitleSpan"></span>
             </div>
             <div class="col text-center px-2">
                 <span class="text-overflow font-0-9-5 birthSpan"></span>
@@ -283,6 +356,15 @@
             </div>
             <div class="col text-center px-2" style="max-width: 50px;">
                 <span class="btn btn-dark rounded-0 text-overflow font-0-9-5 detailPageBtn">조회</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 필터링 결과 없음 -->
+    <div id="tableNotRowTemplate" class="d-none">
+        <div class="row gx-0 py-2 align-items-center tableRow p-5">
+            <div class="col text-center px-0">
+                <span class=" font-1-5 ">필터링 결과가 존재하지 않습니다.</span>
             </div>
         </div>
     </div>
