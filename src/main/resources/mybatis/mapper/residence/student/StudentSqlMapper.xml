@@ -33,14 +33,14 @@
             address,
             requirement,
             gpa,
-            distance
+            gpa_score
         ) values (
             #{studentId},
             #{roomRecruitId},
             #{address},
             #{requirement},
             #{gpa},
-            #{distance}
+            #{gpaScore}
         )
     </insert>
 
@@ -120,30 +120,34 @@
         values (#{applicationId}, #{reason})
     </insert>
 
-    <!-- 가장 최근의 방 배정 내역 -->
-    <select id="findRecentRoomAssignmentByStudentId">
-        select ra.id as applicationId,
-               rph.id as paymentId,
-               rph.paid,
-               ras.name as applicationScheduleName,
-               rb.name as buildingName,
-               rr.number as roomNumber,
-               concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
-        from student s
-             inner join residence_application ra on s.id = ra.student_id
+    <select id="findRecentPayableApplicationByStudentId">
+        select
+            ra.id as applicationId,
+            ras.name as applicationScheduleName,
+            concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
+            rrr.fee as fee,
+            rb.name as buildingName,
+            rr.number as roomNumber
+        from residence_application ra
              inner join residence_room_recruit rrr on rrr.id = ra.room_recruit_id
              inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
-             inner join residence_room_assignment rra on ra.id = rra.application_id
+             inner join residence_room_type rrt on rrt.id = rrr.room_type_id
+             inner join residence_room_assignment rra on ra.id = rra.application_id -- 방 배정된 신청만
              inner join residence_room rr on rr.id = rra.room_id
              inner join residence_building rb on rb.id = rr.building_id
-             inner join residence_room_type rrt on rrt.id = rr.room_type_id
-             inner join residence_payment_history rph on ra.id = rph.application_id
-        where s.id = #{studentId}
-        order by ra.id desc
-        limit 1
+             left join residence_payment_history rph on ra.id = rph.application_id
+             left join residence_application_cancel rac on ra.id = rac.application_id
+        where ra.student_id = #{studentId}
+          and ra.application_passed = '합격' -- 합격한 신청만
+          and rac.application_id is null -- 취소 신청이 없는 경우
+          -- 납부 내역이 아예 없거나 (Ready API 호출 전)
+          -- 또는 납부 내역이 있어도 아직 미납인 경우 (paid='N')를 납부 대상으로 간주
+          and (rph.application_id is null or rph.paid = 'N')
+        order by ra.created_at desc -- 가장 최근 신청부터 정렬
+        limit 1 -- 가장 최근 신청 1개만 가져옴
     </select>
 
-    <!-- 마지막으로 배정 받은방 (위의 쿼리와 사실상 목적은 비슷하나 임시) -->
+    <!-- 마지막으로 배정 받은방 -->
     <select id="findLatestRoomInfoByStudentId">
         select
             rb.name as buildingName,

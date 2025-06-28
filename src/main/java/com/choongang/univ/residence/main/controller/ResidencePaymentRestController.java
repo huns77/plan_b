@@ -1,6 +1,5 @@
 package com.choongang.univ.residence.main.controller;
 
-import com.choongang.univ.residence.main.dto.ResidencePaymentHistoryDto;
 import com.choongang.univ.residence.main.dto.search.ResidencePaymentHistorySearchDto;
 import com.choongang.univ.residence.main.service.ResidencePaymentServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,12 +26,5 @@ public class ResidencePaymentRestController {
                 "items", payments,
                 "totalPages", (int) Math.ceil(totalPages / (double) ResidencePaymentServiceImpl.PAGE_COUNT)
         ));
-    }
-
-    @PutMapping("payments")
-    public Map<String, Object> putPayments(@RequestBody List<ResidencePaymentHistoryDto> request) {
-        paymentService.completePaymentAndRegisterStudent(request);
-
-        return Map.of();
     }
 }

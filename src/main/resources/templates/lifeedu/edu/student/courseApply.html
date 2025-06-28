@@ -20,6 +20,78 @@
             list-style: none;   /* 점 제거 */
             margin: 0;          /* 필요 시 마진도 제거 */
         }
+
+        .btn-color {
+            background-color: #1e64c8;
+            color: white;
+        }
+
+        /* 페이징 부분 스타일 지정 */
+        .pagination {
+            margin-top: 2rem;
+        }
+
+        .pagination .page-link {
+            color: #1e64c8;
+            background-color: white;
+            border: 1px solid #d0d7e2;
+            border-radius: 8px !important;
+            margin: 0 4px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            padding: 0.5rem 0.75rem;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .pagination .page-link:hover {
+            background-color: #f0f6ff;
+            color: #1e64c8;
+            border-color: #b3c7e6;
+        }
+
+        .pagination .active .page-link {
+            background-color: #1e64c8;
+            border-color: #1e64c8;
+            color: #ffffff;
+            border-radius: 8px !important;
+        }
+
+        .pagination .disabled .page-link {
+            color: #c0c0c0;
+            background-color: #f8f9fa;
+            border-color: #e0e0e0;
+            pointer-events: none;
+        }
+
+        /* 검색 창 */
+        .input-group .form-select,
+        .input-group .form-control,
+        .input-group .btn {
+            height: 48px;
+            font-size: 0.95rem;
+        }
+
+        .input-group .form-select {
+            border-top-left-radius: 12px;
+            border-bottom-left-radius: 12px;
+        }
+
+        .input-group .btn {
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        .input-group .form-control {
+            border-left: none;
+        }
+
+        .input-group .form-select:focus,
+        .input-group .form-control:focus,
+        .input-group .btn:focus {
+            box-shadow: none;
+        }
+
     </style>
 
     <script>
@@ -60,7 +132,9 @@
                     lectureApplyList.innerHTML = "";
 
                     for(lectureApplyData of json) {
-                        const lectureListWrapper = document.querySelector("#templete .lectureListWrapper").cloneNode(true);
+                        const template = document.getElementById("templete");
+                        const lectureListWrapper = template.content.querySelector(".lectureListWrapper").cloneNode(true);
+
 
                         const lectureName = lectureListWrapper.querySelector(".lectureName");
                         lectureName.innerText = lectureApplyData.leLectureDto.title;
@@ -81,20 +155,20 @@
                         const lecturAppliedPeople = lectureListWrapper.querySelector(".lecturAppliedPeople");
                         lecturAppliedPeople.innerText = lectureApplyData.lectureAppliedPeople;
 
-                        // const lecturerSectionStartDate = lectureListWrapper.querySelector(".lecturerSectionStartDate");
-                        // const StartDateCreatedAt = new Date(lectureApplyData.leLectureSectionDto.startDate);
+                        const lecturerSectionStartDate = lectureListWrapper.querySelector(".lecturerSectionStartDate");
+                        const StartDateCreatedAt = new Date(lectureApplyData.leLectureSectionDto.startDate);
 
-                        // const startFormattedDate = `${String(StartDateCreatedAt.getFullYear()).slice(2)}.${String(StartDateCreatedAt.getMonth() + 1)
-                        //     .padStart(2, '0')}.${String(StartDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        const startFormattedDate = `${String(StartDateCreatedAt.getFullYear()).slice(2)}.${String(StartDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(StartDateCreatedAt.getDate()).padStart(2, '0')}`;
                             
-                        // lecturerSectionStartDate.innerText = startFormattedDate;
+                        lecturerSectionStartDate.innerText = startFormattedDate;
 
-                        // const lecturerSectionEndDate = lectureListWrapper.querySelector(".lecturerSectionEndDate");
-                        // const EndDateCreatedAt = new Date(lectureApplyData.leLectureSectionDto.endDate);
+                        const lecturerSectionEndDate = lectureListWrapper.querySelector(".lecturerSectionEndDate");
+                        const EndDateCreatedAt = new Date(lectureApplyData.leLectureSectionDto.endDate);
 
-                        // const endFormattedDate = `${String(EndDateCreatedAt.getFullYear()).slice(2)}.${String(EndDateCreatedAt.getMonth() + 1)
-                        //     .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
-                        // lecturerSectionEndDate.innerText = endFormattedDate;
+                        const endFormattedDate = `${String(EndDateCreatedAt.getFullYear()).slice(2)}.${String(EndDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        lecturerSectionEndDate.innerText = endFormattedDate;
 
                         // const lectureTime = lectureListWrapper.querySelector(".lectureTimeList");
                         // const lectureTimeList = lectureApplyData.leLectureTime;
@@ -125,13 +199,14 @@
                         else if (lectureApplyData.lecturePeopleCount === true) {
                             enrollInLectureButton.innerText = "신청 마감";
                             enrollInLectureButton.className = "btn btn-sm btn-danger enrollInLectureButton";
+                            enrollInLectureButton.style.cursor = "not-allowed";
                             enrollInLectureButton.disabled = true;
                         }
 
                         // 신청 가능 상태
                         else {
                             enrollInLectureButton.innerText = "수강 신청";
-                            enrollInLectureButton.className = "btn btn-sm btn-primary enrollInLectureButton";
+                            enrollInLectureButton.className = "btn btn-sm btn-color enrollInLectureButton";
                             enrollInLectureButton.disabled = false;
                             enrollInLectureButton.setAttribute("onclick", `showEnrollmentAgreeInfo(${studentId}, ${lectureApplyData.leLectureSectionDto.id})`);
                         }
@@ -187,6 +262,7 @@
             ;
         }
 
+        // 강의 상세 정보 보기
         function showLectureDetailInfo(lectureSectionId) {
             fetch(`/api/exRelation/lifeEduStudent/showLectureDetailInfo?lectureSectionId=${lectureSectionId}`)
                 .then(response => response.json())
@@ -236,12 +312,7 @@
                     } else {
                         syllabusLink.style.display = 'none';
                         noSyllabusText.style.display = 'inline';
-}
-
-
-
-
-
+                    }
 
                     /**/
                     const institutionDay = document.getElementById("institutionDay");
@@ -308,76 +379,136 @@
     <div class="row">
         <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
             <!-- 사이드바 위치 -->
-            <div th:replace="~{lifeedu/common/studentSidebar::studentSidebar}" style="color: #3495ac"></div>s
+            <div th:replace="~{lifeedu/common/studentSidebar::studentSidebar}" style="color: #3495ac"></div>
         </div>
 
-        <div class="col">
+        <div class="col ms-5 me-5 mb-5">
             <!-- 본문 위치 -->
-            <div class="row mt-5">
-                <div class="col-1"></div>
+            <div class="row mt-4">
                 <div class="col">
-                    <div class="row mt-3 fw-bold fs-3">
+                    <div class="row mt-4">
                         <div class="col" style="border-left: 4px solid #3495ac;">
-                            <span>강의 목록</span>
+                            <h2 class="fw-bold">강의 목록</h2>
                         </div>
                     </div>
 
+                    <div class="row mt-5 mb-3">
+                        <div class="col">
+                            <div class="d-flex align-items-center gap-2">
+                            
+                            <!-- 조건 선택 (width 고정) -->
+                            <select class="form-select flex-shrink-0" style="width: 120px;" id="searchCondition">
+                                <option value="title">강의명</option>
+                                <option value="lecturer">강사명</option>
+                                <!-- <option value="classification">분반</option> -->
+                            </select>
+
+                            <!-- 입력창 (남은 공간) -->
+                            <input type="text" class="form-control" id="searchKeyword" placeholder="검색어를 입력하세요" style="flex: 1;">
+
+                            <!-- 검색 버튼 (고정 폭) -->
+                            <button class="btn btn-color px-3" type="button" onclick="searchLecture()" style="white-space: nowrap;">
+                                검색
+                            </button>
+
+                            <!-- <div class="d-flex align-items-center gap-2" style="min-width: 150px;">
+                                <label for="validationCustom04" class="form-label mb-0"></label>
+                                <select class="form-select" id="validationCustom04" required>
+                                    <option selected disabled value="">전체</option>
+                                    <option>오래된순</option>
+                                    <option>최신순</option>
+                                    <option>강의료 높은 순</option>
+                                    <option>강의료 낮은 순</option>
+                                </select>
+                            </div> -->
+                            
+                            </div>
+                        </div>
+                        
+                    </div>
+                    
+                    <!-- 테이블 행 -->
+                    <div class="row px-0 mt-4">
+                        <div class="col">
+                            <table class="table table-hover text-center">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>강의명</th>
+                                        <th>분반</th>
+                                        <th>강사명</th>
+                                        <th>신청 인원 / 정원</th>
+                                        <th>수강 기간</th>
+                                        <th>신청</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lectureApplyList">
+                                    <!-- JS로 채워짐 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <template id="templete">
+                        <tr class="lectureListWrapper">
+                            <td>
+                                <span class="lectureName text-decoration-underline fw-bold" role="button"></span>
+                            </td>
+                            <td class="lectureSectionClass"></td>
+                            <td class="lecturerName"></td>
+                            <td>
+                                <span class="lecturAppliedPeople"></span> / <span class="lectureMaxPeople"></span>
+                            </td>
+                            <td>
+                                <span class="lecturerSectionStartDate"></span> ~ <span class="lecturerSectionEndDate"></span>
+                            </td>
+                            <td>
+                                <button class="btn enrollInLectureButton btn-sm px-3">수강 신청</button>
+                            </td>
+                        </tr>
+                    </template>
+
+
+                    <!-- 페이징 -->
                     <div class="row mt-2">
-                        <div class="col px-0" id="lectureApplyList">
-
+                        <div class="col px-0 d-flex justify-content-center">
+                            <nav aria-label="Page navigation example">
+                            <ul class="pagination">
+                                <li class="page-item disabled">
+                                <a class="page-link" href="#" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                                </li>
+                                <li class="page-item active">
+                                <a class="page-link" href="#">1</a>
+                                </li>
+                                <li class="page-item disabled">
+                                <a class="page-link" href="#" aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                                </li>
+                            </ul>
+                            </nav>
                         </div>
                     </div>
 
-                    <div id="templete" class="d-none">
-                        <div class="row mt-3 lectureListWrapper">
-                            <div class="col">
-                            <div class="card shadow-sm border-0 rounded-3 lectureListDataRow">
-                                <div class="card-body">
-                                <div class="row align-items-center">
-                                    
-                                    <!-- 왼쪽: 강의 정보 -->
-                                    <div class="col">
-                                    <!-- 강의명 및 분반/강사 -->
-                                    <div class="row mb-1">
-                                        <div class="col-auto fw-bold lectureName fs-6 text-dark text-decoration-underline"></div>
-                                        <div class="col-auto text-muted small px-0">( <span class="lectureSectionClass fw-medium"></span> )</div>
-                                        <div class="col-auto text-muted small">
-                                        <i class="bi bi-person-circle me-1"></i>
-                                        <span class="lecturerName"></span> 강사
-                                        </div>
-                                    </div>
-
-                                    <!-- 수강 인원 -->
-                                    <div class="row mb-1">
-                                        <div class="col-auto text-muted small">
-                                            <i class="bi bi-people me-1"></i>
-                                            <span class="lecturAppliedPeople"></span> / <span class="lectureMaxPeople"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- 오른쪽: 버튼 -->
-                                    <div class="col-auto text-end">
-                                        <button class="btn btn-sm btn-primary enrollInLectureButton px-3">수강 신청</button>
-                                    </div>
-
-                                </div>
-                                </div>
-                            </div>
-                            </div>
-                        </div>
+                    <!-- ✅ 유의사항 안내 박스 (페이징 바로 아래) -->
+                    <div class="alert alert-light border mt-3 mb-5 px-4 py-3" role="alert">
+                        <h6 class="fw-bold mb-2"><i class="bi bi-exclamation-octagon"></i> &nbsp;강의 신청 유의사항</h6>
+                        <ul class="mb-0 small">
+                            <li>강의 신청은 <strong>선착순 마감</strong>입니다.</li>
+                            <li>신청 완료 후 <strong>수강 취소는 강의 시작 전까지</strong> 가능합니다.</li>
+                            <li><strong>1인 1강좌</strong>만 신청할 수 있습니다. 중복 신청 시 가장 마지막 신청만 유효합니다.</li>
+                            <li>신청 전 <span class="text-decoration-underline">강의계획서</span>를 꼭 확인해 주세요.</li>
+                        </ul>
                     </div>
 
 
-
-
-                    <div class="row mb-3">
+                    <div class="row mb-2">
                         <div class="col"></div>
                     </div>
 
 
                 </div>
-                <div class="col-1"></div>
             </div>
 
 
@@ -470,111 +601,103 @@
   </div>
 </div> -->
 
-<!-- 이미 신청된 강의 알림 모달 -->
-<div class="modal fade" id="alreadyEnrolledModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5">수강 신청</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
-      </div>
-      <div class="modal-body">
-        이미 신청한 강의입니다.
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- 해당 강의의 상세 정보 모달 -->
+<!-- 강의 상세 정보 모달 -->
 <div class="modal fade" id="lectureDetailPage" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
+  <div class="modal-dialog modal-dialog-centered modal-lg"> <!-- 너비 넓힘 -->
     <div class="modal-content border-0 shadow-sm rounded-3">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5 fw-bold text-dark" id="institutionTitle"></h1>
+
+      <!-- 헤더 -->
+      <div class="modal-header border-bottom-0 pb-2 mt-2">
+        <h5 class="modal-title fw-bold text-dark" id="institutionTitle">강의 상세 정보</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
       </div>
-      <div class="modal-body px-4">
-        <div class="row">
-            <div class="col">
-                <h5 class="fw-bold text-dark mb-3 mt-2">강사 정보</h5>
-            </div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-4 text-secondary fw-semibold">강사명</div>
-            <div class="col-8" id="institutorName"></div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-4 text-secondary fw-semibold">이메일</div>
-            <div class="col-8" id="institutorEmail"></div>
-        </div>
+
+      <!-- 본문 -->
+      <div class="modal-body px-4" style="line-height: 1.7;">
+
+        <!-- 강사 정보 & 강의 정보 -->
         <div class="row mb-4">
-            <div class="col-4 text-secondary fw-semibold">전화번호</div>
-            <div class="col-8" id="institutorPhone"></div>
+          <!-- 강사 정보 -->
+          <div class="col-md-6">
+            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">강사 정보</h6>
+            <div class="mb-2">
+              <div class="text-secondary small">이름</div>
+              <div id="institutorName" class="fw-semibold text-dark"></div>
+            </div>
+            <div class="mb-2">
+              <div class="text-secondary small">이메일</div>
+              <div id="institutorEmail" class="text-dark"></div>
+            </div>
+            <div class="mb-2">
+              <div class="text-secondary small">전화번호</div>
+              <div id="institutorPhone" class="text-dark"></div>
+            </div>
+          </div>
+
+          <!-- 강의 정보 -->
+          <div class="col-md-6">
+            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">강의 정보</h6>
+            <div class="mb-2">
+              <div class="text-secondary small">강의명</div>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <span id="institutionTitleName" class="fw-semibold text-dark"></span>
+                <a id="syllabusLink" href="#" target="_blank" class="small link-primary" style="display: none;">강의계획서 보기</a>
+                <span id="noSyllabusText" class="small text-muted" style="display: none;">강의계획서 없음</span>
+              </div>
+            </div>
+            <div class="mb-2">
+              <div class="text-secondary small">강의료</div>
+              <div class="fw-bold text-danger">
+                <span id="institutionTuitionFee"></span>원
+              </div>
+            </div>
+            <div class="mb-2">
+              <div class="text-secondary small">평가 비율</div>
+              <div class="text-dark">
+                시험 <span id="institutionExamRatio"></span>% /
+                과제 <span id="institutionAssignmentRatio"></span>% /
+                출석 <span id="institutionAttendenceRatio"></span>%
+              </div>
+            </div>
+            <div>
+              <div class="text-secondary small">강의 요일/시간</div>
+              <div id="institutionDay" class="fw-semibold text-dark"></div>
+            </div>
+          </div>
         </div>
 
-        <div class="row">
-            <div class="col">
-                <h5 class="fw-bold text-dark mb-3 mt-4">강의 정보</h5>
-            </div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-4 text-secondary fw-semibold">강의명</div>
-            <div class="col" id="institutionTitleName"></div>
-            <div class="col">
-                <a id="syllabusLink" href="#" target="_blank" style="display: none;">강의계획서 보기</a>
-                <span id="noSyllabusText" style="color: gray;">등록된 강의계획서가 없습니다.</span>
-            </div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-4 text-secondary fw-semibold">강의료</div>
-            <div class="col-8 text-danger fw-bold" id="institutionTuitionFee"></div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-4 text-secondary fw-semibold">시험/과제/출석</div>
-            <div class="col-8 text-dark">
-                <span id="institutionExamRatio"></span>% / 
-                <span id="institutionAssignmentRatio"></span>% / 
-                <span id="institutionAttendenceRatio"></span>%
-            </div>
-        </div>
-        <div class="row mb-4">
-            <div class="col-4 text-secondary fw-semibold">강의 요일</div>
-            <div class="col-8">
-                <span class="mb-0 text-dark"  id="institutionDay"></span>
-            </div>
+        <!-- 강의 세부사항 -->
+        <div class="mt-3">
+          <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">강의 세부사항</h6>
+          <div class="row mb-2">
+            <div class="col-4 text-secondary small">분반</div>
+            <div class="col-8 fw-semibold text-dark" id="institutionClassification"></div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-4 text-secondary small">총 차시</div>
+            <div class="col-8 fw-semibold text-dark" id="institutionTotalSession"></div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-4 text-secondary small">강의 시작일</div>
+            <div class="col-8 text-dark" id="institutionStartDate"></div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-4 text-secondary small">강의 종료일</div>
+            <div class="col-8 text-dark" id="institutionEndDate"></div>
+          </div>
         </div>
 
-        <div class="row">
-            <div class="col">
-                <h5 class="fw-bold text-dark mb-3 mt-4">강의 세부사항</h5>
-            </div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-4 text-secondary fw-semibold">분반</div>
-            <div class="col-8" id="institutionClassification"></div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-4 text-secondary fw-semibold">총 차시</div>
-            <div class="col-8" id="institutionTotalSession"></div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-4 text-secondary fw-semibold">강의 시작일</div>
-            <div class="col-8" id="institutionStartDate"></div>
-        </div>
-        <div class="row">
-            <div class="col-4 text-secondary fw-semibold">강의 종료일</div>
-            <div class="col-8" id="institutionEndDate"></div>
-        </div>
       </div>
-      <div class="modal-footer border-0">
-        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
+
+      <!-- 하단 버튼 -->
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-primary px-4" data-bs-dismiss="modal">확인</button>
       </div>
+
     </div>
   </div>
 </div>
+
 
 </body>
 </html>

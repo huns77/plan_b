@@ -15,6 +15,52 @@
   <title>취창업센터</title>
 
   <style>
+    .custom-radius{
+      border-radius: 0.178rem;
+    }
+.qty-btn {
+  background-color: #f9f9f9;
+  border:  0.0625rem  solid #ced4da;
+  color: #495057;
+  font-weight: bold;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.25rem;
+  transition: background-color 0.2s ease;
+}
+
+.qty-btn:hover {
+  background-color: #f1f3f5;
+}
+    .custom-dark{
+      color:#111827 ;
+    }
+    .aaa{
+      border: 0.0625rem solid #dee2e6;
+    }
+    .ttt{
+            border: 0.0625rem solid #dee2e6;
+            background-color: #f8f9fa;      
+    }
+    .circle-icon {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+
+      width: 1.5rem;
+      /* 24px → 1.5rem */
+      height: 1.5rem;
+      /* 24px → 1.5rem */
+
+      border-radius: 50%;
+      background-color: #e9ecef;
+      /* 배경색 (연회색) */
+      color: #0d6efd;
+      /* 아이콘 색상 (부트스트랩 기본 파랑) */
+      font-size: 0.875rem;
+      /* 14px → 0.875rem */
+    }
+
     .kkk {
       background-color: #002b88;
       border: 0.0625rem solid #002b88;
@@ -61,6 +107,7 @@
     .time-slot.selected {
       background-color: #0066fffb;
       /* border: 0.0625rem solid #0066fffb; */
+      border: 0.0625rem solid #434343;
       color: #ffffff;
       /* color:#000; */
 
@@ -89,9 +136,11 @@
     }
 
     .time-slot {
-      flex: 1 1 calc(50% - 1rem);
+      /* flex: 1 1 calc(50% - 1rem); */
+      flex: 1 1 calc(33.333% - 1rem);
       /* 2vw → 대략 1rem */
-      border: 0.0625rem solid rgb(41, 41, 41);
+      /* border: 0.0625rem solid rgb(41, 41, 41); */
+      border: 0.0625rem solid #999999;
       /* 1px */
       color: rgb(41, 41, 41);
       padding: 0.47rem 1.8rem;
@@ -103,12 +152,20 @@
       box-sizing: border-box;
     }
 
+    .time-section-label {
+      font-weight: bold;
+      margin-top: 1rem;
+      color: #333;
+    }
+
     /* 달력 */
     .calendar {
       max-width: 56.25rem;
       /* 90vw → 대략 1440px 기준에서 1296px */
       width: 100%;
-      margin: 1.25rem auto;
+      /* margin: 1.25rem auto; */
+      margin: 1.25rem auto 0.75rem auto;
+      /* ← margin 순서: top right bottom left */
       /* 2vh */
       padding: 0 1.25rem;
       /* 2vw */
@@ -380,14 +437,15 @@
         // 날짜, 시간 렌더링
         document.getElementById("modalDate").textContent = selectedDateStr;
 
-        const modalTimesList = document.getElementById("modalTimes");
-        modalTimesList.innerHTML = "";
-        selectedTimes.forEach(time => {
-          const li = document.createElement("li");
-          li.textContent = time;
-          modalTimesList.appendChild(li);
-        });
-
+        // const modalTimesList = document.getElementById("modalTimes");
+        // modalTimesList.innerHTML = "";
+        // selectedTimes.forEach(time => {
+        //   const li = document.createElement("li");
+        //   li.textContent = time;
+        //   modalTimesList.appendChild(li);          
+        // });
+        const modalTimesSpan = document.getElementById("modalTimes");
+        modalTimesSpan.textContent = selectedTimes.join(" ");
         // 🔥 모달은 여기서만 실행돼야 함
         const modal = new bootstrap.Modal(document.getElementById("confirmModal"));
         modal.show();
@@ -397,45 +455,11 @@
           alert("예약 정보를 확인하는 중 오류가 발생했습니다.");
         });
     }
-
-    // 오늘이 아니면 무시 - 오늘 지난시각 처리
-    // function disablePastTimeSlotsIfToday() {
-    //   if (!selectedDateStr) return;
-
-    //   const now = new Date();
-    //   const selectedDate = new Date(selectedDateStr);
-
-    //   // 오늘이 아니면 종료 (포맷 상관없이 비교)
-    //   if (
-    //     selectedDate.getFullYear() !== now.getFullYear() ||
-    //     selectedDate.getMonth() !== now.getMonth() ||
-    //     selectedDate.getDate() !== now.getDate()
-    //   ) {
-    //     return;
-    //   }
-
-    //   const currentHour = now.getHours();
-    //   const currentMinute = now.getMinutes();
-
-    //   document.querySelectorAll(".time-slot").forEach(slot => {
-    //     const slotTime = slot.dataset.time; // 예: "14:30"
-    //     const [hour, minute] = slotTime.split(":").map(Number);
-
-    //     const isPast = hour < currentHour || (hour === currentHour && minute <= currentMinute);
-    //     if (isPast) {
-    //       slot.classList.add("disabled");
-    //       slot.classList.remove("selected");
-    //       slot.style.pointerEvents = "none";
-    //       slot.style.opacity = "0.5";
-    //     } else {
-    //       slot.classList.remove("disabled");
-    //       slot.style.pointerEvents = "auto";
-    //       slot.style.opacity = "1";
-    //     }
-    //   });
-    // }
-
-
+    function closeConfirmModal() {
+      const modalEl = document.querySelector("#confirmModal");
+      const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+      modalInstance.hide();
+    }
     // 원본
     let selectedDateStr = null;  // 전역 선택 날짜 상태
     // 🔥 비교용 today 객체 생성
@@ -593,49 +617,6 @@
       });
     }
 
-    //   //  예약 정보 전달
-    // function submitReservation() {
-    //   if (!selectedDateStr) {
-    //     alert("날짜를 선택해주세요.");
-    //     return;
-    //   }
-
-    //   const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
-    //     .map(slot => slot.dataset.time);
-
-    //   if (selectedTimes.length === 0) {
-    //     alert("시간을 선택해주세요.");
-
-    //   }
-    //   const qty = parseInt(document.querySelector(".qty-input")?.value || "1");
-    //   const payload = {
-    //     date: selectedDateStr,
-    //     times: selectedTimes,
-    //     roomId : roomId,
-    //     qty: qty  
-    //   };
-
-
-    //   fetch("/api/job/reserve/student/submit", {
-    //     method: "POST",
-    //     headers: { "Content-Type": "application/json" },
-    //     // body: JSON.stringify({
-    //     //   date: selectedDateStr,
-    //     //   times: selectedTimes,
-    //     //   roomId: roomId
-    //     // })
-    //     body: JSON.stringify(payload)
-    //   })
-    //   .then(res => res.json())
-    //   .then(data => {
-    //     // alert("예약 완료!");
-    //     console.log("예약 응답:", data);            
-    //   })
-    //   .catch(error => {
-    //     console.error("예약 실패:", error);
-    //     alert("예약 중 오류가 발생했습니다.");
-    //   });
-    // }              
     function submitReservation() {
       if (!selectedDateStr) {
         alert("날짜를 선택해주세요.");
@@ -736,7 +717,7 @@
         submitReservation();  // return 없이 그냥 호출
 
         // 2. 모달1 닫고
-        const confirmModal = bootstrap.Modal.getInstance(document.getElementById("confirmModal"));
+        const confirmModal = bootstrap.Modal.getOrCreateInstance(document.getElementById("confirmModal"));
         confirmModal.hide();
 
         // 3. 모달2 바로 띄움 (성공 여부 상관없이)
@@ -892,9 +873,9 @@
         </div>
         <!-- 상단 정보 -->
         <div class="row mx-auto mt-3">
-          <div class="col-7">
+          <div class="col-7 ">
 
-            <h2>한국외대 도서관 1층 로비</h2>
+            <h2><span th:text="${jobRoomDto.name}"></span> 1층 로비</h2>
             <p class="text-muted"><i class="bi bi-geo-alt-fill"></i>서울 동대문구</p>
 
             <div class="alert alert-light border d-flex align-items-start" style="background-color: #f9f9f9;">
@@ -1002,24 +983,34 @@
                 <div class="row">
                   <div class="col">
                     <div id="timeSelectionSection" class="d-none">
-                      <div class="time-grid">
-                        <div class="time-slot" data-time="09:00">09:00-10:00</div>
-                        <div class="time-slot" data-time="10:00">10:00-11:00</div>
-                        <div class="time-slot" data-time="11:00">11:00-12:00</div>
-                        <div class="time-slot" data-time="12:00">12:00-13:00</div>
-                        <div class="time-slot" data-time="13:00">13:00-14:00</div>
-                        <div class="time-slot" data-time="14:00">14:00-15:00</div>
-                        <div class="time-slot" data-time="15:00">15:00-16:00</div>
-                        <div class="time-slot" data-time="16:00">16:00-17:00</div>
-                        <div class="time-slot" data-time="17:00">17:00-18:00</div>
-                        <div class="time-slot" data-time="18:00">18:00-19:00</div>
+                      <div class="time-grid-section mb-4">
+                        <div class="time-section-label mb-1 custom-dark">오전</div>
+                        <div class="time-grid">
+                          <div class="time-slot" data-time="09:00">09:00</div>
+                          <div class="time-slot" data-time="10:00">10:00</div>
+                          <div class="time-slot" data-time="11:00">11:00</div>
+                        </div>
+
+                        <div class="time-section-label mt-3 mb-1 custom-dark">오후</div>
+                        <div class="time-grid">
+                          <div class="time-slot" data-time="12:00">12:00</div>
+                          <div class="time-slot" data-time="13:00">13:00</div>
+                          <div class="time-slot" data-time="14:00">14:00</div>
+                          <div class="time-slot" data-time="15:00">15:00</div>
+                          <div class="time-slot" data-time="16:00">16:00</div>
+                          <div class="time-slot" data-time="17:00">17:00</div>
+                          <!-- <div class="time-slot" data-time="18:00">18:00</div>
+    <div class="time-slot" data-time="19:00">19:00</div>
+    <div class="time-slot" data-time="20:00">20:00</div> -->
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
                 <div class="row">
-                  <div class="col">
-                    <span class="fs-6" style="color:#999999">일 최대 3시간까지 예약이 가능합니다</span>
+                  <div class="col mb-2">
+                    <span class="fs-6 " style="color:#999999"><i class="bi bi-info-circle-fill me-2 "></i>일 최대 3시간까지 예약이
+                      가능합니다</span>
                   </div>
                 </div>
                 <!-- <div class="row">
@@ -1040,13 +1031,13 @@
                       <!-- 수량조절버튼 -->
                       <div class="col-4">
                         <div class="row">
-                          <div class="col">
-                            <div class="input-group quantity-selector" style="width: 6em;">
-                              <button type="button" class="btn btn-outline-secondary btn-sm"
+                          <div class="col custom-dark ">
+                            <div class="input-group quantity-selector " style="width: 6rem;">
+                              <button type="button" class="btn btn-outline-secondary btn-sm qty-btn"
                                 onclick="changeQty(this, -1)">−</button>
                               <input type="text" class="form-control form-control-sm text-center qty-input" value="1"
                                 oninput="validateQty(this)">
-                              <button type="button" class="btn btn-outline-secondary btn-sm"
+                              <button type="button" class="btn btn-outline-secondary btn-sm qty-btn"
                                 onclick="changeQty(this, 1)">+</button>
                             </div>
                           </div>
@@ -1078,7 +1069,7 @@
 
                   </div>
                   <!-- 모달 띄우고 거기서 정보를 보내야함 -->
-                  <button class="btn btn-primary w-100 kkk" id="submitReservation">예약하기</button>
+                  <button class="btn btn-primary w-100 kkk custom-radius" id="submitReservation">예약하기</button>
                 </div>
               </div>
 
@@ -1095,17 +1086,17 @@
       <div th:replace="~{common/studentFooter::studentFooter}"></div>
       <!-- 모달 -->
       <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-          <div class="modal-content border-0 shadow rounded-3">
+        <div class="modal-dialog modal-dialog-centered modal">
+          <div class="modal-content border-0 shadow rounded-0">
 
             <!-- Header -->
             <div class="modal-header bg-white border-bottom">
               <h5 class="modal-title fw-bold" id="confirmModalLabel">예약 확인 및 결제</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+              <button type="button" class="btn-close" aria-label="닫기" onclick="closeConfirmModal()"></button>
             </div>
 
             <!-- Body -->
-            <div class="modal-body">
+            <div class="modal-body ttt">
 
               <!-- 날짜 및 시간 -->
               <div class="mb-3">
@@ -1139,11 +1130,14 @@
               <div class="row mt-4 mb-2">
                 <div class="col fw-bold">결제 수단</div>
               </div>
-              <div class="row row-cols-5 g-2 mb-3">
+              <div class="row mb-3">
                 <div class="col"><button class="btn btn-warning w-100">카카오페이</button></div>
                 <div class="col"><button class="btn btn-primary w-100">토스페이</button></div>
                 <div class="col"><button class="btn btn-outline-secondary w-100">신용/체크 카드</button></div>
+              </div>
+              <div class="row">
                 <div class="col"><button class="btn btn-outline-danger w-100">PAYCO</button></div>
+                <div class="col"><button class="btn btn-outline-dark  w-100">휴대폰 결제</button></div>
                 <div class="col"><button class="btn btn-outline-dark w-100">N페이</button></div>
               </div>
 
@@ -1185,6 +1179,8 @@
               <!-- 6. 약관 동의 -->
               <div class="row mt-4">
                 <div class="col">
+                  <div class="form-check small"><input class="form-check-input fw-bold" type="checkbox"
+                      id="agree0"><label class="form-check-label" for="agree0">약관 전체 동의</label></div>
                   <div class="form-check small"><input class="form-check-input" type="checkbox" id="agree1"><label
                       class="form-check-label" for="agree1">이용 규칙 및 환불 규정 동의 (필수)</label></div>
                   <div class="form-check small"><input class="form-check-input" type="checkbox" id="agree2"><label
@@ -1198,7 +1194,7 @@
 
               <!-- Footer -->
               <div class="modal-footer justify-content-between">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">취소</button>
+                <button type="button" class="btn btn-outline-secondary" onclick="closeConfirmModal()">취소</button>
                 <button type="button" class="btn btn-primary" id="confirmReservation">예약 확정</button>
               </div>
 

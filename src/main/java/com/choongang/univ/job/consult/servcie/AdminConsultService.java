@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
+import com.choongang.univ.job.consult.dto.AvailableTimeDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselJournalListDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
@@ -22,6 +23,7 @@ import com.choongang.univ.job.consult.dto.JobCounselorDto;
 import com.choongang.univ.job.consult.dto.JobCounselorProfileImageDto;
 import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
 import com.choongang.univ.job.consult.mapper.AdminConsultMapper;
+import com.choongang.univ.portal.dto.AdministrationDto;
 
 import net.coobird.thumbnailator.Thumbnails;
 import net.coobird.thumbnailator.makers.ThumbnailMaker;
@@ -209,5 +211,14 @@ public class AdminConsultService {
 
     public void registerImages(JobCounselorProfileImageDto dto){
         adminConsultMapper.saveImages(dto);
+    }
+
+    //상담사등록폼 자동조회
+    public AdministrationDto getAdminInfoByCounselor(int administrationId){
+        return adminConsultMapper.findAdminInfoByCounselor(administrationId);
+    }
+
+    public List<AvailableTimeDto> getAllAvailableTimes(){
+        return adminConsultMapper.selectAllAvailableTimes();
     }
 }

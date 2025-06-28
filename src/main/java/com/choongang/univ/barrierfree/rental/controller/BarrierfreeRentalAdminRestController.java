@@ -64,5 +64,25 @@ public class BarrierfreeRentalAdminRestController {
 
     }
 
+    //////// 통계
+
+    // 총 ~~건수
+    @RequestMapping("/getTotalRentalCount")
+    public int getTotalRentalCount() {
+        return barrierfreeRentalService.getTotalRentalCount();
+    }
+    @RequestMapping("/getTotalStudentCount")
+    public int getTotalStudentCount() {
+        return barrierfreeRentalService.getTotalStudentCount();
+    } 
+    @RequestMapping("/getTotalDeviceCount")
+    public int getTotalDeviceCount() {
+        return barrierfreeRentalService.getTotalDeviceCount();
+    } 
+    @RequestMapping("/getTotalOverdueCount")
+    public int getTotalOverdueCount() {
+        return barrierfreeRentalService.getTotalOverdueCount();
+    } 
+
 
 }
