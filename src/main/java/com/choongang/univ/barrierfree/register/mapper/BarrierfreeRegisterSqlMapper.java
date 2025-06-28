@@ -168,6 +168,10 @@ public interface BarrierfreeRegisterSqlMapper {
     public int countLevel();
     public void insertDefaultLevels();
 
+    public List<Map<String, Object>> countByDisabilityName();
+
+    public List<Map<String, Object>> countByMajor();
+
 }
 
 

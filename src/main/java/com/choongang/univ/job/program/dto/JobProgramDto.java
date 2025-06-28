@@ -49,4 +49,9 @@ public class JobProgramDto {
     private Integer dailyLectureId;
 
     private boolean isScrapped; // 스크랩
+
+    // 프로그램 등록 완료용
+    private List<String> departmentNames;
+    private List<String> gradeLevelNames;
+
 }

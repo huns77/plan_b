@@ -163,7 +163,7 @@ public String showArticleList(
 
 
     @GetMapping("article/detail")
-    public String showArticleDetail(@RequestParam("id") int id, Model model) {
+    public String showArticleDetail(@RequestParam("id") int id, Model model ,HttpSession session) {
         Map<String, Object> articleData = service.getArticleDetail(id); // Service에서 구현 필요
         model.addAttribute("article", articleData.get("article"));
         model.addAttribute("comments", articleData.get("comments"));

@@ -172,6 +172,7 @@ CREATE TABLE residence_payment_history
     paid_at        DATETIME,
     tid            VARCHAR(200),
     amount         INT,
+    pg_token       VARCHAR(200),
 
     UNIQUE (application_id)
 );
