@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.choongang.univ.barrierfree.rental.dto.BfRentalMonthlyRentalDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalRentalRecordDto;
 import com.choongang.univ.barrierfree.rental.service.BarrierfreeRentalServiceImpl;
 
@@ -66,7 +67,7 @@ public class BarrierfreeRentalAdminRestController {
 
     //////// 통계
 
-    // 총 ~~건수
+    // 총 ~~건수: 카드
     @RequestMapping("/getTotalRentalCount")
     public int getTotalRentalCount() {
         return barrierfreeRentalService.getTotalRentalCount();
@@ -83,6 +84,12 @@ public class BarrierfreeRentalAdminRestController {
     public int getTotalOverdueCount() {
         return barrierfreeRentalService.getTotalOverdueCount();
     } 
+
+    // 그래프
+    @RequestMapping("/getMonthlyRentalStats")
+    public List<BfRentalMonthlyRentalDto> getMonthlyRentalStats() {
+        return barrierfreeRentalService.getMonthlyRentalStats();
+    }
 
 
 }

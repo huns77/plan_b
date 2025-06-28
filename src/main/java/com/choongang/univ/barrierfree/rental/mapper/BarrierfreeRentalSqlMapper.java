@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentCategoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentDto;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalMonthlyRentalDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalMyPenaltyHistoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalMyRentalHistoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalPenaltyRecordDto;
@@ -68,6 +69,7 @@ public interface BarrierfreeRentalSqlMapper {
     public int findTotalStudentCount();
     public int findTotalDeviceCount();
     public int findTotalOverdueCount();
+    public List<BfRentalMonthlyRentalDto> findMonthlyRentalStats();
 
 
 }

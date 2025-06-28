@@ -26,6 +26,7 @@ import org.springframework.web.client.RestTemplate;
 
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentCategoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentDto;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalMonthlyRentalDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalMyPenaltyHistoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalMyRentalHistoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalPenaltyRecordDto;
@@ -328,6 +329,7 @@ public class BarrierfreeRentalServiceImpl {
     }
 
     //// 관리자 - 통계
+    // 카드
     public int getTotalRentalCount() {
         return barrierfreeRentalSqlMapper.findTotalRentalCount();
     }
@@ -339,6 +341,10 @@ public class BarrierfreeRentalServiceImpl {
     }
     public int getTotalOverdueCount() {
         return barrierfreeRentalSqlMapper.findTotalOverdueCount();
+    }
+    // 그래프
+    public List<BfRentalMonthlyRentalDto> getMonthlyRentalStats() {
+        return barrierfreeRentalSqlMapper.findMonthlyRentalStats();
     }
 
 
