@@ -28,6 +28,7 @@ import com.choongang.univ.job.consult.dto.AvailableTimeDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselJournalListDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.dto.CounselTypeDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
 import com.choongang.univ.job.consult.dto.JobCounselorProfileImageDto;
 import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
@@ -211,12 +212,15 @@ public class CounselAdminController {
         }
         AdministrationDto counselor = adminConsultService.getAdminInfoByCounselor(administrationDto.getId());
         List<AvailableTimeDto> timeList = adminConsultService.getAllAvailableTimes();
+        List<CounselTypeDto> typeList = adminConsultService.getAllCounselTypes();
 
         model.addAttribute("counselor", counselor);
         model.addAttribute("timeList", timeList);
+        model.addAttribute("typeList", typeList);
        
         System.out.println("✅ 불러온 상담사 이름 = " + counselor.getName());
         System.out.println("가능한 시간" + timeList);
+        System.out.println("상담 유형" + typeList);
         return "job/consult/admin/counselorList";
     }
 
