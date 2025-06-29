@@ -216,6 +216,42 @@
             });
         });
 
+        //  진행상태 변경
+        document.addEventListener("DOMContentLoaded", function() {
+            const confirmButton = document.getElementById("customConfirmOk");
+
+            confirmButton.addEventListener("click", function() {
+                // 여기서 recruitId를 매번 새로 읽어오기
+                const recruitId = new URLSearchParams(window.location.search).get("recruitId");
+
+                // 여기서 새로 생성
+                const formData = new URLSearchParams();
+                formData.append("recruitId", recruitId);
+
+                fetch("/api/internship/isp/exrelation/startInternship", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: formData.toString()
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.result === "success") {
+                            const modal = bootstrap.Modal.getInstance(document.getElementById("customProgressConfirmModal"));
+                            modal.hide();
+
+                            const completeModal = new bootstrap.Modal(document.getElementById("completeModal"));
+                            completeModal.show();
+                        } else {
+                            alert("진행 상태 변경에 실패했습니다.");
+                        }
+                    })
+                    .catch(() => alert("서버 오류가 발생했습니다."));
+            });
+        });
+
+
+
+
         window.addEventListener("pageshow", function (event) {
             // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
             const spinner = document.getElementById("page-loading-spinner");
@@ -248,6 +284,11 @@
                                 <span onclick="window.location.href=document.referrer" style="cursor: pointer;" id="backButton" class="me-2"><i class="bi bi-chevron-left" style="font-size: x-large;"></i></span>
                                 <span style="font-size: xx-large; color: #002453; font-weight: bold;">실습현황 보기</span>
                                 <span class="badge text-bg-warning" th:text="${list.ispRecruitDto.progress}"></span>
+                                <button class="btn btn-sm mb-1 ms-3" th:if="${list.ispRecruitDto.progress == '실습예정'}" style="border-radius: 0; border-bottom: #ffc107 1px solid; color: #ffc107"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#customProgressConfirmModal">
+                                    <span>실습 시작하기</span>
+                                </button>
                             </div>
                             <div class="col text-end me-2" style="display: inline;" th:each="list : ${recruitList}">
                                 <a th:href="|/internship/isp/exrelation/updateInternship?recruitId=${list.ispRecruitDto.id}|">
@@ -1077,6 +1118,48 @@
             로딩 중입니다...
         </div>
     </div>
-</div>        
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal fade" id="customProgressConfirmModal" tabindex="-1" aria-labelledby="customProgressConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 0">
+            <div class="modal-header" style="border-bottom: none">
+                <h5 class="modal-title" id="customProgressConfirmModalLabel">알림</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+            </div>
+            <div class="modal-body text-center p-0" id="customConfirmMessage">
+                <i class="bi bi-exclamation-circle text-danger" style="font-size: 3em;"></i>
+                <p class="m-0">실습을 시작하시겠습니까?</p>
+                <p>진행상태를 변경하면 다시 변경이 불가합니다.</p>
+            </div>
+            <div class="modal-footer justify-content-center" style="border: none">
+                <button type="button" class="btn btn-secondary" id="customConfirmCancel" data-bs-dismiss="modal" style="border-radius: 0;">닫기</button>
+                <button type="button" class="btn btn-danger" id="customConfirmOk" style="border-radius: 0;">변경</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 처리 완료 모달 (공통) -->
+<div class="modal fade" id="completeModal" tabindex="-1" aria-labelledby="completeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 0">
+            <div class="modal-header" style="border-bottom: none">
+                <h5 class="modal-title" id="completeModalLabel">알림</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center p-0">
+                <i class="bi bi-check-lg" style="color: #3cb131; font-size: 3em;"></i>
+                <p>요청이 정상적으로 처리되었습니다.</p>
+            </div>
+            <div class="modal-footer justify-content-center" style="border: none">
+                <button type="button" class="btn" data-bs-dismiss="modal" style="border-radius: 0; background-color: #002453; color: white"
+                        onclick="window.location.href='/internship/isp/exrelation/internshipManagement'">확인</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>
