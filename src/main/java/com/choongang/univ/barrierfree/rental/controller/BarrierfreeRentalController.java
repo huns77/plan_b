@@ -174,23 +174,61 @@ public class BarrierfreeRentalController {
     }
 
 
-    // ✅ 결제 성공 처리
-    @GetMapping("/rental/success")
+
+
+    
+
+
+    // ✅ 결제 성공 처리 - 이 메서드를 다음과 같이 수정합니다.
+    @GetMapping("/rental/success") // ✅ 이 메서드는 /barrierFree/rental/success URL을 처리합니다.
     public String kakaoPaySuccess(@RequestParam("pg_token") String pgToken, HttpSession session, Model model) {
         String tid = (String) session.getAttribute("tid");
 
         if (tid == null) {
+            // TID가 없는 경우, 에러 메시지를 모델에 담아 실패 페이지로 포워드
             model.addAttribute("error", "결제 준비가 선행되지 않았습니다.");
-            return "barrierfree/payDeposit/donationMain"; // forward
+            return "barrierfree/payDeposit/donationMain"; // 실제 실패/에러 페이지 경로로 변경
         }
 
         try {
-            var result = barrierfreeRentalService.kakaoPayApprove(tid, pgToken);
-            model.addAttribute("result", result);
-            return "barrierfree/rental/paySuccess"; // 성공 페이지
+            // 1. 카카오페이 결제 승인 요청
+            // 이 호출이 성공하면 (예외가 발생하지 않으면), 결제 처리는 완료된 것입니다.
+            // 이 메서드에서 Map을 반환하더라도, 여기서는 직접 사용하지 않을 수 있습니다.
+            // 다만, paySuccess.html에서 result 객체를 사용한다면 model에 추가하는 것이 맞습니다.
+            Map<String, Object> approveResponse = barrierfreeRentalService.kakaoPayApprove(tid, pgToken);
+            // 필요한 경우 approveResponse에서 추가 데이터를 추출하여 모델에 추가할 수 있습니다.
+            // model.addAttribute("result", approveResponse); // 필요한 경우 주석 해제
+
+            // 2. 대여 기록 저장
+            BfRegisterDisabilityStudentDto studentDto = (BfRegisterDisabilityStudentDto) session.getAttribute("bfRegisterDisabilityStudentDto");
+            Integer equipmentId = (Integer) session.getAttribute("selectedEquipmentId");
+
+            // 로그 출력 (디버깅용)
+            System.out.println("✅ kakaoPaySuccess 진입");
+            System.out.println("📦 TID: " + tid);
+            System.out.println("📦 EquipmentID: " + equipmentId);
+            System.out.println("📦 Student: " + (studentDto != null ? studentDto.getId() : "null"));
+
+            if (studentDto == null || equipmentId == null) {
+                System.out.println("❌ 세션 정보 없음: student=" + studentDto + ", equipmentId=" + equipmentId);
+                model.addAttribute("error", "학생 또는 장비 정보가 세션에 없습니다.");
+                return "barrierfree/payDeposit/donationMain"; // 정보 누락 시 실패/에러 페이지로 포워드
+            }
+
+            int studentId = studentDto.getId();
+            System.out.println("🤖 대여신청 시도: equipmentId=" + equipmentId + ", studentId=" + studentId);
+            barrierfreeRentalService.insertRentalRecord(equipmentId, studentId); // 대여 처리 완료
+
+            // 모든 처리가 성공했으니, Thymeleaf 템플릿을 직접 렌더링
+            System.out.println("✅ 결제 및 대여 신청 완료. 성공 페이지를 렌더링합니다.");
+            // 이 경로는 src/main/resources/templates/barrierfree/rental/paySuccess.html 파일을 가리킵니다.
+            return "barrierfree/rental/paySuccess"; // ✨✨✨ 이 부분이 최종 성공 페이지입니다! ✨✨✨
+
         } catch (Exception e) {
-            model.addAttribute("error", "결제 승인 중 오류 발생: " + e.getMessage());
-            return "barrierfree/payDeposit/donationMain"; // forward
+            System.err.println("❌ 서버 오류 발생 (kakaoPaySuccess): " + e.getMessage());
+            e.printStackTrace(); // 자세한 오류 스택 트레이스 출력
+            model.addAttribute("error", "결제 및 대여 처리 중 오류 발생: " + e.getMessage());
+            return "barrierfree/payDeposit/donationMain"; // 오류 발생 시 실패/에러 페이지로 포워드
         }
     }
 }

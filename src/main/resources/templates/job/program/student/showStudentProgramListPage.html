@@ -146,62 +146,40 @@ document.addEventListener("DOMContentLoaded", function () {
     const calendarEl = document.getElementById("calendar");
 
     const calendar = new FullCalendar.Calendar(calendarEl, {
-      initialView: 'dayGridMonth',
-      locale: 'ko',
-      headerToolbar: {
+    initialView: 'dayGridMonth',
+    locale: 'ko',
+    height: 'auto',
+    fixedWeekCount: false, // 주 수를 달마다 다르게 (false면 4주만 가능)
+    dayMaxEventRows: 3,     // 하루 최대 몇 개까지 보일지 설정 (나머진 +more)
+    showNonCurrentDates: false, // 이전/다음 달 날짜 숨김
+    headerToolbar: {
         left: 'prev,next today',
         center: 'title',
         right: 'dayGridMonth,listWeek'
-      },
-      events: function (info, successCallback, failureCallback) {
+    },
+    events: function (info, successCallback, failureCallback) {
         fetch('/api/job/program/student/showCalendarProgramList')
-          .then(response => response.json())
-          .then(data => {
+        .then(response => response.json())
+        .then(data => {
             successCallback(data);
-          })
-          .catch(error => {
+        })
+        .catch(error => {
             console.error("캘린더 로딩 실패", error);
             failureCallback(error);
-          });
-      },
-      eventClick: function(info) {
+        });
+    },
+    eventClick: function(info) {
         info.jsEvent.preventDefault();
         if (info.event.url) {
-          window.location.href = info.event.url;
+        window.location.href = info.event.url;
         }
-      }
+    }
     });
+
 
     calendar.render();
   }
 });
-</script>
-
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const cardBtn = document.getElementById("cardViewBtn");
-    const calBtn = document.getElementById("calendarViewBtn");
-
-    const cardSection = document.getElementById("cardViewSection");
-    const calendarSection = document.getElementById("calendarViewSection");
-
-    function setActiveView(activeBtn, inactiveBtn) {
-      activeBtn.classList.add("active-view");
-      inactiveBtn.classList.remove("active-view");
-    }
-
-    cardBtn.addEventListener("click", function () {
-      cardSection.style.display = "block";
-      calendarSection.style.display = "none";
-      setActiveView(cardBtn, calBtn);
-    });
-
-    calBtn.addEventListener("click", function () {
-      cardSection.style.display = "none";
-      calendarSection.style.display = "block";
-      setActiveView(calBtn, cardBtn);
-    });
-  });
 </script>
 
 
@@ -211,6 +189,127 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     <style>
+
+#calendar {
+  max-width: 70rem;
+  /* margin: 0 auto; */
+  margin-top: 0.7rem !important;
+  font-size: 0.78rem;
+  padding: 1.2rem;
+  background-color: #fff;
+  border-radius: 0.75rem;
+  box-shadow: 0 0 8px rgba(0,0,0,0.06);
+  overflow: hidden; /* ✅ 스크롤 숨기기 */
+}
+
+/* 각 셀 내부 간격 줄이기 */
+.fc .fc-daygrid-day-frame {
+  padding: 6px 4px;
+  overflow: hidden !important; /* ✅ 셀 안에서도 스크롤 안 생기게 */
+}
+
+/* 요일 헤더 스타일 수정 */
+.fc .fc-col-header-cell {
+  background-color: #f9fafb;
+  color: #1c2c50;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid #dee2e6;
+  text-align: center;
+}
+
+/* ✅ 요일 텍스트 <a> 태그 밑줄 제거 + 색상 통일 */
+.fc .fc-col-header-cell a {
+  text-decoration: none !important;
+  color: #1c2c50 !important;
+}
+
+  /* 일자 셀 */
+  .fc-daygrid-day {
+    vertical-align: top;
+    padding: 0.5rem;
+    height: 110px;
+    border: 1px solid #f0f0f0;
+    font-size: 0.85rem;
+  }
+
+  /* 날짜 숫자 */
+  .fc-daygrid-day-number {
+    /* font-weight: bold; */
+    color: #555;
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+    text-decoration: none;
+  }
+
+  .fc-daygrid-day-number a {
+  text-decoration: none !important;  /* ✅ 밑줄 완전 제거 */
+  color: inherit;                     /* ✅ 색상 상속 */
+}
+
+/* 이벤트 개수 제한 */
+.fc-event {
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 6px;
+  background-color: #e7f1ff !important;
+  color: #0d6efd !important;
+  border: none !important;
+}
+
+/* ✅ 텍스트 색상 강제 지정 */
+.fc-event-title {
+  color: #0d6efd !important;
+}
+
+/* 이벤트 많을 경우 +more 표시로 제한 */
+.fc .fc-daygrid-day-events {
+  height: 5rem;  /* 적당한 높이로 고정 */
+  overflow: hidden;
+}
+
+  .fc-event:hover {
+    background-color: #d0e3ff;
+    border-color: #d0e3ff;
+    color: #1c2c50;
+  }
+
+  /* 타이틀 영역 스타일 */
+  .fc-toolbar-title {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #1c2c50;
+  }
+
+  .fc-button {
+    background-color: white;
+    border: 1px solid #ced4da;
+    color: #1c2c50;
+    border-radius: 0.5rem;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.85rem;
+  }
+
+  .fc-button:hover {
+    background-color: #f0f2f5;
+  }
+
+  .fc-button-primary:disabled {
+    background-color: #f5f5f5;
+    color: #adb5bd;
+  }
+
+  .fc-list-day-cushion {
+    background-color: #f9fafb;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+
+
     .filter-chip {
     padding: 0.45em 1em;
     border-radius: 999px;
@@ -251,40 +350,6 @@ document.addEventListener("DOMContentLoaded", function () {
         opacity: 1;
     }
 
-
-
-
-    /* common style start */
-    /* main title */
-    .main-title {
-        color: #1B1B1B;
-        font-size: 2.25rem;
-        padding-left: 0.5rem;
-        
-    }
-    
-    /* description */
-    .description {
-        color: #1B1B1B;
-        font-size: 0.98rem;
-        margin-top: 0.75rem;
-    }
-    
-    /* page path */
-    .page-category-gray {
-        color: rgb(142, 142, 147);
-    }
-    
-    .a-text {
-        color: #1c2c50;
-	    text-decoration: none;
-    }
-    
-    .a-text:hover {
-        color: #1c2c50;
-	    text-decoration: underline;
-    }
-    /* common style end */
     
 
 
@@ -316,17 +381,32 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-  .btn-group .btn.active-view {
-    background-color: #1c2c50;
+
+  .category-btn {
+    background: none;
+    border: none;
+    color: #6c757d;
+    font-size: 0.95rem;
+    padding: 4px 10px;
+    transition: all 0.2s ease;
+    border-bottom: 2px solid transparent;
+    outline: none !important; /* 🔥 포커스 테두리 제거 */
   }
 
-  .btn-group .btn.active-view i {
-    color: white;
+  .category-btn:hover {
+    color: #1b1b1b;
   }
 
+  .category-btn.selected {
+    color: #1c2c50;
+    font-weight: bold;
+    border-bottom: 2px solid #1c2c50;
+  }
 
-
-
+  .category-btn:focus {
+    outline: none !important;
+    box-shadow: none !important; /* 🔥 파란 테두리 완전 제거 */
+  }
 
     </style>
 
@@ -351,7 +431,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     <!-- 1. main title start -->
                     <div class="col">
                         <div class="d-flex align-items-center gap-2">
-                            <div style="width: 4px; height: 1.7rem; background-color: #1c2c50;"></div>
+                            <div style="width: 4px; height: 1.7rem; background-color: #1c2c50; margin-top: 0.25em;"></div>
                             <span class="fw-bold main-title">프로그램 목록</span>
                         </div>
                         <p class="description mt-2 mb-0 text-muted" style="font-size: 0.9rem;">
@@ -381,153 +461,103 @@ document.addEventListener("DOMContentLoaded", function () {
 
             <!-- student common end -->   
 
-                    <form method="get" action="/job/program/student/showStudentProgramListPage" id="filterForm">
-                        <!-- 검색창 + 프로그램 필터 영역 -->
-                        <div style="margin-top: 3.7rem;">
-
-                            <!-- 1행: 검색창 + 검색 버튼 -->
-                            <div class="row justify-content-center mb-5">
-                                <div class="col-12 col-md-6">
-                                    <form th:action="@{/job/program/student/findProgramListByFilter}" method="get">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <!-- 검색창 -->
-                                            <div class="apple-search-box flex-grow-1 d-flex align-items-center px-3 py-2 shadow-sm round bg-white border">
-                                                <i class="bi bi-search text-muted me-2"></i>
-                                                <input type="text" name="searchKeyword"
-                                                    class="form-control border-0 shadow-none p-0 bg-transparent"
-                                                    placeholder="프로그램명을 검색하세요"
-                                                    th:value="${param.searchKeyword}">
-                                            </div>
-
-                                            <!-- 검색 버튼 -->
-                                            <button type="submit" class="btn px-4 round" style="background-color: #1c2c50; color: #ffffff;">
-                                                검색
-                                            </button>
-                                        </div>
-                                    </form>
-                                </div>
-
-                                <!-- 형식 전환 버튼 (심플 스타일) -->
-                                <div class="d-flex justify-content-end mt-3">
-                                    <div class="btn-group border rounded overflow-hidden" role="group">
-                                        <button type="button" class="btn bg-white border-0 px-3 py-2" id="calendarViewBtn" title="달력형 보기">
-                                        <i class="bi bi-calendar3 fs-5 text-dark"></i>
-                                        </button>
-                                        <button type="button" class="btn bg-white border-0 px-3 py-2" id="cardViewBtn" title="카드형 보기">
-                                        <i class="bi bi-list fs-5 text-dark"></i>
-                                        </button>
-                                    </div>
-                                </div>
 
 
-                                <!-- 카드형 영역 -->
-                                <div id="cardViewSection" style="display: block;">
-                                <!-- 기존 카드형 목록 코드 전체 -->
-                                </div>
+            <form method="get" action="/job/program/student/showStudentProgramListPage" id="filterForm">
+                
+                <!-- 검색 필터 & 보기 전환 -->
+                <div class="container mb-4 mt-5" style="max-width: 1000px; position: relative;">
 
-                                <!-- 달력형 영역 -->
-                                <div id="calendarViewSection" style="display: none;">
-                                    <div id="calendar" class="mt-5" style="max-width: 100%; margin: 0 auto;"></div>
-                                </div>
+                <!-- 형식 전환 버튼 (오른쪽 상단 고정) -->
+                <div style="position: absolute; right: 0; top: 0;">
+                    <div class="btn-group rounded-pill shadow-sm border overflow-hidden" role="group"
+                        style="background-color: #ffffff; border-color: #e0e0e0;">
+                    <button type="button" class="btn px-3 py-2 bg-white border-0" id="cardViewBtn" title="카드형 보기"
+                            style="border-right: 1px solid #e0e0e0;">
+                        <i class="bi bi-grid-3x3-gap-fill fs-5 text-dark"></i>
+                    </button>
+                    <button type="button" class="btn px-3 py-2 bg-white border-0" id="calendarViewBtn" title="달력형 보기">
+                        <i class="bi bi-calendar-week fs-5 text-dark"></i>
+                    </button>
+                    </div>
+                </div>
 
+                <!-- 검색 필터 영역 (중앙 고정) -->
+                <div class="d-flex justify-content-center">
+                    <div class="d-flex align-items-center shadow-sm rounded-pill px-3 gap-2"
+                        style="background-color: #f8f9fa; border: 1px solid #dee2e6; max-width: 720px; width: 45rem; height: 42px;">
+                    <!-- 진행 상태 -->
+                    <select class="form-select border-0 bg-transparent py-0" name="applyStatus"
+                            style="width: 130px; font-size: 0.9rem; height: 100%;">
+                        <option value="" th:selected="${param.applyStatus == null}">진행여부</option>
+                        <option value="접수예정" th:selected="${param.applyStatus == '접수예정'}">접수예정</option>
+                        <option value="접수중" th:selected="${param.applyStatus == '접수중'}">접수중</option>
+                        <option value="접수마감" th:selected="${param.applyStatus == '접수마감'}">접수마감</option>
+                    </select>
 
+                    <!-- 구분선 -->
+                    <div style="width: 1px; height: 24px; background-color: #dee2e6;"></div>
 
-                                
+                    <!-- 검색 입력창 -->
+                    <input type="text" name="searchKeyword" class="form-control border-0 bg-transparent py-0"
+                            th:value="${param.searchKeyword}" placeholder="검색어를 입력하세요."
+                            style="flex-grow: 1; font-size: 0.9rem; height: 100%;">
 
-
-
-
-                            </div>
-
-
-
-                            <!-- 2행: 진행 상태 + 카테고리 + 초기화 -->
-                            <div class="row justify-content-center text-center">
-                                <div class="col-auto">
-                                    <!-- 진행 상태 -->
-                                    <div class="mb-2 d-flex justify-content-center align-items-center gap-2 flex-wrap">
-                                        <i class="bi bi-funnel-fill" style="color: #1c2c50;"></i>
-                                        <span class="fw-semibold small">진행 상태</span>
-
-                                        <!-- 전체 -->
-                                        <input type="checkbox" class="btn-check" id="btn0" name="applyStatus" value="전체"
-                                            th:checked="${applyStatusList == null or applyStatusList.size() == 0}">
-                                        <label for="btn0" class="filter-chip round"
-                                            th:classappend="${applyStatusList == null or applyStatusList.size() == 0} ? ' active-chip' : ''">
-                                        전체
-                                        </label>
-
-                                        <!-- 개별 상태 -->
-                                        <input type="checkbox" class="btn-check" id="btn1" name="applyStatus" value="접수예정"
-                                            th:checked="${applyStatusList != null and #lists.contains(applyStatusList, '접수예정')}">
-                                        <label for="btn1" class="filter-chip round"
-                                            th:classappend="${applyStatusList != null and #lists.contains(applyStatusList, '접수예정')} ? ' active-chip' : ''">
-                                        접수예정
-                                        </label>
-
-                                        <input type="checkbox" class="btn-check" id="btn2" name="applyStatus" value="접수중"
-                                            th:checked="${applyStatusList != null and #lists.contains(applyStatusList, '접수중')}">
-                                        <label for="btn2" class="filter-chip round"
-                                            th:classappend="${applyStatusList != null and #lists.contains(applyStatusList, '접수중')} ? ' active-chip' : ''">
-                                        접수중
-                                        </label>
-
-                                        <input type="checkbox" class="btn-check" id="btn3" name="applyStatus" value="접수마감"
-                                            th:checked="${applyStatusList != null and #lists.contains(applyStatusList, '접수마감')}">
-                                        <label for="btn3" class="filter-chip round" style="margin-right: 3.5rem;"
-                                            th:classappend="${applyStatusList != null and #lists.contains(applyStatusList, '접수마감')} ? ' active-chip' : ''">
-                                        접수마감
-                                        </label>
-                                    </div>
-                                </div>
-                                
-
-                                <div class="col-auto">
-                                    <!-- 카테고리 -->
-                                    <div class="mb-2 d-flex justify-content-center align-items-center gap-2 flex-wrap">
-                                        <i class="bi bi-ui-checks" style="color: #1c2c50;"></i>
-                                        <span class="fw-semibold small">카테고리</span>
-
-                                        <input type="hidden" name="category" id="selectedCategoryInput" />
-
-                                        <button type="button" class="filter-chip round"
-                                                th:classappend="${selectedCategory == '공기업'} ? ' active-chip' : ''"
-                                                onclick="submitCategory('공기업')">공기업</button>
-
-                                        <button type="button" class="filter-chip round"
-                                                th:classappend="${selectedCategory == '사기업'} ? ' active-chip' : ''"
-                                                onclick="submitCategory('사기업')">사기업</button>
-
-                                        <button type="button" class="filter-chip round"
-                                                th:classappend="${selectedCategory == '자격증'} ? ' active-chip' : ''"
-                                                onclick="submitCategory('자격증')">자격증</button>
-
-                                        <button type="button" class="filter-chip round"
-                                                th:classappend="${selectedCategory == '채용'} ? ' active-chip' : ''"
-                                                onclick="submitCategory('채용')">채용</button>
-
-                                        <button type="button" class="filter-chip round"
-                                                th:classappend="${selectedCategory == '창업'} ? ' active-chip' : ''"
-                                                onclick="submitCategory('창업')">창업</button>
-
-                                        <button type="button" class="filter-chip round"
-                                                th:classappend="${selectedCategory == '어학'} ? ' active-chip' : ''"
-                                                onclick="submitCategory('어학')">어학</button>
-                                    </div>
-                                </div>
-
-                                <div class="col-auto">
-                                <button type="button" class="btn reset-button round"
-                                        onclick="location.href='/job/program/student/showStudentProgramListPage'">
-                                    <i class="bi bi-arrow-counterclockwise"></i>
-                                </button>
-                                </div>
-
-                            </div>
-                        </div>
-                    </form>
+                    <!-- 검색 버튼 -->
+                    <button type="submit" class="btn btn-outline-dark border-0"
+                            style="border-radius: 50%; padding: 0.35rem 0.6rem;">
+                        <i class="bi bi-search fs-5"></i>
+                    </button>
+                    </div>
+                </div>
+                </div>
 
 
+                <!-- 카테고리 선택 영역 -->
+                <div class="d-flex justify-content-center" style="margin-bottom: 0.7rem;">
+                    <div class="d-flex align-items-center justify-content-center flex-wrap gap-3"
+                        style="max-width: 720px; width: 100%;">
+                        
+                        <input type="hidden" name="category" id="selectedCategoryInput">
+
+                        <!-- 카테고리 버튼들 -->
+                        <button type="button" class="category-btn"
+                                th:classappend="${selectedCategory == null} ? 'selected' : ''"
+                                onclick="submitCategory('')">전체</button>
+
+                        <button type="button" class="category-btn"
+                                th:classappend="${selectedCategory == '공기업'} ? 'selected' : ''"
+                                onclick="submitCategory('공기업')">공기업</button>
+
+                        <button type="button" class="category-btn"
+                                th:classappend="${selectedCategory == '사기업'} ? 'selected' : ''"
+                                onclick="submitCategory('사기업')">사기업</button>
+
+                        <button type="button" class="category-btn"
+                                th:classappend="${selectedCategory == '자격증'} ? 'selected' : ''"
+                                onclick="submitCategory('자격증')">자격증</button>
+
+                        <button type="button" class="category-btn"
+                                th:classappend="${selectedCategory == '어학'} ? 'selected' : ''"
+                                onclick="submitCategory('어학')">어학</button>
+
+                        <button type="button" class="category-btn"
+                                th:classappend="${selectedCategory == '채용'} ? 'selected' : ''"
+                                onclick="submitCategory('채용')">채용</button>
+
+                        <button type="button" class="category-btn"
+                                th:classappend="${selectedCategory == '창업'} ? 'selected' : ''"
+                                onclick="submitCategory('창업')">창업</button>
+                    </div>
+                </div>
+
+
+
+
+
+                <!-- 카드형 보기 영역 -->
+                <div id="cardViewSection" style="display: block;">
+                    <!-- 카드형 목록 들어갈 자리 -->
                     <!-- 카드 1줄 4개, 포스터 비율 유지 -->
                     <div class="row g-5" style="margin-top: 0.8rem; padding-left: 2rem;" th:if="${programList != null}">
                         <div class="col-12 col-md-6 col-lg-3 mb-4"
@@ -535,33 +565,33 @@ document.addEventListener("DOMContentLoaded", function () {
                             th:if="${program['programId'] != null}">
                             <a th:href="@{'/job/program/student/showStudentProgramDetailPage?programId=' + ${program['programId']}}"
                             style="text-decoration: none; color: inherit;">
-
+        
                                 <div class="card border shadow-s round" style="background-color: #ffffff; height: 27rem;">
-
+        
                                     <!-- 썸네일 + 오버레이 -->
                                     <div class="thumbnail-wrapper position-relative shadow-sm overflow-hidden"
                                             style="height: 23rem;">
                                         <!-- 중요 뱃지 (좌측 상단) -->
                                         <div class="position-absolute px-3 py-1 round fw-semibold"
-                                            style="top: 0.25em; left: 0.25em; z-index: 10; font-size: 0.75rem; background-color: #ffe75d; color: #1c2c50; letter-spacing: -0.5px;"
+                                            style="top: 0.25em; left: 0.25em; z-index: 10; font-size: 0.75rem; background-color: #fce8e6; color: 	#d93025; letter-spacing: -0.5px;"
                                             th:if="${program['isHighlight'] == 'Y'}">
                                             중요
                                         </div>
-
-
+        
+        
                                         <!-- 접수 상태 뱃지 (우측 상단) -->
                                         <div class="position-absolute px-3 py-1 round fw-semibold"
                                             style="top: 0.25em; right:0.25em; z-index: 10; font-size: 0.75rem; letter-spacing: -0.5px; color: #1c2c50;"
                                             th:styleappend="
-                                                ${program['applyStatus']} == '접수예정' ? 'background-color: #e7f1ff;' :
-                                                (${program['applyStatus']} == '접수중' ? 'background-color: #e7f1ff;' :
-                                                'background-color: #e7f1ff;')"
+                                                ${program['applyStatus']} == '접수예정' ? 'background-color: #edf4ff; color: #1a73e8' :
+                                                (${program['applyStatus']} == '접수중' ? 'background-color: #e6f4ea; color: #188038' :
+                                                'background-color: #f1f3f4; color: #5f6368')"
                                             th:text="${program['applyStatus']}">
                                         </div>
-
-
-
-
+        
+        
+        
+        
                                             <!-- 썸네일 이미지 -->
                                             <img th:src="@{${program['thumbnailPath']}}"
                                                 onerror="this.onerror=null; this.src='src/main/resources/static/job/public/image/jobProgram/StartUpJuniorBlack.png';"
@@ -575,7 +605,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                             <div class="mt-1" style="font-size: 0.8rem;" th:if="${program['programSummary'] != null}" th:text="${program['programSummary']}">요약</div>
                                         </div>
                                     </div>
-
+        
                                     <!-- 카드 하단 텍스트 영역 -->
                                     <div class="card-body px-3 pt-3">
                                         <!-- 제목 + 스크랩 버튼 한 줄 정렬 -->
@@ -585,7 +615,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                                 th:text="${program['programTitle']}">
                                                 프로그램 제목
                                             </h6>
-
+        
                                             <!-- 스크랩 버튼 -->
                                             <button type="button"
                                                     class="scrap-btn bi"
@@ -599,14 +629,14 @@ document.addEventListener("DOMContentLoaded", function () {
                                             th:text="|${#dates.format(program['runStartDate'], 'yyyy.MM.dd')} ~ ${#dates.format(program['runEndDate'], 'yyyy.MM.dd')}|">
                                             2025.07.08 ~ 2025.07.18
                                         </div>
-
+        
                                         <!-- 신청 인원 + 진행률
                                         <div class="mt-1" style="font-size: 0.8rem;">
                                             신청 인원:
                                             <span th:text="${program.applicantCount}">0</span> /
                                             <span th:text="${program.recruitLimitCount}">10</span>
                                         </div>
-
+        
                                         <div class="progress mt-2" style="height: 6px;">
                                             <div class="progress-bar"
                                                 role="progressbar"
@@ -615,33 +645,33 @@ document.addEventListener("DOMContentLoaded", function () {
                                             </div>
                                         </div> -->
                                     </div>
-
-
-
-
+        
+        
+        
+        
                                 </div>
                             </a>
                         </div>
-
-
-
+        
+        
+        
                     <!-- 프로그램이 없을 경우 -->
                     <div th:if="${programList == null or programList.size() == 0}" class="text-center text-muted mt-5 mb-">
                         <i class="bi bi-exclamation-circle"></i> 현재 진행 중인 프로그램이 없습니다.
                     </div>
-
+        
                     <!-- 페이지네이션 (디자인용 껍데기) -->
                     <div class="mt-5 text-center">
                     <nav aria-label="프로그램 목록 페이지">
                         <ul class="pagination justify-content-center" style="gap: 0.5rem;">
-
+        
                         <!-- 이전 버튼 (비활성화 예시) -->
                         <li class="page-item disabled">
                             <a class="page-link round px-3 border-0 text-secondary bg-light" href="#" tabindex="-1" aria-disabled="true">
                             <i class="bi bi-chevron-left"></i>
                             </a>
                         </li>
-
+        
                         <!-- 번호 버튼 -->
                         <li class="page-item active">
                             <a class="page-link round px-3 border-0 fw-bold text-white" style="background-color: #1c2c50;" href="#">1</a>
@@ -652,7 +682,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         <li class="page-item">
                             <a class="page-link round px-3 border-0 text-dark bg-light" href="#">3</a>
                         </li>
-
+        
                         <!-- 다음 버튼 -->
                         <li class="page-item">
                             <a class="page-link round px-3 border-0 text-dark bg-light" href="#">
@@ -662,10 +692,21 @@ document.addEventListener("DOMContentLoaded", function () {
                         </ul>
                     </nav>
                     </div>
-
-
-
+        
+        
+        
+                    </div>
                 </div>
+
+                <!-- 달력형 보기 영역 -->
+                <div id="calendarViewSection" style="display: none; margin-top: 0.7rem;">
+                    <div id="calendar" class="mt-4" ></div>
+                </div>
+
+            
+            </form>
+
+
             </div>
 
             <!-- Footer -->

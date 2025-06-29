@@ -56,10 +56,9 @@ public class JobProgramStudentServiceImpl {
 
 
     // 1. [학생] 전체 프로그램 목록 조회 (접수 + 카테고리 필터 + 신청인원 진행바 추가?)
-    public List<Map<String, Object>> getProgramListByFilter(List<String> applyStatusList, String category, Integer studentId) {
-        return jobProgramStudentMapper.findProgramListByFilter(applyStatusList, category, studentId);
+    public List<Map<String, Object>> getProgramListByFilter(Map<String, Object> filter, List<String> applyStatusList, String category, Integer studentId) {
+        return jobProgramStudentMapper.findProgramListByFilter(filter, applyStatusList, category, studentId);
     }
-
 
 
     // 날짜 및 시간 필드 변환 처리 (내가 dto말고 map을 선택했기에...흑흑)
