@@ -23,8 +23,6 @@ public interface ResidenceStatsMapper {
 
     List<Map<String, Object>> findRoomTypeCounts();
 
-    int countAvailableRooms(Integer scheduleId);
-
     List<Map<String, Object>> findBuildingRoomCounts();
 
     List<Map<String, Object>> findPaymentStatusCounts(Integer scheduleId);
