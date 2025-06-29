@@ -98,7 +98,8 @@ public class IspStudentServiceImpl {
             InternshipExRelationDto internshipExRelationDto = ispStudentSqlMapper.getExRelationDtoByRecruitId(recruit.getId());
             ProfessorDto professorDto = ispStudentSqlMapper.getProfDtoByRecruitId(recruit.getId());
             String department = ispStudentSqlMapper.getProfMajorByRecruitId(recruit.getId());
-            IspProfessorStudentScoreDto ispProfessorStudentScoreDto = ispStudentSqlMapper.getGradeByRecruitId(recruit.getId());
+            IspInternshipStudentDto ispInternshipStudentDto = ispStudentSqlMapper.getInternshipStudentDtoByStudentIdAndRecruitId(studentId, recruit.getId());
+            IspProfessorStudentScoreDto ispProfessorStudentScoreDto = ispStudentSqlMapper.getGradeByRecruitId(recruit.getId(), ispInternshipStudentDto.getId());
 
             map.put("ispRecruitDto", ispRecruitDto);
             map.put("internshipExRelationDto", internshipExRelationDto);
@@ -128,7 +129,9 @@ public class IspStudentServiceImpl {
             InternshipExRelationDto internshipExRelationDto = ispStudentSqlMapper.getExRelationDtoByRecruitId(recruit.getId());
             ProfessorDto professorDto = ispStudentSqlMapper.getProfDtoByRecruitId(recruit.getId());
             String department = ispStudentSqlMapper.getProfMajorByRecruitId(recruit.getId());
-            IspProfessorStudentScoreDto ispProfessorStudentScoreDto = ispStudentSqlMapper.getGradeByRecruitId(recruit.getId());
+
+            IspInternshipStudentDto ispInternshipStudentDto = ispStudentSqlMapper.getInternshipStudentDtoByStudentIdAndRecruitId(studentId, recruit.getId());
+            IspProfessorStudentScoreDto ispProfessorStudentScoreDto = ispStudentSqlMapper.getGradeByRecruitId(recruit.getId(),ispInternshipStudentDto.getId());
 
             map.put("ispRecruitDto", ispRecruitDto);
             map.put("internshipExRelationDto", internshipExRelationDto);
