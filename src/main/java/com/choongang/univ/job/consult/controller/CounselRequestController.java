@@ -198,4 +198,9 @@ public class CounselRequestController {
         System.out.println("상담자 : " + counselor);
         return "job/consult/counselorDetail";
     }
+
+    @RequestMapping("counselRequestPage")
+    public String counselRequestPage(Model model){
+        return "job/consult/counselRequestPage";
+    }
 }
