@@ -151,52 +151,76 @@
 
     <script>
         function counselCount(){
+            fetch("/api/internship/counsel/admin/chartProcess")
+            .then(response => response.json())
+            .then(json =>{
+
+            const labels = Object.keys(json);      // ['월', '화', '수', '목', '금']
+            const data = Object.values(json);      // [2, 4, 6, 8, 10]
+
             const ctx = document.getElementById('myChart').getContext('2d');
-                const chart = new Chart(ctx, {
-                type: 'bar', // 전체 차트 타입을 bar로
+            const chart = new Chart(ctx, {
+                type: 'bar',
                 data: {
-                    labels: ['월', '화', '수', '목', '금'],
+                    labels: labels,
                     datasets: [
-                    {
-                        label: 'Dataset 1',
-                        data: [2, 4, 6, 8, 10],
-                        backgroundColor: 'rgba(255, 99, 132, 0.5)',
-                        borderColor: 'rgba(255, 99, 132, 1)',
-                        borderWidth: 1
-                    }
+                        {
+                            label: '상담 건수',
+                            data: data,
+                            backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            borderWidth: 1
+                        }
                     ]
                 },
                 options: {
                     responsive: true,
                     plugins: {
-                    title: {
-                        display: false,
-                        text: '이번주 상담건수'
-                        
-                    },
-                    legend: {
-                        display: false
-                    }
+                        title: {
+                            display: false,
+                            text: '이번주 상담건수'
+                        },
+                        legend: {
+                            display: false
+                        }
                     },
                     scales: {
-                    x: {
-                        stacked: false
-                    },
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            stepSize: 2   // ← 2 간격으로 설정
+                        x: {
+                            stacked: false
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 2
+                            }
                         }
-                        
-                    }
                     }
                 }
-                });
+            });
+                
+            });
+           
             }
     
     </script>
 
     <script>
+        function counselCount1(){
+            fetch("/api/internship/counsel/admin/countProcess")
+            .then(response => response.json())
+            .then(json=>{
+                const waitCounselCount = document.getElementById("waitCounselCount");
+                const counselCount = document.getElementById("counselCount");
+                const completeCounselCount = document.getElementById("completeCounselCount");
+                waitCounselCount.innerText = json.wait;
+                waitCounselCount.href="/internship/counsel/admin/pendingCounselPage";
+                counselCount.innerText = json.success;
+                counselCount.href="/internship/counsel/admin/consultationSchedulePage";
+                completeCounselCount.innerText = json.complete;
+                completeCounselCount.href="/internship/counsel/admin/counselingListPage";
+
+            });
+        }
         
         function renderReport(){
             fetch("/api/internship/counsel/admin/allReportProcess")
@@ -225,9 +249,9 @@
         }
 
         window.addEventListener("DOMContentLoaded", () => {
-            counselCount()
+            counselCount();
             renderReport(); 
-            
+            counselCount1();
         });
     </script>
 
@@ -375,15 +399,15 @@
                                          
                                 </div>
                                 <div class="row">
-                                    <div class="col-4 py-1 border text-center">
-                                        2
-                                    </div>
-                                     <div class="col-4 py-1 border text-center">
-                                        2
-                                    </div>
-                                    <div class="col-4 py-1 border text-center">
-                                        2
-                                    </div>
+                                    <a class="col-4 py-1 border text-center" id="waitCounselCount">
+                                        
+                                    </a>
+                                     <a class="col-4 py-1 border text-center" id="counselCount">
+                                        
+                                     </a>
+                                    <a class="col-4 py-1 border text-center" id="completeCounselCount">
+                                        
+                                    </a>
                                   
                                 </div>
                                 <div class="row  pt-3">
@@ -392,6 +416,7 @@
                                             이번주 상담 건수
                                         </div>
                                     </div>
+                                    
                                     <div class="row">
                                         <div class="col">
                                             <canvas id="myChart" width="600" height="370"></canvas>

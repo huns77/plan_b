@@ -12,6 +12,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -308,6 +309,50 @@ public Map<String, Object> registerChoicePlaceProcess(@RequestParam("counselId")
         List<Map<String,Object>> datalList = administratorService.searchService(findCategory,findProcess,findStartTime,findEndTime,adminId);
         return datalList;
     }
+    
+     @RequestMapping("login")
+    public Map<String,Object> login(HttpSession session) {
+        Map<String,Object> map = new HashMap<>();
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        if(administrationDto == null){
+            map.put("loginFail", "loginFail");
+        }else{map.put("adminId", administrationDto.getId());}
+
+        return map;
+    }
+
+    @RequestMapping("updateReportProcess")
+    public Map<String,Object> updateReportProcess(@RequestBody InternshipCounselReportDto dto) {
+        administratorService.updateReportService(dto);
+        Map<String,Object> map = new HashMap<>();
+        map.put("result", "sucess");
+        return map;
+    }
+
+    @RequestMapping("deleteReportProcess")
+    public Map<String,Object> deleteReportProcess(@RequestParam("reportId") int reportId) {
+        administratorService.deleteReportService(reportId);
+         Map<String,Object> map = new HashMap<>();
+        map.put("result", "sucess");
+        return map;
+    }
+
+    @RequestMapping("countProcess")
+    public Map<String,Object> countProcess(HttpSession session) {
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        Map<String,Object> map = administratorService.countService(administrationDto.getId());
+        return map;
+    }
+
+    @RequestMapping("chartProcess")
+    public Map<String,Object> chartProcess(HttpSession session) {
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+       Map<String,Object> map = administratorService.chartService(administrationDto.getId());
+        return map;
+    }
+    
+    
+    
     
     
     

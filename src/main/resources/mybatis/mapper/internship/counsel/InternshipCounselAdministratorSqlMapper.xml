@@ -253,5 +253,71 @@ where id = #{adminId}
   order by ics.id desc
 </select>
 
+<update id="updateReport">
+update isp_counsel_report set is_fixed =#{isFixed},title = #{title}, content= #{content}
+where id = #{id}
+</update>
+<delete id="deleteReport">
+delete from isp_counsel_report
+where id = #{reportId}
+</delete>
+<select id="waitCounselCount">
+select count(*)
+from isp_counsel ic
+inner join isp_counsel_time ict on ict.id = ic.counsel_time_id
+where ict.administrator_id =#{adminId} and ic.process='wait'
+</select>
+
+<select id="successCounselCount">
+select count(*)
+from isp_counsel ic
+inner join isp_counsel_time ict on ict.id = ic.counsel_time_id
+where ict.administrator_id =#{adminId} and ic.process='success'
+</select>
+
+<select id="completeCounselCount">
+select count(*)
+from isp_counsel ic
+inner join isp_counsel_time ict on ict.id = ic.counsel_time_id
+where ict.administrator_id =#{adminId} and ic.process='complete'
+</select>
+<select id="mondayChart">
+SELECT count(*)
+FROM isp_counsel ic
+INNER JOIN isp_counsel_time ict ON ic.counsel_time_id = ict.id
+WHERE ict.counsel_date = DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY) and ict.administrator_id = #{adminId}
+</select>
+<select id="tuesdayChart">
+SELECT count(*)
+FROM isp_counsel ic
+INNER JOIN isp_counsel_time ict ON ic.counsel_time_id = ict.id
+WHERE ict.counsel_date = DATE_ADD(DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY), INTERVAL 1 DAY) and ict.administrator_id = #{adminId}
+and ic.process='success'
+</select>
+
+<select id="wednesday">
+SELECT count(*)
+FROM isp_counsel ic
+INNER JOIN isp_counsel_time ict ON ic.counsel_time_id = ict.id
+WHERE ict.counsel_date = DATE_ADD(DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY), INTERVAL 2 DAY) and ict.administrator_id = #{adminId}
+and ic.process='success'
+</select>
+
+<select id="thursday">
+SELECT count(*)
+FROM isp_counsel ic
+INNER JOIN isp_counsel_time ict ON ic.counsel_time_id = ict.id
+WHERE ict.counsel_date = DATE_ADD(DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY), INTERVAL 3 DAY) and ict.administrator_id = #{adminId}
+and ic.process='success'
+</select>
+
+<select id="fridayChart">
+SELECT count(*)
+FROM isp_counsel ic
+INNER JOIN isp_counsel_time ict ON ic.counsel_time_id = ict.id
+WHERE ict.counsel_date = DATE_ADD(DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY), INTERVAL 4 DAY) and ict.administrator_id = #{adminId}
+and ic.process='success'
+</select>
+
 
 </mapper>
