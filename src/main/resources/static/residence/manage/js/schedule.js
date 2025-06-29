@@ -63,7 +63,7 @@ function renderSchedules(list) {
             tbody.appendChild(tr);
         });
     }
-    
+
     updateCheckAllCheckboxState();
 }
 
@@ -98,40 +98,49 @@ function validateScheduleForm() {
     const inputStayStartDate = document.getElementById("inputStayStartDate");
     const inputStayEndDate = document.getElementById("inputStayEndDate");
 
+    const safeFocus = (input) => {
+        const fp = input._flatpickr;
+        if (fp && fp.altInput) {
+            fp.altInput.focus();
+        } else {
+            input.focus();
+        }
+    };
+
     if (inputYear.value.trim() === "") {
         alert("운영년도를 입력하세요.");
-        inputYear.focus();
+        safeFocus(inputYear);
         return false;
     }
     const year = parseInt(inputYear.value);
     if (isNaN(year) || year < 1900 || year > 2100) {
         alert("운영년도는 1900년에서 2100년 사이의 숫자여야 합니다.");
-        inputYear.focus();
+        safeFocus(inputYear);
         return false;
     }
 
     if (inputName.value.trim() === "") {
         alert("일정명칭을 입력하세요.");
-        inputName.focus();
+        safeFocus(inputName);
         return false;
     }
 
     const validateDatePair = (startField, endField, fieldName) => {
         if (startField.value.trim() === "") {
             alert(`${fieldName} 시작일을 선택하세요.`);
-            startField.focus();
+            safeFocus(startField);
             return false;
         }
         if (endField.value.trim() === "") {
             alert(`${fieldName} 종료일을 선택하세요.`);
-            endField.focus();
+            safeFocus(endField);
             return false;
         }
         const startDate = new Date(startField.value);
         const endDate = new Date(endField.value);
         if (startDate > endDate) {
             alert(`${fieldName} 시작일은 종료일보다 빠르거나 같아야 합니다.`);
-            startField.focus();
+            safeFocus(startField);
             return false;
         }
         return true;
