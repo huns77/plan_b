@@ -24,74 +24,75 @@
                 .then(response => response.json())
                 .then(json => {
                     allSchedules = json;
+                    console.log(json);
                     currentPage = 1;
                     renderPage();
                 });
         }
 
         function renderPagination(totalPages) {
-    const pagination = document.getElementById("pagination");
-    pagination.innerHTML = "";
+            const pagination = document.getElementById("pagination");
+            pagination.innerHTML = "";
 
-    const maxVisible = 5; // 한 번에 보여줄 페이지 버튼 수
+            const maxVisible = 5; // 한 번에 보여줄 페이지 버튼 수
 
-    // 현재 페이지 기준으로 보여줄 페이지 범위 계산
-    // 예: currentPage = 7이면 startPage = 5, endPage = 9 이런 식으로 5개 보여줌
-    let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
-    let endPage = startPage + maxVisible - 1;
+            // 현재 페이지 기준으로 보여줄 페이지 범위 계산
+            // 예: currentPage = 7이면 startPage = 5, endPage = 9 이런 식으로 5개 보여줌
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+            let endPage = startPage + maxVisible - 1;
 
-    if (endPage > totalPages) {
-        endPage = totalPages;
-        startPage = Math.max(1, endPage - maxVisible + 1);
-    }
+            if (endPage > totalPages) {
+                endPage = totalPages;
+                startPage = Math.max(1, endPage - maxVisible + 1);
+            }
 
-    // 이전(<) 버튼
-    const prevBtn = document.createElement("button");
-    prevBtn.classList.add("custom-page-link", "btn");
-    prevBtn.innerText = "<";
-    if (currentPage === 1) {
-        prevBtn.disabled = true;
-        prevBtn.classList.add("disabled");
-    }
-    prevBtn.addEventListener("click", () => {
-        if (currentPage > 1) {
-            currentPage--;
-            renderPage();
+            // 이전(<) 버튼
+            const prevBtn = document.createElement("button");
+            prevBtn.classList.add("custom-page-link", "btn");
+            prevBtn.innerText = "<";
+            if (currentPage === 1) {
+                prevBtn.disabled = true;
+                prevBtn.classList.add("disabled");
+            }
+            prevBtn.addEventListener("click", () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderPage();
+                }
+            });
+            pagination.appendChild(prevBtn);
+
+            // 페이지 번호 버튼들
+            for (let i = startPage; i <= endPage; i++) {
+                const pageBtn = document.createElement("button");
+                pageBtn.classList.add("custom-page-link", "btn");
+                if (i === currentPage) {
+                    pageBtn.classList.add("active-page");
+                }
+                pageBtn.innerText = i;
+                pageBtn.addEventListener("click", () => {
+                    currentPage = i;
+                    renderPage();
+                });
+                pagination.appendChild(pageBtn);
+            }
+
+            // 다음(>) 버튼
+            const nextBtn = document.createElement("button");
+            nextBtn.classList.add("custom-page-link", "btn");
+            nextBtn.innerText = ">";
+            if (currentPage === totalPages) {
+                nextBtn.disabled = true;
+                nextBtn.classList.add("disabled");
+            }
+            nextBtn.addEventListener("click", () => {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderPage();
+                }
+            });
+            pagination.appendChild(nextBtn);
         }
-    });
-    pagination.appendChild(prevBtn);
-
-    // 페이지 번호 버튼들
-    for (let i = startPage; i <= endPage; i++) {
-        const pageBtn = document.createElement("button");
-        pageBtn.classList.add("custom-page-link", "btn");
-        if (i === currentPage) {
-            pageBtn.classList.add("active-page");
-        }
-        pageBtn.innerText = i;
-        pageBtn.addEventListener("click", () => {
-            currentPage = i;
-            renderPage();
-        });
-        pagination.appendChild(pageBtn);
-    }
-
-    // 다음(>) 버튼
-    const nextBtn = document.createElement("button");
-    nextBtn.classList.add("custom-page-link", "btn");
-    nextBtn.innerText = ">";
-    if (currentPage === totalPages) {
-        nextBtn.disabled = true;
-        nextBtn.classList.add("disabled");
-    }
-    nextBtn.addEventListener("click", () => {
-        if (currentPage < totalPages) {
-            currentPage++;
-            renderPage();
-        }
-    });
-    pagination.appendChild(nextBtn);
-}
 
 
         function renderPage() {
@@ -116,24 +117,67 @@
 
             for (const scData of schedulesToRender) {
                 const scheduleWrapper = document.querySelector("#templete .scheduleWrapper").cloneNode(true);
+
+                // 기본 정보 세팅
                 scheduleWrapper.querySelector(".scheduleDate").innerText = scData.realScheduleDto.date;
                 scheduleWrapper.querySelector(".scheduleTime").innerText = scData.realScheduleDto.startTime;
                 scheduleWrapper.querySelector(".scheduleName").innerText = scData.counselorDto.name;
                 scheduleWrapper.querySelector(".scheduleType").innerText = scData.counselorTypeDto.name;
 
-                scheduleWrapper.querySelector(".scheduleDelete").addEventListener("click", () => {
-                    alert(`${scData.counselorTypeDto.name} 삭제`);
-                });
+                if (scData.hasReservation) {
+                    // 예약이 있을 때, 삭제/수정 버튼 대신 텍스트 출력
 
-                scheduleWrapper.querySelector(".scheduleUpdate").addEventListener("click", () => {
-                    alert(`${scData.counselorTypeDto.name} 수정`);
-                });
+                    // 삭제 버튼 td, 수정 버튼 td 찾기
+                    const deleteTd = scheduleWrapper.querySelector(".scheduleDelete").parentElement;
+                    const updateTd = scheduleWrapper.querySelector(".scheduleUpdate").parentElement;
+
+                    // 두 td 제거
+                    deleteTd.remove();
+                    updateTd.remove();
+
+                    // 새로운 td 생성해서 colspan=2로 설정
+                    const td = document.createElement("td");
+                    td.colSpan = 2;
+                    td.style.color = "red";
+                    td.style.fontWeight = "bold";
+                    td.innerText = "예약 있음 삭제 및 수정 불가";
+                    
+                    scheduleWrapper.appendChild(td);
+                } else {
+                    // 예약 없을 때, 버튼 이벤트 연결
+                    scheduleWrapper.querySelector(".scheduleDelete").addEventListener("click", () => {
+                        if (confirm("정말 이 일정을 삭제하시겠습니까?")) {
+                            const scheduleId = scData.realScheduleDto.id;
+
+                            fetch(`/api/counselor/deleteSchedule/${scheduleId}`, {
+                                method: "DELETE"
+                            })
+                                .then(res => res.json())
+                                .then(json => {
+                                    alert(json.message);
+
+                                    if (json.status === "success") {
+                                        renderScheduleList();
+                                    }
+                                })
+                                .catch(err => {
+                                    console.error("삭제 오류", err);
+                                    alert("삭제 중 오류가 발생했습니다.");
+                                });
+                        }
+                    });
+
+                    scheduleWrapper.querySelector(".scheduleUpdate").addEventListener("click", () => {
+                        alert(`${scData.counselorTypeDto.name} 수정`);
+                    });
+                }
 
                 scheduleList.appendChild(scheduleWrapper);
             }
 
             renderPagination(totalPages);
         }
+
 
 
 
