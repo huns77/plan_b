@@ -10,6 +10,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -333,5 +334,34 @@ public void updateCounselSchduleService() {
 
        }
        return dataList;
+  }
+
+  public void updateReportService(InternshipCounselReportDto dto){
+    administratorMapper.updateReport(dto);
+  }
+
+  public void deleteReportService(int reportId){
+    administratorMapper.deleteReport(reportId);
+  }
+
+  public  Map<String,Object> countService(int adminId){
+ 
+    Map<String,Object> map = new HashMap<>();
+    map.put("wait",  administratorMapper.waitCounselCount(adminId));
+    map.put("success", administratorMapper.successCounselCount(adminId));
+    map.put("complete",administratorMapper.completeCounselCount(adminId));
+    return map;
+  }
+
+  public Map<String,Object> chartService(int adminId){
+ 
+     Map<String,Object> map = new LinkedHashMap<>();
+     map.put("월", administratorMapper.mondayChart(adminId));
+     map.put("화", administratorMapper.tuesdayChart(adminId));
+     map.put("수", administratorMapper.wednesday(adminId));
+     map.put("목", administratorMapper.thursday(adminId));
+     map.put("금", administratorMapper.fridayChart(adminId));
+    
+    return map;
   }
 }

@@ -6,6 +6,7 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.job.program.dto.CategoryAvgRatingDto;
 import com.choongang.univ.job.program.dto.JobProgramAttendanceDto;
 import com.choongang.univ.job.program.dto.JobProgramAttendanceStatusCodeDto;
 import com.choongang.univ.job.program.dto.JobProgramCategoryDto;
@@ -185,4 +186,45 @@ public interface JobProgramAdminMapper {
 
 
 
+
+
+
+    // 9.[관리자] 대시보드
+    // 1. 프로그램 통계 요약 카드 4개
+    public int findTotalProgramCount();
+    public int findTotalReviewCount();
+    public int findTotalApplicationCount(); // 후기 작성률 계산용
+    public double findAverageRating();
+
+
+    // 2. 프로그램 조회수 랭킹 Top 5
+    public List<Map<String, Object>> findTopViewedPrograms();
+
+    // 3. 프로그램 신청자 수 랭킹 Top 5
+    public List<Map<String, Object>> findTopAppliedPrograms();
+
+    // 4. 프로그램 만족도 비교 (막대그래프)
+    public List<Map<String, Object>> findProgramSatisfactionList();
+
+    // 5. 카테고리별 등록 프로그램 수 + 현재 등록된 카테고리 개수 표시 (막대그래프)
+    public int findCategoryCount();
+    public List<Map<String, Object>> findCategoryProgramCountList();
+
+    // 6. 카테고리별 조회수 순위 (Top 5)
+    public List<Map<String, Object>> findTopCategoryViews();
+
+    // 7. 월별 신청자 수 (꺾은선 그래프)
+    public List<Map<String, Object>> findMonthlyApplyStats();
+
+    // 8. 카테고리별 평균 평점
+    public List<CategoryAvgRatingDto> findCategoryAvgRatings();
+
+    // 9. 오늘 신청 프로그램 수 카드
+    public int countTodayApplications();
+
+    // 10. 오늘 마감 프로그램 수 카드
+    public int countTodayDeadlines();
+
+    // 11. 카테고리별 등록 프로그램 수 도넛 그래프
+    public List<Map<String, Object>> findCategoryProgramCount();
 }

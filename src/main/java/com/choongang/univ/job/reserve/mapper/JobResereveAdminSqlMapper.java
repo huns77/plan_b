@@ -63,6 +63,8 @@ public interface JobResereveAdminSqlMapper {
 
 
     /* 예약 관련 */ 
+
+    public JobRoomFullDto getRoomFullInfo(int id);
     
     // 예약자 전체조회
     public List<JobLectureReserveDto> selectAllReservation();

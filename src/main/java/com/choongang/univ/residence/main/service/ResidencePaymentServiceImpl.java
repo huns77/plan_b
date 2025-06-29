@@ -130,7 +130,7 @@ public class ResidencePaymentServiceImpl {
             residencePointLogDTO pointLog = new residencePointLogDTO();
             pointLog.setResidenceStudentId(studentId);
             pointLog.setAmount(500);
-            pointLog.setReason("기숙사 입사 기념");
+            pointLog.setReason("생활관 입사 기념");
 
             rentalMapper.createRentalPointLog(pointLog);
         }

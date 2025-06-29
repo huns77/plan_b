@@ -19,6 +19,7 @@ import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselJournalListDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.dto.CounselTypeDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
 import com.choongang.univ.job.consult.dto.JobCounselorProfileImageDto;
 import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
@@ -26,7 +27,6 @@ import com.choongang.univ.job.consult.mapper.AdminConsultMapper;
 import com.choongang.univ.portal.dto.AdministrationDto;
 
 import net.coobird.thumbnailator.Thumbnails;
-import net.coobird.thumbnailator.makers.ThumbnailMaker;
 
 @Service
 public class AdminConsultService {
@@ -220,5 +220,9 @@ public class AdminConsultService {
 
     public List<AvailableTimeDto> getAllAvailableTimes(){
         return adminConsultMapper.selectAllAvailableTimes();
+    }
+
+    public List<CounselTypeDto> getAllCounselTypes(){
+        return adminConsultMapper.selectAllCounselTypes();
     }
 }

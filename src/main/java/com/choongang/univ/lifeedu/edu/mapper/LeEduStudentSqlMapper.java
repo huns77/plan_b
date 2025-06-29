@@ -1,6 +1,7 @@
 package com.choongang.univ.lifeedu.edu.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -131,7 +132,10 @@ public interface LeEduStudentSqlMapper {
     public List<LeRefundDto> findRefundData(int studentId);
 
     // 과목별 시험 리스트 가져오기
-    public List<LeExamDto> findLectureExamList(int enrollmentId);
+    // public List<LeExamDto> findLectureExamList(int enrollmentId);
+    List<Map<String, Object>> findCalculatedExamScoreList(
+        @Param("enrollmentId") int enrollmentId,
+        @Param("studentId") int studentId);
 
     // 시험별 시험 문제들 가져오기
     public List<LeQuestionDto> findExamQuestionById(int examId);
@@ -140,7 +144,11 @@ public interface LeEduStudentSqlMapper {
     public void insertExamAnswer(@Param("list") List<LeAnswerSubmissionDto> leAssignmentSubmissionDto);
 
     // 과목별 과제 리스트 가져오기
-    public List<LeAssignmentDto> findLectureAssignmenList(int enrollmentId);
+    // public List<LeAssignmentDto> findLectureAssignmenList(int enrollmentId);
+    List<Map<String, Object>> findAssignmentScoreMapList(
+        @Param("enrollmentId") int enrollmentId,
+        @Param("studentId") int studentId);
+
 
     // 시험 id로 해당 수강 정보 가져오기
     public LeEnrollmentDto findEnrollmentByExamId(
@@ -173,13 +181,13 @@ public interface LeEduStudentSqlMapper {
     // 강의에 대한 과제 성적 리스트 출력
     public List<LeAssignmentDto> findAssignmentScoreList(
         @Param("studentId") int studentId,
-        @Param("lectureSectionId") int lectureSectionId);
+        @Param("enrollmentId") int enrollmentId);
 
     // 수강 id로 분반 정보 가져오기
     public LeLectureSectionDto findLectureSectionDataByEnrollmentId(int enrollmentId);
 
     // 강의에서 시험 성적 리스트 출력
-    public List<LeExamDto> findExamScoreList(@Param("lectureSectionId") int lectureSectionId);
+    public List<LeExamDto> findExamScoreList(@Param("enrollmentId") int enrollmentId);
 
     // 분반 id로 게시글 리스트 가져오기
     public List<LeLectureArticleDto> findLectureArticleByEnrollmentId(int enrollmentId);
@@ -224,5 +232,32 @@ public interface LeEduStudentSqlMapper {
     public List<LeAssignmentSubmissionDto> findAssignmentSubmitCheck (
         @Param("assignmentId") int assignmentId,
         @Param("studentId") int studentId
+    );
+
+    // 시험 id로 강의 정보 가져오기
+    public LeLectureDto findLectureDataByExamId(
+        @Param("examId") int examId,
+        @Param("studentId") int studentId
+    );
+
+    // 과제 id로 강의 정보 가져오기
+    public LeLectureDto findLectureDataByAssignmentId(
+        @Param("assignmentId") int assignmentId,
+        @Param("studentId") int studentId
+    );
+
+    // 분반 id로 시험 개수 가져오기
+    public int findExamCountByLectureSectionId(int lectureSectionId);
+
+    // 분반 id로 과제 개수 가져오기
+    public int findAssignmentCountByLectureSectionId(int lectureSectionId);
+
+    // 분반 id로 게시글 개수 가져오기
+    public int findArticleCountByLectureSectionId(int lectureSectionId);
+
+    // 출석 성적 점수 가져오기
+    public Map<String, Object> findAttendanceScoreList(
+        @Param("studentId") int studentId,
+        @Param("enrollmentId") int enrollmentId
     );
 }

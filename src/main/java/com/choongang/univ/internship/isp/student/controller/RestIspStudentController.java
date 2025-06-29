@@ -51,7 +51,7 @@ public class RestIspStudentController {
 
     // 신청서 선택하고 실습신청
     @PostMapping("/confirmApplication")
-    @ResponseBody
+//    @ResponseBody
     public Map<String, Object> confirmApplication(
         @RequestParam("recruitId") int recruitId,
         @RequestParam("studentApplicationId") int studentApplicationId
@@ -118,6 +118,16 @@ public class RestIspStudentController {
     public Map<String, Object> deleteApplication(@RequestParam("studentApplicationId") int studentApplicationId){
         Map<String, Object> map = new HashMap<>();
         ispApplicationService.deleteStudentApplication(studentApplicationId);
+        map.put("result", "success");
+        return map;
+    }
+
+
+    // 실습신청취소
+    @RequestMapping("cancelApplication")
+    public Map<String, Object> cancelApplication(@RequestParam("applicationId") int applicationId){
+        Map<String, Object> map = new HashMap<>();
+        ispApplicationService.cancelApplication(applicationId);
         map.put("result", "success");
         return map;
     }

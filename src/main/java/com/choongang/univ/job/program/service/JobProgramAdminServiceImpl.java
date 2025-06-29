@@ -13,6 +13,7 @@ import java.io.File;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.choongang.univ.job.program.dto.CategoryAvgRatingDto;
 import com.choongang.univ.job.program.dto.JobProgramAttendanceDto;
 import com.choongang.univ.job.program.dto.JobProgramAttendanceStatusCodeDto;
 import com.choongang.univ.job.program.dto.JobProgramCategoryDto;
@@ -280,7 +281,7 @@ public class JobProgramAdminServiceImpl {
 
 
 
-    // 3.[관리자]출석 관리 목록 페이지
+// 3.[관리자]출석 관리 목록 페이지
     public List<JobProgramDto> getAllPrograms() {
         return jobProgramAdminMapper.findAllPrograms();
     }
@@ -312,7 +313,7 @@ public class JobProgramAdminServiceImpl {
     // 출석 저장용
     public void saveAttendance(List<JobProgramAttendanceDto> attendanceList) {
 
-        // 기존 출석 정보 삭제 (중복 저장 방지위해서 그냥 전체삭제 하고 통째로 다시 덮어씌우는 방식) — 회차 ID 기준
+        // 기존 출석 정보 삭제 (중복 저장 방지 위해서 그냥 전체삭제 하고 통째로 다시 덮어씌우는 방식) — 회차 ID 기준
         if (!attendanceList.isEmpty()) {
             int programId = attendanceList.get(0).getProgramId(); // 배열 인덱스 느낌인거임
             int dailyLectureId = attendanceList.get(0).getDailyLectureId();
@@ -384,5 +385,89 @@ public class JobProgramAdminServiceImpl {
 
 
 
-    
+
+
+    // 9.[관리자] 대시보드
+    // 1. 프로그램 통계 요약 카드 4개
+    public int getTotalProgramCount() {
+        return jobProgramAdminMapper.findTotalProgramCount();
+    }
+
+    public int getTotalReviewCount() {
+        return jobProgramAdminMapper.findTotalReviewCount();
+    }
+
+    public double getReviewRate() {
+        int reviewCount = jobProgramAdminMapper.findTotalReviewCount();
+        int appliedCount = jobProgramAdminMapper.findTotalApplicationCount();
+        return appliedCount == 0 ? 0 : Math.round((reviewCount * 100.0 / appliedCount) * 10) / 10.0;
+    }
+
+    public double getAverageRating() {
+        return jobProgramAdminMapper.findAverageRating();
+    }
+
+
+    // 2. 프로그램 조회수 랭킹 Top 5
+    public List<Map<String, Object>> getTopViewedPrograms() {
+        return jobProgramAdminMapper.findTopViewedPrograms();
+    }
+
+
+    // 3. 프로그램 신청자 수 랭킹 Top 5
+    public List<Map<String, Object>> getTopAppliedPrograms() {
+        return jobProgramAdminMapper.findTopAppliedPrograms();
+    }
+
+    // 4. 프로그램 만족도 비교 (막대그래프)
+    public List<Map<String, Object>> getSatisfactionList() {
+        return jobProgramAdminMapper.findProgramSatisfactionList();
+    }
+
+
+    // 5. 카테고리별 등록 프로그램 수 + 현재 등록된 카테고리 개수 표시 (막대그래프)
+    public int getCategoryCount() {
+        return jobProgramAdminMapper.findCategoryCount();
+    }
+
+    public List<Map<String, Object>> getCategoryProgramCountList() {
+        return jobProgramAdminMapper.findCategoryProgramCountList();
+    }
+
+    // 6. 카테고리별 조회수 순위 (Top 5)
+    public List<Map<String, Object>> getTopCategoryViews() {
+        return jobProgramAdminMapper.findTopCategoryViews();
+    }
+
+    // 7. 월별 신청자 수 (꺾은선 그래프)
+    public List<Map<String, Object>> getMonthlyApplyStats() {
+        return jobProgramAdminMapper.findMonthlyApplyStats();
+    }
+
+    // 8. 카테고리별 평균 평점
+    public List<CategoryAvgRatingDto> getCategoryAvgRatings() {
+        return jobProgramAdminMapper.findCategoryAvgRatings();
+    }
+
+    // 9. 오늘 신청 프로그램 수 카드
+    public int getTodayApplications() {
+        return jobProgramAdminMapper.countTodayApplications();
+    }
+
+    // 10. 오늘 마감 프로그램 수 카드
+    public int getTodayDeadlines() {
+        return jobProgramAdminMapper.countTodayDeadlines();
+    }
+
+    // 11. 카테고리별 등록 프로그램 수 도넛 그래프
+    public List<Map<String, Object>> getCategoryProgramCount() {
+        return jobProgramAdminMapper.findCategoryProgramCount();
+    }
+
+
+
+
+
+
+
 }
