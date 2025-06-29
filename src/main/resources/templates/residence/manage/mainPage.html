@@ -8,24 +8,234 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="/residence/manage/css/common.css">
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="/residence/manage/js/common.js"></script>
+    <script src="/residence/manage/js/main.js"></script>
+
+    <style>
+        /* 차트 컨테이너가 데이터 없을 때 메시지를 표시하기 위한 최소 높이 */
+        .chart-container-wrapper {
+            min-height: 200px; /* 차트 영역의 최소 높이 지정 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .no-data-message {
+            font-size: 1.2em;
+            color: #6c757d; /* text-muted 색상 */
+        }
+    </style>
 </head>
 <body>
     <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px">
 
-        <!-- 헤더 -->
         <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
 
         <div class="row">
-            <!-- 사이드 메뉴 -->
             <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
 
-            <!-- 본문 -->
             <div class="col custom-container">
 
-                <div class="row">
+                <div class="row my-3">
                     <div class="col">
+                        <div class="row">
+                            <div class="col">
+                                <span class="fs-5 fw-bold border-start border-2 ps-2">대시보드</span>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4" id="summaryStats">
+                            <div class="col-3">
+                                <div class="card text-center p-3 shadow-sm">
+                                    <h5 class="card-title text-muted">총 건물 수
+                                        <a href="/admin/residence/manage/buildings" class="ms-2 text-decoration-none"
+                                           title="기숙사 목록 보기">
+                                            <i class="bi bi-box-arrow-up-right small"></i>
+                                        </a>
+                                    </h5>
+                                    <p class="card-text fs-3 fw-bold" id="totalBuildings">0</p>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="card text-center p-3 shadow-sm">
+                                    <h5 class="card-title text-muted">총 방 개수
+                                        <a href="/admin/residence/manage/rooms" class="ms-2 text-decoration-none"
+                                           title="기숙사 방 설정 보기">
+                                            <i class="bi bi-box-arrow-up-right small"></i>
+                                        </a>
+                                    </h5>
+                                    <p class="card-text fs-3 fw-bold" id="totalRooms">0</p>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="card text-center p-3 shadow-sm">
+                                    <h5 class="card-title text-muted">누적 입주자 수
+                                        <a href="/admin/residence/manage/payments"
+                                           class="ms-2 text-decoration-none" title="납부 현황 보기">
+                                            <i class="bi bi-box-arrow-up-right small"></i>
+                                        </a>
+                                    </h5>
+                                    <p class="card-text fs-3 fw-bold" id="cumulativeResidents">0</p>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="card text-center p-3 shadow-sm">
+                                    <h5 class="card-title text-muted">총 누적 신청
+                                        <a href="/admin/residence/manage/applications" class="ms-2 text-decoration-none"
+                                           title="입사신청 현황 보기">
+                                            <i class="bi bi-box-arrow-up-right small"></i>
+                                        </a>
+                                    </h5>
+                                    <p class="card-text fs-3 fw-bold" id="totalApplications">0</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-5" id="applicationStats">
+                            <div class="col-12 mb-3">
+                                <span class="fs-5 fw-bold border-start border-2 ps-2">신청 현황
+                                    <a href="/admin/residence/manage/applications" class="ms-2 text-decoration-none"
+                                       title="입사신청 현황 보기">
+                                        <i class="bi bi-box-arrow-up-right small"></i>
+                                    </a>
+                                </span>
+                            </div>
+                            <div class="col-6">
+                                <div class="card shadow-sm">
+                                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                        모집일정별 서류 처리 현황
+                                        <select class="form-select form-select-sm w-auto common-schedule-filter"
+                                                id="scheduleFilter">
+                                            <option value="all">전체 모집 일정</option>
+                                        </select>
+                                    </div>
+                                    <div class="card-body chart-container-wrapper">
+                                        <canvas id="applicationStatusChart"></canvas>
+                                        <div class="no-data-message text-muted" style="display: none;">데이터 없음</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="card shadow-sm">
+                                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                        모집일정별 최종 신청 결과
+                                        <select class="form-select form-select-sm w-auto common-schedule-filter"
+                                                id="schedulePassedFilter">
+                                            <option value="all">전체 모집 일정</option>
+                                        </select>
+                                    </div>
+                                    <div class="card-body chart-container-wrapper">
+                                        <canvas id="applicationPassedChart"></canvas>
+                                        <div class="no-data-message text-muted" style="display: none;">데이터 없음</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <div class="card shadow-sm">
+                                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                        모집일정별 신청자 성별
+                                        <select class="form-select form-select-sm w-auto common-schedule-filter"
+                                                id="scheduleGenderFilter">
+                                            <option value="all">전체 모집 일정</option>
+                                        </select>
+                                    </div>
+                                    <div class="card-body chart-container-wrapper">
+                                        <canvas id="genderApplicationChart"></canvas>
+                                        <div class="no-data-message text-muted" style="display: none;">데이터 없음</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                            </div>
+                        </div>
+
+                        <div class="row mt-5" id="roomStats">
+                            <div class="col-12 mb-3">
+                                <span class="fs-5 fw-bold border-start border-2 ps-2">방 / 입주 현황
+                                    <a th:href="${managePath + '/rooms'}" class="ms-2 text-decoration-none"
+                                       title="기숙사 방 설정 보기">
+                                        <i class="bi bi-box-arrow-up-right small"></i>
+                                    </a>
+                                </span>
+                            </div>
+                            <div class="col-6">
+                                <div class="card shadow-sm">
+                                    <div class="card-header bg-white fw-bold">
+                                        방 종류별 방 개수
+                                    </div>
+                                    <div class="card-body chart-container-wrapper">
+                                        <canvas id="roomTypeCountChart"></canvas>
+                                        <div class="no-data-message text-muted" style="display: none;">데이터 없음</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="card shadow-sm">
+                                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                        사용 가능한 방 수
+                                        <select class="form-select form-select-sm w-auto common-schedule-filter"
+                                                id="availableRoomsFilter">
+                                            <option value="all">전체 모집 일정</option>
+                                        </select>
+                                    </div>
+                                    <div class="card-body chart-container-wrapper">
+                                        <p class="card-text fs-3 fw-bold text-center"
+                                           id="availableRooms">0</p>
+                                        <div class="no-data-message text-muted" style="display: none;">데이터 없음</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col">
+                                <div class="card shadow-sm">
+                                    <div class="card-header bg-white fw-bold">
+                                        건물별 방 개수
+                                    </div>
+                                    <div class="card-body chart-container-wrapper">
+                                        <canvas id="buildingRoomCountChart"></canvas>
+                                        <div class="no-data-message text-muted" style="display: none;">데이터 없음</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-5" id="financeStats">
+                            <div class="col-12 mb-3">
+                                <span class="fs-5 fw-bold border-start border-2 ps-2">재정 현황
+                                    <a th:href="${managePath + '/payments'}" class="ms-2 text-decoration-none"
+                                       title="납부 현황 보기">
+                                        <i class="bi bi-box-arrow-up-right small"></i>
+                                    </a>
+                                </span>
+                            </div>
+                            <div class="col-6">
+                                <div class="card shadow-sm">
+                                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                        생활관비 납부 현황
+                                        <select class="form-select form-select-sm w-auto common-schedule-filter"
+                                                id="paymentStatusFilter">
+                                            <option value="all">전체 모집 일정</option>
+                                        </select>
+                                    </div>
+                                    <div class="card-body chart-container-wrapper">
+                                        <canvas id="paymentStatusChart"></canvas>
+                                        <div class="no-data-message text-muted" style="display: none;">데이터 없음</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="card text-center p-3 shadow-sm">
+                                    <h5 class="card-title text-muted">총 납부 금액 </h5>
+                                    <p class="card-text fs-3 fw-bold" id="totalPaidAmount">0원</p>
+                                </div>
+                            </div>
+                        </div>
 
                     </div>
                 </div>

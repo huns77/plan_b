@@ -124,9 +124,9 @@ CREATE TABLE residence_application
     address            VARCHAR(200),
     requirement        VARCHAR(500),
     application_status VARCHAR(50) DEFAULT '서류미확인'
-        CHECK (application_status in ('서류미확인', '서류확인', '서류부적합')),
+        CHECK (application_status in ('서류미확인', '서류확인', '서류부적합', '취소')),
     application_passed VARCHAR(50) DEFAULT '신청'
-        CHECK (application_passed in ('신청', '합격', '불합격')),
+        CHECK (application_passed in ('신청', '합격', '불합격', '취소')),
     gpa                DOUBLE,
     gpa_score          INT         DEFAULT 0,
     created_at         DATETIME    DEFAULT NOW()
