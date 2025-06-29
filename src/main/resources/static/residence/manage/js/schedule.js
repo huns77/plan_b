@@ -277,25 +277,67 @@ async function deleteSchedules() {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-    flatpickr(".flatpickr-datetime", {
-        enableTime: true,
-        dateFormat: "Y-m-d\\TH:i:S",
-        altInput: true,
-        altFormat: "Y년 n월 j일 H시 i분",
-        locale: "ko"
+    const datePairs = [
+        ["inputApplicationStartDate", "inputApplicationEndDate"],
+        ["inputCancelStayStartDate", "inputCancelStayEndDate"],
+        ["inputApplicationResultStartDate", "inputApplicationResultEndDate"],
+        ["inputAssignmentResultStartDate", "inputAssignmentResultEndDate"],
+        ["inputStayStartDate", "inputStayEndDate"]
+    ];
+
+    datePairs.forEach(([startId, endId], index, array) => {
+        const startInput = document.getElementById(startId);
+        const endInput = document.getElementById(endId);
+
+        const endPicker = flatpickr(endInput, {
+            enableTime: true,
+            dateFormat: "Y-m-d\\TH:i:S",
+            altInput: true,
+            altFormat: "Y년 n월 j일 H시 i분",
+            locale: "ko",
+            onChange: function (selectedDates, dateStr, instance) {
+                if (selectedDates.length > 0) {
+                    instance.close(); // 현재 종료일 달력 닫기
+
+                    // 다음 시작일 열기
+                    if (index < array.length - 1) { // 현재가 마지막 쌍이 아니라면
+                        const nextStartInput = document.getElementById(array[index + 1][0]);
+                        if (nextStartInput && nextStartInput._flatpickr) {
+                            nextStartInput._flatpickr.open();
+                        }
+                    }
+                }
+            }
+        });
+
+        const startPicker = flatpickr(startInput, {
+            enableTime: true,
+            dateFormat: "Y-m-d\\TH:i:S",
+            altInput: true,
+            altFormat: "Y년 n월 j일 H시 i분",
+            locale: "ko",
+            onChange: function (selectedDates, dateStr, instance) {
+                if (selectedDates.length > 0) {
+                    endPicker.set("minDate", selectedDates[0]);  // 종료일 최소값 제한
+                    instance.close(); // 시작일 선택 후 자동으로 달력 닫기
+
+                    // 종료일 입력창에 focus 및 달력 열기
+                    if (endPicker.altInput) endPicker.altInput.focus();
+                    else endPicker.input.focus();
+                    endPicker.open();
+                }
+            }
+        });
+
+        // 원래 input 요소에 flatpickr 인스턴스 붙여놓기 (기존 코드 호환)
+        startInput._flatpickr = startPicker;
+        endInput._flatpickr = endPicker;
     });
 
     fetchAndRenderSchedules();
 
-    const buttonDeleteSchedule = document.getElementById("buttonDeleteSchedule");
-    buttonDeleteSchedule.addEventListener("click", () => {
-        deleteSchedules();
-    });
-
-    const buttonSaveSchedule = document.getElementById("buttonSaveSchedule");
-    buttonSaveSchedule.addEventListener("click", () => {
-        saveSchedule();
-    });
+    document.getElementById("buttonDeleteSchedule").addEventListener("click", deleteSchedules);
+    document.getElementById("buttonSaveSchedule").addEventListener("click", saveSchedule);
 
     const inputCheckboxCheckAll = document.getElementById("inputCheckboxCheckAll");
     inputCheckboxCheckAll.addEventListener("change", (e) => {
