@@ -279,8 +279,11 @@ public class residenceRentalService {
                     } else {
                         remainingTimeStr = String.format("%02d:%02d 남음", hours, minutes);
                     }
-                    map.put("remainingTime", "ok");
-                    map.put("appliedAt", remainingTimeStr);
+
+                    if(diffMinutes <= 10){
+                        map.put("remainingTime", "ok");
+                        map.put("appliedAt", remainingTimeStr);
+                    }
 
                 } else if (diffMinutes < 0) {
                     // 초과 시간
@@ -305,6 +308,34 @@ public class residenceRentalService {
     public void returnItemAndUpdateStatusToAvailable(int applyId){
         residenceRentalMapper.addReturnTable(applyId);
         residenceRentalMapper.updateStatusToAvailableByapplyId(applyId);
+        // 포인트 환급
+        residenceRentalItemDTO itemDTO = residenceRentalMapper.findItemDtoByApplyId(applyId);
+        residencePointLogDTO pointLogDTO = new residencePointLogDTO();
+        String itemName = itemDTO.getName();
+        int point = itemDTO.getRequiredPoint();
+
+        int limitHours = itemDTO.getUsageLimitHours();
+        LocalDateTime appliedAt = residenceRentalMapper.findRentalCreatedTimeByApplyId(applyId);
+
+        LocalDateTime deadline = appliedAt.plusHours(limitHours);
+        LocalDateTime now = LocalDateTime.now();
+
+        int overdueHours = 0;
+        if (now.isAfter(deadline)) {
+            overdueHours = (int)Duration.between(deadline, now).toHours(); // 초과된 시간(정수 시간 단위)
+        } else {
+            overdueHours = 0; // 아직 연체 안됨
+        }
+
+        int resiStudentId = residenceRentalMapper.findResiStuIdByApplyId(applyId);
+        pointLogDTO.setAmount(point-(10*overdueHours));
+        if(overdueHours == 0){
+            pointLogDTO.setReason("(반납) "+itemName);
+        }else{
+            pointLogDTO.setReason("("+overdueHours+"시간 연체) "+itemName);
+        }
+        pointLogDTO.setResidenceStudentId(resiStudentId);
+        residenceRentalMapper.createRentalPointLog(pointLogDTO);
     }
 
     // 수리중 리스트
@@ -506,6 +537,21 @@ public class residenceRentalService {
     }
     public void createDamagedItem(residenceDamagedItemDTO residenceDamagedItemDTO){
         residenceRentalMapper.createDamagedItem(residenceDamagedItemDTO);
+        int applyId = residenceDamagedItemDTO.getApplyId();
+        // 포인트 차감 2배(훼손)
+        residenceRentalItemDTO itemDTO = residenceRentalMapper.findItemDtoByApplyId(applyId);
+        residencePointLogDTO pointLogDTO = new residencePointLogDTO();
+        String itemName = itemDTO.getName();
+        int point = itemDTO.getRequiredPoint();
+        int resiStudentId = residenceRentalMapper.findResiStuIdByApplyId(applyId);
+        pointLogDTO.setAmount(-(point*2));
+        pointLogDTO.setReason("(훼손) "+itemName);
+        pointLogDTO.setResidenceStudentId(resiStudentId);
+        residenceRentalMapper.createRentalPointLog(pointLogDTO);
+    }
+
+    public int getResiStuIdByLostItemId(int itemId){
+        return residenceRentalMapper.findResiStuIdByLostItemId(itemId);
     }
 
     public int getAllItemQuantityByItemName(String name){
@@ -593,21 +639,59 @@ public class residenceRentalService {
     public void reportLostItem(int applyId){
         residenceRentalMapper.setRentalItemStatusToLost(applyId);
         residenceRentalMapper.reportLostItemByApplyId(applyId);
+        // 포인트 차감 2배(분실)
+        residenceRentalItemDTO itemDTO = residenceRentalMapper.findItemDtoByApplyId(applyId);
+        residencePointLogDTO pointLogDTO = new residencePointLogDTO();
+        String itemName = itemDTO.getName();
+        int point = itemDTO.getRequiredPoint();
+        int resiStudentId = residenceRentalMapper.findResiStuIdByApplyId(applyId);
+        pointLogDTO.setAmount(-(point*2));
+        pointLogDTO.setReason("(분실) "+itemName);
+        pointLogDTO.setResidenceStudentId(resiStudentId);
+        residenceRentalMapper.createRentalPointLog(pointLogDTO);
     }
 
     // 대여 신청
     @Transactional
     public void applyRental(int studentId, int itemId){
-        
         int rentalAvailableItemId = residenceRentalMapper.findRentalAvailableItemIdByItemIdForUpdate(itemId);
         residenceRentalMapper.updateStatusToApply(rentalAvailableItemId);  // 상태 '대여신청'으로 변경
         residenceRentalMapper.createApply(studentId, rentalAvailableItemId);
-    }
 
-    // 
+        // 포인트 차감
+        residenceRentalItemDTO itemDTO = residenceRentalMapper.findItemDtoByItemId(itemId);
+        int point = itemDTO.getRequiredPoint();
+        String itemName = itemDTO.getName();
+        String reason = "(대여) "+itemName;
+        residencePointLogDTO pointLogDTO = new residencePointLogDTO();
+        pointLogDTO.setAmount(-point);
+        pointLogDTO.setReason(reason);
+        pointLogDTO.setResidenceStudentId(studentId);
+        residenceRentalMapper.createRentalPointLog(pointLogDTO);
+    }
 
     //신청 취소
     public void cancleRental(int id){
+        // 포인트 다시 반환(기록)
+        residenceRentalItemDTO itemDTO = residenceRentalMapper.findItemDtoByApplyId(id);
+        residencePointLogDTO pointLogDTO = new residencePointLogDTO();
+        String itemName = itemDTO.getName();
+        int point = itemDTO.getRequiredPoint();
+        int resiStudentId = residenceRentalMapper.findResiStuIdByApplyId(id);
+        
+        LocalDateTime appliedAt = residenceRentalMapper.findRentalCreatedTimeByApplyId(id);
+        int limitHours = itemDTO.getUsageLimitHours();
+        //  반납 가능 마감 시간 계산
+        LocalDateTime deadline = appliedAt.plusHours(limitHours);
+        // 현재 시간
+        LocalDateTime now = LocalDateTime.now();
+        if (!now.isAfter(deadline)) {
+            pointLogDTO.setAmount(point);
+            pointLogDTO.setReason("(대여취소) "+itemName);
+            pointLogDTO.setResidenceStudentId(resiStudentId);
+            residenceRentalMapper.createRentalPointLog(pointLogDTO);
+        } 
+
         residenceRentalMapper.updateStatusToAvailableByapplyId(id);
         residenceRentalMapper.cancleRentalByApplyId(id);
     }
@@ -749,10 +833,18 @@ public class residenceRentalService {
     public Map<String, Object> findResiStudentPointLogList(int residenceStudentId){
         Map<String, Object> map = new HashMap<>();
         List<residencePointLogDTO> pointLogList = residenceRentalMapper.findResiStudentPointLogDto(residenceStudentId);
-        int sumPoint = residenceRentalMapper.findPointSumByResiStuId(residenceStudentId);
+        Integer sumPoint = residenceRentalMapper.findPointSumByResiStuId(residenceStudentId);
         map.put("pointLogList", pointLogList);
         map.put("sumPoint", sumPoint);
         return map;
+    }
+
+    public void createNewRentalPointLog(residencePointLogDTO residencePointLogDTO){
+        residenceRentalMapper.createRentalPointLog(residencePointLogDTO);
+    }
+
+    public int getPointSumByResiStuId(int residenceStudentId){
+        return residenceRentalMapper.findPointSumByResiStuId(residenceStudentId);
     }
 
 }
