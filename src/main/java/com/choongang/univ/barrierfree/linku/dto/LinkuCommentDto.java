@@ -10,6 +10,7 @@ public class LinkuCommentDto {
     private int id;
     private int articleId;
     private int linkuStudentId;
+    private int dsStudentId;
     private String content;
     private LocalDateTime createdAt;    
 

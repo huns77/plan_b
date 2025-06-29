@@ -42,12 +42,23 @@ public class RegistConteroller {
 
     @RequestMapping("linkuRegistProcess")
     public String linkuRegistProcess(HttpSession session, @ModelAttribute LinkuStudentDto linkuStudentDto, 
-        @RequestParam("dsStudentId") int dsStudentId) {
-        // 닉네임 저장
+        @RequestParam("dsStudentId") int dsStudentId, Model model) {
+        
+        // 1) 닉네임 중복 확인
+        String existingNickname = linkuService.getNicknameByStudentId(linkuStudentDto.getDsStudentId());
+        if (existingNickname != null && !existingNickname.isEmpty()) {
+            // 중복 시 모달 트리거용 플래그 전달
+            model.addAttribute("nicknameExists", true);
+            model.addAttribute("dsStudentId", dsStudentId); 
+            return "barrierFree/linku/linkuRegistPage"; // 다시 등록 페이지로
+        }  
+         
+        // 2) 닉네임 저장
         linkuService.linkuRegist(linkuStudentDto);
 
         System.out.println("** 링쿠 : "+linkuStudentDto);
-        //링크유학생정보
+
+        // 3) 세션에 링크유 학생 정보 저장
         LinkuStudentDto linkuStudentInfo = linkuService.getByDsStudentId(dsStudentId);
         session.setAttribute("linkuStudentInfo", linkuStudentInfo);
 

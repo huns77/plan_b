@@ -41,7 +41,9 @@ public class WriteArticleController {
 
 
     @RequestMapping("writeArticleProcess")
-    public String writeArticleProcess(HttpSession session, @ModelAttribute LinkuArticleDto params, @RequestParam(value = "uploadFiles", required = false) MultipartFile uploadFile) {
+    public String writeArticleProcess(HttpSession session, 
+        @ModelAttribute LinkuArticleDto params, 
+        @RequestParam(value = "uploadFiles", required = false) MultipartFile uploadFile) {
 
         // 로그인한 사용자 가져오기
         StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");

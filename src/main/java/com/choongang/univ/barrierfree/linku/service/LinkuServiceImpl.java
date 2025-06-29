@@ -170,8 +170,13 @@ public class LinkuServiceImpl {
             linkuSqlMapper.insertArticleLike(linkuStudentId, articleId);
             return true; // 성공적으로 좋아요 등록됨
         } else {
-            return false; // 이미 눌렀음
+            linkuSqlMapper.deleteArticleLike(linkuStudentId, articleId);
+            return false; // 좋아요 취소
         }
+    }
+
+    public int getIsArticleLikedByStudent(int linkuStudentId, int articleId) {
+        return linkuSqlMapper.isArticleLikedByStudent(linkuStudentId, articleId);
     }
 
     public void writeComment(LinkuCommentDto linkuCommentDto) {
@@ -188,7 +193,13 @@ public class LinkuServiceImpl {
 
         for(LinkuCommentDto linkuCommentDto : linkuCommentDtoList) {
             Map<String, Object> map = new HashMap<>();
-            LinkuStudentDto linkuStudentDto = linkuSqlMapper.findStudentById(linkuCommentDto.getLinkuStudentId());
+            // Use dsStudentId to fetch the nickname for the comment
+            LinkuStudentDto linkuStudentDto = linkuSqlMapper.findStudentByDsStudentId(linkuCommentDto.getDsStudentId());
+            if (linkuStudentDto == null) {
+                linkuStudentDto = new LinkuStudentDto();
+                linkuStudentDto.setNickname("알수없음");
+                System.out.println("댓글 ds_student_id:" + linkuCommentDto.getDsStudentId());
+            }
             map.put("linkuCommentDto", linkuCommentDto);
             map.put("linkuStudentDto", linkuStudentDto);
             dataList.add(map);
@@ -211,6 +222,17 @@ public class LinkuServiceImpl {
     public void deleteComment(int id) {
         linkuSqlMapper.deleteCommentById(id);
     }
+
+    // 댓글 수정
+    public void updateComment(LinkuCommentDto linkuCommentDto) {
+        linkuSqlMapper.updateComment(linkuCommentDto);
+    }
+
+    // 특정 댓글 조회
+    public LinkuCommentDto getCommentById(int id) {
+        return linkuSqlMapper.findCommentById(id);
+    }
+    
 
     // public List<LinkuArticleDto> findAllArticlesBySort(String sort, String searchOption, String searchWord) {
     //     if ("oldest".equals(sort)) {
@@ -583,6 +605,21 @@ public class LinkuServiceImpl {
             dataList.add(map);
         }
         return dataList;
+    }
+
+    // 특정 학생이 작성한 글 수 반환
+    public int getMyArticleCount(int studentId) {
+        return linkuSqlMapper.getMyArticleCount(studentId);
+    }
+
+    // 특정 학생이 작성한 댓글 수 반환
+    public int getMyCommentCount(int studentId) {
+        return linkuSqlMapper.getMyCommentCount(studentId);
+    }
+
+    // 특정 학생이 찜한 글 수 반환
+    public int getMyFavoriteCount(int studentId) {
+        return linkuSqlMapper.getMyFavoriteCount(studentId);
     }
 
     
