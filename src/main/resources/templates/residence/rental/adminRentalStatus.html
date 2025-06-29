@@ -104,11 +104,11 @@
                                 <!-- 4행: 물품번호, 방호수 -->
                                 <div class="row">
                                     <div class="col">
-                                        <label class="form-label fw-bold" for="inputItemName">물품명</label>
+                                        <label class="form-label" for="inputItemName">물품명</label>
                                         <input type="text" class="form-control" id="inputItemName" placeholder="물품명 입력">
                                     </div>
                                     <div class="col">
-                                        <label class="form-label fw-bold" for="selectStatus">상태</label>
+                                        <label class="form-label" for="selectStatus">상태</label>
                                         <select class="form-select" id="selectStatus">
                                             <option value="">전체</option>
                                             <option value="승인대기">승인대기</option>
@@ -136,14 +136,14 @@
                         <colgroup>
                             <col style="width:5%">
                             <col style="width:5%">
-                            <col style="width:20%">
+                            <col style="width:18%">
                             <col style="width:9%">
                             <col style="width:12%">
                             <col style="width:12%">
                             <col style="width:7%">
                             <col style="width:13%">
                             <col style="width:9%">
-                            <col style="width:13%">
+                            <col style="width:17%">
                         </colgroup>
                         <thead class="table-light">
                             <!-- <tr>
@@ -172,23 +172,23 @@
                         </tbody>
                         <template id="rentalItemTemplete">
                             <tr class="rentalItemListWrapper bg-light">
-                                <td class="number text-secondary"></td>
+                                <td class="number text-muted"></td>
 
                                 <!-- 물품 정보 -->
-                                <td class="itemId fw-semibold"></td>
-                                <td class="itemName px-3 p-0 text-truncate">
+                                <td class="itemId fw-normal"></td>
+                                <td class="itemName px-3 p-0 text-truncate text-muted">
                                     <span class="d-inline-block w-100"
                                         style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></span>
                                 </td>
                                 <!-- 학생 정보 -->
-                                <td class="studentName fw-semibold"></td>
-                                <td class="studentNumber"></td>
-                                <td class="buildingName"></td>
-                                <td class="roomNumber"></td>
-                                <td class="phone"></td>
+                                <td class="studentName"></td>
+                                <td class="studentNumber text-muted"></td>
+                                <td class="buildingName text-muted"></td>
+                                <td class="roomNumber text-muted"></td>
+                                <td class="phone text-muted"></td>
 
-                                <td class="status fw-semibold"></td>
-                                <td class="record"></td>
+                                <td class="status"></td>
+                                <td class="record text-muted"></td>
                             </tr>
                         </template>
                     </table>
@@ -319,7 +319,7 @@
                 : date.toLocaleDateString("ko-KR");
 
             span.textContent = dateText;
-            span.classList.add("fw-semibold", "text-dark");
+            span.classList.add("text-muted");
             return span;
         }
 
@@ -333,11 +333,21 @@
             const pageItems = filteredRentalItems.slice(startIndex, endIndex);
 
             if (pageItems.length === 0) {
-                itemListBox.innerHTML = `
-                    <tr>
-                        <td colspan="10" class="text-center">대여 내역이 없습니다.</td>
-                    </tr>
-                `;
+                // 기존 내용 제거
+                itemListBox.replaceChildren(); // 또는 itemListBox.innerHTML = "" 과 동일
+
+                // <tr> 생성
+                const tr = document.createElement("tr");
+
+                // <td> 생성 및 속성 설정
+                const td = document.createElement("td");
+                td.colSpan = 10;
+                td.className = "text-center text-muted";
+                td.textContent = "대여 내역이 없습니다.";
+
+                // 조립
+                tr.appendChild(td);
+                itemListBox.appendChild(tr);
                 return;
             }
 
@@ -363,10 +373,10 @@
 
                 // 상태별 색상 매핑
                 const statusColorMap = {
-                    "대여 중": "#0d6efd",       // 파랑
-                    "분실": "#e90000",          // 빨강
-                    "수리 중": "rgb(231, 112, 0)",       // 주황
-                    "수리 완료": "#198754",     // 초록
+                    "대여 중": "#3b6ea5",       // 파랑
+                    "분실": "#d94a4a",          // 빨강
+                    "수리 중": "#3ca57b",       // 주황
+                    "수리 완료": "#244568",     // 초록
                     "반납 완료": "#6c757d"      // 회색
                 };
 
@@ -376,7 +386,6 @@
                 }
                 statusCell.textContent = statusText;
                 statusCell.style.color = statusColorMap[status] || "#000";
-                statusCell.style.fontWeight = "bold";
 
                 recordCell.textContent = ""; // 기존 텍스트 초기화
 
