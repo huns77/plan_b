@@ -16,6 +16,15 @@
             overflow-x: hidden;
         }
 
+        .btn-color {
+            background-color: #1e64c8;
+            color: white;
+        }
+
+        .font-color {
+            color: #1e64c8;
+        }
+
         .tab-menu {
             /* display: flex;
             gap: 12px;
@@ -105,6 +114,44 @@
             margin: 0;
         }
 
+        /* 페이징 부분 스타일 지정 */
+        .pagination {
+            margin-top: 2rem;
+        }
+
+        .pagination .page-link {
+            color: #1e64c8;
+            background-color: white;
+            border: 1px solid #d0d7e2;
+            border-radius: 8px !important;
+            margin: 0 4px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            padding: 0.5rem 0.75rem;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .pagination .page-link:hover {
+            background-color: #f0f6ff;
+            color: #1e64c8;
+            border-color: #b3c7e6;
+        }
+
+        .pagination .active .page-link {
+            background-color: #1e64c8;
+            border-color: #1e64c8;
+            color: #ffffff;
+            border-radius: 8px !important;
+        }
+
+        .pagination .disabled .page-link {
+            color: #c0c0c0;
+            background-color: #f8f9fa;
+            border-color: #e0e0e0;
+            pointer-events: none;
+        }
+
     </style>
 
     <script>
@@ -156,74 +203,113 @@
 
         // 시험
         function showExamList() {
-            fetch(`/api/exRelation/lifeEduStudent/getLectureExam?enrollmentId=${enrollmentId}`)
-                .then(response => response.json())
-                .then(json => {
-                    const examList = document.getElementById("examList");
-                    examList.innerHTML = "";
+    fetch(`/api/exRelation/lifeEduStudent/getLectureExam?enrollmentId=${enrollmentId}&studentId=${studentId}`)
+        .then(response => response.json())
+        .then(json => {
+            const examList = document.getElementById("examList");
+            examList.innerHTML = "";
 
-                    const noExamMessage = document.getElementById("noExamMessage");
+            console.log(json);
 
-                    if (json.length === 0) {
-                        // 시험이 없을 때 안내 문구만 표시
-                        // noExamMessage.classList.remove("d-none");
-                        document.getElementById("noExamMessage").style.display = "block";
-                    } else {
-                        // 시험이 있을 때는 안내 문구 숨기고 목록 출력
-                        noExamMessage.classList.add("d-none");
+            const noExamMessage = document.getElementById("noExamMessage");
 
-                        for (const examData of json) {
-                            const examWrapper = document.querySelector("#templete1 .examWrapper").cloneNode(true);
+            if (json.length === 0) {
+                noExamMessage.classList.remove("d-none");
+            } else {
+                noExamMessage.classList.add("d-none");
 
-                            const examTitle = examWrapper.querySelector(".examTitle");
-                            examTitle.innerText = examData.title;
+                for (const examData of json) {
+                    const examWrapper = document.querySelector("#templete1 .examWrapper").cloneNode(true);
 
-                            const examStartDate = examWrapper.querySelector(".examStartDate");
-                            const startDateCreatedAt = new Date(examData.startTime);
-                            const startFormattedDate = `${String(startDateCreatedAt.getFullYear()).slice(2)}.${String(startDateCreatedAt.getMonth() + 1).padStart(2, '0')}.${String(startDateCreatedAt.getDate()).padStart(2, '0')}`;
-                            examStartDate.innerText = startFormattedDate;
+                    // 제목
+                    examWrapper.querySelector(".examTitle").innerText = examData.title;
 
-                            const examEndDate = examWrapper.querySelector(".examEndDate");
-                            const endDateCreatedAt = new Date(examData.endTime);
-                            const endFormattedDate = `${String(endDateCreatedAt.getFullYear()).slice(2)}.${String(endDateCreatedAt.getMonth() + 1).padStart(2, '0')}.${String(endDateCreatedAt.getDate()).padStart(2, '0')}`;
-                            examEndDate.innerText = endFormattedDate;
+                    // 날짜 포맷
+                    const examStart = new Date(examData.startTime);
+                    const examEnd = new Date(examData.endTime);
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    examStart.setHours(0, 0, 0, 0);
+                    examEnd.setHours(0, 0, 0, 0);
 
-                            const examButton = examWrapper.querySelector(".examButton");
+                    const startFormatted = `${String(examStart.getFullYear()).slice(2)}.${String(examStart.getMonth() + 1).padStart(2, '0')}.${String(examStart.getDate()).padStart(2, '0')}`;
+                    const endFormatted = `${String(examEnd.getFullYear()).slice(2)}.${String(examEnd.getMonth() + 1).padStart(2, '0')}.${String(examEnd.getDate()).padStart(2, '0')}`;
 
-                            fetch(`/api/exRelation/lifeEduStudent/lectureExamStatus?examId=${examData.id}&studentId=${studentId}`)
-                                .then(response => response.json())
-                                .then(json => {
-                                    const examStatus = json.status;  // 'SUBMITTED', 'AVAILABLE', 'EXPIRED', 'NO_QUESTION'
-                                    const examButton = examWrapper.querySelector(".examButton");
+                    examWrapper.querySelector(".examStartDate").innerText = startFormatted;
+                    examWrapper.querySelector(".examEndDate").innerText = endFormatted;
 
-                                    if (examStatus === "SUBMITTED") {
-                                        examButton.innerText = "제출 완료";
-                                        examButton.disabled = true;
-                                        // examButton.classList.add("btn-secondary");
-                                    } else if (examStatus === "AVAILABLE") {
-                                        examButton.innerText = "시험 응시";
-                                        examButton.disabled = false;
-                                        examButton.setAttribute("onclick", `showDetailExamPage(${examData.id})`);
-                                    } else if (examStatus === "EXPIRED") {
-                                        examButton.innerText = "응시 마감";
-                                        examButton.disabled = true;
-                                        // examButton.classList.add("btn-danger");  // 원하는 스타일로 바꿔도 됨
-                                    } else if (examStatus === "NO_QUESTION") {
-                                        examButton.innerText = "문제 없음";
-                                        examButton.disabled = true;
-                                        // examButton.classList.add("btn-warning");
-                                    } else {
-                                        examButton.innerText = "오류";
-                                        examButton.disabled = true;
-                                        // examButton.classList.add("btn-dark");
-                                    }
-                            });
-
-                            examList.appendChild(examWrapper);
-                        }
+                    // 마감 1일 전 표시
+                    const deadlineText = examWrapper.querySelector(".deadlineText");
+                    const diffDays = Math.ceil((examEnd - today) / (1000 * 60 * 60 * 24));
+                    if (diffDays === 1) {
+                        deadlineText.innerText = "마감 1일 전";
+                        deadlineText.classList.add("text-danger", "ms-2", "small");
                     }
-                });
-        }
+
+                    // 점수 표시
+                    const examScore = examWrapper.querySelector(".examScore");
+                    if (examData.score !== undefined && examData.score !== null && examData.score !== -1) {
+                        examScore.innerText = `점수: ${examData.score}점`;
+                    }
+
+                    // 버튼 처리: 상태 가져오기 후 적용
+                    const examButton = examWrapper.querySelector(".examButton");
+
+                   fetch(`/api/exRelation/lifeEduStudent/lectureExamStatus?examId=${examData.examId}&studentId=${studentId}`)
+                        .then(response => response.json())
+                        .then(json => {
+                            const status = json.status;
+
+                            if (examData.score !== undefined && examData.score !== null && examData.score !== -1) {
+                                examScore.innerText = `점수: ${examData.score}점`;
+                            } else if (status === "EXPIRED") {
+                                examScore.innerText = `점수: 0점`;
+                            } else {
+                                examScore.innerText = "";
+                            }
+
+                            if (status === "SUBMITTED") {
+                                examButton.innerText = "제출 완료";
+                                examButton.disabled = true;
+                                examButton.classList.add("btn-secondary");
+                            } else if (status === "AVAILABLE") {
+                                examButton.innerText = "시험 응시";
+                                examButton.disabled = false;
+                                examButton.classList.add("btn-color");
+
+                                // 시험 응시일이 오늘 이후면 모달
+                                examButton.onclick = () => {
+                                    const now = new Date();
+                                    now.setHours(0, 0, 0, 0);
+                                    if (now < examStart) {
+                                        const modal = new bootstrap.Modal(document.getElementById("examNotYetModal"));
+                                        modal.show();
+                                    } else {
+                                        showDetailExamPage(examData.id);
+                                    }
+                                };
+                            } else if (status === "EXPIRED") {
+                                examButton.innerText = "응시 마감";
+                                examButton.disabled = true;
+                                examButton.classList.add("btn-outline-secondary");
+                            } else if (status === "NO_QUESTION") {
+                                examButton.innerText = "문제 없음";
+                                examButton.disabled = true;
+                                examButton.classList.add("btn-warning");
+                            } else {
+                                examButton.innerText = "오류";
+                                examButton.disabled = true;
+                                examButton.classList.add("btn-dark");
+                            }
+                        });
+
+                    examList.appendChild(examWrapper);
+                }
+            }
+        });
+}
+
+
 
         // 시험 페이지 이동
         function showDetailExamPage(id) {
@@ -304,12 +390,12 @@
                     <div class="row">
                         <div class="col">
                             <div class="row ms-2">
-                                <div class="col">
+                                <div class="col px-0">
                                     · 이 페이지는 수강 중인 강의의 주요 정보와 학습 활동을 관리할 수 있는 공간입니다.
                                 </div>
                             </div>
                             <div class="row ms-2">
-                                <div class="col">
+                                <div class="col px-0">
                                     · 상단 메뉴를 통해 게시글 확인, 출결 현황 조회, 과제 제출, 시험 응시, 성적 확인 등 다양한 학습 기능을 이용하실 수 있습니다.
                                 </div>
                             </div>
@@ -317,38 +403,38 @@
                     </div>
 
             
-                    <div class="row text-center g-2 mt-3">
-                        <div class="col-auto tab-item me-2" onclick="clickClassInfo()">
+                    <div class="row text-center g-2 mt-4">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickClassInfo()">
                             <span class="tab-item-color">
                                 <i class="bi bi-house"></i>
                             </span>홈
                         </div>
-                        <div class="col-auto tab-item me-2" onclick="clickArticle()">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickArticle()">
                             <span class="tab-item-color">
                                 <i class="bi bi-chat-left"></i>
                             </span>게시글
                         </div>
-                        <div class="col-auto tab-item me-2" onclick="clickAttendance()">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickAttendance()">
                             <span class="tab-item-color">
                                 <i class="bi bi-calendar-check"></i>
                             </span>출결
                         </div>
-                        <div class="col-auto tab-item me-2" onclick="clickAssignment()">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickAssignment()">
                             <span class="tab-item-color">
                                 <i class="bi bi-clipboard2-check"></i>
                             </span>과제
                         </div>
-                        <div class="col-auto tab-item-select me-2" onclick="clickExam()">
+                        <div class="col-auto tab-item-select me-2 fs-6 ms-2" onclick="clickExam()">
                             <span class="tab-item-color">
                                 <i class="bi bi-trophy"></i>
                             </span>시험
                         </div>
-                        <div class="col-auto tab-item me-2" onclick="clickScore()">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickScore()">
                             <span class="tab-item-color">
                                 <i class="bi bi-star"></i>
                             </span>성적
                         </div>
-                        <div class="col-auto tab-item me-2" onclick="clickEvaluation()">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickEvaluation()">
                             <span class="tab-item-color">
                                 <i class="bi bi-file-text"></i>
                             </span>설문
@@ -356,8 +442,8 @@
                     </div>
 
                     <!-- 시험 -->
-                    <div class="row mt-4">
-                        <div class="col" id="examList">
+                    <div class="row mt-3">
+                        <div class="col px-5" id="examList">
 
                         </div>
                     </div>
@@ -373,6 +459,9 @@
                                                 <!-- 시험명 -->
                                                 <div class="row align-items-center mb-2">
                                                     <div class="col-auto examTitle fw-bold fs-5 text-dark"></div>
+                                                    <div class="col">
+                                                        <span class="deadlineText"></span>
+                                                    </div>
                                                 </div>
 
                                                 <!-- 시험 기간 -->
@@ -395,9 +484,12 @@
                                                 </div> -->
                                             </div>
 
+                                            <div class="col-auto text-end d-flex">
+                                                <span class="examScore fw-semibold text-secondary"></span>
+                                            </div>
                                             <!-- 시험 버튼 -->
                                             <div class="col-auto d-flex align-items-center">
-                                                <span class="examButton"></span>
+                                                <button class="btn examButton"></button>
                                             </div>
                                         </div>
 
@@ -425,6 +517,29 @@
                                     <span class="small">입력이 완료되면 자동으로 표시됩니다.</span>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- 페이징 -->
+                    <div class="row mt-2">
+                        <div class="col px-0 d-flex justify-content-center">
+                            <nav aria-label="Page navigation example">
+                            <ul class="pagination">
+                                <li class="page-item disabled">
+                                <a class="page-link" href="#" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                                </li>
+                                <li class="page-item active">
+                                <a class="page-link" href="#">1</a>
+                                </li>
+                                <li class="page-item disabled">
+                                <a class="page-link" href="#" aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                                </li>
+                            </ul>
+                            </nav>
                         </div>
                     </div>
 
@@ -461,6 +576,38 @@
     </div>
   </div>
 </div>
+
+<!-- 시험 응시 아직 아님 모달 -->
+<div class="modal fade" id="examNotYetModal" tabindex="-1" aria-labelledby="examNotYetModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg rounded-4">
+      
+      <!-- 모달 헤더 -->
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold text-dark" id="examNotYetModalLabel">
+            시험 응시 안내
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      
+      <!-- 모달 바디 -->
+      <div class="modal-body text-center py-4">
+        <div class="col">
+            <i class="bi bi-exclamation-circle font-color fs-1 mb-3"></i>
+        </div>
+        <p class="fs-5 fw-semibold text-dark mb-0">아직 시험 응시일이 아닙니다.</p>
+        <p class="text-muted mt-1 mb-0" style="font-size: 0.9rem;">지정된 시작일 이후에 응시 가능합니다.</p>
+      </div>
+      
+      <!-- 모달 푸터 -->
+      <div class="modal-footer border-0 justify-content-center pb-4">
+        <button type="button" class="btn btn-color px-4 py-2 rounded-pill" data-bs-dismiss="modal">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 
 </body>
 </html>
