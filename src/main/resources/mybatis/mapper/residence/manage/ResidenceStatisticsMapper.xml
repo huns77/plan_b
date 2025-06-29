@@ -21,7 +21,10 @@
     <select id="countAllApplications">
         select count(*)
         from residence_application
+        where application_status != '취소'
+          and application_passed != '취소'
     </select>
+
 
     <select id="findApplicationStatusCounts">
         select application_status as status,
@@ -30,9 +33,14 @@
         <if test="scheduleId != null and scheduleId != 0">
             join residence_room_recruit rrc on ra.room_recruit_id = rrc.id
             where rrc.application_schedule_id = #{scheduleId}
+            and ra.application_status != '취소' and ra.application_passed != '취소'
+        </if>
+        <if test="scheduleId == null or scheduleId == 0">
+            where ra.application_status != '취소' and ra.application_passed != '취소'
         </if>
         group by application_status
     </select>
+
 
     <select id="findApplicationPassedCounts">
         select application_passed as status,
@@ -41,6 +49,10 @@
         <if test="scheduleId != null and scheduleId != 0">
             join residence_room_recruit rrc on ra.room_recruit_id = rrc.id
             where rrc.application_schedule_id = #{scheduleId}
+            and ra.application_status != '취소' and ra.application_passed != '취소'
+        </if>
+        <if test="scheduleId == null or scheduleId == 0">
+            where ra.application_status != '취소' and ra.application_passed != '취소'
         </if>
         group by application_passed
     </select>
@@ -53,6 +65,10 @@
         join residence_room_type rrt on rrc.room_type_id = rrt.id
         <if test="scheduleId != null and scheduleId != 0">
             where rrc.application_schedule_id = #{scheduleId}
+            and ra.application_status != '취소' and ra.application_passed != '취소'
+        </if>
+        <if test="scheduleId == null or scheduleId == 0">
+            where ra.application_status != '취소' and ra.application_passed != '취소'
         </if>
         group by rrt.gender
     </select>
@@ -65,26 +81,6 @@
              join residence_room_type rrt on rr.room_type_id = rrt.id
         group by rrt.gender, rrt.capacity
         order by rrt.gender desc, rrt.capacity asc
-    </select>
-
-    <select id="countAvailableRooms">
-        select
-        (select count(id) from residence_room)
-        -
-        <choose>
-            <when test="scheduleId != null and scheduleId != 0">
-                (select count(distinct rra.room_id)
-                from residence_room_assignment rra
-                join residence_application ra on rra.application_id = ra.id
-                join residence_room_recruit rrc on ra.room_recruit_id = rrc.id
-                where rrc.application_schedule_id = #{scheduleId}
-                )
-            </when>
-            <otherwise>
-                0
-            </otherwise>
-        </choose>
-        as available_rooms
     </select>
 
     <select id="findBuildingRoomCounts">

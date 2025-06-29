@@ -27,55 +27,36 @@ public class ResidenceStatsServiceImpl {
         stats.setTotalApplications(residenceStatsMapper.countAllApplications());
 
         stats.setApplicationStatus(
-                residenceStatsMapper.findApplicationStatusCounts(scheduleId).stream()
-                        .collect(Collectors.toMap(
-                                row -> (String) row.get("status"),
-                                row -> ((Long) row.get("count")).intValue(),
-                                (existing, replacement) -> existing,
-                                HashMap::new
-                        ))
-        );
+                convertToMap(residenceStatsMapper.findApplicationStatusCounts(scheduleId), "status", "count"));
 
         stats.setApplicationPassed(
-                residenceStatsMapper.findApplicationPassedCounts(scheduleId).stream()
-                        .collect(Collectors.toMap(
-                                row -> (String) row.get("status"),
-                                row -> ((Long) row.get("count")).intValue(),
-                                (existing, replacement) -> existing,
-                                HashMap::new
-                        ))
-        );
+                convertToMap(residenceStatsMapper.findApplicationPassedCounts(scheduleId), "status", "count"));
 
         stats.setGenderApplications(
-                residenceStatsMapper.findGenderApplicationCounts(scheduleId).stream()
-                        .collect(Collectors.toMap(
-                                row -> (String) row.get("gender"),
-                                row -> ((Long) row.get("count")).intValue(),
-                                (existing, replacement) -> existing,
-                                HashMap::new
-                        ))
-        );
+                convertToMap(residenceStatsMapper.findGenderApplicationCounts(scheduleId), "gender", "count"));
 
         stats.setRoomTypeCounts(residenceStatsMapper.findRoomTypeCounts());
         stats.setBuildingRoomCounts(residenceStatsMapper.findBuildingRoomCounts());
 
-        stats.setAvailableRooms(residenceStatsMapper.countAvailableRooms(scheduleId));
-
         stats.setPaymentStatus(
-                residenceStatsMapper.findPaymentStatusCounts(scheduleId).stream()
-                        .collect(Collectors.toMap(
-                                row -> (String) row.get("status"),
-                                row -> ((Long) row.get("count")).intValue(),
-                                (existing, replacement) -> existing,
-                                HashMap::new
-                        ))
-        );
+                convertToMap(residenceStatsMapper.findPaymentStatusCounts(scheduleId), "status", "count"));
 
         stats.setTotalPaidAmount(residenceStatsMapper.sumAllPaidAmount());
+
         return stats;
     }
 
     public List<Map<String, Object>> getAllApplicationSchedules() {
         return residenceStatsMapper.findAllApplicationSchedules();
+    }
+
+    private Map<String, Integer> convertToMap(List<Map<String, Object>> data, String keyField, String valueField) {
+        return data.stream()
+                .collect(Collectors.toMap(
+                        row -> (String) row.get(keyField),
+                        row -> ((Long) row.get(valueField)).intValue(),
+                        (existing, replacement) -> existing,
+                        HashMap::new
+                ));
     }
 }
