@@ -224,7 +224,7 @@ function assignRoom() {
         return;
     }
 
-    return fetch(`/api/residence/manage/roomAssignment`, {
+    fetch(`/api/residence/manage/roomAssignment`, {
         method: "post",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(roomAssignments)

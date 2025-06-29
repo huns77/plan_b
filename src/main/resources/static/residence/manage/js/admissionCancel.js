@@ -131,6 +131,7 @@ function processApplicationCancels(cancels) {
         }
         return response.json();
     }).then(json => {
+        alert("처리 되었습니다.");
         fetchAndRenderCancelApplications();
     }).catch(error => {
         console.error(error);

@@ -168,7 +168,7 @@ async function editApplication(status) {
     );
 
     await Promise.all(editPromises);
-
+    alert("처리 되었습니다.");
     fetchAndRenderApplications();
 }
 
