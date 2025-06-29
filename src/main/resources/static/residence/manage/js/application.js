@@ -25,7 +25,7 @@ function fetchAndRenderApplications() {
     }).then(response => {
         if (!response.ok) {
             return response.json().then(error => {
-                throw new Error(error);
+                throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
             });
         }
         return response.json();
@@ -35,7 +35,7 @@ function fetchAndRenderApplications() {
         renderApplications(json.result.items);
         renderPagination(fetchAndRenderApplications);
     }).catch(error => {
-        console.log(error);
+        alert(error.message);
     });
 }
 
@@ -129,8 +129,17 @@ function updateCheckAllCheckboxState() {
 function getApplication(id) {
     return fetch(`/api/residence/manage/application/${id}`, {
         method: "get"
-    }).then(res => res.json())
-        .then(json => json.result);
+    }).then(response => {
+        if (!response.ok) {
+            return response.json().then(error => {
+                throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
+            });
+        }
+        return response.json();
+    }).then(json => json.result)
+        .catch(error => {
+            alert(error.message);
+        });
 }
 
 function showModal(id) {
@@ -173,7 +182,16 @@ async function editApplication(status) {
             method: "put",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify(param)
-        }).then(res => res.json())
+        }).then(response => {
+            if (!response.ok) {
+                return response.json().then(error => {
+                    throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
+                });
+            }
+            return response.json();
+        }).catch(error => {
+            alert(error.message);
+        })
     );
 
     await Promise.all(editPromises);

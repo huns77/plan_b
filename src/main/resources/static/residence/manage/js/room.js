@@ -1,8 +1,17 @@
 function getRoomList(buildingId) {
     return fetch(`/api/residence/manage/rooms?buildingId=${buildingId}`, {
         method: "get"
-    }).then(res => res.json())
-        .then(json => json.result);
+    }).then(response => {
+        if (!response.ok) {
+            return response.json().then(error => {
+                throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
+            });
+        }
+        return response.json();
+    }).then(json => json.result)
+        .catch(error => {
+            alert(error.message);
+        });
 }
 
 function validateSetRoomType() {
@@ -51,25 +60,22 @@ function setRoomType() {
         method: "put",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(param)
-    })
-        .then(response => {
-            if (!response.ok) {
-                return response.json().then(error => {
-                    throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
-                });
-            }
-            return response.json();
-        })
-        .then((json) => {
-            const buildingId = document.getElementById("selectBuilding").value;
-            getRoomList(buildingId).then(roomList => {
-                renderRoomList(roomList);
+    }).then(response => {
+        if (!response.ok) {
+            return response.json().then(error => {
+                throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
             });
-            alert("방 종류가 설정되었습니다.");
-        })
-        .catch(error => {
-            alert(`방 종류 설정 중 오류가 발생했습니다: ${error.message}`);
+        }
+        return response.json();
+    }).then((json) => {
+        const buildingId = document.getElementById("selectBuilding").value;
+        getRoomList(buildingId).then(roomList => {
+            renderRoomList(roomList);
         });
+        alert("방 종류가 설정되었습니다.");
+    }).catch(error => {
+        alert(error.message);
+    });
 }
 
 function renderRoomList(roomList) {

@@ -35,7 +35,7 @@ function fetchAndRenderPayments() {
     }).then(response => {
         if (!response.ok) {
             return response.json().then(error => {
-                throw new Error(error);
+                throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
             });
         }
         return response.json();
@@ -45,7 +45,7 @@ function fetchAndRenderPayments() {
         renderPayments(json.result.items);
         renderPagination(fetchAndRenderPayments);
     }).catch(error => {
-        console.log(error);
+        alert(error.message);
     });
 }
 

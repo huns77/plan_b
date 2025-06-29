@@ -45,7 +45,7 @@ function fetchAndRenderAssignments() {
         renderAssignments(json.result.items);
         renderPagination(fetchAndRenderAssignments);
     }).catch(error => {
-        console.log(error);
+        alert(error.message);
     });
 }
 

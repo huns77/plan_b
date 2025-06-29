@@ -18,8 +18,18 @@ function getRooms() {
     }).toString();
 
     return fetch(`/api/residence/manage/availableRooms?${params}`)
-        .then(result => result.json())
-        .then(json => json.result);
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(error => {
+                    throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
+                });
+            }
+            return response.json();
+        })
+        .then(json => json.result)
+        .catch(error => {
+            alert(error.message);
+        });
 }
 
 function renderRooms(roomList) {
@@ -139,15 +149,18 @@ function getApplications() {
     }).toString();
 
     return fetch(`/api/residence/manage/roomRecruitApplications?${params}`)
-        .then(result => {
-            if (!result.ok) {
-                return result.json().then(error => {
-                    throw new Error(error.message || "지원자 목록을 불러오는 중 오류가 발생했습니다.");
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(error => {
+                    throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
                 });
             }
-            return result.json();
+            return response.json();
         })
-        .then(json => json.result);
+        .then(json => json.result)
+        .catch(error => {
+            alert(error.message);
+        });
 }
 
 function renderApplications(list) {
@@ -228,22 +241,19 @@ function assignRoom() {
         method: "post",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(roomAssignments)
-    })
-        .then(response => {
-            if (!response.ok) {
-                return response.json().then(error => {
-                    throw new Error(error.message || "방 배정 중 오류가 발생했습니다.");
-                });
-            }
-            return response.json();
-        })
-        .then(() => {
-            alert("방 배정이 완료되었습니다.");
-            fetchAndRender();
-        })
-        .catch(error => {
-            alert(`방 배정 중 오류가 발생했습니다: ${error.message}`);
-        });
+    }).then(response => {
+        if (!response.ok) {
+            return response.json().then(error => {
+                throw new Error(error.message || "방 배정 중 오류가 발생했습니다.");
+            });
+        }
+        return response.json();
+    }).then(() => {
+        alert("방 배정이 완료되었습니다.");
+        fetchAndRender();
+    }).catch(error => {
+        alert(error.message);
+    });
 }
 
 window.addEventListener("DOMContentLoaded", () => {

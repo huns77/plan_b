@@ -12,7 +12,7 @@ function fetchAndRenderSchedules() {
     }).then(response => {
         if (!response.ok) {
             return response.json().then(error => {
-                throw new Error(error);
+                throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
             });
         }
         return response.json();
@@ -209,36 +209,34 @@ function saveSchedule() {
         method: "post",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(param)
-    }).then((res) => {
-        if (!res.ok) { // 서버 응답이 OK가 아닐 경우 에러 처리
-            return res.json().then(error => {
+    }).then(response => {
+        if (!response.ok) {
+            return response.json().then(error => {
                 throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
             });
         }
-        return res.json();
-    })
-        .then((json) => {
-            fetchAndRenderSchedules();
+        return response.json();
+    }).then((json) => {
+        fetchAndRenderSchedules();
 
-            inputYear.value = "";
-            selectTerm.selectedIndex = 0;
-            inputName.value = "";
-            inputApplicationStartDate._flatpickr.clear();
-            inputApplicationEndDate._flatpickr.clear();
-            inputCancelStayStartDate._flatpickr.clear();
-            inputCancelStayEndDate._flatpickr.clear();
-            inputApplicationResultStartDate._flatpickr.clear();
-            inputApplicationResultEndDate._flatpickr.clear();
-            inputAssignmentResultStartDate._flatpickr.clear();
-            inputAssignmentResultEndDate._flatpickr.clear();
-            inputStayStartDate._flatpickr.clear();
-            inputStayEndDate._flatpickr.clear();
+        inputYear.value = "";
+        selectTerm.selectedIndex = 0;
+        inputName.value = "";
+        inputApplicationStartDate._flatpickr.clear();
+        inputApplicationEndDate._flatpickr.clear();
+        inputCancelStayStartDate._flatpickr.clear();
+        inputCancelStayEndDate._flatpickr.clear();
+        inputApplicationResultStartDate._flatpickr.clear();
+        inputApplicationResultEndDate._flatpickr.clear();
+        inputAssignmentResultStartDate._flatpickr.clear();
+        inputAssignmentResultEndDate._flatpickr.clear();
+        inputStayStartDate._flatpickr.clear();
+        inputStayEndDate._flatpickr.clear();
 
-            alert("일정이 등록되었습니다.");
-        })
-        .catch(error => {
-            alert(error.message);
-        });
+        alert("일정이 등록되었습니다.");
+    }).catch(error => {
+        alert(error.message);
+    });
 }
 
 // TODO: 비동기에서 동기로 변경해야함 (네트워크 이슈)
@@ -258,24 +256,22 @@ async function deleteSchedules() {
     const deletePromises = scheduleIds.map(id =>
         fetch(`/api/residence/manage/schedule/${id}`, {
             method: "delete"
-        }).then(res => {
-            if (!res.ok) {
-                return res.json().then(error => {
-                    throw new Error(error.message || `ID ${id} 일정 삭제 중 알 수 없는 오류 발생`);
+        }).then(response => {
+            if (!response.ok) {
+                return response.json().then(error => {
+                    throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
                 });
             }
-            return res.json();
+            return response.json();
+        }).catch(error => {
+            alert(error.message);
         })
     );
-
-    try {
-        await Promise.all(deletePromises);
-        alert("선택된 일정이 삭제되었습니다.");
-        currentPage = 1;
-        fetchAndRenderSchedules();
-    } catch (error) {
-        alert(error.message);
-    }
+    
+    await Promise.all(deletePromises);
+    alert("선택된 일정이 삭제되었습니다.");
+    currentPage = 1;
+    fetchAndRenderSchedules();
 }
 
 window.addEventListener("DOMContentLoaded", () => {
