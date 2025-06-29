@@ -262,7 +262,7 @@
 
                 <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
                     <div class="modal-dialog">
-                            <input type="hidden" name="equipmentId" th:value="${equipment.equipment_id}" />
+                            <input type="hidden" id="equipmentId" name="equipmentId" th:value="${equipment.equipment_id}" />
                             <div class="modal-content">
                                 <div class="modal-header" style="background-color: #d5dae5;">
                                     <h5 class="modal-title">대여 신청하기</h5>
@@ -366,13 +366,18 @@
 
     <script>
         function payByKakao() {
+            const equipmentId = document.getElementById("equipmentId").value;
+
             fetch("/api/barrierFree/payDeposit", {
-                method: "POST"
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: new URLSearchParams({equipmentId})
             })
                 .then(async (response) => {
                     if(!response.ok) {
                         const errorText = await response.text();
-                        console.error("카카오페이 로드 실패:", errorText);
                         alert("결제 요청을 실패했습니다." + errorText);
                         return;
                     }

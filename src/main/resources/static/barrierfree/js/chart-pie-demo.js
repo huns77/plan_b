@@ -16,8 +16,9 @@ fetch("/api/admin/barrierFree/getDisabilityTypeRatio")
         labels: labels,
         datasets: [{
           data: counts,
-backgroundColor: ['#B8E4DC', '#AED2BA', '#A0CA68', '#6A9951', '#4A696C', '#61545B'],
-hoverBackgroundColor: ['#8AD1C3', '#92BFA5', '#7FB450', '#55833F', '#385556', '#4E3F4E'],
+  backgroundColor: ['#d6e5fb', '#a9ccf7', '#4a90e2', '#003f8c'],
+  hoverBackgroundColor: ['#c2dafc', '#89b8f3', '#3179d6', '#002e6a'],
+
 
 
           hoverBorderColor: "rgba(234, 236, 244, 1)",
