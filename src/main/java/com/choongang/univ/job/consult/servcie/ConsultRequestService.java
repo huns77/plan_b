@@ -132,4 +132,8 @@ public class ConsultRequestService {
         return jobConsultSqlMapper.selectAllCounselors();
     }
 
+    //상담사 상세조회
+    public JobCounselorDto findByCounselorId(int id){
+        return jobConsultSqlMapper.selectCounselorId(id);
+    }
 }

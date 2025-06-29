@@ -184,4 +184,13 @@ public class CounselRequestController {
         return "job/consult/ex";
     }
     
+
+    //다시갈아엎는 나의..
+    @RequestMapping("counselorDetail")
+    public String counselorDetail(Model model, @RequestParam("id") int id){
+        JobCounselorDto counselor = consultRequestService.findByCounselorId(id);
+        model.addAttribute("counselor", counselor);
+        System.out.println("상담자 : " + counselor);
+        return "job/consult/counselorDetail";
+    }
 }

@@ -35,4 +35,6 @@ public interface JobConsultSqlMapper {
 
     //메인홈 상담사 띠ㅡ우기..
     public List<JobCounselorDto> selectAllCounselors();
+
+    public JobCounselorDto selectCounselorId(int id);
 }
