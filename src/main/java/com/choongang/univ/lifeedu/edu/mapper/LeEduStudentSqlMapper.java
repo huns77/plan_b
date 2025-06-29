@@ -173,13 +173,13 @@ public interface LeEduStudentSqlMapper {
     // 강의에 대한 과제 성적 리스트 출력
     public List<LeAssignmentDto> findAssignmentScoreList(
         @Param("studentId") int studentId,
-        @Param("lectureSectionId") int lectureSectionId);
+        @Param("enrollmentId") int enrollmentId);
 
     // 수강 id로 분반 정보 가져오기
     public LeLectureSectionDto findLectureSectionDataByEnrollmentId(int enrollmentId);
 
     // 강의에서 시험 성적 리스트 출력
-    public List<LeExamDto> findExamScoreList(@Param("lectureSectionId") int lectureSectionId);
+    public List<LeExamDto> findExamScoreList(@Param("enrollmentId") int enrollmentId);
 
     // 분반 id로 게시글 리스트 가져오기
     public List<LeLectureArticleDto> findLectureArticleByEnrollmentId(int enrollmentId);

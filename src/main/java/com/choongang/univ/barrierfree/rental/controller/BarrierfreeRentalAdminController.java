@@ -209,7 +209,12 @@ public class BarrierfreeRentalAdminController {
         return "barrierfree/rental/admin/rentalHistory";
     }
 
+    // 통계
+    @RequestMapping("/rentalDashboard")
+    public String rentalDashboard() {
 
+        return "barrierfree/rental/admin/rentalDashboard";
+    }
 
 
 }

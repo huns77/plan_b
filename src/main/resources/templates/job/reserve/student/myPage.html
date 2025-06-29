@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/job/common/css/std.css">
   <link rel="stylesheet" href="/job/common/css/color.css">
+  <link rel="stylesheet" th:href="@{/job/reserve/css/hmm.css}" />
   <title>취창업센터</title>
 
   <style>
@@ -493,7 +494,23 @@
       return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
     }
 
+    // 월 달력 조절 - 문자열 방식
+// function updateMonthTabActive() {
+//   document.querySelectorAll(".month-tab").forEach(t => t.classList.remove("active"));
+//   const currentTab = document.querySelector(`.month-tab[data-month="${currentMonth}"]`);
+//   if (currentTab) currentTab.classList.add("active");
+// }
 
+function updateMonthTabActive() {
+  document.querySelectorAll(".month-tab").forEach(t => {
+    const tabMonth = parseInt(t.dataset.month); // 문자열 → 숫자 변환
+    if (tabMonth === currentMonth) {
+      t.classList.add("active");
+    } else {
+      t.classList.remove("active");
+    }
+  });
+}
     window.addEventListener("DOMContentLoaded", () => {
       fetchAndRenderMyReservationList();
       fetchAndRenderNearestReservation();
@@ -515,9 +532,12 @@
           currentMonth = 11;
           currentYear--;
         }
-        renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
-        fetchReservedDatesByMonth(currentYear, currentMonth); // ← 필터링용으로 바꾸면 더 좋음
         updateMonthTabActive();
+        renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
+        fetchReservedDates();
+        fetchReservedDatesByMonth(currentYear, currentMonth); // ← 필터링용으로 바꾸면 더 좋음
+        
+        
       });
 
       document.getElementById("nextYear").addEventListener("click", () => {
@@ -526,9 +546,11 @@
           currentMonth = 0;
           currentYear++;
         }
-        renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
-        fetchReservedDatesByMonth(currentYear, currentMonth); // ← 필터링용으로 바꾸면 더 좋음
         updateMonthTabActive();
+        renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
+        fetchReservedDates();
+        fetchReservedDatesByMonth(currentYear, currentMonth); // ← 필터링용으로 바꾸면 더 좋음
+        
       });
       // document.getElementById("prevYear").addEventListener("click", () => {
       //   currentYear--;
@@ -581,6 +603,7 @@
           if (result.result === "success") {
             alert("예약취소가 신청되었습니다 .");
             fetchAndRenderMyReservation(); // 다시 조회
+            fetchAndRenderMyReservationList(); // 내 예약리스트 
           } else {
             alert("예약 취소에 실패했습니다.");
           }
@@ -852,7 +875,7 @@
             <div class="row">
               <div class="col-7">
                 <!-- 전체 카드 영역 -->
-                <div class="p-4 rounded-4 border bg-white shadow-sm">
+                <div class="p-4 rounded-4 border bg-white shadow-sm" >
 
                   <!-- 상단 라벨 -->
                   <div class="d-flex justify-content-between align-items-center mb-3">
@@ -870,7 +893,7 @@
                     </div>
 
                     <!-- 우측 정보 -->
-                    <div class="col-6 small text-body d-flex flex-column gap-1">
+                    <div class="col-6 small text-body d-flex flex-column gap-1" >
                       <div><strong class="me-2">강의실명:</strong><span id="roomName">스카이라운지 -2</span></div>
                       <div><strong class="me-2">결제일시:</strong><span id="registerDate">2025-06-21 10:25:58</span></div>
                       <div><strong class="me-2">예약날짜:</strong><span id="reserveDate">2025-06-21</span></div>

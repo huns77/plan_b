@@ -5,13 +5,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.choongang.univ.internship.isp.dto.*;
+import com.choongang.univ.internship.isp.student.mapper.IspApplicationSqlMapper;
+import com.choongang.univ.internship.isp.student.service.IspApplicationServiceImpl;
+import com.choongang.univ.internship.isp.student.service.IspStudentServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
-import com.choongang.univ.internship.isp.dto.IspInternshipStudentDto;
-import com.choongang.univ.internship.isp.dto.IspInternshipStudentScoreDto;
-import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.internship.isp.exrelation.mapper.InternshipSqlMapper;
 import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.ProfessorDto;
@@ -21,6 +21,8 @@ import com.choongang.univ.portal.dto.StudentDto;
 public class InternshipServiceImpl {
     @Autowired
     private InternshipSqlMapper internshipSqlMapper;
+    @Autowired
+    private IspApplicationSqlMapper ispApplicationSqlMapper;
 
     // 실습모집글 등록
     public void createRecruit(IspRecruitDto ispRecruitDto){
@@ -29,6 +31,9 @@ public class InternshipServiceImpl {
 
     // 실습모집글 수정
     public void updateRecruit(IspRecruitDto ispRecruitDto){
+//        if(ispRecruitDto.getState().contains("반려")){
+//            ispRecruitDto.setState("승인대기");
+//        }
         internshipSqlMapper.updateRecruitInfo(ispRecruitDto);
     }
 
@@ -147,7 +152,36 @@ public class InternshipServiceImpl {
         }
         return list;
     }
-    
+
+
+
+
+
+    // ////////////////////////////////////////// 학생 신청서보기 /////////////////////////////////////////////
+    public IspStudentApplicationDto getStudentApplicationInfo(int recruitId, int studentId){
+        return internshipSqlMapper.getStudentApplicationInfoByRecruitIdAndStudentId(recruitId, studentId);
+    }
+    public  StudentDto getStudentInfo(int studentId){
+        return internshipSqlMapper.getStudentDtoByStudentId(studentId);
+    }
+    public Map<String, Object> getStudentApplication(int recruitId, int studentId){
+        Map<String, Object> map = new HashMap<>();
+        IspStudentApplicationDto ispStudentApplicationDto = internshipSqlMapper.getStudentApplicationInfoByRecruitIdAndStudentId(recruitId, studentId);
+        List<IspLanguageDto> ispLanguageDtos = ispApplicationSqlMapper.getLanguageListByStudentApplicationId(ispStudentApplicationDto.getId());
+        List<IspCertificationDto> ispCertificationDtos = ispApplicationSqlMapper.getCertificationListByStudentApplicationId(ispStudentApplicationDto.getId());
+
+        map.put("ispStudentApplicationDto", ispStudentApplicationDto);
+        map.put("ispLanguageDtos", ispLanguageDtos);
+        map.put("ispCertificationDtos", ispCertificationDtos);
+
+        return map;
+    }
+
+
+    // /////////////////////////////////////////// 실습 진행상태 변경 ///////////////////////////////////////////////
+    public void updateProgress(int recruitId){
+        internshipSqlMapper.updateProgressByRecruitId(recruitId);
+    }
 
 
 
