@@ -31,12 +31,11 @@ public interface StudentSqlMapper {
 
     public List<Map<String, Object>> findAllRoomRecruits(int studentId);
 
+    public Map<String, Object> findRecentPayableApplicationByStudentId(int studentId);
+
     public List<Map<String, Object>> findAllCancelableApplicationsByStudentId(int studentId);
 
     public void createApplicationCancel(ResidenceApplicationCancelDto applicationCancel);
-
-    public Map<String, Object> findRecentRoomAssignmentByStudentId(int studentId);
-
-    // 위의 메서드랑 목적이 사실상 비슷함 (임시)
-    public Map<String, Object> findLatestRoomInfoByStudentId(int studentId);
+    
+    public Map<String, Object> findStudentMyPageInfoByStudentId(int studentId);
 }

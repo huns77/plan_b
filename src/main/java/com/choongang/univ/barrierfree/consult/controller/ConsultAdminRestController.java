@@ -5,7 +5,9 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,6 +33,30 @@ public class ConsultAdminRestController {
         return consultService.getAllSchedule();
     }
 
+    @DeleteMapping("deleteSchedule/{scheduleId}")
+    public Map<String, Object> deleteSchedule(@PathVariable("scheduleId") int scheduleId) {
+        Map<String, Object> result = new HashMap<>();
+
+        // 🔍 삭제 전에 예약 여부 확인
+        if (consultService.isScheduleReserved(scheduleId)) {
+            result.put("status", "fail");
+            result.put("message", "해당 일정에 예약이 있어 삭제할 수 없습니다.");
+            return result;
+        }
+
+        int deleted = consultService.deleteSchedule(scheduleId);
+        if (deleted > 0) {
+            result.put("status", "success");
+            result.put("message", "일정이 삭제되었습니다.");
+        } else {
+            result.put("status", "fail");
+            result.put("message", "일정 삭제 실패 (존재하지 않거나 삭제 불가)");
+        }
+        return result;
+    }
+
+
+    
     // @PathVariable은 URL 경로 안의 값을 변수로 받아오는 방법
     @RequestMapping("getSchedulesByCounselor")
     public List<Map<String, Object>> getSchedulesByCounselor(@RequestParam("counselorId") int counselorId) {
@@ -99,5 +125,18 @@ public class ConsultAdminRestController {
     @DeleteMapping("deleteReview/{id}")
     public int deleteReview(@PathVariable("id") int id) {
         return consultService.deleteReview(id);
+    }
+
+    //대시보드용
+    @GetMapping("/disability-count/{counselorId}")
+    public ResponseEntity<List<Map<String, Object>>> getDisabilityCount(@PathVariable("counselorId") int counselorId) {
+        List<Map<String, Object>> result = consultService.countDisabilityTypeByCounselor(counselorId);
+        return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/monthly-counseling-count/{counselorId}")
+    public ResponseEntity<List<Map<String, Object>>> getMonthlyCounselingCount(@PathVariable("counselorId") int counselorId) {
+        List<Map<String, Object>> result = consultService.countMonthlyCounselingByCounselor(counselorId);
+        return ResponseEntity.ok(result);
     }
 }

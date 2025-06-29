@@ -11,5 +11,6 @@ public class InternshipCounselReportDto {
 	private int administratorId;
 	private String title;
 	private String content;
+	private String isFixed;
 	private LocalDateTime createdAt;
 }

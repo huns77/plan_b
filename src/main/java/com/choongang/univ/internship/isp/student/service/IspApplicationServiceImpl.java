@@ -182,7 +182,10 @@ public class IspApplicationServiceImpl {
 
 
 
-
+    // 실습신청취소
+    public void cancelApplication(int applicationId){
+        ispApplicationSqlMapper.deleteApplicationByApplicationId(applicationId);
+    }
 
 
 

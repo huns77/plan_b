@@ -25,6 +25,12 @@ public class JobReserveStdServiceImpl {
     @Autowired
     private JobReserveSqlMapper jobReserveSqlMapper;
 
+    public List<JobReservationViewDto> getByMonthAndUser(int userId, String startDate, String endDate) {
+        List<JobReservationViewDto> a = jobReserveStudentInfoSqlMapper.selectByUserAndDateRange(userId, startDate, endDate);
+                        System.out.println("예약 리스트: " + a);
+    return a;
+}
+
     // 학생 정보 가져오기
     public StudentDto getStudentInfo(int id){
        return jobReserveStudentInfoSqlMapper.getStudentInfoById(id);
