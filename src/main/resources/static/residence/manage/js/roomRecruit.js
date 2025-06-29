@@ -198,6 +198,7 @@ async function deleteApplicationRoomList() {
     try {
         await Promise.all(deletePromises);
         alert("선택된 모집 정보가 삭제되었습니다.");
+        currentPage = 1;
         fetchAndRenderRoomRecruits();
     } catch (error) {
         alert(error.message);

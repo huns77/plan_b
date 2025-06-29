@@ -271,6 +271,7 @@ async function deleteSchedules() {
     try {
         await Promise.all(deletePromises);
         alert("선택된 일정이 삭제되었습니다.");
+        currentPage = 1;
         fetchAndRenderSchedules();
     } catch (error) {
         alert(error.message);
