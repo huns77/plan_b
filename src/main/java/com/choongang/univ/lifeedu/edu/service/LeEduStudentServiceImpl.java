@@ -1,5 +1,6 @@
 package com.choongang.univ.lifeedu.edu.service;
 
+import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -55,6 +56,10 @@ public class LeEduStudentServiceImpl {
             LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
             List<LeLectureTimeDto> leLectureTimeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(leLectureSectionDto.getId());
 
+            int examCount = leEduStudentSqlMapper.findExamCountByLectureSectionId(leLectureSectionDto.getId());
+            int assignmentCount = leEduStudentSqlMapper.findAssignmentCountByLectureSectionId(leLectureSectionDto.getId());
+            int articleCount = leEduStudentSqlMapper.findArticleCountByLectureSectionId(leLectureSectionDto.getId());
+
             List<Map<String, Object>> leLectureTime = new ArrayList<>();
 
             for(LeLectureTimeDto leLectureTimeDto : leLectureTimeList) {
@@ -91,12 +96,14 @@ public class LeEduStudentServiceImpl {
 
             map.put("leLectureTime", leLectureTime);
 
+            map.put("examCount", examCount);
+            map.put("assignmentCount", assignmentCount);
+            map.put("articleCount", articleCount);
+
             map.put("leEnrollmentDto", leEnrollmentDto);
             map.put("leLectureSectionDto", leLectureSectionDto);
             map.put("leLectureDto", leLectureDto);
             map.put("leLecturerDto", leLecturerDto);
-            // map.put("leLectureTimeList", leLectureTimeList);
-            
 
             dataList.add(map);
         }
@@ -646,8 +653,20 @@ public class LeEduStudentServiceImpl {
     }
 
     // 과목별 시험 리스트
-    public List<LeExamDto> getLectureExamList(int enrollmentId) {
-        return leEduStudentSqlMapper.findLectureExamList(enrollmentId);
+    // public List<LeExamDto> getLectureExamList(int enrollmentId) {
+    //     return leEduStudentSqlMapper.findLectureExamList(enrollmentId);
+    // }
+
+    public List<Map<String, Object>> getExamScoreList(int enrollmentId, int studentId) {
+        List<Map<String, Object>> list = leEduStudentSqlMapper.findCalculatedExamScoreList(enrollmentId, studentId);
+
+        for (Map<String, Object> exam : list) {
+            BigDecimal scoreDecimal = (BigDecimal) exam.get("score");
+            int score = (scoreDecimal != null) ? scoreDecimal.intValue() : -1;  // -1: 미응시
+            exam.put("score", score);
+        }
+
+        return list;
     }
 
     // 시험 페이지에서의 과목 정보 가져오기
@@ -726,9 +745,10 @@ public class LeEduStudentServiceImpl {
     }
 
     // 과목 별 과제 목록 가져오기
-    public List<LeAssignmentDto> getLectureAssignmentList(int enrollmentId) {
-        return leEduStudentSqlMapper.findLectureAssignmenList(enrollmentId);
+    public List<Map<String, Object>> getAssignmentScoreList(int enrollmentId, int studentId) {
+        return leEduStudentSqlMapper.findAssignmentScoreMapList(enrollmentId, studentId);
     }
+
 
     // 과제 페이지에서의 과목 정보 가져오기
     public Map<String, Object> getAssignmentLectureData(int id) {
@@ -1147,6 +1167,22 @@ public class LeEduStudentServiceImpl {
         map.put("leLecturerDto", leLecturerDto);
 
         return map;
+    }
+
+    // 시험 id로 해당 강의 정보 가져오기
+    public LeLectureDto getLectureDataByExamId(int examId, int studentId) {
+        return leEduStudentSqlMapper.findLectureDataByExamId(examId, studentId);
+    }
+
+    // 과제 id로 해당 강의 정보 가져오기
+    public LeLectureDto getLectureDataByAssignmentId(int assignmentId, int studentId) {
+        return leEduStudentSqlMapper.findLectureDataByAssignmentId(assignmentId, studentId);
+    }
+
+    // 출석 성적 가져오기
+    public Map<String, Object> getScoreAttendance(int studentId, int enrollmentId) {
+        return leEduStudentSqlMapper.findAttendanceScoreList(studentId, enrollmentId);
+
     }
 
 }

@@ -9,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.edu.service.LeEduStudentServiceImpl;
@@ -70,9 +71,9 @@ public class EduStudentController {
 
             model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 
-            List<Map<String, Object>> lectureApplyData = leEduStudentService.getLectureApplyList(sessionLeStudentDto.getId());
+            // List<Map<String, Object>> lectureApplyData = leEduStudentService.getLectureApplyList(sessionLeStudentDto.getId());
 
-            model.addAttribute("lectureApplyData", lectureApplyData);
+            // model.addAttribute("lectureApplyData", lectureApplyData);
         return "lifeedu/edu/student/courseApply";
     }
 
@@ -137,11 +138,13 @@ public class EduStudentController {
         @RequestParam("studentId") int studentId
     ) {
         Map<String, Object> getExamData = leEduStudentService.getExamLectureData(examId);
+        LeLectureDto classroomData = leEduStudentService.getLectureDataByExamId(examId, studentId);
 
         LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
         model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 
         model.addAttribute("getExamData", getExamData);
+        model.addAttribute("classroomData", classroomData);
         return "lifeedu/edu/student/examDetailPage";
     }
 
@@ -155,10 +158,12 @@ public class EduStudentController {
     ) {
         LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
         model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
+        LeLectureDto classroomData = leEduStudentService.getLectureDataByAssignmentId(assignmentId, studentId);
 
         Map<String, Object> getAssignmentData = leEduStudentService.getAssignmentLectureData(assignmentId);
 
         model.addAttribute("getAssignmentData", getAssignmentData);
+        model.addAttribute("classroomData", classroomData);
 
         return "lifeedu/edu/student/assignmentDetailPage";
     }
