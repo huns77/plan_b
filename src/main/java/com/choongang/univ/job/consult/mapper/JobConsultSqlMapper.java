@@ -37,4 +37,5 @@ public interface JobConsultSqlMapper {
     public List<JobCounselorDto> selectAllCounselors();
 
     public JobCounselorDto selectCounselorId(int id);
+
 }
