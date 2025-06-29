@@ -497,7 +497,7 @@
                                             <td th:text="${student.studentDto.birth}"></td>
                                             <td th:text="${student.studentDto.phone}"></td>
                                             <td th:text="${student.studentDto.email}"></td>
-                                            <td>
+                                            <td th:if="${list.ispRecruitDto.progress == '진행중'}">
                                                 <a href="#" class="btn btn-sm btn-outline-success open-score-canvas"
                                                 th:attr="data-student-id=${student.studentDto.id}, data-recruit-id=${list.ispRecruitDto.id}"
                                                 th:id="'score-btn-' + ${student.studentDto.id}"
@@ -505,11 +505,25 @@
                                                 점수 입력
                                                 </a>
                                             </td>
+                                            <td th:if="${list.ispRecruitDto.progress != '진행중'}">
+                                                <span class="d-inline-block" tabindex="0"
+                                                      data-bs-toggle="popover"
+                                                      data-bs-placement="right"
+                                                      data-bs-trigger="hover focus"
+                                                      data-bs-content="실습이 진행되어야 이용할 수 있습니다.">
+                                                    <button href="#" class="btn btn-sm btn-secondary"
+                                                       th:attr="data-student-id=${student.studentDto.id}, data-recruit-id=${list.ispRecruitDto.id}"
+                                                       th:id="'score-btn-' + ${student.studentDto.id}"
+                                                       style="border-radius: 0;" disabled>
+                                                        점수 입력
+                                                    </button>
+                                                </span>
+                                            </td>
                                             <td>
-                                                <a href="#" class="btn btn-sm btn-outline-primary"
+                                                <a href="#" class="btn btn-sm"
                                                 data-bs-toggle="modal" data-bs-target="#studentApplicationModal"
                                                 th:attr="data-student-id=${student.studentDto.id}"
-                                                style="border-radius: 0;">
+                                                style="border-radius: 0; border: #002453 1px solid; color: #002453">
                                                 확인
                                                 </a>
                                             </td>
@@ -563,7 +577,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col mb-5">
+                    <div class="col mb-5" id="ect-container">
                         <input readonly type="text" id="modal-title" class="form-control" style="border-radius:0;">
                     </div>
                 </div>
@@ -690,7 +704,7 @@
 
                 <!-- 어학능력 -->
                 <div class="row">
-                    <div class="col mt-3">
+                    <div class="col mt-3" id="language-container">
                         <h4>어학 능력</h4>
                     </div>
                 </div>
@@ -706,7 +720,7 @@
 
                 <!-- 자격증 -->
                 <div class="row">
-                    <div class="col mt-3">
+                    <div class="col mt-3" id="cert-container">
                         <h4>자격증</h4>
                     </div>
                 </div>
@@ -727,7 +741,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col mb-3">
+                    <div class="col mb-3" id="ect-container">
                         <textarea readonly id="modal-information" class="form-control" style="border-radius:0;height:10em;"></textarea>
                     </div>
                 </div>
@@ -739,7 +753,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col mb-3">
+                    <div class="col mb-3" id="ect-container">
                         <textarea readonly id="modal-motivation" class="form-control" style="border-radius:0;height:10em;"></textarea>
                     </div>
                 </div>
@@ -751,7 +765,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col mb-5">
+                    <div class="col mb-5" id="ect-container">
                         <textarea readonly id="modal-personality" class="form-control" style="border-radius:0;height:10em;"></textarea>
                     </div>
                 </div>
@@ -851,8 +865,17 @@
     <!-- 알림 모달 끝 -->
 
 <script>
-    const formData = new URLSearchParams();
+
+    // 팝오버 초기화
+    document.addEventListener("DOMContentLoaded", function () {
+        const popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+        popoverTriggerList.forEach(function (popoverTriggerEl) {
+            new bootstrap.Popover(popoverTriggerEl);
+        });
+    });
+
     // 신청서
+    const formData = new URLSearchParams();
     document.addEventListener("DOMContentLoaded", function () {
 
     // 학생점수 입력했는지 여부 확인

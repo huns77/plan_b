@@ -181,6 +181,8 @@ public class InternshipServiceImpl {
     // /////////////////////////////////////////// 실습 진행상태 변경 ///////////////////////////////////////////////
     public void updateProgress(int recruitId){
         internshipSqlMapper.updateProgressByRecruitId(recruitId);
+        internshipSqlMapper.updateApplicationStateRetiredByRecruitId(recruitId);
+        internshipSqlMapper.updateApplicationStateOnGoingByRecruitId(recruitId);
     }
 
 
