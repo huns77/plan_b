@@ -32,6 +32,12 @@ public class JobReserveAdminServiceImpl {
     @Qualifier("fileRootPath")
     private String fileRootPath;    
         /* 강의실 관련  */
+
+        // 강의실 정보 총정리 메서드
+        public JobRoomFullDto getRoomFullInfoService(int id){
+            return jobResereveAdminSqlMapper.getRoomFullInfo(id);
+        }
+
         public int registerRoomAndGetId(JobRoomDto dto) {
             jobResereveAdminSqlMapper.insertRoom(dto); // insert + <selectKey>로 roomId 채움
             return dto.getId();     // @SelectKey로 채워진 PK 반환

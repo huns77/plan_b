@@ -14,6 +14,7 @@ import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobCollegeDto;
 import com.choongang.univ.job.reserve.dto.JobReservationViewDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
+import com.choongang.univ.job.reserve.dto.JobRoomFullDto;
 import com.choongang.univ.job.reserve.service.JobReserveAdminServiceImpl;
 import com.choongang.univ.job.reserve.service.JobReserveServiceImpl;
 import com.choongang.univ.job.reserve.service.JobReserveStdServiceImpl;
@@ -58,6 +59,9 @@ public class JobReserveStudentController {
     @RequestMapping("reservePage")
     public String reservePage(@RequestParam("roomId") int roomId,Model model,HttpSession session){
         JobRoomDto jobRoomDto = jobReserveService.getRoomDtoService(roomId);
+        JobRoomFullDto roomInfo = jobReserveAdminService.getRoomFullInfoService(roomId);
+        model.addAttribute("jobRoomDto", jobRoomDto);
+        model.addAttribute("roomInfo", roomInfo);
         model.addAttribute("currentMenu", "reserveMainPage");
         if (jobRoomDto == null) {
             // 1. 로그 남기기

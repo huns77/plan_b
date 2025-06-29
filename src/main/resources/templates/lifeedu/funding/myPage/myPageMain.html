@@ -205,14 +205,14 @@
                   <div class="mb-4 my-info" th:if="${studentInfo != null}">
                     <h4><i class="bi bi-person-circle me-2"></i>내 정보</h4>
                     <p>
-                      이름: <span th:text="${studentInfo.name}">이름없음</span>
+                      이름 : <span th:text="${studentInfo.name}">이름없음</span>
                     </p>
                     <p>
-                      전화번호:
+                      전화번호 :
                       <span th:text="${studentInfo.phone}">전화번호없음</span>
                     </p>
                     <p>
-                      이메일:
+                      E-MAIL :
                       <span th:text="${studentInfo.email}">이메일없음</span>
                     </p>
                   </div>
@@ -295,14 +295,17 @@
                             <th>상태</th>
                             <th>등록일</th>
                             <th>진행률</th>
-                            <th>상세</th>
                           </tr>
                         </thead>
                         <tbody>
                           <tr th:each="map : ${myProposalList}">
-                            <td
-                              th:text="${map.funding != null ? map.funding.title : '제목없음'}"
-                            ></td>
+                            <td>
+                              <span th:if="${map.funding != null && map.funding.id != null}">
+                                <a th:href="@{/exRelation/lifeEduStudent/funding/detail/{id}(id=${map.funding.id})}"
+                                   th:text="${map.funding.title}">펀딩명</a>
+                              </span>
+                              <span th:if="${map.funding == null || map.funding.id == null}">제목없음</span>
+                            </td>
                             <td
                               th:text="${map.categoryLabel != null ? map.categoryLabel : '카테고리없음'}"
                             ></td>
@@ -315,17 +318,6 @@
                             <td
                               th:text="${map.participantCount != null && map.funding != null && map.funding.goalCount != null ? map.participantCount + '명 / ' + map.funding.goalCount + '명' : '0명 / 0명'}"
                             ></td>
-                            <td>
-                              <a
-                                th:if="${map.funding != null && map.funding.id != null}"
-                                th:href="@{/exRelation/lifeEduStudent/funding/detail/{id}(id=${map.funding.id})}"
-                                >보기</a
-                              >
-                              <span
-                                th:if="${map.funding == null || map.funding.id == null}"
-                                >-</span
-                              >
-                            </td>
                           </tr>
                         </tbody>
                       </table>
@@ -344,14 +336,19 @@
                             <th>카테고리</th>
                             <th>제안자</th>
                             <th>참여일</th>
-                            <th>상세</th>
                           </tr>
                         </thead>
                         <tbody>
                           <tr th:each="map : ${myParticipatedList}">
-                            <td
-                              th:text="${map.funding != null ? map.funding.title : '제목없음'}"
-                            ></td>
+                            <td>
+                              <span th:if="${map.funding != null && map.funding.id != null}">
+                                <a th:href="@{/exRelation/lifeEduStudent/funding/detail/{id}(id=${map.funding.id})}"
+                                   th:text="${map.funding.title}">펀딩명</a>
+                              </span>
+                              <span th:if="${map.funding == null || map.funding.id == null}">
+                                제목없음
+                              </span>
+                            </td>
                             <td
                               th:text="${map.categoryLabel != null ? map.categoryLabel : '카테고리없음'}"
                             ></td>
@@ -361,20 +358,6 @@
                             <td
                               th:text="${map.funding != null && map.funding.createdAt != null ? #temporals.format(map.funding.createdAt,'yyyy-MM-dd') : '날짜없음'}"
                             ></td>
-                            <td>
-                              <span
-                                th:if="${map.funding != null && map.funding.id != null}"
-                              >
-                                <a
-                                  th:href="@{/exRelation/lifeEduStudent/funding/detail/{id}(id=${map.funding.id})}"
-                                  >보기</a
-                                >
-                              </span>
-                              <span
-                                th:if="${map.funding == null || map.funding.id == null}"
-                                >-</span
-                              >
-                            </td>
                           </tr>
                         </tbody>
                       </table>
@@ -388,29 +371,27 @@
                             <th>펀딩명</th>
                             <th>댓글 내용</th>
                             <th>작성일</th>
-                            <th>상세</th>
                           </tr>
                         </thead>
                         <tbody>
                           <tr th:each="map : ${myComments}">
-                            <td
-                              th:text="${map.title != null ? map.title : '삭제 된 펀딩'}"
-                            ></td>
+                            <td>
+                              <span th:if="${map.fundingId != null}">
+                                <a th:href="@{/exRelation/lifeEduStudent/funding/detail/{id}(id=${map.fundingId})}"
+                                   th:text="${map.title != null ? map.title : '삭제 된 펀딩'}">
+                                  펀딩명
+                                </a>
+                              </span>
+                              <span th:if="${map.fundingId == null}">
+                                <span th:text="${map.title != null ? map.title : '삭제 된 펀딩'}">펀딩명</span>
+                              </span>
+                            </td>
                             <td
                               th:text="${map.content != null ? map.content : '내용없음'}"
                             ></td>
                             <td
                               th:text="${map.createdAt != null ? #temporals.format(map.createdAt,'yyyy-MM-dd') : '날짜없음'}"
                             ></td>
-                            <td>
-                              <a
-                                th:if="${map.fundingId != null}"
-                                th:href="@{/exRelation/lifeEduStudent/funding/detail/{id}(id=${map.fundingId})}"
-                              >
-                                보기
-                              </a>
-                              <span th:if="${map.fundingId == null}">-</span>
-                            </td>
                           </tr>
                         </tbody>
                       </table>
@@ -424,29 +405,27 @@
                             <th>펀딩명</th>
                             <th>질문 내용</th>
                             <th>작성일</th>
-                            <th>상세</th>
                           </tr>
                         </thead>
                         <tbody>
                           <tr th:each="map : ${myQna}">
-                            <td
-                              th:text="${map.title != null ? map.title : '제목없음'}"
-                            ></td>
+                            <td>
+                              <span th:if="${map.fundingId != null}">
+                                <a th:href="@{/exRelation/lifeEduStudent/funding/detail/{id}(id=${map.fundingId})}"
+                                   th:text="${map.title != null ? map.title : '제목없음'}">
+                                  펀딩명
+                                </a>
+                              </span>
+                              <span th:if="${map.fundingId == null}">
+                                <span th:text="${map.title != null ? map.title : '제목없음'}">펀딩명</span>
+                              </span>
+                            </td>
                             <td
                               th:text="${map.question != null ? map.question : '질문없음'}"
                             ></td>
                             <td
                               th:text="${map.createdAt != null ? #temporals.format(map.createdAt,'yyyy-MM-dd') : '날짜없음'}"
                             ></td>
-                            <td>
-                              <a
-                                th:if="${map.fundingId != null}"
-                                th:href="@{/exRelation/lifeEduStudent/funding/detail/{id}(id=${map.fundingId})}"
-                              >
-                                보기
-                              </a>
-                              <span th:if="${map.fundingId == null}">-</span>
-                            </td>
                           </tr>
                         </tbody>
                       </table>

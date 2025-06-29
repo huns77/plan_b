@@ -22,6 +22,8 @@ import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentCategoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentDto;
 import com.choongang.univ.barrierfree.rental.service.BarrierfreeRentalServiceImpl;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 @Controller
 @RequestMapping("admin/barrierFree")
 public class BarrierfreeRentalAdminController {
@@ -81,7 +83,7 @@ public class BarrierfreeRentalAdminController {
             e.printStackTrace();
         }
 
-        return "redirect:/admin/barrierFree/showPresentPossession";
+        return "redirect:/admin/barrierfree/showPresentPossession";
     }
 
 
@@ -92,19 +94,18 @@ public class BarrierfreeRentalAdminController {
     public String equipmentCategory(@RequestParam("categoryId") int categoryId, Model model) {
         List<Map<String, Object>> equipmentList = barrierfreeRentalService.findByCategoryId(categoryId);
         model.addAttribute("equipmentList", equipmentList);
-        System.out.println(equipmentList);
         return "barrierfree/rental/admin/equipmentCategory";
     }
 
     // 기기 상세 페이지
     @RequestMapping("/detailForEquipment")
-    public String showDetail(@RequestParam("equipmentId") int equipmentId, Model model) {
-        System.out.println(equipmentId);
+    public String showDetail(@RequestParam("equipmentId") int equipmentId, Model model, @RequestParam(value = "tab", required = false, defaultValue = "device") String tab) {
+
+        model.addAttribute("tab", tab);
 
         Map<String, Object> equipment = barrierfreeRentalService.getDetailByEquipmentId(equipmentId);
 
         if (equipment.isEmpty()) {
-            // 장비 정보가 없을 때 graceful 하게 처리하기!
             model.addAttribute("errorMsg", "해당 장비 정보를 찾을 수 없습니다.");
             return "barrierfree/rental/admin/errorPage"; // 또는 적당한 경로
         }
@@ -120,8 +121,21 @@ public class BarrierfreeRentalAdminController {
 
     // 보조기기 대여관리
     @RequestMapping("rentalHistory")
-    public String rentalHistory(Model model
+    public String rentalHistory(Model model,
+        @RequestParam(value = "page", required = false, defaultValue = "1") int page,
+        @RequestParam(value = "tab", required = false) String tab
+
     ) {
+
+
+
+        if (tab == null || tab.isBlank()) {
+            tab = "rental";
+        }
+        model.addAttribute("tab", tab); 
+
+        
+
 
         // 대여중인 기기
         List<Map<String, Object>> deviceList = barrierfreeRentalService.getCurrentRentalList();
@@ -166,16 +180,41 @@ public class BarrierfreeRentalAdminController {
         model.addAttribute("penaltyList", penaltyList);
 
         // 대여 기록
-        List<Map<String, Object>> rentalList = barrierfreeRentalService.getRentalList();
+
+
+        int totalCount = barrierfreeRentalService.getRentalCount();
+        int lastPage = (int) Math.ceil(totalCount/10.0);
+
+        int startPage = ((page - 1) / 5) * 5 + 1;
+        int endPage = ((page -1) / 5 + 1) * 5;
+        if(endPage > lastPage) {
+            endPage = lastPage;
+        }
+        if(endPage <= 0) {
+            endPage = 1;
+        }
+
+
+        List<Map<String, Object>> rentalList = barrierfreeRentalService.getRentalListForSearch(page);
         model.addAttribute("rentalList", rentalList);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("startPage", startPage);
+        model.addAttribute("endPage", endPage);
+        model.addAttribute("lastPage", lastPage);
+        model.addAttribute("totalCount", totalCount);
+    
+        model.addAttribute("tab", tab);
 
-
-
-
+        
         return "barrierfree/rental/admin/rentalHistory";
     }
 
+    // 통계
+    @RequestMapping("/rentalDashboard")
+    public String rentalDashboard() {
 
+        return "barrierfree/rental/admin/rentalDashboard";
+    }
 
 
 }

@@ -13,8 +13,92 @@
   <link rel="stylesheet" href="/job/common/css/std.css">
   <link rel="stylesheet" th:href="@{/job/common/css/color.css}" />
   <title>취창업센터</title>
+              <style>
+  .payment-option.selected {
+    background-color: 	#ffd105; /* 카카오페이 느낌의 노란색 */
+    border-color: #d4b300;
+  }                
+.payment-option {
+  border: 0.0625rem solid #ddd;         /* 1px → 0.0625rem */
+  border-radius: 0.5rem;                /* 그대로 유지 */
+  padding: 0.2rem 1rem;                /* 그대로 유지 */
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3.75rem;                      /* 60px → 3.75rem */
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
 
+.payment-logo {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.payment-option span {
+  line-height: 3.75rem;                 /* 텍스트 수직 가운데 정렬 */
+}
+
+              </style>
   <style>
+    .custom-modal {
+      max-width: 448px;
+      width: 100%;
+    }
+
+    .custom-radius {
+      border-radius: 0.178rem;
+    }
+
+    .qty-btn {
+      background-color: #f9f9f9;
+      border: 0.0625rem solid #ced4da;
+      color: #495057;
+      font-weight: bold;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.25rem;
+      transition: background-color 0.2s ease;
+    }
+
+    .qty-btn:hover {
+      background-color: #f1f3f5;
+    }
+
+    .custom-dark {
+      color: #111827;
+    }
+
+    .aaa {
+      border: 0.0625rem solid #dee2e6;
+    }
+
+    .ttt {
+      border: 0.0625rem solid #dee2e6;
+      background-color: #f5f5f5;
+    }
+
+    .circle-icon {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+
+      width: 1.5rem;
+      /* 24px → 1.5rem */
+      height: 1.5rem;
+      /* 24px → 1.5rem */
+
+      border-radius: 50%;
+      background-color: #e9ecef;
+      /* 배경색 (연회색) */
+      color: #0d6efd;
+      /* 아이콘 색상 (부트스트랩 기본 파랑) */
+      font-size: 0.875rem;
+      /* 14px → 0.875rem */
+    }
+
     .kkk {
       background-color: #002b88;
       border: 0.0625rem solid #002b88;
@@ -37,8 +121,8 @@
     }
 
     .sticky-box {
-      position: sticky;
-      top: 6.25rem;
+      /* position: sticky; */
+      /* top: 6.25rem; */
       /* 100px */
     }
 
@@ -61,6 +145,7 @@
     .time-slot.selected {
       background-color: #0066fffb;
       /* border: 0.0625rem solid #0066fffb; */
+      border: 0.0625rem solid #434343;
       color: #ffffff;
       /* color:#000; */
 
@@ -89,9 +174,11 @@
     }
 
     .time-slot {
-      flex: 1 1 calc(50% - 1rem);
+      /* flex: 1 1 calc(50% - 1rem); */
+      flex: 1 1 calc(33.333% - 1rem);
       /* 2vw → 대략 1rem */
-      border: 0.0625rem solid rgb(41, 41, 41);
+      /* border: 0.0625rem solid rgb(41, 41, 41); */
+      border: 0.0625rem solid #999999;
       /* 1px */
       color: rgb(41, 41, 41);
       padding: 0.47rem 1.8rem;
@@ -103,12 +190,20 @@
       box-sizing: border-box;
     }
 
+    .time-section-label {
+      font-weight: bold;
+      margin-top: 1rem;
+      color: #333;
+    }
+
     /* 달력 */
     .calendar {
       max-width: 56.25rem;
       /* 90vw → 대략 1440px 기준에서 1296px */
       width: 100%;
-      margin: 1.25rem auto;
+      /* margin: 1.25rem auto; */
+      margin: 1.25rem auto 0.75rem auto;
+      /* ← margin 순서: top right bottom left */
       /* 2vh */
       padding: 0 1.25rem;
       /* 2vw */
@@ -247,6 +342,9 @@
     //     return false; // 실패 시 그냥 통과시켜버리는 기본값
     //   });
     // }
+function showPreparingAlert() {
+  alert("준비중인 결제 기능입니다.");
+}    
     function checkUserReservation(date, roomId) {
       return fetch("/api/job/reserve/student/hasReservation", {
         method: "POST",
@@ -306,8 +404,24 @@
           console.error("📛 fetch 에러:", error);
         });
     }
+function toggleKakaoSelection() {
+  const option = document.getElementById("kakaoOption");
+  option.classList.toggle("selected");
+}
+  document.addEventListener("DOMContentLoaded", function () {
+    const masterCheckbox = document.getElementById("agree0");
+    const checkboxes = [
+      document.getElementById("agree1"),
+      document.getElementById("agree2"),
+      document.getElementById("agree3"),
+      document.getElementById("agree4")
+    ];
 
-
+    masterCheckbox.addEventListener("change", function () {
+      const checked = masterCheckbox.checked;
+      checkboxes.forEach(cb => cb.checked = checked);
+    });
+  });
     // function showReservationModal() {
     //   if (!selectedDateStr) {
     //     alert("날짜를 선택해주세요.");
@@ -380,14 +494,15 @@
         // 날짜, 시간 렌더링
         document.getElementById("modalDate").textContent = selectedDateStr;
 
-        const modalTimesList = document.getElementById("modalTimes");
-        modalTimesList.innerHTML = "";
-        selectedTimes.forEach(time => {
-          const li = document.createElement("li");
-          li.textContent = time;
-          modalTimesList.appendChild(li);
-        });
-
+        // const modalTimesList = document.getElementById("modalTimes");
+        // modalTimesList.innerHTML = "";
+        // selectedTimes.forEach(time => {
+        //   const li = document.createElement("li");
+        //   li.textContent = time;
+        //   modalTimesList.appendChild(li);          
+        // });
+        const modalTimesSpan = document.getElementById("modalTimes");
+        modalTimesSpan.textContent = selectedTimes.join(" ");
         // 🔥 모달은 여기서만 실행돼야 함
         const modal = new bootstrap.Modal(document.getElementById("confirmModal"));
         modal.show();
@@ -397,9 +512,11 @@
           alert("예약 정보를 확인하는 중 오류가 발생했습니다.");
         });
     }
-
-
-
+    function closeConfirmModal() {
+      const modalEl = document.querySelector("#confirmModal");
+      const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+      modalInstance.hide();
+    }
     // 원본
     let selectedDateStr = null;  // 전역 선택 날짜 상태
     // 🔥 비교용 today 객체 생성
@@ -556,7 +673,7 @@
         }
       });
     }
-       
+
     function submitReservation() {
       if (!selectedDateStr) {
         alert("날짜를 선택해주세요.");
@@ -657,7 +774,7 @@
         submitReservation();  // return 없이 그냥 호출
 
         // 2. 모달1 닫고
-        const confirmModal = bootstrap.Modal.getInstance(document.getElementById("confirmModal"));
+        const confirmModal = bootstrap.Modal.getOrCreateInstance(document.getElementById("confirmModal"));
         confirmModal.hide();
 
         // 3. 모달2 바로 띄움 (성공 여부 상관없이)
@@ -813,9 +930,9 @@
         </div>
         <!-- 상단 정보 -->
         <div class="row mx-auto mt-3">
-          <div class="col-7">
+          <div class="col-7 ">
 
-            <h2>한국외대 도서관 1층 로비</h2>
+            <h2><span th:text="${jobRoomDto.name}"></span> 1층 로비</h2>
             <p class="text-muted"><i class="bi bi-geo-alt-fill"></i>서울 동대문구</p>
 
             <div class="alert alert-light border d-flex align-items-start" style="background-color: #f9f9f9;">
@@ -923,24 +1040,34 @@
                 <div class="row">
                   <div class="col">
                     <div id="timeSelectionSection" class="d-none">
-                      <div class="time-grid">
-                        <div class="time-slot" data-time="09:00">09:00-10:00</div>
-                        <div class="time-slot" data-time="10:00">10:00-11:00</div>
-                        <div class="time-slot" data-time="11:00">11:00-12:00</div>
-                        <div class="time-slot" data-time="12:00">12:00-13:00</div>
-                        <div class="time-slot" data-time="13:00">13:00-14:00</div>
-                        <div class="time-slot" data-time="14:00">14:00-15:00</div>
-                        <div class="time-slot" data-time="15:00">15:00-16:00</div>
-                        <div class="time-slot" data-time="16:00">16:00-17:00</div>
-                        <div class="time-slot" data-time="17:00">17:00-18:00</div>
-                        <div class="time-slot" data-time="18:00">18:00-19:00</div>
+                      <div class="time-grid-section mb-4">
+                        <div class="time-section-label mb-1 custom-dark">오전</div>
+                        <div class="time-grid">
+                          <div class="time-slot" data-time="09:00">09:00</div>
+                          <div class="time-slot" data-time="10:00">10:00</div>
+                          <div class="time-slot" data-time="11:00">11:00</div>
+                        </div>
+
+                        <div class="time-section-label mt-3 mb-1 custom-dark">오후</div>
+                        <div class="time-grid">
+                          <div class="time-slot" data-time="12:00">12:00</div>
+                          <div class="time-slot" data-time="13:00">13:00</div>
+                          <div class="time-slot" data-time="14:00">14:00</div>
+                          <div class="time-slot" data-time="15:00">15:00</div>
+                          <div class="time-slot" data-time="16:00">16:00</div>
+                          <div class="time-slot" data-time="17:00">17:00</div>
+                          <!-- <div class="time-slot" data-time="18:00">18:00</div>
+    <div class="time-slot" data-time="19:00">19:00</div>
+    <div class="time-slot" data-time="20:00">20:00</div> -->
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
                 <div class="row">
-                  <div class="col">
-                    <span class="fs-6" style="color:#999999">일 최대 3시간까지 예약이 가능합니다</span>
+                  <div class="col mb-2">
+                    <span class="fs-6 " style="color:#999999"><i class="bi bi-info-circle-fill me-2 "></i>일 최대 3시간까지 예약이
+                      가능합니다</span>
                   </div>
                 </div>
                 <!-- <div class="row">
@@ -961,13 +1088,13 @@
                       <!-- 수량조절버튼 -->
                       <div class="col-4">
                         <div class="row">
-                          <div class="col">
-                            <div class="input-group quantity-selector" style="width: 6em;">
-                              <button type="button" class="btn btn-outline-secondary btn-sm"
+                          <div class="col custom-dark ">
+                            <div class="input-group quantity-selector " style="width: 6rem;">
+                              <button type="button" class="btn btn-outline-secondary btn-sm qty-btn"
                                 onclick="changeQty(this, -1)">−</button>
                               <input type="text" class="form-control form-control-sm text-center qty-input" value="1"
                                 oninput="validateQty(this)">
-                              <button type="button" class="btn btn-outline-secondary btn-sm"
+                              <button type="button" class="btn btn-outline-secondary btn-sm qty-btn"
                                 onclick="changeQty(this, 1)">+</button>
                             </div>
                           </div>
@@ -999,7 +1126,7 @@
 
                   </div>
                   <!-- 모달 띄우고 거기서 정보를 보내야함 -->
-                  <button class="btn btn-primary w-100 kkk" id="submitReservation">예약하기</button>
+                  <button class="btn btn-primary w-100 kkk custom-radius" id="submitReservation">예약하기</button>
                 </div>
               </div>
 
@@ -1016,59 +1143,117 @@
       <div th:replace="~{common/studentFooter::studentFooter}"></div>
       <!-- 모달 -->
       <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-          <div class="modal-content border-0 shadow rounded-3">
+        <div class="modal-dialog modal-dialog-centered modal custom-modal">
+          <div class="modal-content border-0 shadow rounded-0">
 
             <!-- Header -->
             <div class="modal-header bg-white border-bottom">
               <h5 class="modal-title fw-bold" id="confirmModalLabel">예약 확인 및 결제</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+              <button type="button" class="btn-close" aria-label="닫기" onclick="closeConfirmModal()"></button>
             </div>
 
             <!-- Body -->
-            <div class="modal-body">
+            <div class="modal-body ttt px-0 py-0">
 
               <!-- 날짜 및 시간 -->
-              <div class="mb-3">
-                <h6 class="fw-bold mb-2">강의실 예약 정보</h6>
-                <p class="mb-1"><strong>선택한 날짜:</strong> <span id="modalDate"></span></p>
-                <p class="mb-1"><strong>선택한 시간:</strong> <span id="modalTimes" class="ms-2"></span></p>
-                <p class="mb-1"><strong>강의실:</strong> <span th:text="${jobRoomDto.name}"></span></p>
-                <p><strong>예약 인원:</strong> <span class="modalQty">1</span>명</p>
+              <div class="pt-1 mb-2 mt-1" style="background-color:#f9f9f9; font-size: 0.875rem;">
+                <h6 class="fw-bold mb-2 ms-3">강의실 예약 정보</h6>
+                <p class="my-0"><span class="text-secondary ms-4">선택한 날짜:</span> <span id="modalDate"></span></p>
+                <p class="my-0"><span class="text-secondary ms-4">선택한 시간:</span> <span id="modalTimes"
+                    class="ms-2"></span></p>
+                <p class="my-0"><span class="text-secondary ms-4">강의실:</span> <span th:text="${jobRoomDto.name}"></span>
+                </p>
+                <p class="my-0"><span class="text-secondary ms-4">예약 인원:</span> <span class="modalQty">1</span>명</p>
               </div>
 
-              <div class="mb-3">
-                <h6 class="fw-bold mb-2">예약자 정보</h6>
+              <div class="mb-2 pt-1" style="background-color: #f9f9f9; font-size: 0.875rem;">
+                <h6 class="fw-bold mb-2 ms-3">예약자 정보</h6>
 
-                <div class="mb-1">
-                  <span class="fw-semibold me-2">이름</span>
+                <div>
+                  <span class="text-secondary ms-4">이름:</span>
                   <span th:text="${session.studentLoginInfo.name}">홍길동</span>
                 </div>
 
-                <div class="mb-1">
-                  <span class="fw-semibold me-2">전화 번호</span>
+                <div>
+                  <span class="text-secondary ms-4">전화 번호:</span>
                   <span th:text="${session.studentLoginInfo.phone}">010-1234-5678</span>
                 </div>
 
                 <div>
-                  <span class="fw-semibold me-2">학과</span>
+                  <span class="text-secondary ms-4">학과:</span>
                   <span th:text="${departName}">컴퓨터공학과</span>
                 </div>
               </div>
 
               <!-- 3. 결제 수단 -->
-              <div class="row mt-4 mb-2">
-                <div class="col fw-bold">결제 수단</div>
-              </div>
-              <div class="row row-cols-5 g-2 mb-3">
-                <div class="col"><button class="btn btn-warning w-100">카카오페이</button></div>
-                <div class="col"><button class="btn btn-primary w-100">토스페이</button></div>
-                <div class="col"><button class="btn btn-outline-secondary w-100">신용/체크 카드</button></div>
-                <div class="col"><button class="btn btn-outline-danger w-100">PAYCO</button></div>
-                <div class="col"><button class="btn btn-outline-dark w-100">N페이</button></div>
+              <!-- <div class="payWrapper" style="background-color:#f9f9f9;">
+                <div class="row mb-2 ">
+                  <div class="col fw-bold ms-3">결제 수단</div>
+                </div>
+                <div class="row mb-3">
+                  <div class="col"><button class="btn btn-warning w-100">카카오페이</button></div>
+                  <div class="col"><button class="btn btn-primary w-100">토스페이</button></div>
+                  <div class="col"><button class="btn btn-outline-secondary w-100">신용/체크 카드</button></div>
+                </div>
+                <div class="row">
+                  <div class="col"><button class="btn btn-outline-danger w-100">PAYCO</button></div>
+                  <div class="col"><button class="btn btn-outline-dark  w-100">휴대폰 결제</button></div>
+                  <div class="col"><button class="btn btn-outline-dark w-100">N페이</button></div>
+                </div>                
+              </div> -->
+
+
+              <div class="payWrapper" style="background-color:#f9f9f9;">
+                <div class="row mb-2 ">
+                  <div class="col fw-bold ms-3">결제 수단</div>
+                </div>                
+                <div class="row g-2 px-2">
+                  <!-- 카카오페이 -->
+                  <div class="col-4">
+                    <div class="payment-option" id="kakaoOption" onclick="toggleKakaoSelection()">
+                      <img src="/job/reserve/logo/kakao2.png" alt="카카오페이" class="payment-logo img-fluid">
+                    </div>
+                  </div>
+
+                  <!-- 토스페이 -->
+                  <div class="col-4">
+                    <div class="payment-option" onclick="showPreparingAlert()">
+                      <img src="/job/reserve/logo/toss2.png" alt="토스페이" class="payment-logo img-fluid">
+                    </div>
+                  </div>
+
+                  <!-- 신용카드 -->
+                  <div class="col-4">
+                    <div class="payment-option" onclick="showPreparingAlert()">
+                      <span class="fw-semibold small">신용·체크 카드</span>
+                    </div>
+                  </div>
+
+                  <!-- PAYCO -->
+                  <div class="col-4">
+                    <div class="payment-option" onclick="showPreparingAlert()">
+                      <img src="/job/reserve/logo/payco.png" alt="PAYCO" class="payment-logo img-fluid">
+                    </div>
+                  </div>
+
+                  <!-- 휴대폰 결제 -->
+                  <div class="col-4">
+                    <div class="payment-option" onclick="showPreparingAlert()">
+                      <span class="fw-semibold small">휴대폰 결제</span>
+                    </div>
+                  </div>
+
+                  <!-- N페이 -->
+                  <div class="col-4">
+                    <div class="payment-option" onclick="showPreparingAlert()">
+                      <img src="/job/reserve/logo/npay2.png" alt="N페이" class="payment-logo img-fluid">
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div class="mb-3">
+
+              <div class="mb-3 mt-2" style="background-color:#f9f9f9;">
 
                 <!-- 기본 대여료, 숨김 (JS 연산용) -->
                 <strong id="modalPrice" th:attr="data-unit-price=${jobRoomDto.facilityFee}"
@@ -1078,8 +1263,8 @@
 
                 <!-- 4. 할인 및 결제 정보 -->
                 <div class="row mb-2">
-                  <div class="col-3 fw-bold">할인 및 결제 정보</div>
-                  <div class="col text-end">
+                  <div class="col-4 fw-bold ms-3">할인 및 결제 정보</div>
+                  <div class="col text-end me-3">
                     <span id="computedFee"
                       th:text="${#numbers.formatInteger(jobRoomDto.facilityFee, 3, 'COMMA')} + '원'">1000000원</span>
                     <span>×</span>
@@ -1089,23 +1274,26 @@
                   </div>
                 </div>
                 <div class="row mb-1">
-                  <div class="col d-flex justify-content-between"><span>할인 금액</span><span>0원</span></div>
+                  <div class="col d-flex justify-content-between ms-4"><span>할인 금액</span><span class="me-3">0원</span>
+                  </div>
                 </div>
                 <div class="row mb-1">
-                  <div class="col d-flex justify-content-between"><span>쿠폰</span><span>0원</span></div>
+                  <div class="col d-flex justify-content-between ms-4"><span>쿠폰</span><span class="me-3">0원</span></div>
                 </div>
 
                 <hr class="my-2">
 
                 <!-- 총 결제 금액 -->
-                <div class="d-flex justify-content-between fw-bold">
-                  <span>총 결제 금액</span>
-                  <span class="totalFee" th:text="|${jobRoomDto.facilityFee}원|">0원</span>
+                <div class="d-flex justify-content-between fw-bold pb-2" style="background-color:#f9f9f9;">
+                  <span class="ms-3">총 결제 금액</span>
+                  <span class="totalFee me-3" th:text="|${jobRoomDto.facilityFee}원|">0원</span>
                 </div>
               </div>
               <!-- 6. 약관 동의 -->
-              <div class="row mt-4">
+              <div class="row mt-2 ms-2">
                 <div class="col">
+                  <div class="form-check small fw-bold" style="margin-top: 0.052rem;"><input class="form-check-input "
+                      type="checkbox" id="agree0"><label class="form-check-label" for="agree0">약관 전체 동의</label></div>
                   <div class="form-check small"><input class="form-check-input" type="checkbox" id="agree1"><label
                       class="form-check-label" for="agree1">이용 규칙 및 환불 규정 동의 (필수)</label></div>
                   <div class="form-check small"><input class="form-check-input" type="checkbox" id="agree2"><label
@@ -1118,9 +1306,11 @@
               </div>
 
               <!-- Footer -->
-              <div class="modal-footer justify-content-between">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">취소</button>
-                <button type="button" class="btn btn-primary" id="confirmReservation">예약 확정</button>
+              <div class="modal-footer justify-content-between bg-white">
+                <button type="button" class="btn btn-outline-secondary no-radius"
+                  onclick="closeConfirmModal()">취소</button>
+                <button type="button" class="btn btn-primary no-radius kkk" id="confirmReservation"
+                  style="background-color: #0066fffb;border:  0.0625rem  solid #0066fffb;">결제 하기</button>
               </div>
 
             </div>

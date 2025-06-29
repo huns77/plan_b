@@ -10,177 +10,7 @@
 
     <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
     <script src="/residence/manage/js/common.js"></script>
-    <script>
-        let floorRoomCounts = [];
-
-        function validateBuildingForm() {
-            const inputName = document.getElementById("inputName");
-            const inputAddress = document.getElementById("inputAddress");
-            const inputGroundFloors = document.getElementById("inputGroundFloors");
-            const inputBasementFloors = document.getElementById("inputBasementFloors");
-            const inputFiles = document.getElementById("inputFiles");
-
-            if (inputName.value.trim() === "") {
-                alert("기숙사명을 입력하세요.");
-                inputName.focus();
-                return false;
-            }
-
-            if (inputAddress.value.trim() === "") {
-                alert("주소를 입력하세요.");
-                inputAddress.focus();
-                return false;
-            }
-
-            const groundFloors = parseInt(inputGroundFloors.value);
-            if (isNaN(groundFloors) || groundFloors < 0 || groundFloors > 10) {
-                alert("지상층은 0에서 10 사이의 숫자여야 합니다.");
-                inputGroundFloors.focus();
-                return false;
-            }
-
-            const basementFloors = parseInt(inputBasementFloors.value);
-            if (isNaN(basementFloors) || basementFloors < 0 || basementFloors > 10) {
-                alert("지하층은 0에서 10 사이의 숫자여야 합니다.");
-                inputBasementFloors.focus();
-                return false;
-            }
-
-            for (let i = 0; i < floorRoomCounts.length; i++) {
-                const roomCount = floorRoomCounts[i];
-                if (isNaN(roomCount) || roomCount < 0 || roomCount > 10) {
-                    alert(`${i + 1}층 객실 수는 0에서 10 사이의 숫자여야 합니다.`);
-                    document.querySelectorAll(".inputFloorRoomCount")[i].focus();
-                    return false;
-                }
-            }
-
-            if (inputFiles.files.length === 0) {
-                alert("기숙사 사진을 선택해주세요.");
-                inputFiles.focus();
-                return false;
-            }
-
-            return true;
-        }
-
-        function renderFloorRoomList(floorCount) {
-            const divFloorRoomList = document.getElementById("divFloorRoomList");
-            divFloorRoomList.innerHTML = "";
-            floorRoomCounts = Array.from({length: floorCount}, () => 0);
-
-            if (floorCount === 0) {
-                const emptyMessageDiv = document.createElement("div");
-                emptyMessageDiv.classList.add("text-center", "text-muted", "mt-5");
-                emptyMessageDiv.innerText = "지상층이 설정되지 않았습니다";
-                divFloorRoomList.appendChild(emptyMessageDiv);
-            } else {
-                for (let i = 0; i < floorCount; i++) {
-                    const divFloorRoom = document.querySelector("#template .divFloorRoom").cloneNode(true);
-                    const spanFloorNumber = divFloorRoom.querySelector(".spanFloorNumber");
-                    const inputFloorRoomCount = divFloorRoom.querySelector(".inputFloorRoomCount");
-
-                    spanFloorNumber.innerText = `${i + 1}층 객실 수`;
-
-                    inputFloorRoomCount.addEventListener("change", () => {
-                        const roomCount = parseInt(inputFloorRoomCount.value);
-                        if (isNaN(roomCount) || roomCount < 0 || roomCount > 10) {
-                            alert("객실 수는 0에서 10 사이의 숫자여야 합니다.");
-                            inputFloorRoomCount.value = floorRoomCounts[i];
-                        } else {
-                            floorRoomCounts[i] = roomCount;
-                        }
-                    });
-
-                    divFloorRoomList.appendChild(divFloorRoom);
-                }
-            }
-        }
-
-        function registerBuilding() {
-            if (!validateBuildingForm()) {
-                return;
-            }
-
-            if (!confirm("정말로 등록하시겠습니까?")) {
-                return;
-            }
-
-            const inputName = document.getElementById("inputName");
-            const inputAddress = document.getElementById("inputAddress");
-            const inputGroundFloors = document.getElementById("inputGroundFloors");
-            const inputBasementFloors = document.getElementById("inputBasementFloors");
-            const inputFiles = document.getElementById("inputFiles");
-
-            const param = {
-                name: inputName.value,
-                address: inputAddress.value,
-                groundFloors: parseInt(inputGroundFloors.value),
-                basementFloors: parseInt(inputBasementFloors.value),
-                floorRoomCounts: floorRoomCounts
-            };
-
-            const formData = new FormData();
-
-            formData.append("request", new Blob([JSON.stringify(param)], {type: "application/json"}));
-
-            for (const file of inputFiles.files) {
-                formData.append("uploadFiles", file);
-            }
-
-            fetch("/api/residence/manage/building", {
-                method: "post",
-                body: formData
-            })
-                .then(response => {
-                    if (!response.ok) {
-                        return response.json().then(error => {
-                            throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
-                        });
-                    }
-                    return response.json();
-                })
-                .then((json) => {
-                    inputName.value = "";
-                    inputAddress.value = "";
-                    inputGroundFloors.value = "";
-                    inputBasementFloors.value = "";
-                    inputFiles.value = "";
-                    floorRoomCounts.length = 0;
-                    renderFloorRoomList(0);
-
-                    alert("등록 되었습니다.");
-                })
-                .catch(error => {
-                    alert(error.message);
-                });
-        }
-
-        window.addEventListener("DOMContentLoaded", () => {
-            const inputAddress = document.getElementById("inputAddress");
-            const inputGroundFloors = document.getElementById("inputGroundFloors");
-            const btnAssignBuilding = document.getElementById("btnAssignBuilding");
-
-            inputAddress.addEventListener("click", () => {
-                new daum.Postcode({
-                    oncomplete: (data) => {
-                        inputAddress.value = data.roadAddress;
-                    }
-                }).open();
-            });
-
-            inputGroundFloors.addEventListener("change", () => {
-                const floorCount = parseInt(inputGroundFloors.value);
-                renderFloorRoomList(isNaN(floorCount) ? 0 : floorCount);
-            });
-
-            btnAssignBuilding.addEventListener("click", () => {
-                registerBuilding();
-            });
-
-            renderFloorRoomList(0);
-        });
-    </script>
+    <script src="/residence/manage/js/buildingRegister.js"></script>
 </head>
 <body>
     <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
@@ -217,9 +47,16 @@
                                             </div>
                                             <div class="col">
                                                 <label class="form-label fw-bold" for="inputAddress">주소</label>
-                                                <input class="form-control" id="inputAddress" type="text"
-                                                       style="cursor: pointer;"
-                                                       placeholder="주소를 입력하세요" readonly/>
+                                                <div class="position-relative">
+                                                    <input class="form-control pe-4" id="inputAddress" type="text"
+                                                           style="cursor: pointer;"
+                                                           placeholder="주소를 입력하세요" readonly/>
+                                                    <button class="btn btn-sm btn-link text-secondary position-absolute top-50 end-0 translate-middle-y me-2"
+                                                            type="button" id="btnResetAddress" title="주소 초기화"
+                                                            style="padding: 0; line-height: 1;">
+                                                        <i class="bi bi-x-circle fs-6"></i>
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -234,19 +71,19 @@
                                         <div class="row">
                                             <div class="col">
                                                 <label class="form-label fw-bold">지상층
-                                                    <span class="small custom-text-emphasis">*최대 10층</span>
+                                                    <span class="small custom-text-emphasis">*지상층을 입력하세요 (최대 10층)</span>
                                                 </label>
                                                 <input class="form-control" id="inputGroundFloors" type="number" min="0"
-                                                       max="10"
+                                                       max="10" maxlength="2" oninput="restrictNumericInput(this)"
                                                        placeholder="지상층을 입력하세요"/>
                                             </div>
                                             <div class="col">
                                                 <label class="form-label fw-bold">지하층
-                                                    <span class="small custom-text-emphasis">*최대 10층</span>
+                                                    <span class="small custom-text-emphasis">*지하층을 입력하세요 (최대 10층)</span>
                                                 </label>
                                                 <input class="form-control" id="inputBasementFloors" type="number"
                                                        min="0"
-                                                       max="10"
+                                                       max="10" maxlength="2" oninput="restrictNumericInput(this)"
                                                        placeholder="지하층을 입력하세요"/>
                                             </div>
                                         </div>
@@ -259,11 +96,23 @@
                                 <div class="card">
                                     <div class="card-header fw-bold">층별 객실 수 설정</div>
                                     <div class="card-body">
-                                        <label class="form-label fw-bold">지상층 객실 수
-                                            <span class="small custom-text-emphasis">*층당 최대 10개</span>
-                                        </label>
-                                        <div class="border p-3 overflow-y-auto" id="divFloorRoomList"
-                                             style="min-height: 10rem; max-height: 10rem"></div>
+                                        <div class="row">
+                                            <div class="col">
+                                                <label class="form-label fw-bold">지상층 객실 수
+                                                    <span class="small custom-text-emphasis">*각 층의 객실 수를 입력하세요 (최대 10개)</span>
+                                                </label>
+                                                <div class="border p-3 overflow-y-auto" id="divFloorRoomList"
+                                                     style="min-height: 10rem; max-height: 10rem"></div>
+                                            </div>
+                                            <div class="col">
+                                                <label class="form-label fw-bold">지하층 객실 수</label>
+                                                <div class="border p-3 d-flex align-items-center justify-content-center"
+                                                     id="divBasementRoomList"
+                                                     style="min-height: 10rem; max-height: 10rem">
+                                                    <span class="text-muted">지하층은 객실을 설정할 수 없습니다.</span>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -273,7 +122,9 @@
                                 <div class="card">
                                     <div class="card-header fw-bold">기숙사 사진</div>
                                     <div class="card-body">
-                                        <label class="form-label fw-bold">기숙사 사진 </label>
+                                        <label class="form-label fw-bold">기숙사 사진 등록
+                                            <span class="small custom-text-emphasis">*여러 장의 사진을 등록할 수 있으며, 첫 번째 사진이 대표 사진으로 표시됩니다.</span>
+                                        </label>
                                         <input class="form-control" id="inputFiles" type="file" multiple/>
                                     </div>
                                 </div>
@@ -284,7 +135,7 @@
                         <div class="row mt-3">
                             <div class="col text-end">
                                 <p class="fw-bold small mb-2 text-danger">
-                                    *기숙사 정보는 등록하시면 수정이 어렵습니다. 등록 전 내용을 다시 한번 확인해 주세요.
+                                    *기숙사 정보는 등록 후 수정이 어려우니, 내용을 다시 한번 확인해 주시기 바랍니다.
                                 </p>
                                 <button type="button"
                                         class="btn btn-primary fw-bold"
@@ -303,16 +154,22 @@
     </div>
 
     <div id="template" class="d-none">
-        <div class="divFloorRoom row mb-2 align-items-center">
-            <div class="col">
-                <span class="spanFloorNumber fw-bold"></span>
-            </div>
-            <div class="col-2">
-                <input type="number"
-                       class="inputFloorRoomCount form-control"
-                       value="0"
-                       min="0"
-                       max="10"/>
+        <div class="divFloorRoom card mb-3 shadow-sm">
+            <div class="card-body p-2">
+                <div class="row align-items-center g-0">
+                    <div class="col">
+                        <span class="spanFloorNumber fw-bold"></span>
+                    </div>
+                    <div class="col-2">
+                        <input type="number"
+                               class="inputFloorRoomCount form-control"
+                               value="0"
+                               min="0"
+                               max="10"
+                               maxlength="2"
+                               oninput="restrictNumericInput(this)"/>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

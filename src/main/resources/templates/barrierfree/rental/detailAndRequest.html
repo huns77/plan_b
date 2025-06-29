@@ -9,7 +9,7 @@
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
-    <title>장애학생지원센터 소개</title>
+    <title>장애학생지원센터</title>
 
     <style>
         body {
@@ -256,6 +256,7 @@
 
                     <div class="text-center mb-5">
                         <button class="btn btn-darkblue" data-bs-toggle="modal" data-bs-target="#confirmModal">대여 신청하기</button>
+                        <button onclick="payByKakao()" class="btn btn-darkblue" data-bs-toggle="modal">카카오로 보증금 결제</button>
                     </div>
                 </div>
 
@@ -364,6 +365,41 @@
             });
         });
     </script>
+
+    <script>
+        function payByKakao() {
+            fetch("/api/barrierFree/payDeposit", {
+                method: "POST"
+            })
+                .then(async (response) => {
+                    if(!response.ok) {
+                        const errorText = await response.text();
+                        console.error("카카오페이 로드 실패:", errorText);
+                        alert("결제 요청을 실패했습니다." + errorText);
+                        return;
+                    }
+
+                    const data = await response.json();
+                    if (data.next_redirect_pc_url) {
+                        window.location.href = data.next_redirect_pc_url;
+                    } else {
+                        alert("결제 요청에 실패했습니다.")
+                    }
+                })
+                .catch(error => {
+                    console.log("결제 중 오류:", error);
+                    alert("결제 중 오류가 발생했습니다.");
+                })
+        }
+
+
+
+
+    </script>
+
+
+
+
 </body>
 
 </html>

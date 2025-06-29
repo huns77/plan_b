@@ -7,13 +7,16 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
+import com.choongang.univ.job.consult.dto.AvailableTimeDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselJournalListDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.dto.CounselTypeDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
 import com.choongang.univ.job.consult.dto.JobCounselorProfileImageDto;
 import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
+import com.choongang.univ.portal.dto.AdministrationDto;
 
 @Mapper
 public interface AdminConsultMapper {
@@ -99,4 +102,12 @@ public interface AdminConsultMapper {
 
     //이미지!!!!!!!!
     public void saveImages(JobCounselorProfileImageDto dto);
+
+    public AdministrationDto findAdminInfoByCounselor(@Param("administrationId") int administrationId);
+
+    //상담사 시간
+    public List<AvailableTimeDto> selectAllAvailableTimes();
+
+    //상담사 유형
+    public List<CounselTypeDto> selectAllCounselTypes();
 }   

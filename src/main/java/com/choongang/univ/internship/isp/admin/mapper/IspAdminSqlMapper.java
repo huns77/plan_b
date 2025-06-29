@@ -85,6 +85,8 @@ public interface IspAdminSqlMapper {
 
     // 신청상태 '선발완료' 시 실습생 추가
     public void createInternshipStudentByRecruitIdAndStudentId(@Param("recruitId") long recruitId, @Param("studentId") int studentId);
+    // 이미 있는지 확인
+    public boolean isInternshipStudentExist(@Param("recruitId") long recruitId, @Param("studentId") int studentId);
 
     // 신청상태 '신청중'으로
     public void updateApplicationStateToWaiting(@Param("id") int id);
