@@ -512,6 +512,15 @@
             // 3. 필요 시 다시 렌더링
             renderCounsel();  // ← 진짜 새로고침이 필요한 경우에만 유지
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('button[data-bs-target="#deleteModal"]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const mentoringId = btn.getAttribute('data-id');
+                    document.getElementById('deleteMentoringId').value = mentoringId;
+                });
+            });
+        });
     </script>
 
 </head>
@@ -536,11 +545,50 @@
                 <div class="col content" style="margin-top: 1rem;">
                     <div class="row ps-5">
                         <div class="col  p-4">
-                            <div class="row">
-                                <div class="col fw-bold">
-                                    <span style="font-size: 2em;"><span style="border: #252286ce 2px solid;"
-                                            class="me-3"></span>멘티구인글 관리</span>
-                                    <hr>
+                            <div class="row pb-3">
+                                <div class="col fw-bold pb-4">
+                                    <span style="font-size: 2em;">멘티구인글 관리</span>
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col">
+                                    <div class="d-flex align-items-center p-3 rounded-2 shadow-sm"
+                                        style="background-color: #f8f9fc;">
+                                        <div class="row">
+                                            <div class="col-auto d-flex align-items-center">
+                                                <i class="bi bi-info-circle-fill me-3"
+                                                    style="font-size: 1.3rem; color: #000000;"></i>
+                                            </div>
+                                            <div class="col">
+                                                <p style="font-size: 0.95rem; color: #495057;" class="m-0">
+                                                    해당 페이지에서는 등록된 멘티 구인글을 열람하고 관리할 수 있습니다.
+                                                </p>
+                                                <p style="font-size: 0.95rem; color: #495057;" class="m-0">
+                                                    게시글의 내용이 운영 방침에 어긋나는 경우, 삭제 처리가 가능하며 사유 기재가 요구됩니다. 
+                                                </p>
+                                                <p style="font-size: 0.95rem; color: #495057;" class="m-0">
+                                                    상세 정보를 확인하여 필요한 관리 업무를 수행하시기 바랍니다.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-auto fw-bold fs-4 ps-0">
+                                    <span><span style="border: #252286ce 2px solid;" class="me-3"></span>등록된 게시글
+                                        현황</span>
+                                </div>
+
+                                <!-- 우측 삭제기록 버튼 -->
+                                <div class="col text-end">
+                                    <a href="/internship/mentoring/admin/deletedArticleList"
+                                        class="btn btn-outline-secondary"
+                                        style="border-radius: 0; padding: 0.3rem 1rem; font-size: 1.1rem;">
+                                        삭제기록
+                                    </a>
                                 </div>
                             </div>
 
@@ -652,24 +700,19 @@
                                             </div>
 
                                             <!-- 상세내용 박스 -->
-                                            <div>
-                                                <div class="border content p-3 ms-5"
-                                                    style="min-height: 8em; width: 94%; overflow-x: auto; word-break: break-word;">
-                                                    <span th:text="${data.article.content}"></span>
-                                                </div>
+                                            <div class="border content p-3 ms-5"
+                                                style="min-height: 8em; width: 94%; overflow-x: auto; word-break: break-word; white-space: pre-line;">
+                                                <span th:text="${data.article.content}"></span>
                                             </div>
 
                                             <!-- 삭제 버튼 (오른쪽 하단 정렬) -->
                                             <div class="row pt-3 pb-2">
                                                 <div class="col text-end">
-                                                    <form
-                                                        th:action="@{'/internship/mentoring/admin/deleteArticleProcess'}"
-                                                        method="post">
-                                                        <input type="hidden" name="mentoringId"
-                                                            th:value="${data.article.id}" />
-                                                        <button type="submit"
-                                                            class="btn btn-danger btnHover me-3">삭제하기</button>
-                                                    </form>
+                                                    <button type="button" class="btn btn-danger btnHover me-3"
+                                                        data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                                        th:attr="data-id=${data.article.id}">
+                                                        삭제하기
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
@@ -681,6 +724,33 @@
                     </div>
                 </div>
             </div>
+
+            <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel"
+                aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form id="deleteForm" method="post" action="/internship/mentoring/admin/deleteArticleProcess">
+                            <input type="hidden" name="mentoringId" id="deleteMentoringId">
+                            <input type="hidden" name="administraterId" th:value="${adminLoginInfo.id}" />
+                            <input type="hidden" name="redirectTo" value="mentee" />
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="deleteModalLabel">삭제 사유 입력</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="닫기"></button>
+                            </div>
+                            <div class="modal-body">
+                                <textarea class="form-control" name="deleteReason" placeholder="삭제 사유를 입력하세요"
+                                    required></textarea>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                                <button type="submit" class="btn btn-danger">삭제 처리</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
             <!-- 하단 올라가기 버튼 -->
             <div class="row">
                 <div class="col">
