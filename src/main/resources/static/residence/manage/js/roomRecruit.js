@@ -18,6 +18,7 @@ function fetchAndRenderRoomRecruits() {
         return response.json();
     }).then(json => {
         totalPages = Math.max(1, json.result.totalPages);
+        currentPage = Math.min(currentPage, totalPages);
         renderRoomRecruits(json.result.items);
         renderPagination(fetchAndRenderRoomRecruits);
     }).catch(error => {
@@ -69,7 +70,7 @@ function renderRoomRecruits(list) {
             tbody.appendChild(tr);
         });
     }
-    
+
     updateCheckAllCheckboxState();
 }
 

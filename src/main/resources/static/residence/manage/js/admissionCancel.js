@@ -41,6 +41,7 @@ function fetchAndRenderCancelApplications() {
         return response.json();
     }).then(json => {
         totalPages = Math.max(1, json.result.totalPages);
+        currentPage = Math.min(currentPage, totalPages);
         renderCancelApplications(json.result.items);
         renderPagination(fetchAndRenderCancelApplications);
     }).catch(error => {

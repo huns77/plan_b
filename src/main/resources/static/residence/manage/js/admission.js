@@ -32,6 +32,7 @@ function fetchAndRenderApplications() {
         return response.json();
     }).then(json => {
         totalPages = Math.max(1, json.result.totalPages);
+        currentPage = Math.min(currentPage, totalPages);
         renderApplications(json.result.items);
         renderPagination(fetchAndRenderApplications);
     }).catch(error => {
@@ -93,7 +94,7 @@ function renderApplications(applicationList) {
             tbody.appendChild(tr);
         });
     }
-    
+
     updateCheckAllCheckboxState();
 }
 
