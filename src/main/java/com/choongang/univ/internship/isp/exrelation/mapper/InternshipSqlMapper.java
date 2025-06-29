@@ -2,14 +2,11 @@ package com.choongang.univ.internship.isp.exrelation.mapper;
 
 import java.util.List;
 
+import com.choongang.univ.internship.isp.dto.*;
 import com.choongang.univ.portal.dto.DepartmentDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
-import com.choongang.univ.internship.isp.dto.IspInternshipStudentDto;
-import com.choongang.univ.internship.isp.dto.IspInternshipStudentScoreDto;
-import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.portal.dto.ProfessorDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
@@ -86,6 +83,10 @@ public interface InternshipSqlMapper {
 
 
 
+    // ///////////////////////////////////// 신청서 정보 가져오기 /////////////////////////////////////////
+    public IspStudentApplicationDto getStudentApplicationInfoByRecruitIdAndStudentId(
+            @Param("recruitId") int recruitId,
+            @Param("studentId") int studentId);
 
 
 
