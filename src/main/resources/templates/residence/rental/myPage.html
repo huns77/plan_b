@@ -517,15 +517,20 @@ p {
                                 <section class="point-info mt-4">
                                 <h3 class="row" style="margin:0px">
                                     <div class="col px-0"><i class="bi bi-piggy-bank-fill" style="color: #ffb222;"></i> 내 포인트 </div>
-                                    <div id="pointValue" class="col-auto point-value px-0" style="font-size: 22px; color: #ffb222;">-</div>
-                                    <div class="col-auto pe-0" style="font-size: 22px;">
-                                        <!--카카오 결제 !!@@-->
-                                        <button id="btn-kakaopay" style="color: #ffb222;">카카오페이</button>
+                                    <div class="col-auto fw-bold d-flex flex-row align-items-center justify-content-start" style="color: #244568;">
+                                        <span id="pointValue" class="row point-value px-0" style="font-size: 22px; color: #ffb222;">-</span>
+                                        <span style="font-size: 16px;">&nbsp;p</span>
                                     </div>
                                 </h3>
                                 <ul id="pointLogList">
                                     <!-- JS로 항목이 들어갈 자리 -->
                                 </ul>
+                                <div class="row">
+                                    <!--카카오 결제 !!@@-->
+                                    <button id="btn-kakaopay" class="py-2"
+                                    style="color: #ffffff; background-color:#244568; font-size: 16px; border: none; border-radius: 20px;">
+                                    <span style="color: #ffb222;">카카오페이</span>로 포인트 충전하기</button>
+                                </div>
                                 </section>
                             </div>
                         </div>
@@ -680,6 +685,37 @@ p {
             loadDashboardData();
             renderBookmarkItemCard();
             renderResiStuRentalTable(1);  // 첫 페이지 렌더링
+            // 카카오페이 버튼 클릭 이벤트 등록
+            const kakaoBtn = document.getElementById("btn-kakaopay");
+            if (kakaoBtn) {
+                kakaoBtn.addEventListener("click", payByKakao);
+            }
+
+            // 결제 함수 정의
+            function payByKakao() {
+                fetch("/api/residence/rental/payDeposit", {
+                    method: "POST"
+                })
+                .then(async (response) => {
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        console.error("카카오페이 로드 실패:", errorText);
+                        alert("결제 요청을 실패했습니다: " + errorText);
+                        return;
+                    }
+
+                    const data = await response.json();
+                    if (data.next_redirect_pc_url) {
+                        window.location.href = data.next_redirect_pc_url;
+                    } else {
+                        alert("결제 요청에 실패했습니다.");
+                    }
+                })
+                .catch(error => {
+                    console.error("결제 중 오류:", error);
+                    alert("결제 중 오류가 발생했습니다.");
+                });
+            }
         })
 
         function loadDashboardData() {
@@ -764,7 +800,7 @@ p {
         fetch("/api/residence/student/rental/mypointLogs")
             .then((res) => res.json())
             .then((data) => {
-                document.getElementById("pointValue").textContent = `${data.sumPoint}P`;
+                document.getElementById("pointValue").textContent = `${data.sumPoint}`;
                 const pointLogList = document.getElementById("pointLogList");
                     pointLogList.innerHTML = "";
                 for(logData of data.pointLogList){

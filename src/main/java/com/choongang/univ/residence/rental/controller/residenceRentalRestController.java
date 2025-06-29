@@ -255,19 +255,23 @@ public class residenceRentalRestController {
     // 분실 물품 찾
     @RequestMapping("findLostItem")
     public Map<String, Object> findLostItem(@RequestParam("itemId") int itemId){
-        // 대여 가능으로
-        residenceRentalService.updateStatusToAvailableByItemId(itemId);
-
         // 포인트 반환
         residenceRentalItemDTO itemDTO = residenceRentalService.getItemDtoByItemId(itemId);
         residencePointLogDTO pointLogDTO = new residencePointLogDTO();
         String itemName = itemDTO.getName();
         int amount = itemDTO.getRequiredPoint();
         int resiStuId = residenceRentalService.getResiStuIdByLostItemId(itemId);
+
+        System.out.println("itemId:"+itemId);
+        System.out.println("resiStuId:"+resiStuId);
+
         pointLogDTO.setAmount(amount*2);
         pointLogDTO.setReason("(분실물 회수) "+itemName);
         pointLogDTO.setResidenceStudentId(resiStuId);
         residenceRentalService.createNewRentalPointLog(pointLogDTO);
+
+        // 대여 가능으로
+        residenceRentalService.updateStatusToAvailableByItemId(itemId);
 
         Map<String, Object> map = new HashMap<>();
         map.put("result", "success");
@@ -286,13 +290,14 @@ public class residenceRentalRestController {
     public Map<String, Object> approveRepair(
         @RequestParam("itemId") int itemId, @RequestParam("repairCost") Integer repairCost, @RequestParam("repairDetail") String repairDetail
     ){
-        residenceRentalService.updateStatusToAvailableByItemId(itemId);
         residenceDamagedItemDTO damagedItemDTO = new residenceDamagedItemDTO();
         int applyId = residenceRentalService.getApplyIdByDamagedItemId(itemId);
         damagedItemDTO.setApplyId(applyId);
         damagedItemDTO.setRepairPrice(repairCost);
         damagedItemDTO.setRepairMemo(repairDetail);
         residenceRentalService.updateDamagedInfo(damagedItemDTO);
+
+        residenceRentalService.updateStatusToAvailableByItemId(itemId);
 
         Map<String, Object> map = new HashMap<>();
         map.put("result", "success");
@@ -310,7 +315,6 @@ public class residenceRentalRestController {
     public residenceDamagedItemDTO detailRepairInfo(@RequestParam("itemId")int itemId){
         int applyId = residenceRentalService.getRecentApplyIdByItemId(itemId);
         residenceDamagedItemDTO damagedItemDTO = residenceRentalService.getDamagedItemDtoByApplyId(applyId);
-        System.out.println(damagedItemDTO);
         
         return damagedItemDTO;
     }

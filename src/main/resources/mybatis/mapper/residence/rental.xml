@@ -399,6 +399,11 @@
         inner join residence_building rb on rb.id = rr.building_id
         inner join residence_application ra on ra.id = rra2.application_id
         inner join student s on s.id = rs.student_id
+        INNER JOIN (
+            SELECT item_id, MAX(created_at) AS max_created_at
+            FROM residence_rental_apply
+            GROUP BY item_id
+        ) latest_apply ON rra.item_id = latest_apply.item_id AND rra.created_at = latest_apply.max_created_at
         inner join residence_damaged_item rdi on rdi.apply_id = rra.id
         where rri.status = '수리 중'
         order BY rra.created_at ASC
@@ -426,6 +431,11 @@
         inner join residence_application ra on ra.id = rra2.application_id
         inner join student s on s.id = rs.student_id
         inner join residence_rental_lost_item rli on rli.rental_id = rra.id
+        INNER JOIN (
+            SELECT item_id, MAX(created_at) AS max_created_at
+            FROM residence_rental_apply
+            GROUP BY item_id
+        ) latest_apply ON rra.item_id = latest_apply.item_id AND rra.created_at = latest_apply.max_created_at
         where rri.status = '분실'
         order BY rra.created_at DESC
     </select>
@@ -602,6 +612,8 @@
         inner join residence_rental_apply rra on rdi.apply_id = rra.id
         inner join residence_rental_item rri on rri.id = rra.item_id
         where item_id = #{itemId}
+        order by apply_id DESC 
+        limit 1
     </select>
 
     <update id="updateStatusToAvailableByItemId">

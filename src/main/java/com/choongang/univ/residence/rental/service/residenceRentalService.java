@@ -10,8 +10,15 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
@@ -28,6 +35,25 @@ import com.choongang.univ.residence.rental.mapper.residenceRentalMapper;
 
 @Service
 public class residenceRentalService {
+    @Autowired
+    @Qualifier("fileRootPath")
+    private String fileRootPath;
+
+    @Value("${deposit.kakao.api.secret-key}")
+    private String secretKey;
+
+    @Value("${deposit.kakao.api.cid}")
+    private String cid;
+
+    @Value("${deposit.kakao.api.approval-url}")
+    private String approvalUrl;
+
+    @Value("${deposit.kakao.api.cancel-url}")
+    private String cancelUrl;
+
+    @Value("${deposit.kakao.api.fail-url}")
+    private String failUrl;
+
     @Autowired
     private residenceRentalMapper residenceRentalMapper;
 
@@ -797,7 +823,7 @@ public class residenceRentalService {
             String imgLink = residenceRentalMapper.findImgLinkByItemIdOne(sameItemId);
             System.out.println(imgLink);
             
-            // ✅ Timestamp -> LocalDateTime으로 변환
+            // Timestamp -> LocalDateTime으로 변환
             Timestamp ts = (Timestamp) rentalItem.get("applied_at");
             LocalDateTime appliedAt = ts.toLocalDateTime();
 
@@ -845,6 +871,62 @@ public class residenceRentalService {
 
     public int getPointSumByResiStuId(int residenceStudentId){
         return residenceRentalMapper.findPointSumByResiStuId(residenceStudentId);
+    }
+
+    // 카카오 페이
+    public Map<String, Object> popKakao() {
+        RestTemplate restTemplate = new RestTemplate();
+
+        // 1. Header
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "SECRET_KEY " + secretKey);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("cid", cid);
+        body.put("partner_order_id", "donation_001");
+        body.put("partner_user_id", "anonymous_donor");
+        body.put("item_name", "보증금 결제");
+        body.put("quantity", 1);
+        body.put("total_amount", 15000);
+        body.put("vat_amount", 0);
+        body.put("tax_free_amount", 0);
+        body.put("approval_url", approvalUrl);
+        body.put("cancel_url", cancelUrl);
+        body.put("fail_url", failUrl);
+
+        HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+
+        String url = "https://open-api.kakaopay.com/online/v1/payment/ready";
+
+        ResponseEntity<Map> response = restTemplate.postForEntity(url, request, Map.class);
+
+        return response.getBody();
+    }
+
+    // 결제 승인
+    public Map<String, Object> kakaoPayApprove(String tid, String pgToken) {
+        RestTemplate restTemplate = new RestTemplate();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "SECRET_KEY " + secretKey);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("cid", cid);
+        body.put("tid", tid);
+        body.put("partner_order_id", "donation_001");
+        body.put("partner_user_id", "anonymous_donor");
+        body.put("pg_token", pgToken);
+
+        HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+
+
+        String url = "https://open-api.kakaopay.com/online/v1/payment/approve";
+
+        ResponseEntity<Map> response = restTemplate.postForEntity(url, request, Map.class);
+
+        return response.getBody();
     }
 
 }
