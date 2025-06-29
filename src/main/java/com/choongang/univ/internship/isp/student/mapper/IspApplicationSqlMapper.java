@@ -70,6 +70,8 @@ public interface IspApplicationSqlMapper {
 
 
 
+    // 실습신청 취소
+    public void deleteApplicationByApplicationId(@Param("applicationId") int applicationId);
 
 
 

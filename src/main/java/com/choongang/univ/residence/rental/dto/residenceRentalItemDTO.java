@@ -4,7 +4,6 @@ import java.time.LocalDateTime;
 @Data
 public class residenceRentalItemDTO {
     private int id;
-    private int administratorId;
     private int detailedCategoryId;
     private String name;
     private String userGuide;

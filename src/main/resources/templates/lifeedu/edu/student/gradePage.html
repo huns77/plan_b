@@ -133,14 +133,25 @@
 
             Promise.all([
                 fetch(`/api/exRelation/lifeEduStudent/getScoreAssignment?studentId=${studentId}&enrollmentId=${enrollmentId}`).then(res => res.json()),
-                fetch(`/api/exRelation/lifeEduStudent/getScoreExam?studentId=${studentId}&enrollmentId=${enrollmentId}`).then(res => res.json())
-            ]).then(([assignmentJson, examJson]) => {
+                fetch(`/api/exRelation/lifeEduStudent/getScoreExam?studentId=${studentId}&enrollmentId=${enrollmentId}`).then(res => res.json()),
+                fetch(`/api/exRelation/lifeEduStudent/getScoreAttendance?studentId=${studentId}&enrollmentId=${enrollmentId}`)
+                    .then(res => res.json()) // 여기까지는 반환되고
+            ])
+            .then(([assignmentJson, examJson, attendanceData]) => { // 여기서 attendanceData로 받아야 함
                 const assignmentList = document.getElementById("scoreAssignmentList");
                 const examList = document.getElementById("scoreExamList");
 
                 let hasScore = false;
 
-                // 과제 성적 출력
+                // ✅ 출석 점수 처리
+            if (attendanceData.attend_count === attendanceData.total_session) {
+                hasScore = true;
+                document.getElementById("scoreAttendanceContainer").classList.remove("d-none");
+                document.getElementById("scoreAttendanceValue").innerText = `${attendanceData.attendance_score_percentage}%`;
+            }
+
+
+                // ✅ 과제 성적 출력
                 if (assignmentJson.length > 0) {
                     hasScore = true;
                     document.getElementById("scoreAssignmentContainer").classList.remove("d-none");
@@ -148,16 +159,14 @@
 
                     assignmentJson.forEach(scoreAssignmentData => {
                         const wrapper = document.querySelector("#templete41 .scoreAssignmentWrapper").cloneNode(true);
-
                         wrapper.querySelector(".scoreAssignmentTitle").innerText = scoreAssignmentData.leAssignmentDto.title;
                         wrapper.querySelector(".scoreAssignmentMyScore").innerText = scoreAssignmentData.leAssignmentSubmissionDto.receivedScore;
                         wrapper.querySelector(".scoreAssignmentTotalScore").innerText = scoreAssignmentData.leAssignmentDto.score;
-
                         assignmentList.appendChild(wrapper);
                     });
                 }
 
-                // 시험 성적 출력
+                // ✅ 시험 성적 출력
                 if (examJson.length > 0) {
                     hasScore = true;
                     document.getElementById("scoreExamContainer").classList.remove("d-none");
@@ -165,22 +174,22 @@
 
                     examJson.forEach(scoreExamData => {
                         const wrapper = document.querySelector("#templete42 .scoreExamWrapper").cloneNode(true);
-
                         wrapper.querySelector(".scoreExamTitle").innerText = scoreExamData.leExamDto.title;
                         wrapper.querySelector(".scoreExamMyScore").innerText = scoreExamData.receivedScore;
                         wrapper.querySelector(".scoreExamTotalScore").innerText = scoreExamData.totalScore;
-
                         examList.appendChild(wrapper);
                     });
                 }
 
-                // 아무 성적도 없을 경우 안내 문구 표시
+                // ✅ 아무 성적도 없을 경우 안내 문구 표시
                 if (!hasScore) {
                     document.getElementById("noScoreMessage").classList.remove("d-none");
                     document.getElementById("scoreAssignmentContainer").classList.add("d-none");
                     document.getElementById("scoreExamContainer").classList.add("d-none");
+                    document.getElementById("scoreAttendanceContainer").classList.add("d-none");
                 }
             });
+
         });
 
         window.addEventListener('load', function () {
@@ -328,12 +337,12 @@
                     <div class="row">
                         <div class="col">
                             <div class="row ms-2">
-                                <div class="col">
+                                <div class="col px-0">
                                     · 이 페이지는 수강 중인 강의의 주요 정보와 학습 활동을 관리할 수 있는 공간입니다.
                                 </div>
                             </div>
                             <div class="row ms-2">
-                                <div class="col">
+                                <div class="col px-0">
                                     · 상단 메뉴를 통해 게시글 확인, 출결 현황 조회, 과제 제출, 시험 응시, 성적 확인 등 다양한 학습 기능을 이용하실 수 있습니다.
                                 </div>
                             </div>
@@ -341,38 +350,38 @@
                     </div>
 
             
-                    <div class="row text-center g-2 mt-3">
-                        <div class="col-auto tab-item me-2" onclick="clickClassInfo()">
+                    <div class="row text-center g-2 mt-4">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickClassInfo()">
                             <span class="tab-item-color">
                                 <i class="bi bi-house"></i>
                             </span>홈
                         </div>
-                        <div class="col-auto tab-item me-2" onclick="clickArticle()">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickArticle()">
                             <span class="tab-item-color">
                                 <i class="bi bi-chat-left"></i>
                             </span>게시글
                         </div>
-                        <div class="col-auto tab-item me-2" onclick="clickAttendance()">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickAttendance()">
                             <span class="tab-item-color">
                                 <i class="bi bi-calendar-check"></i>
                             </span>출결
                         </div>
-                        <div class="col-auto tab-item me-2" onclick="clickAssignment()">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickAssignment()">
                             <span class="tab-item-color">
                                 <i class="bi bi-clipboard2-check"></i>
                             </span>과제
                         </div>
-                        <div class="col-auto tab-item me-2" onclick="clickExam()">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickExam()">
                             <span class="tab-item-color">
                                 <i class="bi bi-trophy"></i>
                             </span>시험
                         </div>
-                        <div class="col-auto tab-item-select me-2" onclick="clickScore()">
+                        <div class="col-auto tab-item-select me-2 fs-6 ms-2" onclick="clickScore()">
                             <span class="tab-item-color">
                                 <i class="bi bi-star"></i>
                             </span>성적
                         </div>
-                        <div class="col-auto tab-item me-2" onclick="clickEvaluation()">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickEvaluation()">
                             <span class="tab-item-color">
                                 <i class="bi bi-file-text"></i>
                             </span>설문
@@ -381,7 +390,7 @@
 
                     <!-- 성적 중 과제 -->
                     <div class="row d-none" id="scoreAssignmentContainer">
-                        <div class="col">
+                        <div class="col px-5">
                             <div class="row mt-3 mb-2">
                                 <div class="col fw-bold fs-4 ps-0" id="scoreAssignmentName">과제 점수</div>
                             </div>
@@ -414,7 +423,7 @@
 
                     <!-- 성적 중 시험 -->
                     <div class="row d-none" id="scoreExamContainer">
-                        <div class="col">
+                        <div class="col px-5">
                             <div class="row mt-3 mb-2">
                                 <div class="col fw-bold fs-4 ps-0" id="scoreExamName">시험 점수</div>
                             </div>
@@ -429,8 +438,7 @@
                             <div class="col">
                                 <div class="row scoreExamDataRow mt-2">
                                     <div class="col">
-
-                                        <div class="row row card mb-2 shadow-sm">
+                                        <div class="row card mb-2 shadow-sm">
                                             <div class="col">
                                                 <div class="row card-body d-flex justify-content-between align-items-center">
                                                     <div class="col fw-medium text-dark scoreExamTitle"></div>
@@ -466,7 +474,29 @@
                         </div>
                     </div>
 
-                    
+                    <!-- 성적 중 출석 -->
+                    <div class="row d-none" id="scoreAttendanceContainer">
+                        <div class="col px-5">
+                            <div class="row mt-3 mb-2">
+                                <div class="col fw-bold fs-4 ps-0">출석 점수</div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <div class="row card mb-2 shadow-sm">
+                                        <div class="col">
+                                            <div class="row card-body d-flex justify-content-between align-items-center">
+                                                <div class="col fw-medium text-dark">출석 점수</div>
+                                                <div class="col-auto pe-1" id="scoreAttendanceValue">-</div>
+                                                <div class="col-auto px-0">/</div>
+                                                <div class="col-auto ps-1">100%</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>
