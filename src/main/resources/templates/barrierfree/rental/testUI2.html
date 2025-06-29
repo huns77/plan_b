@@ -1,456 +1,510 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-            integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
 
-    <title>취창업센터</title>
+    <title>장애학생지원센터</title>
 
     <style>
-        /* 다른 센터랑 위화감 들어서 폰트 부분은 일단 주석 처리 */
-        /* body {
-            font-family: 'Spoqa Han Sans Neo', 'sans-serif';
-        } */
-
-        /* 사이드바 대제목 */
-        .big-menu-title {
-            color: #e4e4e4;
-            font-weight: bold;
-        }
-
-        /* 사이드바 소제목 */
-        .jobStudentMenuBtnWrapper a {
-            color: #c4c4c4;
-            text-decoration: none;
-        }
-        .jobStudentMenuBtnWrapper a:hover {
-            color: #906d15;
-            font-weight: bold;
-        }
-
-        .jobStudentMenuBtnWrapper a.active {
-        color: #C2A14D !important;
-        font-weight: bold;
-        }
-        .row.main-body {
-            flex: 1 1 auto;
-        }
-
         body {
+            font-family: 'Noto Sans KR', sans-serif;
             overflow-x: hidden;
         }
 
-        .bg-my-gray {
-            background-color: #cecece;
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
         }
 
-        .font-my-gray {
-            color: #575757;
+        .sidebar-col {
+            width: 16rem;
+            min-width: 16rem;
+            max-width: 16rem;
+            flex-shrink: 0;
         }
 
-        .font-gray-818181 {
-            color: #818181;
+        .main-content {
+            padding-top: 1rem;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+            flex-grow: 1;
         }
 
-        /* readonly 상태에서 배경색을 고정 */
-        input[readonly] {
-            background-color: #cecece;
+        .service-card {
+            border-radius: 0;
+            border-color: #ccc;
         }
 
-        /* 포커스를 주었을 때에도 배경색이 변경되지 않도록 */
-        input[readonly]:focus {
-            background-color: #cecece !important;
-            box-shadow: none; /* 포커스 시 기본적인 박스 쉐도우 제거 */
+        .btn-outline-primary {
+            border-color: #002f6c;
+            color: #002f6c;
         }
 
-        .tip-box {
-            background-color: #f8f9fa;
-            padding: 1.5rem;
-            border-radius: 0.5rem;
+        .btn-outline-primary:hover {
+            background-color: #002f6c;
+            color: #ffffff;
+        }
+
+        .btn-outline-primary:active,
+        .btn-outline-primary:focus {
+            background-color: #002f6c !important;
+            color: #ffffff !important;
+            border-color: #002f6c !important;
+        }
+
+        table.table > thead > tr {
+            background-color: #1c2d5a !important;
+            color: white !important;
+        }
+
+        .box-button {
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .table-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .table th, .table td {
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+
+        .info-section {
+            max-width: 900px;
+            margin: 0 auto 20px auto;
+        }
+
+        .page-section h4 {
+            color: #1c2d5a !important;
+        }
+
+        .page-content-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+
+        .payment-status-section {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 3rem 4rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .payment-status-icon {
+            font-size: 2rem;
+            color: #4798b4;
+            margin-bottom: 1rem;
+        }
+
+        .combined-info-section {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 2.5rem 3.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: stretch; 
+        }
+
+        .combined-info-section .col-md-6 {
+            padding-right: 2rem; 
+            padding-left: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .combined-info-section .col-md-6:first-child {
+            border-right: 1px solid #e0e0e0;
+            padding-right: 2rem; 
+        }
+
+        .combined-info-section .col-md-6:last-child {
+            padding-left: 2rem;
+            padding-right: 0;
         }
 
 
-        .fade-in {
-            animation: fadeIn 1s ease-in;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-/*
-        .resumeListRow:last-child {
-            border-bottom: none !important;
-        } */
-
-        .btnborder {
-            border : 1px solid #d2d2d2;
+        .section-box h5 {
+            color: #1c2d5a;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 0.75rem;
         }
 
-        .title-box {
-            background-color: #f7f7f7;
+        .payment-detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 1.05rem;
+        }
+        .payment-detail-row span:first-child {
+            color: #555;
+            font-weight: 500;
+        }
+        .payment-detail-row span:last-child {
+            font-weight: bold;
+            color: #333;
+        }
+        .payment-detail-row.total {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px dashed #e0e0e0;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #dc3545;
+        }
+        .payment-detail-row.total span:last-child {
+            color: #dc3545;
         }
 
-        .table-font-color {
-            color : #585b5c;
+
+        .kakao-notice {
+            background-color: #fffde7;
+            border-left: 5px solid #ffc107;
+            padding: 0.75rem 1rem;
+            border-radius: 5px;
+            font-size: 0.95rem;
+            margin-top: 1.5rem;
+            line-height: 1.5;
         }
 
-        .table-border {
-            border-color: #dedede;
+        .faq-item {
+            margin-bottom: 1.25rem;
+        }
+        .faq-item strong {
+            color: #1c2d5a;
+        }
+        .faq-item p {
+            margin-top: 0.5rem;
+            line-height: 1.6;
+            color: #666;
         }
 
-        .gray-btn-border:hover {
-            border-color: #dee2e6 !important;
+        .contact-info {
+            background-color: #f0f6ff;
+            border-left: 5px solid #286aa7;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
         }
+        .contact-info p {
+            margin-bottom: 0.5rem;
+        }
+        .contact-info p:last-child {
+            margin-bottom: 0;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .action-buttons .btn {
+            min-width: 220px;
+            padding: 0.8rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+
+        .payment-status-section {
+            background-color: #ffffff; 
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08); 
+            padding: 2rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+
+        .payment-status-section h3 {
+            font-size: 2rem;
+            margin-top: 1rem !important;
+            margin-bottom: 0.75rem !important;
+        }
+
+        .payment-status-section p {
+            font-size: 1rem;
+            line-height: 1.5;
+            margin-bottom: 0.5rem;
+        }
+        .payment-status-section p:last-child {
+            margin-bottom: 0;
+        }
+
+
+
+        .payment-details-box {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 2.5rem 3.5rem;
+            height: 100%; 
+            display: flex;
+            flex-direction: column;
+        }
+
+        .payment-details-box h5 {
+            color: #1c2d5a;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 0.75rem;
+        }
+
+        .payment-detail-row {
+            margin-bottom: 0.5rem;
+        }
+        .payment-detail-row.total {
+            margin-top: 1rem;
+            padding-top: 1rem;
+        }
+
+        .top-info-row-container {
+            margin-bottom: 2rem; 
+        }
+
+        .top-info-row-container .col-md-6:first-child {
+            border-right: 1px solid #e0e0e0;
+            padding-right: 1.5rem; 
+        }
+        .top-info-row-container .col-md-6:last-child {
+            padding-left: 1.5rem; 
+        }
+
+        .map-section-box {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 2.5rem 3.5rem;
+            margin-bottom: 2rem; 
+        }
+
+        .map-section-box h5 {
+            color: #1c2d5a;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 0.75rem;
+        }
+
+        #map {
+            width: 100%;
+            height: 450px; 
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+
+
+
 
     </style>
-    <script src="/common/StudentTopbar.js"></script>
-    <script src="/common/StudentPageMove.js"></script>
+
 </head>
+
 <body>
-    <!-- 이거는 학생 액터쪽 기본 코드 -->
-    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0; background-color:rgb(239, 239, 239);">
+    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
 
-        <!-- Topbar -->
-        <div th:fragment="studentTopbar" style="background-color: rgb(31, 46, 68); position: sticky; top: 0; width: 100%; ">
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
 
-            <div class="row" >
+    <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto; min-height: 100vh;">
 
-                    <div class="col px-0" >
-                        <div class="d-flex align-items-center" style="width: 1440px; background-color: rgb(31, 46, 68); min-height: 10vh; margin: 0 auto;">
-                            <div class="w-100">
-                                <div class="row gx-0 align-items-center" style="color: rgb(158, 158, 158)">
-                                <!-- 로고 -->
-                                <div class="col-auto text-start ps-1">
-                                    <img src="/barrierfree/images/horizontal_logo2.png" alt="대학교 로고" style="height: 80px; object-fit: contain;" />
+        <img src="/common/img/visual.png" alt="visual image" class="img-fluid" />
+
+        <div class="row" style="min-height: 0;">
+
+            <div class="col-auto sidebar-col border-3 border-end">
+                <div th:replace="~{barrierfree/common/disSidebar::sideNavi}" style="color: #3495ac"></div>
+            </div>
+
+            <div class="col d-flex flex-column main-content">
+
+                <div class="container-fluid flex-grow-1 page-content-wrapper">
+                    <h3 class="mb-4 fw-bold" style="color: #1c2d5a;">장애학생지원센터 <small class="text-muted fs-5 ms-2">/ 기기 대여 보증금 결제</small></h3>
+                    <hr class="mb-5">
+
+                    <div class="row gx-5 top-info-row-container"> 
+                        <div class="col-7">
+                            <div class="payment-status-section">
+                                
+                                <h3 class="fw-bold" style="color: #1c2d5a;"><i class="bi bi-check-circle-fill payment-status-icon"></i>&nbsp;결제가 성공적으로 완료되었습니다!</h3><br>
+                                <p class="text-muted">
+                                    기기 대여를 위한 보증금 결제가 정상적으로 처리되었습니다.<br>
+                                    물품 수령 시 본인 확인을 위해 학생증 또는 신분증을 반드시 지참해 주십시오.<br>
+                                    물품 반납 확인 후 영업일 기준 3~5일 이내에 결제하셨던 수단으로 자동 환불됩니다.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="col-5">
+                            <div class="payment-details-box">
+                                <h5>결제 상세 정보</h5>
+                                <div class="payment-detail-row">
+                                    <span>결제 일시</span>
+                                    <span id="payment-date">2025-06-30 12:20:13</span>
                                 </div>
-
-                                    <!-- 메뉴 -->
-                                    <div class="col">
-                                        <div class="d-flex justify-content-center gap-5 fw-bold fs-5" style="color:rgb(194, 164, 104)">
-                                            <div id="colJob" style="cursor: pointer;">취업 / 창업</div>
-                                            <div id="colBarrierFree" style="cursor: pointer;">장애학생 지원</div>
-                                            <div id="colInternship" style="cursor: pointer;">현장실습</div>
-                                            <div id="colResidence" style="cursor: pointer;">생활관</div>
-                                            <div id="colHospital" style="cursor: pointer;">보건</div>
-                                            <div id="colLifeEdu" style="cursor: pointer;">평생교육원</div>
-                                        </div>
-                                    </div>
-                                    <!--                <div id="portalBtn" class="col-auto mx-auto" style="cursor: pointer;">-->
-                                    <!--                    Portal-->
-                                    <!--                </div>-->
-                                    <!-- 로그인 -->
-                                    <div class="col-auto me-4 text-end">
-                                        <div id="studentLoginBtn" class="text-center" style="cursor: pointer; line-height: 1.2;">Login</div>
-                                        <div id="studentLogoutBtn" class="text-center d-none" style="cursor: pointer; line-height: 1.2;">Logout</div>
-                                    </div>
+                                <div class="payment-detail-row">
+                                    <span>결제 수단</span>
+                                    <span>카카오 페이</span>
+                                </div>
+                                <div class="payment-detail-row">
+                                    <span>주문번호</span>
+                                    <span id="order-id">20250630122013-DEVICE</span>
+                                </div>
+                                <div class="payment-detail-row total">
+                                    <span>최종 결제 금액</span>
+                                    <span>15,000원</span>
                                 </div>
                             </div>
-                            </div>
+                        </div>
                     </div>
 
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="map-section-box">
+                                <h5>
+                                    <i class="bi bi-geo-alt-fill text-danger me-2"></i> 물품 대여 장소 안내
+                                </h5>
+                                <p class="text-muted mb-3">대여하신 기기는 아래 지도에 표시된 **장애학생지원센터 사무실**에서 수령하실 수 있습니다.</p>
+                                <div id="map"></div>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <div class="section-box">
+                        <h5>도움이 필요하신가요?</h5>
+                        <div class="contact-info">
+                            <p class="mb-1 fw-bold">장애학생지원센터</p>
+                            <p class="mb-1"><i class="bi bi-telephone-fill me-2"></i> 전화: 02-561-1911</p>
+                            <p class="mb-1"><i class="bi bi-envelope-fill me-2"></i> 이메일: barrierfree@olympus.ac.kr</p>
+                            <p class="mb-0"><i class="bi bi-clock-fill me-2"></i> 운영 시간: 평일 09:00 ~ 18:00 (점심시간 12:00 ~ 13:00 제외)</p>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <a href="/barrierFree/myRental" class="btn btn-primary btn-lg" style="background-color: #1c2d5a; border-color: #1c2d5a;">
+                            <i class="bi bi-laptop me-2"></i> 대여 기기 확인하러 가기
+                        </a>
+                    </div>
+                </div>
+
+                <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=e0f48b4c911a9b815651fd62c1036ee6&libraries=services"></script>
+                <script>
+                    window.onload = function () {
+                        const now = new Date();
+                        const year = now.getFullYear();
+                        const month = String(now.getMonth() + 1).padStart(2, '0');
+                        const day = String(now.getDate()).padStart(2, '0');
+                        const hours = String(now.getHours()).padStart(2, '0');
+                        const minutes = String(now.getMinutes()).padStart(2, '0');
+                        const seconds = String(now.getSeconds()).padStart(2, '0');
+                        const millis = String(now.getMilliseconds()).padStart(3, '0');
+
+                        
+                        const paymentDateTime = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+                        document.getElementById('payment-date').textContent = paymentDateTime;
+
+                        const orderId = `${year}${month}${day}${hours}${minutes}${seconds}${millis}-DEVICE`;
+                        document.getElementById('order-id').textContent = orderId;
+
+                        const container = document.getElementById('map');
+                        const options = {
+                            center: new kakao.maps.LatLng(37.294253, 127.203197),
+                            level: 3
+                        };
+                        const map = new kakao.maps.Map(container, options);
+
+                        const markerPosition = new kakao.maps.LatLng(37.294253, 127.203197); 
+                        const marker = new kakao.maps.Marker({ position: markerPosition });
+                        marker.setMap(map);
+
+                        const content = `
+                            <div style="
+                                background: white;
+                                border: 2px solid #3495ac;
+                                border-radius: 10px;
+                                padding: 8px 12px;
+                                font-size: 13px;
+                                font-weight: bold;
+                                color: #333;
+                                box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+                                white-space: nowrap; /* Prevent text wrapping */
+                            ">
+                                장애학생지원센터 사무실
+                                <div style="
+                                    position: absolute;
+                                    top: 100%;
+                                    left: 50%;
+                                    transform: translateX(-50%);
+                                    width: 0;
+                                    height: 0;
+                                    border-left: 7px solid transparent;
+                                    border-right: 7px solid transparent;
+                                    border-top: 8px solid #3495ac;
+                                "></div>
+                            </div>
+                        `;
+
+                        const customOverlay = new kakao.maps.CustomOverlay({
+                            map: map,
+                            position: markerPosition,
+                            content: content,
+                            yAnchor: 1.05 
+                        });
+
+ 
+                        const path = window.location.pathname;
+
+                        document.querySelectorAll('.side-menu a').forEach(link => {
+                            const href = link.getAttribute('href');
+
+                            if (
+                                href === '/barrierFree' &&
+                                (path === '/barrierFree' || path === '/barrierFree/')
+                            ) {
+                                link.style.setProperty('color', '#3495ac', 'important');
+                            }
+                            else if (href !== '/barrierFree' && path.startsWith(href)) {
+                                link.style.setProperty('color', '#3495ac', 'important');
+                            }
+                        });
+                    };
+                </script>
             </div>
 
         </div>
-
-        <!-- Body -->
-        <div class="row mx-auto" style="width: 1440px; min-height: 100%;">
-            <!-- 사이드바 -->
-            <div th:fragment="jobStudentSideBar" class="col-auto ps-3" style="width:16rem; height: 100%; min-height: 100vh;  color: #595959; background-color: rgb(31, 46, 68); border-right: #959595 solid 1px;">
-                <div class="row ps-3 ">
-                    <div class="col-auto">
-                        <div class="row pe-4 pb-3">
-                            <div class="col pt-3 jobStudentMenuBtnWrapper">
-
-                                <!-- 센터 소개 -->
-                                <!-- <div class="row mouse-hover-pointer">
-                                    <div class="col pt-2 pb-3">
-                                        <div class="row">
-                                            <div class="col fs-6"> -->
-                                                <!-- 센터 소개 페이지 만들고 난 후에 주소 변경 필요 -->
-                                                <!-- <a href="/job/center/jobStudentCenterIntro" class="text-decoration-none jobIntroPageBtn fw-bold" >센터 소개</a>
-                                            </div>
-                                        </div>
-
-                                    </div>
-                                </div> -->
-
-                                <!-- 구직 관리 -->
-                                <div class="row mouse-hover-pointer">
-                                    <div class="col">
-                                        <div class="row">
-                                            <div class="col fs-6">
-                                                <span class=" jobCareerBigMenuBtn big-menu-title fw-bold" >구직 관리</span>
-                                            </div>
-                                        </div>
-                                        <div class="row ps-3 jobCareerDetailMenuDiv" >
-                                            <div class="col">
-                                                <div class="row pt-3 pb-2" >
-                                                    <div class="col">
-                                                        <a href="/job/career/student/resumeRegiserPage" class=" text-decoration-none jobRegisterResumeBtn">이력서 등록</a>
-                                                    </div>
-                                                </div>
-                                                <div class="row pt-1 pb-2">
-                                                    <div class="col">
-                                                        <a href="/job/career/student/resumeListPage" class=" text-decoration-none jobManageResumeBtn">이력서 관리</a>
-                                                    </div>
-                                                </div>
-                                                <div class="row pt-1 pb-2">
-                                                    <div class="col">
-                                                        <a href="/job/career/student/recruitmentListPage" class=" text-decoration-none jobRecruitmentListBtn">채용 공고</a>
-                                                    </div>
-                                                </div>
-                                                <div class="row pt-1 pb-2">
-                                                    <div class="col">
-                                                        <a href="/job/career/student/studentApplicationListPage" class=" text-decoration-none jobCareerApplyPageBtn" >공고 지원 내역</a>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-
-                                <!-- 취업 지원 프로그램 -->
-                                <div class="row mouse-hover-pointer">
-                                    <div class="col py-2">
-                                        <div class="row">
-                                            <div class="col fs-6">
-                                                <!-- <span class="jobProgramBigMenuBtn fw-bold" onclick="openJobProgramMenu()">취업 프로그램</span> -->
-                                                <span class=" jobProgramBigMenuBtn big-menu-title fw-bold">취업 지원 프로그램</span>
-
-                                            </div>
-                                        </div>
-                                        <div class="row ps-3 jobProgramDetailMenuDiv">
-                                            <div class="col">
-                                                <div class="row pt-3 pb-2">
-                                                    <div class="col">
-                                                        <a href="/job/program/student/showStudentProgramListPage" class=" text-decoration-none jobProgramListBtn">프로그램 목록</a>
-                                                    </div>
-                                                </div>
-                                                <div class="row pt-1 pb-2">
-                                                    <div class="col">
-
-                                                        <a href="#" class=" text-decoration-none jobCProgramApplyPageBtn">신청 내역</a>
-
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-
-                                <!-- 취업 상담 -->
-                                <div class="row mouse-hover-pointer">
-                                    <div class="col py-2">
-                                        <div class="row">
-                                            <div class="col fs-6">
-                                                <!-- <span class="jobConsultBigMenuBtn fw-bold" onclick="openJobConsultMenu()">취업 상담</span> -->
-
-                                                <span class=" jobConsultBigMenuBtn big-menu-title fw-bold">취업 상담</span>
-
-                                            </div>
-                                        </div>
-                                        <div class="row ps-3 jobConsultDetailMenuDiv">
-                                            <div class="col">
-                                                <div class="row pt-3 pb-2">
-                                                    <div class="col">
-
-                                                        <a href="/job/consult/consultRequest" class=" text-decoration-none jobConsultListBtn">상담 신청</a>
-
-                                                    </div>
-                                                </div>
-                                                <div class="row pt-1 pb-2">
-                                                    <div class="col">
-                                                        <a href="/job/consult/consultReservationList" class=" text-decoration-none jobConsultReservePageBtn">신청 내역</a>
-
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-
-                                <!-- 창업 아이디어 -->
-                                <div class="row mouse-hover-pointer">
-                                    <div class="col py-2">
-                                        <div class="row">
-                                            <div class="col fs-6">
-                                                <!-- <span class="jobIdeaBigMenuBtn fw-bold" onclick="openJobIdeaMenu()">창업 아이디어</span> -->
-                                                <span class=" jobIdeaBigMenuBtn big-menu-title fw-bold">창업 아이디어</span>
-                                            </div>
-                                        </div>
-                                        <div class="row ps-3 jobIdeaDetailMenuDiv">
-                                            <div class="col">
-                                                <div class="row pt-3 pb-2">
-                                                    <div class="col">
-                                                        <a href="/job/idea/ideaMainPage" class=" text-decoration-none jobIdeaArticleListBtn">아이디어 캠퍼스랩</a>
-                                                    </div>
-                                                </div>
-
-                                                <!-- 아래는 개발 중 -->
-                                                <!-- <div class="row pt-4 pb-2">
-                                                    <div class="col">
-                                                        <a href="/job/idea/ideaListPage" class="text-decoration-none jobIdeaArticleListBtn" >아이디어 게시판</a>
-                                                    </div>
-                                                </div> -->
-                                                <!-- <div class="row pt-2 pb-2">
-                                                    <div class="col">
-                                                        <a href="/job/idea/ideaListPage" class="text-dark text-decoration-none jobIdeaApplyPageBtn">참여 내역</a>
-                                                    </div>
-                                                </div> -->
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- 창업 강의실 대여 -->
-                                <div class="row mouse-hover-pointer">
-                                    <div class="col py-2">
-                                        <div class="row">
-                                            <div class="col fs-6">
-                                                <!-- <span class="jobReserveBigMenuBtn fw-bold" onclick="openJobReserveMenu()">창업 공간대여</span> -->
-                                                <span class=" jobReserveBigMenuBtn big-menu-title fw-bold">창업 강의실 대여</span>
-                                            </div>
-                                        </div>
-                                        <div class="row ps-2 jobReserveDetailMenuDiv">
-                                            <div class="col">
-                                                <div class="row pt-3 pb-2">
-                                                    <div class="col">
-                                                        <a href="/job/reserve/student/reserveIntro" class=" text-decoration-none jobIdeaApplyPageBtn">예약 방법</a>
-                                                    </div>
-                                                </div>
-                                                <div class="row pt-1 pb-2">
-                                                    <div class="col">
-                                                        <a href="/job/reserve/student/reserveMainPage" class=" text-decoration-none jobReserveArticleListBtn">강의실 예약</a>
-                                                    </div>
-                                                </div>
-                                                <div class="row pt-1 pb-2">
-                                                    <div class="col">
-                                                        <a href="/job/reserve/student/myPage" class=" text-decoration-none jobIdeaApplyPageBtn">예약 내역</a>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-
-
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-            </div>    
-        
-        <!-- </div> -->
-
-            <div class="col">
-
-                <!-- 이력서 관리 페이지 -->
-                <div class="row mx-auto mt-3 mb-3">
-                    <div class="col">
-                        <span class="fs-5 fw-bold mx-4" style="color: #d8d8d8; ">이력서 관리</span>
-                    </div>
-
-                </div>
-
-                <!-- 이력서 목록 -->
-                <div class="row mx-auto">
-                    <div class="col">
-
-                                <div class="row mt-2 mx-auto">
-
-                                    <div class="col-auto"></div>
-                                    <div class="col  tip-box" style="background-color: #d5d5d5;">
-                                        <div class="row">
-                                            <div class="col">
-                                                <div class="row">
-                                                    <div class="col mb-3">
-                                                        <span class="fw-bold font-1-2">이력서 실전 가이드</span>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col">
-                                                        <span>
-                                                            이력서는 단순한 경력 나열이 아닌, 자신이 어떤 사람이며 어떤 가치를 만들어낼 수 있는지를 보여주는 문서입니다. 가장 먼저 확인해야 할 것은 기본 정보입니다. 이름, 연락처, 이메일 주소는 빠짐없이 작성하되, 특히 이메일 주소에 오타가 없는지 반드시 확인해야 하며, 지나치게 장난스러운 주소는 피하는 것이 좋습니다.<br><br>
-                                                            학력 사항은 보통 고등학교 이후부터 작성하며, 최신 학력을 가장 위에 두는 역순 기재 방식이 일반적입니다. 경력 사항은 단순히 어디서 일했는지만 나열하는 것이 아니라, 어떤 역할을 했고 어떤 성과를 냈는지를 중심으로 서술해야 면접관에게 강한 인상을 줄 수 있습니다. 예를 들어, “매장 운영”이라고만 적는 대신 “고객 만족도 향상을 위해 월 평균 CS 응대 15건 이상 처리”처럼 구체적으로 써야 합니다.<br><br>
-                                                            자기소개 항목에서는 추상적인 표현은 피하고, 본인의 경험을 기반으로 성장 과정, 강점, 지원 동기를 논리적으로 풀어내야 합니다. 특히 ‘밝고 성실한 사람입니다’와 같은 흔한 표현보다는 구체적인 사례 중심으로 기술해야 진정성이 전달됩니다. 또한 직무에 따라 다른 역량을 강조해야 하므로, 이력서는 반드시 회사와 직무에 맞게 커스터마이징하는 것이 중요합니다.<br><br>
-                                                            마지막으로, 모든 내용을 작성한 후에는 띄어쓰기, 맞춤법, 날짜 형식, 문장부호 등을 꼼꼼하게 검토해야 합니다. 작은 오타 하나가 전체 인상을 좌우할 수 있기 때문입니다. 잘 정리된 이력서는 그 자체로 신뢰를 주며, 면접으로 이어지는 첫 관문을 통과하는 데 결정적 역할을 합니다.
-                                                                                                                        이력서는 단순한 경력 나열이 아닌, 자신이 어떤 사람이며 어떤 가치를 만들어낼 수 있는지를 보여주는 문서입니다. 가장 먼저 확인해야 할 것은 기본 정보입니다. 이름, 연락처, 이메일 주소는 빠짐없이 작성하되, 특히 이메일 주소에 오타가 없는지 반드시 확인해야 하며, 지나치게 장난스러운 주소는 피하는 것이 좋습니다.<br><br>
-                                                            학력 사항은 보통 고등학교 이후부터 작성하며, 최신 학력을 가장 위에 두는 역순 기재 방식이 일반적입니다. 경력 사항은 단순히 어디서 일했는지만 나열하는 것이 아니라, 어떤 역할을 했고 어떤 성과를 냈는지를 중심으로 서술해야 면접관에게 강한 인상을 줄 수 있습니다. 예를 들어, “매장 운영”이라고만 적는 대신 “고객 만족도 향상을 위해 월 평균 CS 응대 15건 이상 처리”처럼 구체적으로 써야 합니다.<br><br>
-                                                            자기소개 항목에서는 추상적인 표현은 피하고, 본인의 경험을 기반으로 성장 과정, 강점, 지원 동기를 논리적으로 풀어내야 합니다. 특히 ‘밝고 성실한 사람입니다’와 같은 흔한 표현보다는 구체적인 사례 중심으로 기술해야 진정성이 전달됩니다. 또한 직무에 따라 다른 역량을 강조해야 하므로, 이력서는 반드시 회사와 직무에 맞게 커스터마이징하는 것이 중요합니다.<br><br>
-                                                            마지막으로, 모든 내용을 작성한 후에는 띄어쓰기, 맞춤법, 날짜 형식, 문장부호 등을 꼼꼼하게 검토해야 합니다. 작은 오타 하나가 전체 인상을 좌우할 수 있기 때문입니다. 잘 정리된 이력서는 그 자체로 신뢰를 주며, 면접으로 이어지는 첫 관문을 통과하는 데 결정적 역할을 합니다.
-                                                            
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                </div>
-
-
-
-
-                            </div>
-                            <!-- <div class="col-2"></div> -->
-                        </div>
-
-
-
-                    </div>
-                </div>
-
-
-
-            </div>
-        </div>
-
-
-        <!-- Footer -->
-
-        <div class="row" style="background-color: rgb(31, 46, 68);">
-            <div class="col px-0" >
-                <div style="width: 1440px;  min-height: 10vh; margin: 0 auto; background: rgb(31, 46, 68); color: #cdcdcd;" class="d-flex align-items-center justify-content-center">
-                    <div class="w-100 text-center">
-
-                        <div class="row gx-0">
-                            <div class="col text-center">
-                                <small>06134 서울 강남구 테헤란로7길 7 에스코빌딩 5~7층(중앙정보처리학원) T.02-561-1911</small>
-                            </div>
-                        </div>
-                        <div class="row gx-0">
-                            <div class="col text-center">
-                                <small>© 2025 대학교. All rights reserved.</small>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-        </div>
-
 
     </div>
 
+    <div th:replace="~{common/studentFooter::studentFooter}" style="background: #e9ecef;"></div>
 
-
-
-    </div>
-
-
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-            crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

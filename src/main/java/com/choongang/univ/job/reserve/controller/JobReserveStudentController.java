@@ -1,8 +1,11 @@
 package com.choongang.univ.job.reserve.controller;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -40,24 +43,24 @@ public class JobReserveStudentController {
 
     // 예약 신청 소개 페이지
     @RequestMapping("reserveIntro")
-    public String reserveIntro(Model model){
+    public String reserveIntro(Model model) {
         model.addAttribute("currentMenu", "reserveIntro");
         return "job/reserve/student/reserveIntro";
     }
 
     // 예약 신청 홈
     @RequestMapping("reserveMainPage")
-    public String reserveMainPage(Model model,HttpServletRequest request){
-        List<JobCollegeDto>collegeList = jobReserveAdminService.getAllColleges();
+    public String reserveMainPage(Model model, HttpServletRequest request) {
+        List<JobCollegeDto> collegeList = jobReserveAdminService.getAllColleges();
         model.addAttribute("collegeList", collegeList);
         model.addAttribute("currentMenu", "reserveMainPage");
-        
+
         return "job/reserve/student/reserveMainPage";
     }
 
-    // 예약등록 페이지    
+    // 예약등록 페이지
     @RequestMapping("reservePage")
-    public String reservePage(@RequestParam("roomId") int roomId,Model model,HttpSession session){
+    public String reservePage(@RequestParam("roomId") int roomId, Model model, HttpSession session) {
         JobRoomDto jobRoomDto = jobReserveService.getRoomDtoService(roomId);
         JobRoomFullDto roomInfo = jobReserveAdminService.getRoomFullInfoService(roomId);
         model.addAttribute("jobRoomDto", jobRoomDto);
@@ -66,17 +69,16 @@ public class JobReserveStudentController {
         if (jobRoomDto == null) {
             // 1. 로그 남기기
             log.warn("❌ 존재하지 않는 roomId 요청: {}", roomId);
-            
+
             // 2. 사용자에게 오류 페이지 or 안내 페이지로 리다이렉트
             return "redirect:/job/reserve/err/noRoomPage"; // 혹은 에러페이지로
         }
 
-
         StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
-    if (dto == null) {
-        // 🔒 로그인 안 된 상태 → 로그인 페이지로 이동 (리다이렉트)
-        return "redirect:/portal/studentLoginPage?redirectUrl=/job/reserve/student/reservePage?roomId=" + roomId;
-    }        
+        if (dto == null) {
+            // 🔒 로그인 안 된 상태 → 로그인 페이지로 이동 (리다이렉트)
+            return "redirect:/portal/studentLoginPage?redirectUrl=/job/reserve/student/reservePage?roomId=" + roomId;
+        }
         String departName = jobReserveStdService.getDepartmentName(dto.getMajor());
 
         int buildingId = jobRoomDto.getBuildingId();
@@ -90,64 +92,66 @@ public class JobReserveStudentController {
         model.addAttribute("imgList", imgList);
         model.addAttribute("departName", departName);
 
-
         return "job/reserve/student/reservePage";
     }
-    
 
     @RequestMapping("paymentCompletePage")
     public String paymentCompletePage(
-        HttpSession session,
-        @RequestParam("date") String date,
-        @RequestParam("times") String times,
-        @RequestParam("roomId") int roomId,
-        Model model        
-        ){
+            HttpSession session,
+            @RequestParam("date") String date,
+            @RequestParam("times") String times,
+            @RequestParam("roomId") int roomId,
+            Model model) {
         StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
-        if(dto != null){
-    // 파라미터 변환
-    int studentId = dto.getId();
-    LocalDate reserveDate = LocalDate.parse(date);
-    List<String> timeList = Arrays.asList(times.split(","));
-    // 예약 정보 조회
-    JobReservationViewDto reservationInfoList =
-        jobReserveStdService.getReservationInfo(studentId, roomId, reserveDate);
+        if (dto != null) {
+            // 파라미터 변환
+            int studentId = dto.getId();
+            LocalDate reserveDate = LocalDate.parse(date);
+            List<String> timeList = Arrays.asList(times.split(","));
+            // 예약 정보 조회
+            JobReservationViewDto reservationInfoList = jobReserveStdService.getReservationInfo(studentId, roomId,
+                    reserveDate);
 
-    // 모델에 추가
-    model.addAttribute("currentMenu", "reserveMainPage");
-    model.addAttribute("reservationInfoList", reservationInfoList);
-    model.addAttribute("date", date);
-    model.addAttribute("timeList", timeList);
+            // 모델에 추가
+            model.addAttribute("currentMenu", "reserveMainPage");
+            model.addAttribute("reservationInfoList", reservationInfoList);
+            model.addAttribute("date", date);
+            model.addAttribute("timeList", timeList);
 
             return "job/reserve/student/paymentCompletePage";
 
-
-        }        
-        return "redirect:/portal/studentLoginPage?redirectUrl=/job/reserve/student/paymentCompletePage" ;
+        }
+        // return "redirect:/portal/studentLoginPage?redirectUrl=/job/reserve/student/paymentCompletePage";
+        // ⛳ redirectUrl 생성 (URLEncoder로 안전하게 인코딩)
+        String encodedDate = URLEncoder.encode(date, StandardCharsets.UTF_8);
+        String encodedTimes = URLEncoder.encode(times, StandardCharsets.UTF_8);
+        String redirectUrl = String.format(
+            "/job/reserve/student/paymentCompletePage?roomId=%d&date=%s&times=%s",
+            roomId, encodedDate, encodedTimes
+        );
+        return "redirect:/portal/studentLoginPage?redirectUrl=" + URLEncoder.encode(redirectUrl, StandardCharsets.UTF_8);        
     }
 
     @RequestMapping("myPage")
-    public String myPage(HttpSession session,Model model){
+    public String myPage(HttpSession session, Model model) {
         model.addAttribute("currentMenu", "myPage");
 
         StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
-        if(dto != null){
+        if (dto != null) {
             return "job/reserve/student/myPage";
         }
         return "redirect:/portal/studentLoginPage?redirectUrl=/job/reserve/student/myPage";
     }
-    
 
-    // 예약 등록 페이지  - test용도
+    // 예약 등록 페이지 - test용도
     @RequestMapping("bookingPage")
-    public String booking(){
+    public String booking() {
         return "job/reserve/student/bookingPage";
     }
 
     @RequestMapping("reserveSurvey")
-    public String reserveSurvey(){
-        return "job/reserve/student/reserveSurvey"; 
+    public String reserveSurvey() {
+        return "job/reserve/student/reserveSurvey";
     }
-
 
 }

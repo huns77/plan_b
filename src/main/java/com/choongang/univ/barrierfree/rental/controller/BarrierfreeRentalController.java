@@ -93,24 +93,23 @@ public class BarrierfreeRentalController {
         return "barrierfree/rental/detailAndRequest";
     }
 
-    @PostMapping("/rentalRequestProcess")
-    public String requestRentalProcess(HttpSession session, @RequestParam("equipmentId") int equipmentId) {
+    // @PostMapping("/rentalRequestProcess")
+    // public String requestRentalProcess(HttpSession session, @RequestParam("equipmentId") int equipmentId) {
 
-        BfRegisterDisabilityStudentDto studentDto = (BfRegisterDisabilityStudentDto) session
-                .getAttribute("bfRegisterDisabilityStudentDto");
+    //     BfRegisterDisabilityStudentDto studentDto = (BfRegisterDisabilityStudentDto) session
+    //             .getAttribute("bfRegisterDisabilityStudentDto");
 
 
-        if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/categoryDetail";
-        }
+    //     if (studentDto == null) {
+    //         return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/categoryDetail";
+    //     }
 
-        int studentId = studentDto.getId();
+    //     int studentId = studentDto.getId();
 
-        barrierfreeRentalService.insertRentalRecord(equipmentId, studentId);
+    //     barrierfreeRentalService.insertRentalRecord(equipmentId, studentId);
 
-        // 나중에 모달 띄우고 싶으면 리다이렉트 후 param으로 띄우기
-        return "redirect:/barrierFree/myRental";
-    }
+    //     return "redirect:/barrierFree/myRental";
+    // }
 
 
     
