@@ -1,10 +1,8 @@
 package com.choongang.univ.job.consult.servcie;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -13,7 +11,6 @@ import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.CounselTypeDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
-import com.choongang.univ.job.consult.dto.MindPostitDto;
 import com.choongang.univ.job.consult.dto.PagingResultDto;
 import com.choongang.univ.job.consult.dto.StudentFeedbackDto;
 import com.choongang.univ.job.consult.mapper.AdminConsultMapper;
@@ -130,20 +127,14 @@ public class ConsultRequestService {
         return result;
     }
 
-    public void saveMindPostit(MindPostitDto mindPostitDto){
-        jobConsultSqlMapper.insertMindPostit(mindPostitDto);
+    //상담사 메인홈
+    public List<JobCounselorDto> getAllCounselors(){
+        return jobConsultSqlMapper.selectAllCounselors();
     }
 
-    //색상부여
-    public List<MindPostitDto> getPublicMemos() {
-        List<MindPostitDto> memos = jobConsultSqlMapper.selectPublicMemos();
-        List<String> colorList = Arrays.asList("pink", "yellow", "skyblue", "lavender");
-        Random random = new Random();
-
-        for (MindPostitDto memo : memos){
-            String color = colorList.get(random.nextInt(colorList.size()));
-            memo.setColor(color);
-        }
-        return memos;
+    //상담사 상세조회
+    public JobCounselorDto findByCounselorId(int id){
+        return jobConsultSqlMapper.selectCounselorId(id);
     }
+
 }

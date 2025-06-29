@@ -123,4 +123,11 @@ public interface JobProgramStudentMapper {
 
     // 세부회차정보
     public List<JobProgramDailyLecturePlanDto> findLecturePlanListByProgramId(@Param("programId") int programId);
+
+
+
+
+    // 달력형 보기
+    public List<JobProgramDto> findProgramListForCalendar();
+
 }

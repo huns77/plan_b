@@ -37,5 +37,5 @@ public interface StudentSqlMapper {
 
     public void createApplicationCancel(ResidenceApplicationCancelDto applicationCancel);
     
-    public Map<String, Object> findLatestRoomInfoByStudentId(int studentId);
+    public Map<String, Object> findStudentMyPageInfoByStudentId(int studentId);
 }

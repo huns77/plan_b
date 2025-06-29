@@ -307,6 +307,7 @@
             is_department_unlimited = #{isDepartmentUnlimited},
             is_grade_unlimited = #{isGradeUnlimited},
             recruit_limit_count = #{recruitLimitCount},
+            detail_text = #{detailText},
             contact_name = #{contactName},
             contact_email = #{contactEmail},
             contact_phone = #{contactPhone},
@@ -473,10 +474,13 @@
         SELECT DISTINCT
             jp.program_id AS programId,
             jp.program_title AS programTitle,
+            jpc.category_name AS categoryName,
+            jp.recruit_limit_count AS recruitLimitCount,
             jp.run_start_date AS runStartDate,
             jp.run_end_date AS runEndDate
         FROM job_program jp
         LEFT JOIN job_program_review jpr ON jp.program_id = jpr.program_id
+        LEFT JOIN job_program_category jpc ON jp.category_id = jpc.category_id
         GROUP BY jp.program_id
         ORDER BY jp.program_id DESC
     </select>
@@ -516,6 +520,146 @@
         SET is_visible = #{isVisible }
         WHERE review_id = #{reviewId}
     </update>
+
+
+
+
+
+
+    <!-- 9.[관리자] 대시보드 -->
+    <!-- 1. 프로그램 통계 요약 카드 4개 -->
+    <select id="findTotalProgramCount" resultType="int">
+        SELECT COUNT(*) FROM job_program
+    </select>
+
+    <select id="findTotalReviewCount" resultType="int">
+        SELECT COUNT(*) FROM job_program_review
+    </select>
+
+    <select id="findTotalApplicationCount" resultType="int">
+        SELECT COUNT(*) FROM job_program_apply
+    </select>
+
+    <select id="findAverageRating" resultType="double">
+        SELECT ROUND(AVG(rating), 1) FROM job_program_review
+    </select>
+
+
+
+    <!-- 2. 프로그램 조회수 랭킹 Top 5 -->
+    <select id="findTopViewedPrograms" resultType="map">
+        SELECT 
+            program_id AS programId,
+            program_title AS programTitle,
+            program_view_count AS programViewCount
+        FROM job_program
+        ORDER BY program_view_count DESC
+        LIMIT 5
+    </select>
+
+
+    <!-- 3. 프로그램 신청자 수 랭킹 Top 5 -->
+    <select id="findTopAppliedPrograms" resultType="map">
+        SELECT 
+            jp.program_id AS programId,
+            jp.program_title AS programTitle,
+            COUNT(jpa.apply_id) AS applicantCount
+        FROM job_program jp
+        LEFT JOIN job_program_apply jpa ON jp.program_id = jpa.program_id
+        GROUP BY jp.program_id, jp.program_title
+        ORDER BY applicantCount DESC
+        LIMIT 5
+    </select>
+
+
+    <!-- 4. 프로그램 만족도 비교 (막대그래프) -->
+    <select id="findProgramSatisfactionList" resultType="map">
+        SELECT 
+            jp.program_title AS programTitle,
+            ROUND(AVG(jpr.rating), 1) AS avgRating
+        FROM job_program jp
+        JOIN job_program_review jpr ON jp.program_id = jpr.program_id
+        GROUP BY jp.program_id, jp.program_title
+        ORDER BY avgRating DESC
+        LIMIT 5
+    </select>
+
+    <!-- 5. 카테고리별 등록 프로그램 수 + 현재 등록된 카테고리 개수 표시 (막대그래프) -->
+    <!-- 총 카테고리 수 -->
+    <select id="findCategoryCount" resultType="int">
+        SELECT COUNT(*) FROM job_program_category
+    </select>
+
+    <!-- 카테고리별 등록된 프로그램 수 -->
+    <select id="findCategoryProgramCountList" resultType="map">
+        SELECT 
+            jpc.category_name AS categoryName,
+            COUNT(jp.program_id) AS programCount
+        FROM job_program_category jpc
+        LEFT JOIN job_program jp ON jpc.category_id = jp.category_id
+        GROUP BY jpc.category_id, jpc.category_name
+        ORDER BY programCount DESC
+    </select>
+
+
+    <!-- 6. 카테고리별 조회수 순위 (Top 5) -->
+    <select id="findTopCategoryViews" resultType="map">
+        SELECT 
+            jpc.category_name AS categoryName,
+            IFNULL(SUM(jp.program_view_count), 0) AS totalViews
+        FROM job_program_category jpc
+        LEFT JOIN job_program jp ON jpc.category_id = jp.category_id
+        GROUP BY jpc.category_id, jpc.category_name
+        ORDER BY totalViews DESC
+        LIMIT 5
+    </select>
+
+
+    <!-- 7. 월별 신청자 수 (꺾은선 그래프) -->
+    <select id="findMonthlyApplyStats" resultType="map">
+        SELECT 
+            DATE_FORMAT(created_at, '%Y-%m') AS month,
+            COUNT(*) AS applyCount
+        FROM job_program_apply
+        WHERE created_at >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 5 MONTH), '%Y-%m-01')
+        GROUP BY DATE_FORMAT(created_at, '%Y-%m')
+        ORDER BY month ASC
+    </select>
+
+    <!-- 8. 카테고리별 평균 평점 -->
+    <select id="findCategoryAvgRatings" resultType="com.choongang.univ.job.program.dto.CategoryAvgRatingDto">
+    SELECT 
+        jpc.category_name AS categoryName,
+        ROUND(AVG(jpr.rating), 1) AS avgRating
+    FROM job_program_category jpc
+    JOIN job_program jp ON jpc.category_id = jp.category_id
+    JOIN job_program_review jpr ON jp.program_id = jpr.program_id
+    GROUP BY jpc.category_name
+    ORDER BY avgRating DESC
+    </select>
+
+    <!-- 9. 오늘 신청 프로그램 수 카드 -->
+    <select id="countTodayApplications" resultType="int">
+        SELECT COUNT(*) 
+        FROM job_program_apply
+        WHERE DATE(created_at) = CURDATE()
+    </select>
+
+    <!-- 10. 오늘 마감 프로그램 수 카드 -->
+    <select id="countTodayDeadlines" resultType="int">
+        SELECT COUNT(*) 
+        FROM job_program 
+        WHERE DATE(run_end_date) = CURDATE()
+    </select>
+
+    <!-- 11. 카테고리별 등록 프로그램 수 도넛 그래프 -->
+    <select id="findCategoryProgramCount" resultType="map">
+        SELECT jpc.category_name AS categoryName, COUNT(jp.program_id) AS count
+        FROM job_program_category jpc
+        LEFT JOIN job_program jp ON jpc.category_id = jp.category_id
+        GROUP BY jpc.category_name
+    </select>
+
 
 
 

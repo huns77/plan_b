@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/job/common/css/std.css">
   <link rel="stylesheet" href="/job/common/css/color.css">
+  <link rel="stylesheet" th:href="@{/job/reserve/css/hmm.css}" />
   <title>취창업센터</title>
 
   <style>
@@ -188,6 +189,139 @@
           return []; // 실패 시 빈 배열 반환
         });
     }
+function formatLocalDate(date) {
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+    // 06-30 월별 렌더링
+    function fetchMonthlyReservationsForLoggedInUser() {
+      const start = new Date(currentYear, currentMonth, 1);
+      const end = new Date(currentYear, currentMonth + 1, 0);
+
+      // const format = (d) => d.toISOString().split("T")[0];
+
+      // const startDate = format(start);
+      // const endDate = format(end);
+  const format = (d) => {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  };
+
+  const startDate = format(start); // "2025-06-01"
+  const endDate = format(end);     // "2025-06-30"
+
+      return fetch(`/api/job/reserve/student/byMonth?startDate=${startDate}&endDate=${endDate}`)
+        .then(res => res.json())
+        .then(data => {
+          console.log("예약 목록:", data);
+          renderMonthlyUsageList(data); // 🔹 렌더링 호출
+          // renderReservationList(data); 등 원하는 동작
+        })
+        .catch(err => console.error("예약 조회 실패:", err));
+    }
+function renderMonthlyUsageList(data) {
+  const container = document.getElementById("monthlyUsageList");
+  container.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    container.innerHTML = `<div class="text-center text-muted py-3">해당 월의 예약이 없습니다.</div>`;
+    return;
+  }
+
+  const now = new Date(); // 현재 시각
+
+  data.forEach(reservation => {
+    const {
+      reserveDate,
+      reserveTime,
+      roomName,
+      humanCount,
+      facilityFee,
+      buildingName,
+      isCancel
+    } = reservation;
+
+    // 🔍 상태 처리
+    let statusLabel = "";
+    let statusClass = "";
+
+    if (isCancel === 'Y') {
+      statusLabel = "취소";
+      statusClass = "text-danger";
+    } else {
+      // JS Date 객체로 예약일시 생성
+      const [hour, min] = reserveTime.split(":").map(Number);
+      const reserveDateTime = new Date(reserveDate + "T" + reserveTime);
+
+      if (reserveDateTime < now) {
+        statusLabel = "이용 완료";
+        statusClass = "text-secondary";
+      } else {
+        statusLabel = "예정된 일정";
+        statusClass = "text-success";
+      }
+    }
+
+    const row = document.createElement("div");
+    row.className = "row text-center py-2 border-bottom align-items-center";
+
+    row.innerHTML = `
+      <div class="col-2">${reserveDate}</div>
+      <div class="col-1">${reserveTime ? reserveTime.slice(0, 5) : "-"}</div>
+      <div class="col-2">${roomName || "-"}</div>
+      <div class="col-1">${humanCount}명</div>
+      <div class="col-2">${facilityFee.toLocaleString()}원</div>
+      <div class="col-2">${buildingName || "-"}</div>
+      <div class="col-2 ${statusClass}">${statusLabel}</div>
+    `;
+
+    container.appendChild(row);
+  });
+}    
+    // function renderMonthlyUsageList(data) {
+    //   const container = document.getElementById("monthlyUsageList");
+    //   container.innerHTML = ""; // 초기화
+
+    //   if (!data || data.length === 0) {
+    //     container.innerHTML = `<div class="text-center text-muted py-3">해당 월의 예약 기록이 없습니다.</div>`;
+    //     return;
+    //   }
+
+    //   data.forEach(reservation => {
+    //     const {
+    //       reserveDate,
+    //       reserveTime,
+    //       roomName,
+    //       humanCount,
+    //       facilityFee,
+    //       buildingName,
+    //       isCancel
+    //     } = reservation;
+
+    //     const row = document.createElement("div");
+    //     row.className = "row text-center py-2 border-bottom align-items-center";
+
+    //     row.innerHTML = `
+    //   <div class="col-2">${reserveDate}</div>
+    //   <div class="col-2">${reserveTime ? reserveTime.slice(0, 5) : "-"}</div>
+    //   <div class="col-2">${roomName || "-"}</div>
+    //   <div class="col-1">${humanCount}명</div>
+    //   <div class="col-2">${facilityFee.toLocaleString()}원</div>
+    //   <div class="col-2">${buildingName || "-"}</div>
+    //   <div class="col-1 ${isCancel === 'Y' ? 'text-danger' : 'text-success'}">
+    //     ${isCancel === 'Y' ? '취소' : '확정'}
+    //   </div>
+    // `;
+
+    //     container.appendChild(row);
+    //   });
+    // }
+
+
     // ✅ 1. 전역 상태 정의 (기존 유지)
     let selectedDateStr = null;
     const today = new Date();
@@ -493,9 +627,26 @@
       return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
     }
 
+    // 월 달력 조절 - 문자열 방식
+    // function updateMonthTabActive() {
+    //   document.querySelectorAll(".month-tab").forEach(t => t.classList.remove("active"));
+    //   const currentTab = document.querySelector(`.month-tab[data-month="${currentMonth}"]`);
+    //   if (currentTab) currentTab.classList.add("active");
+    // }
 
+    function updateMonthTabActive() {
+      document.querySelectorAll(".month-tab").forEach(t => {
+        const tabMonth = parseInt(t.dataset.month); // 문자열 → 숫자 변환
+        if (tabMonth === currentMonth) {
+          t.classList.add("active");
+        } else {
+          t.classList.remove("active");
+        }
+      });
+    }
     window.addEventListener("DOMContentLoaded", () => {
       fetchAndRenderMyReservationList();
+      fetchMonthlyReservationsForLoggedInUser();
       fetchAndRenderNearestReservation();
       fetchAndRenderMyReservation();
       // formatFeeDisplay();
@@ -515,9 +666,12 @@
           currentMonth = 11;
           currentYear--;
         }
-        renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
-        fetchReservedDatesByMonth(currentYear, currentMonth); // ← 필터링용으로 바꾸면 더 좋음
         updateMonthTabActive();
+        renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
+        fetchReservedDates();
+        fetchReservedDatesByMonth(currentYear, currentMonth); // ← 필터링용으로 바꾸면 더 좋음
+        fetchMonthlyReservationsForLoggedInUser();
+
       });
 
       document.getElementById("nextYear").addEventListener("click", () => {
@@ -526,9 +680,11 @@
           currentMonth = 0;
           currentYear++;
         }
-        renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
-        fetchReservedDatesByMonth(currentYear, currentMonth); // ← 필터링용으로 바꾸면 더 좋음
         updateMonthTabActive();
+        renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
+        fetchReservedDates();
+        fetchReservedDatesByMonth(currentYear, currentMonth); // ← 필터링용으로 바꾸면 더 좋음
+        fetchMonthlyReservationsForLoggedInUser();
       });
       // document.getElementById("prevYear").addEventListener("click", () => {
       //   currentYear--;
@@ -549,6 +705,7 @@
           renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
           // 🔻 이거 추가해야 예약 마킹 다시 됨
           fetchReservedDates();
+          fetchMonthlyReservationsForLoggedInUser();
           document.querySelectorAll(".month-tab").forEach(t => t.classList.remove("active"));
           tab.classList.add("active");
         });
@@ -581,6 +738,7 @@
           if (result.result === "success") {
             alert("예약취소가 신청되었습니다 .");
             fetchAndRenderMyReservation(); // 다시 조회
+            fetchAndRenderMyReservationList(); // 내 예약리스트 
           } else {
             alert("예약 취소에 실패했습니다.");
           }
@@ -996,7 +1154,8 @@
                     <div class="col-5">
                       <div class="text-center my-2">
                         <button class="nav-button" id="prevYear">&lt;</button>
-                        <span id="yearOnly" class="fs-2 fw-bold">2025</span><span class="fs-2 fw-bold">.</span><span id="monthOnly" class="fs-2 fw-bold text-dark"></span>
+                        <span id="yearOnly" class="fs-2 fw-bold">2025</span><span class="fs-2 fw-bold">.</span><span
+                          id="monthOnly" class="fs-2 fw-bold text-dark"></span>
                         <button class="nav-button" id="nextYear">&gt;</button>
 
                       </div>
@@ -1023,88 +1182,89 @@
 
                     </div>
                     <div class="col-7">
-<h6 class="monthly-usage-title fw-bold mt-4 mb-3">월간 이용내역<span class="text-muted small mt-2 ps-3">월간 이용 내역을 확인할 수 있습니다</span></h6> 
+                      <h6 class="monthly-usage-title fw-bold mt-4 mb-3">월간 이용내역<span
+                          class="text-muted small mt-2 ps-3">월간 이용 내역을 확인할 수 있습니다</span></h6>
                       <div class="row">
                         <div class="col">
-<div class="container mt-4">
-  <div class="row fw-bold border-bottom pb-2 mb-2 text-center">
-    <div class="col-2">예약일</div>
-    <div class="col-2">시간</div>
-    <div class="col-2">장소</div>
-    <div class="col-1">인원</div>
-    <div class="col-2">금액</div>
-    <div class="col-2">목적</div>
-    <div class="col-1">상태</div>
-  </div>
+                          <div class="container mt-4">
+                            <div class="row fw-bold border-bottom pb-2 mb-2 text-center">
+                              <div class="col-2">예약일</div>
+                              <div class="col-1">시간</div>
+                              <div class="col-2">장소</div>
+                              <div class="col-1">인원</div>
+                              <div class="col-2">금액</div>
+                              <div class="col-2">유형</div>
+                              <div class="col-2">상태</div>
+                            </div>
 
-  <div id="monthlyUsageList">
-    <!-- JS로 동적 렌더링 -->
-    <!-- 예시 -->
-    <div class="row text-center py-2 border-bottom align-items-center">
-      <div class="col-2">2025-06-30</div>
-      <div class="col-2">12:00</div>
-      <div class="col-2">A202호</div>
-      <div class="col-1">5명</div>
-      <div class="col-2">40,000원</div>
-      <div class="col-2">세미나실</div>
-      <div class="col-1 text-danger">취소</div>
-    </div>
-  </div>
-      <div class="row text-center py-2 border-bottom align-items-center">
-      <div class="col-2">2025-06-30</div>
-      <div class="col-2">12:00</div>
-      <div class="col-2">A202호</div>
-      <div class="col-1">5명</div>
-      <div class="col-2">40,000원</div>
-      <div class="col-2">세미나실</div>
-      <div class="col-1 text-danger">취소</div>
-    </div>
-        <div class="row text-center py-2 border-bottom align-items-center">
-      <div class="col-2">2025-06-30</div>
-      <div class="col-2">12:00</div>
-      <div class="col-2">A202호</div>
-      <div class="col-1">5명</div>
-      <div class="col-2">40,000원</div>
-      <div class="col-2">세미나실</div>
-      <div class="col-1 text-danger">취소</div>
-    </div>
-        <div class="row text-center py-2 border-bottom align-items-center">
-      <div class="col-2">2025-06-30</div>
-      <div class="col-2">12:00</div>
-      <div class="col-2">A202호</div>
-      <div class="col-1">5명</div>
-      <div class="col-2">40,000원</div>
-      <div class="col-2">세미나실</div>
-      <div class="col-1 text-danger">취소</div>
-    </div>
-        <div class="row text-center py-2 border-bottom align-items-center">
-      <div class="col-2">2025-06-30</div>
-      <div class="col-2">12:00</div>
-      <div class="col-2">A202호</div>
-      <div class="col-1">5명</div>
-      <div class="col-2">40,000원</div>
-      <div class="col-2">세미나실</div>
-      <div class="col-1 text-danger">취소</div>
-    </div>
-        <div class="row text-center py-2 border-bottom align-items-center">
-      <div class="col-2">2025-06-30</div>
-      <div class="col-2">12:00</div>
-      <div class="col-2">A202호</div>
-      <div class="col-1">5명</div>
-      <div class="col-2">40,000원</div>
-      <div class="col-2">세미나실</div>
-      <div class="col-1 text-danger">취소</div>
-    </div>
-        <div class="row text-center py-2 border-bottom align-items-center">
-      <div class="col-2">2025-06-30</div>
-      <div class="col-2">12:00</div>
-      <div class="col-2">A202호</div>
-      <div class="col-1">5명</div>
-      <div class="col-2">40,000원</div>
-      <div class="col-2">세미나실</div>
-      <div class="col-1 text-danger">취소</div>
-    </div>
-</div>                          
+                            <div id="monthlyUsageList">
+                              <!-- JS로 동적 렌더링 -->
+                              <!-- 예시 -->
+                              <div class="row text-center py-2 border-bottom align-items-center">
+                                <div class="col-2">2025-06-30</div>
+                                <div class="col-2">12:00</div>
+                                <div class="col-2">A202호</div>
+                                <div class="col-1">5명</div>
+                                <div class="col-2">40,000원</div>
+                                <div class="col-2">세미나실</div>
+                                <div class="col-1 text-danger">취소</div>
+                              </div>
+                            </div>
+                            <!-- <div class="row text-center py-2 border-bottom align-items-center">
+                              <div class="col-2">2025-06-30</div>
+                              <div class="col-2">12:00</div>
+                              <div class="col-2">A202호</div>
+                              <div class="col-1">5명</div>
+                              <div class="col-2">40,000원</div>
+                              <div class="col-2">세미나실</div>
+                              <div class="col-1 text-danger">취소</div>
+                            </div>
+                            <div class="row text-center py-2 border-bottom align-items-center">
+                              <div class="col-2">2025-06-30</div>
+                              <div class="col-2">12:00</div>
+                              <div class="col-2">A202호</div>
+                              <div class="col-1">5명</div>
+                              <div class="col-2">40,000원</div>
+                              <div class="col-2">세미나실</div>
+                              <div class="col-1 text-danger">취소</div>
+                            </div>
+                            <div class="row text-center py-2 border-bottom align-items-center">
+                              <div class="col-2">2025-06-30</div>
+                              <div class="col-2">12:00</div>
+                              <div class="col-2">A202호</div>
+                              <div class="col-1">5명</div>
+                              <div class="col-2">40,000원</div>
+                              <div class="col-2">세미나실</div>
+                              <div class="col-1 text-danger">취소</div>
+                            </div>
+                            <div class="row text-center py-2 border-bottom align-items-center">
+                              <div class="col-2">2025-06-30</div>
+                              <div class="col-2">12:00</div>
+                              <div class="col-2">A202호</div>
+                              <div class="col-1">5명</div>
+                              <div class="col-2">40,000원</div>
+                              <div class="col-2">세미나실</div>
+                              <div class="col-1 text-danger">취소</div>
+                            </div>
+                            <div class="row text-center py-2 border-bottom align-items-center">
+                              <div class="col-2">2025-06-30</div>
+                              <div class="col-2">12:00</div>
+                              <div class="col-2">A202호</div>
+                              <div class="col-1">5명</div>
+                              <div class="col-2">40,000원</div>
+                              <div class="col-2">세미나실</div>
+                              <div class="col-1 text-danger">취소</div>
+                            </div>
+                            <div class="row text-center py-2 border-bottom align-items-center">
+                              <div class="col-2">2025-06-30</div>
+                              <div class="col-2">12:00</div>
+                              <div class="col-2">A202호</div>
+                              <div class="col-1">5명</div>
+                              <div class="col-2">40,000원</div>
+                              <div class="col-2">세미나실</div>
+                              <div class="col-1 text-danger">취소</div>
+                            </div> -->
+                          </div>
                         </div>
                       </div>
                     </div>

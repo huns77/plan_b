@@ -449,6 +449,80 @@
         FROM bf_rental_rental_record;
     </select>
 
+    <!-- 대시보드 -->
+    <!-- 카드 -->
+    <select id="findTotalRentalCount" resultType="int">
+        SELECT COUNT(*)
+        FROM bf_rental_rental_record;
+    </select>
+
+    <select id="findTotalStudentCount" resultType="int">
+        SELECT COUNT(DISTINCT r.disability_student_id)
+        FROM bf_rental_rental_record r
+        INNER JOIN bf_register_disability_student s
+        WHERE r.disability_student_id = s.id;
+    </select>
+
+    <select id="findTotalDeviceCount" resultType="int">
+        SELECT COUNT(*)
+        FROM bf_rental_equipment;
+    </select>    
+
+    <select id="findTotalOverdueCount" resultType="int">
+        SELECT COUNT(*)
+        FROM bf_rental_penalty_record;
+    </select>
+
+    <!-- 그래프 -->
+    <select id="findMonthlyRentalStats" resultType="map">
+        SELECT 
+            MONTH(start_date) AS month,
+            COUNT(*) AS count
+        FROM bf_rental_rental_record
+        GROUP BY MONTH(start_date)
+        ORDER BY month ASC;
+    </select>
+    <select id="findYearlyRentalStats" resultType="map">
+        SELECT 
+            YEAR(start_date) AS year,
+            COUNT(*) AS count
+        FROM bf_rental_rental_record
+        GROUP BY YEAR(start_date)
+        ORDER BY year ASC;
+    </select>
+    <select id="findDisabilityTypeRatio" resultType="map">
+        SELECT t.disabled_name AS disabilityName, COUNT(*) AS rentalCount
+        FROM bf_rental_disabled_type t
+        INNER JOIN bf_rental_equipment_category c ON t.disabled_id = c.disabled_id
+        INNER JOIN bf_rental_equipment e ON e.category_id = c.category_id
+        INNER JOIN bf_rental_rental_record rr ON rr.equipment_id = e.equipment_id
+        GROUP BY t.disabled_id;
+    </select>
+    <select id="findTopStudentsByRental" resultType="map">
+        SELECT s.name as name, d.name as department, COUNT(rr.rental_id) AS rentalCount
+        FROM student s 
+        INNER JOIN department d ON s.major = d.id
+        INNER JOIN bf_register_disability_student brds ON s.id = brds.find_std_id
+        INNER JOIN bf_rental_rental_record rr ON rr.disability_student_id = brds.id
+        GROUP BY brds.id
+        ORDER BY rentalCount DESC
+        LIMIT 5
+        ;
+    </select>
+    <select id="findTopDevicesByRental" resultType="map">
+        SELECT 
+            t.disabled_name AS disabledType,
+            c.category_name AS categoryName,
+            COUNT(*) AS rentalCount
+        FROM bf_rental_rental_record r
+        INNER JOIN bf_rental_equipment e ON r.equipment_id = e.equipment_id
+        INNER JOIN bf_rental_equipment_category c ON e.category_id = c.category_id
+        INNER JOIN bf_rental_disabled_type t ON c.disabled_id = t.disabled_id
+        GROUP BY c.category_id
+        ORDER BY rentalCount DESC
+        LIMIT 5;
+    </select>
+    
 
 
 </mapper>
