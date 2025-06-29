@@ -189,7 +189,12 @@ public class CounselRequestController {
     @RequestMapping("counselorDetail")
     public String counselorDetail(Model model, @RequestParam("id") int id){
         JobCounselorDto counselor = consultRequestService.findByCounselorId(id);
-        model.addAttribute("counselor", counselor);
+        if (counselor.getCareerDetail() != null) {
+            counselor.setCareerDetail(
+                counselor.getCareerDetail().replace("\n", "<br>")
+            );
+        }
+    model.addAttribute("counselor", counselor);
         System.out.println("상담자 : " + counselor);
         return "job/consult/counselorDetail";
     }
