@@ -31,6 +31,21 @@
         SELECT * FROM job_career_employment_type WHERE id = #{employmentTypeId}
     </select>
 
+    <select id="findAllCompany" resultType="map">
+        SELECT
+            jcec.*,
+            jcims.middle_sector_name,
+            jcct.type_name
+        FROM job_career_external_company jcec
+        INNER JOIN job_career_industry_middle_sector jcims ON jcec.industry_middle_sector_id = jcims.id
+        INNER JOIN job_career_company_type jcct ON jcct.id = jcec.company_type_id
+        WHERE jcec.is_deleted = 'N'
+        <if test="companyName != null">
+            AND jcec.name = #{companyName}
+        </if>
+    </select>
+
+
     <insert id="registerRecruitment">
         <selectKey keyProperty="id" resultType="int" order="AFTER">
             SELECT MAX(jcrp.id) FROM job_career_recruitment_posting jcrp
@@ -44,15 +59,11 @@
             recruit_count,
             job_description,
             address,
-            qualification,
-            preference,
             weekly_work_days,
             work_start_time,
             work_end_time,
             salary_type,
             salary,
-            benefit,
-            etc_info,
             link,
             original_filename,
             is_end
@@ -65,15 +76,11 @@
             #{recruitCount},
             #{jobDescription},
             #{address},
-            #{qualification},
-            #{preference},
             #{weeklyWorkDays},
             #{workStartTime},
             #{workEndTime},
             #{salaryType},
             #{salary},
-            #{benefit},
-            #{etcInfo},
             #{link},
             #{originalFilename},
             'N'
@@ -114,15 +121,11 @@
             recruit_count = #{recruitCount},
             job_description = #{jobDescription},
             address = #{address},
-            qualification = #{qualification},
-            preference = #{preference},
             weekly_work_days = #{weeklyWorkDays},
             work_start_time = #{workStartTime},
             work_end_time = #{workEndTime},
             salary_type = #{salaryType},
             salary = #{salary},
-            benefit = #{benefit},
-            etc_info = #{etcInfo},
 
             <if test="link != null">
                 link = #{link},
@@ -206,7 +209,7 @@
     </select>
 
     <!-- 채용 공고 불러오기 -->
-    <select id="findAllRecruitment">
+    <!-- <select id="findAllRecruitment">
         SELECT fa.* FROM fp_article fa
         <if test="searchOption != null and searchWord != null">
             <choose>
@@ -224,7 +227,7 @@
         </if>
         ORDER BY fa.id DESC
         LIMIT #{index}, 10
-    </select>
+    </select> -->
 
 
     <select id="findRecruitmentPostingById" resultType="map">

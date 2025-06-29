@@ -122,64 +122,12 @@
 
         // }
 
-        function openApplicationPassCheckModal(applicationId) {
-            // 지원 번호를 받음... 서류 합격시키겠냐 모달 열기
-            console.log(applicationId);
-            bootstrap.Modal.getOrCreateInstance(document.querySelector("#applicationPassCheckModal")).show();
-        }
-
-        function changeApplyResult(applicationId) {
-            console.log(applicationId);
-            // 페치로 값 날리고 지원 결과 변경시키기...
-
-            fetch(`/api/job/career/company/changeApplyResult?applicationId=${applicationId}`)
-                .then(response => response.json())
-                .then(json => {
-                    console.log(json);
-
-                    // 처리하겟냐 모달 닫고 해당 지원자의 서류 합격이 완료되었습니다. 이거 띄우기..
-                    bootstrap.Modal.getOrCreateInstance(document.querySelector("#applicationPassCheckModal")).hide();
-                    bootstrap.Modal.getOrCreateInstance(document.querySelector("#completeApplicationModal")).show();
-
-                });
-
-            // ??
-            bootstrap.Modal.getOrCreateInstance(document.querySelector("#applicationPassCheckModal")).hide();
-            bootstrap.Modal.getOrCreateInstance(document.querySelector("#completeApplicationPassModal")).show();
-        }
-
-        function openWaitApplyModal() {
-            // 이거 누르면 지원자에 대한 판단을 보류한다는 모달 띄우기. 그리고 이거 마감일 지나면 알아서 불합격 처리된다는 말 해주기....
-            bootstrap.Modal.getOrCreateInstance(document.querySelector("#waitApplicationModal")).show();
-        }
-
-        function openNotPassApplyModal(applicationId) {
-            // 이거 누르면 불합격 처리 모달 띄우기
-            bootstrap.Modal.getOrCreateInstance(document.querySelector("#applicationNotPassCheckModal")).show();
-
-        }
-
-        function changeApplyResultNotPass(applicationId) {
-            console.log(applicationId);
-            // 페치로 값 날리고 지원 결과 변경시키기...
-
-            fetch(`/api/job/career/company/changeApplyResultNotPass?applicationId=${applicationId}`)
-                .then(response => response.json())
-                .then(json => {
-                    console.log(json);
-
-                    // 처리하겟냐 모달 닫고 해당 지원자의 서류 불합격 처리되었습니다. 이거 띄우기..
-                    bootstrap.Modal.getOrCreateInstance(document.querySelector("#applicationNotPassCheckModal")).hide();
-                    bootstrap.Modal.getOrCreateInstance(document.querySelector("#completeApplicationNotPassModal")).show();
-
-                });
-            // bootstrap.Modal.getOrCreateInstance(document.querySelector("#completeApplicationNotPassModal")).hide();
-            // bootstrap.Modal.getOrCreateInstance(document.querySelector("#completeApplicationPassModal")).show();
-        }
-
-
         function reloadPage() {
             location.reload();
+        }
+
+        function goToDetailPage(recruitmentId){
+            window.location.href = `/job/career/student/recruitmentDetailPage?recruitmentId=${recruitmentId}`;
         }
 
         window.addEventListener("DOMContentLoaded", () => {
@@ -197,8 +145,10 @@
                     }
 
                     // // 각 항목에 줄바꿈 처리된 값 넣기
-                    document.querySelector(".jobDescriptionSpan").innerHTML = formatTextWithLineBreaks(json.recruitmentDto.jobDescription);
-                    document.querySelector(".preferenceSpan").innerHTML = formatTextWithLineBreaks(json.recruitmentDto.preference);
+                    // document.querySelector(".jobDescriptionSpan").innerHTML = formatTextWithLineBreaks(json.recruitmentDto.jobDescription);
+                    // document.querySelector(".preferenceSpan").innerHTML = formatTextWithLineBreaks(json.recruitmentDto.preference);
+                    document.querySelector(".recruitmentMoveSpan").setAttribute("onclick", `goToDetailPage(${json.applicationDto.recruitmentId})`);
+
                     // 주소 처리
                     if(json.majorData.detailAddress != '') {
                         document.querySelector(".addressSpan").innerHTML = formatTextWithLineBreaks(json.majorData.basicAddress + " " + json.majorData.detailAddress);
@@ -239,16 +189,12 @@
                     if(resume.imageLink != null && resume.imageLink != '')  {
                         document.querySelector(".resumeImg").src = "/uploadFiles/"+resume.imageLink;
                     } else {
-                        document.querySelector(".resumeImg").src = "/uploadFiles/std/"+studentDto.studentNo +"/"+ studentDto.idPhotoLoc;
+                        document.querySelector(".resumeImg").src = "/uploadFiles/std/"+json.studentDto.studentNo +"/"+ json.studentDto.idPhotoLoc;
                     }
 
 
-
                 });
-
         });
-
-
     </script>
 
 </head>
@@ -315,6 +261,7 @@
                                             </div>
                                             <div class="col border-bottom-0 border d-flex align-items-center">
                                                 <span class="ps-2 recruitmentTitleSpan" th:text="${recruitmentDto.title}"></span>
+                                                <a class="btn rounded-0 font-0-8 border-0 recruitmentMoveSpan font-color-636363"><i class="bi bi-box-arrow-up-right"></i> 상세보기</a>
                                             </div>
                                         </div>
 
@@ -333,26 +280,6 @@
                                             </div>
                                             <div class="col border-bottom-0 border d-flex align-items-center">
                                                 <span class="ps-2 recruitmentWorkCateSpan" th:text="${recruitmentDto2.jobCategory}"></span>
-                                            </div>
-                                        </div>
-
-                                        <div class="row">
-                                            <div class="col-2 title-box p-2 border border-bottom-0 border-end-0">
-                                                <span class="fw-bold ps-2 font-color-414141">주요업무</span>
-                                            </div>
-                                            <div class="col border-bottom-0 border d-flex align-items-center">
-                                                <!-- <span class="px-2 jobDescriptionSpan py-3" th:text="${recruitmentDto.jobDescription}"></span> -->
-                                                <span class="px-2 jobDescriptionSpan py-3"></span>
-                                            </div>
-                                        </div>
-
-                                        <div class="row">
-                                            <div class="col-2 title-box p-2 border border-bottom-0 border-end-0">
-                                                <span class="fw-bold ps-2 font-color-414141">우대사항</span>
-                                            </div>
-                                            <div class="col border-bottom-0 border d-flex align-items-center">
-                                                <!-- <span class="px-2 preferenceSpan py-3" th:utext="${recruitmentDto.preference}"></span> -->
-                                                <span class="px-2 preferenceSpan py-3" ></span>
                                             </div>
                                         </div>
 
@@ -404,15 +331,19 @@
                                                     </div>
                                                 </div>
                                             </div> -->
-                                            <div class="col-2 p-2 py-0 d-flex justify-content-center">
+                                            <div class="col-2 p-0 d-flex justify-content-center">
                                                 <div class="row w-100">
                                                     <div class="col p-0 position-relative"
-                                                        style="width: 100%; height: 246px; overflow: hidden;">
-                                                        <img id="profilePhoto"
+                                                        style="width: 100%; height: 246px; overflow: hidden; position: relative;">
+                                                        <!-- <img id="profilePhoto"
                                                             th:src="@{'/uploadFiles/std/' + ${studentDto.studentNo} + '/' + ${studentDto.idPhotoLoc}}"
                                                             alt="증명사진"
                                                             class="resumeImg"
-                                                            style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                                            style="position: absolute; top: 12px; left: 2px; transform: scale(1.1); width: 100%; height: 100%; object-fit: cover; display: block;"> -->
+                                                        <img id="profilePhoto"
+                                                            alt="증명사진"
+                                                            class="resumeImg"
+                                                            style="position: absolute; top: 12px; left: 2px; transform: scale(1.1); width: 100%; height: 100%; object-fit: cover; display: block;">
                                                     </div>
                                                 </div>
                                             </div>

@@ -267,11 +267,63 @@
             color: #424242;
         }
 
+
+
+        .tab-btn-cate {
+            background-color: #f5f5f5;
+            color: #222;
+            border: 1px solid #ddd;      /* 회색 테두리 유지 */
+            border-radius: 0;
+        }
+
+        .active-tab-cate {
+            background-color: #444f70;
+            color: white;
+        }
+
+        .active-tab-cate .arrow-icon-cate path {
+            stroke: white;
+        }
+
+        .tab-btn-cate:not(.active-tab-cate) .arrow-icon-cate path {
+            stroke: #999999;
+        }
+
+        .cate-scroll-container {
+            max-height: 350px;
+        }
+
+        .cate-list-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .cate-list-item:hover {
+            color: #0054d3fb !important;
+        }
+
+        .cate-active {
+            background-color: #eaf3ff;
+            color: #0054d3fb !important;
+            font-weight: bold;
+        }
+
+        .text-point {
+            color: #0054d3fb;
+        }
+
+
     </style>
     <script>
 
         let currentRecruitmentId = null;
         let resumeId = null;
+
+        let currentSelectOption = "";  // "workCate" 또는 "workRegion"
+        let currentSelectId;
+        let currentPageIndex = 1;
+
 
         function moveCompanyInfoPage(companyId) {
             // 회사 내용 보는 페이지로
@@ -464,12 +516,255 @@
             location.href = "/job/career/student/recruitmentDetailPage?recruitmentId=" + recruitmentId;
         }
 
+        // 직무대분류 선택시 중분류 가져오기
+        function selectWorkMajorCate(workMajorCateId) {
+            console.log(workMajorCateId);
+            //
+            // 모든 div.col에서 활성화 클래스 제거
+            document.querySelectorAll('.cate-list-item-div').forEach(div => {
+                div.classList.remove('cate-active');
+            });
+
+            // 모든 span에서도 기존 active 제거
+            document.querySelectorAll('.cate-list-item').forEach(span => {
+                span.classList.remove('cate-active');
+            });
+
+            // 클릭한 id에 해당하는 span 찾기
+            const selectedSpan = document.querySelector(`.cate-list-item[data-value="${workMajorCateId}"]`);
+            if (selectedSpan) {
+                selectedSpan.classList.add('cate-active');
+                const parentDiv = selectedSpan.closest('.cate-list-item-div'); // div.col
+                if (parentDiv) {
+                    parentDiv.classList.add('cate-active-div');
+                }
+            }
+
+            fetch(`/api/job/career/company/getMiddleWorkCategoryList?workCategoryId=${workMajorCateId}`)
+                .then(response => response.json())
+                .then(data => {
+                    const workMiddleCateDiv = document.querySelector(".workMiddleCateDiv");
+                    workMiddleCateDiv.innerText = "";
+
+                    for (let i = 0; i < data.length; i += 2) {
+                        const workCateWrapper = document.querySelector("#workCateTemplate .workCateWrapper").cloneNode(true);
+                        let name = data[i].name;
+                        // if (title.length > 18) {
+                        //     title = title.substring(0, 18) + "...";
+                        // }
+                        const spans = workCateWrapper.querySelectorAll('.cate-list-item');
+
+                        // 첫 번째 열
+                        spans[0].innerText = data[i].name;
+                        spans[0].dataset.value = data[i].id;
+                        workCateWrapper.querySelectorAll('.cate-list-item-div')[0].onclick = () => selectWorMiddleCate(data[i].id);
+
+                        // 두 번째 열 (있을 경우)
+                        if (i + 1 < data.length) {
+                            spans[1].innerText = data[i + 1].name;
+                            spans[1].dataset.value = data[i + 1].id;
+                            workCateWrapper.querySelectorAll('.cate-list-item-div')[1].onclick = () => selectWorMiddleCate(data[i + 1].id);
+                        } else {
+                            // 맨마지막에 두 번째 열 없을 떈 span 비우고 클릭 막기
+                            spans[1].innerText = '';
+                            spans[1].dataset.value = '';
+                            workCateWrapper.querySelectorAll('.cate-list-item-div')[1].onclick = null;
+                        }
+
+                        workMiddleCateDiv.appendChild(workCateWrapper);
+                    }
+                });
+
+        }
+
+        function selectWorMiddleCate(worMiddleCateId) {
+            console.log(worMiddleCateId);
+            currentSelectOption = "workCate";
+            currentSelectId = worMiddleCateId;
+            currentPageIndex = 1;
+            const workMiddleCateDiv = document.querySelector(".workMiddleCateDiv");
+            // 활성화 클래스 제거
+            workMiddleCateDiv.querySelectorAll('.cate-list-item-div').forEach(div => {
+                div.classList.remove('cate-active');
+            });
+
+            // 모든 span에서도 기존 active 제거
+            workMiddleCateDiv.querySelectorAll('.cate-list-item').forEach(span => {
+                span.classList.remove('cate-active');
+            });
+
+            // 클릭한 id에 해당하는 span 찾기
+            const selectedSpan = workMiddleCateDiv.querySelector(`.cate-list-item[data-value="${worMiddleCateId}"]`);
+            if (selectedSpan) {
+                selectedSpan.classList.add('cate-active');
+                const parentDiv = selectedSpan.closest('.cate-list-item-div'); // div.col
+                if (parentDiv) {
+                    parentDiv.classList.add('cate-active-div');
+                }
+            }
+            renderRecruitmentListTable(currentPageIndex);
+
+        }
+
+        function moveToPage(pageIndex) {
+            // currentPageIndex = pageIndex;
+            // renderRecruitmentListTable(currentPageIndex);
+        }
+
+        function renderPaginationBtn(startPage, endPage, currentPage, totalPage) {
+            const paginationContainer = document.querySelector('.recruitmentListPaginationDiv');
+            paginationContainer.innerText = ''; // 기존 버튼 제거
+
+            const paginationBtnTemplate = document.querySelector("#paginationBtnTemplate .paginationBtn");
+
+            // 이전 버튼
+            const prevBtn = paginationBtnTemplate.cloneNode(true);
+            prevBtn.innerText = '<';
+            if (startPage > 1) {
+                prevBtn.classList.add('btn-outline-dark');
+                prevBtn.onclick = () => renderRecruitmentListTable(startPage - 1);
+            } else {
+                prevBtn.classList.add('disabled');
+            }
+            paginationContainer.appendChild(prevBtn);
+
+            // 숫자 버튼들
+            for (let i = startPage; i <= endPage; i++) {
+                const pageBtn = paginationBtnTemplate.cloneNode(true);
+                pageBtn.innerText = i;
+
+                if (i === currentPage) {
+                    pageBtn.classList.add('fw-bold', 'bg-white', 'border');
+                } else {
+                    pageBtn.classList.add('btn-outline-dark');
+                    pageBtn.onclick = () => renderRecruitmentListTable(i);
+                }
+
+                paginationContainer.appendChild(pageBtn);
+            }
+
+            // 다음 버튼
+            const nextBtn = paginationBtnTemplate.cloneNode(true);
+            nextBtn.innerText = '>';
+            if (endPage < totalPage) {
+                nextBtn.classList.add('btn-outline-dark');
+                nextBtn.onclick = () => renderRecruitmentListTable(endPage + 1);
+            } else {
+                nextBtn.classList.add('disabled');
+            }
+            paginationContainer.appendChild(nextBtn);
+        }
+
+
+        function renderRecruitmentListTable(pageIndex) {
+            fetch(`/api/job/student/recruitmentListPage?pageIndex=${pageIndex}&selectId=${currentSelectId}&selectOption=${currentSelectOption}`)
+                .then(response => response.json())
+                .then(data => {
+                    console.log(data);
+                    const responseResult = data.result;
+
+                    const recruitmentTable = document.querySelector(".recruitmentTable");
+                    const recruitmentListDiv = document.querySelector(".recruitmentListDiv");
+                    // const notRecruitFirstDiv = document.querySelector(".notRecruitFirstDiv");
+                    recruitmentListDiv.innerText = "";
+                    document.querySelector(".recruitmentCount").innerText = data.recruitmentList.length;
+
+                    if(responseResult == "success") {
+                        // 공고 있다..
+                        // notRecruitFirstDiv.remove();
+
+                        const list = data.recruitmentList;
+
+                        for(const info of list) {
+                            const recruitmentEachRowWrapper = document.querySelector("#recruitmentEachRowTemplate .recruitmentEachRowWrapper").cloneNode(true);
+
+                            recruitmentEachRowWrapper.querySelector(".recruitmentEachCompany").innerText = info.company_name;
+                            recruitmentEachRowWrapper.querySelector(".recruitmentEachCompany").setAttribute("onclick", `moveCompanyInfoPage(${info.external_company_id})`);
+                            recruitmentEachRowWrapper.querySelector(".recruitmentTitleSpan").innerText = info.title;
+                            recruitmentEachRowWrapper.querySelector(".recruitmentTitleDiv").setAttribute("onclick", `moveRecruitmentDetailPage(${info.id})`);
+                            recruitmentEachRowWrapper.querySelector(".weeklyWorkDaysSpan").innerText = "주" + info.weekly_work_days + "일";
+                            recruitmentEachRowWrapper.querySelector(".employeeTypeNameSpan").innerText = info.empl_type_name;
+                            recruitmentEachRowWrapper.querySelector(".fullRegionNameSpan").innerText = info.full_region_name;
+                            recruitmentEachRowWrapper.querySelector(".salaryDisplaySpan").innerText = info.salary_display;
+                            recruitmentEachRowWrapper.querySelector(".jobCategoryFullNameSpan").innerText = info.job_category_full_name;
+                            if ('applyCount' in info && info.applyCount > 0) {
+                                recruitmentEachRowWrapper.querySelector(".applyRowBtn").classList.add("btn-secondary");
+                                recruitmentEachRowWrapper.querySelector(".applyRowBtn").innerText = '지원완료';
+                            } else {
+                                recruitmentEachRowWrapper.querySelector(".applyRowBtn").classList.add("btn-custom");
+                                recruitmentEachRowWrapper.querySelector(".applyRowBtn").setAttribute("onclick", `openApply(${info.id})`);
+                                recruitmentEachRowWrapper.querySelector(".applyRowBtn").innerText = '지원하기';
+                            }
+                            recruitmentEachRowWrapper.querySelector(".createdDateOnlySpan").innerText = info.created_date_only;
+                            recruitmentEachRowWrapper.querySelector(".applyDeadlineSpan").innerText = "~" + info.apply_deadline;
+
+                            recruitmentListDiv.appendChild(recruitmentEachRowWrapper);
+                        }
+
+                        renderPaginationBtn(data.startPage, data.endPage, data.currentPage, data.lastPage);
+
+                    } else {
+                        // 공고 없을 경우
+                        const notRecruitDiv = document.querySelector("#notRecruitTemplate .notRecruitDiv").cloneNode(true);
+                        recruitmentListDiv.appendChild(notRecruitDiv);
+
+                    }
+
+
+                });
+        }
+
+
+
+
+
+
+
+        // recruitmentTable
+        // paginationDiv
+
+
 
         // window.addEventListener("DOMContentLoaded", () => {
         //     bootstrap.Modal.getOrCreateInstance(document.querySelector("#applyResumeListModal")).show();
         // });
 
         document.addEventListener("DOMContentLoaded", function () {
+            // 직무, 근무지역 카테고리 선택 스크립트
+            const jobTab = document.getElementById('jobTab');
+            const regionTab = document.getElementById('regionTab');
+
+            const jobIcon = jobTab.querySelector('.arrow-icon-cate');
+            const regionIcon = regionTab.querySelector('.arrow-icon-cate');
+
+            jobTab.addEventListener('click', function () {
+                jobTab.classList.add('active-tab-cate');
+                regionTab.classList.remove('active-tab-cate');
+
+                jobIcon.classList.remove('bi-chevron-down');
+                jobIcon.classList.add('bi-chevron-up');
+
+                regionIcon.classList.remove('bi-chevron-up');
+                regionIcon.classList.add('bi-chevron-down');
+            });
+
+            regionTab.addEventListener('click', function () {
+                regionTab.classList.add('active-tab-cate');
+                jobTab.classList.remove('active-tab-cate');
+
+                regionIcon.classList.remove('bi-chevron-down');
+                regionIcon.classList.add('bi-chevron-up');
+
+                jobIcon.classList.remove('bi-chevron-up');
+                jobIcon.classList.add('bi-chevron-down');
+            });
+
+            // item.addEventListener("click", () => {
+            //     document.querySelectorAll(".cate-scroll-list .cate-list-item").forEach(el => el.classList.remove("cate-active"));
+            //     item.classList.add("cate-active");
+            // });
+
+
             const applyClickDiv = document.querySelector("#applyResumeListModal .applyClickDiv");
 
             applyClickDiv.addEventListener("click", function (event) {
@@ -487,6 +782,8 @@
                     }
                 }
             });
+
+
         });
 
 
@@ -512,11 +809,11 @@
                 <div class="row mx-auto mb-2 mt-4">
                     <div class="col">
                         <span class="font-0-8 page-category-gray d-flex justify-content-end align-items-center gap-2">
-                            <a href="/job/center/jobStudentCenterIntro">
+                            <a class="a-text" href="/job/center/jobStudentCenterIntro">
                                 <span>취업 창업 센터</span>
                             </a>
                             <span>&gt;</span>
-                            <a href="/job/career/student/recruitmentListPage">
+                            <a class="a-text" href="/job/career/student/recruitmentListPage">
                                 <span>채용공고</span>
                             </a>
                         </span>
@@ -534,7 +831,7 @@
                         다양한 기업에서 올린 채용 공고를 확인할 수 있습니다.
                         </p>
 
-                        <div class="row">
+                        <!-- <div class="row">
                             <div class="col">
                                 <div class="row mb-2">
                                     <div class="col-2 px-0">
@@ -570,14 +867,81 @@
                                 </div>
 
                             </div>
+                        </div> -->
+
+
+                        <!-- 카테고리 검색 -->
+                        <div class="row mb-3">
+                            <div class="col">
+                                <!-- 직무, 근무지역 선택 -->
+                                <div class="row">
+                                    <div class="col-6 p-0">
+                                        <button id="jobTab" class="w-100 fw-bold tab-btn-cate active-tab-cate d-flex justify-content-between align-items-center px-3 py-2 border">
+                                            <span>직무</span>
+                                            <i class="bi bi-chevron-up arrow-icon-cate"></i>
+                                        </button>
+                                    </div>
+                                    <div class="col-6 p-0">
+                                        <button id="regionTab" class="w-100 fw-bold tab-btn-cate d-flex justify-content-between align-items-center px-3 py-2 border-start border-bottom-0">
+                                            <span>근무지역</span>
+                                            <i class="bi bi-chevron-down arrow-icon-cate"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- 검색 부분 -->
+                                <div class="row">
+                                    <div class="col">
+
+                                        <!-- 직무 카테고리 리스트 -->
+                                        <div class="row border cate-scroll-container mb-3" style="height: 12rem;">
+                                            <!-- 대분류 -->
+                                            <div class="col px-0">
+                                                <div class="row w-100  mx-0">
+                                                    <div class="col pe-0 workMajorCateDiv" style="max-height: 12rem; overflow-y: auto; overflow-x: hidden;">
+                                                        <!-- 여기가 대분류 workCateWrapper 들어갈곳-->
+                                                        <div class="row" th:each="i : ${#numbers.sequence(0, majorWorkCategoryList.size() - 1, 2)}">
+                                                            <div class="col cate-list-item-div pe-0" th:onclick="'selectWorkMajorCate(' + ${majorWorkCategoryList[i].id} + ')'">
+                                                                <span class="cate-list-item font-0-9 color-666 d-block px-3 py-2"
+                                                                        th:if="${i < majorWorkCategoryList.size()}"
+                                                                        th:text="${majorWorkCategoryList[i].name}"
+                                                                        th:data-value="${majorWorkCategoryList[i].id}"></span>
+                                                            </div>
+                                                            <div class="col cate-list-item-div px-0" th:if="${i + 1 < majorWorkCategoryList.size()}" th:onclick="'selectWorkMajorCate(' + ${majorWorkCategoryList[i+1].id} + ')'">
+                                                                <span class="cate-list-item font-0-9 color-666 d-block px-3 py-2"
+                                                                    th:if="${i + 1 < majorWorkCategoryList.size()}"
+                                                                    th:text="${majorWorkCategoryList[i + 1].name}"
+                                                                    th:data-value="${majorWorkCategoryList[i + 1].id}"></span>
+                                                            </div>
+                                                            <!-- 마지막줄 오른쪽 빈칸 (항목 수가 홀수일 경우만 출력) -->
+                                                            <div class="col px-0" th:if="${i + 1 >= majorWorkCategoryList.size()}"></div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col workMiddleCateDiv pe-0" style="max-height: 12rem; overflow-y: auto; overflow-x: hidden;">
+                                                        <!-- 여기는 중분류 workCateWrapper 들어갈곳-->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                                <!--  -->
+
+                            </div>
                         </div>
-                        <!-- <span th:text="${currentPage}"></span>
-                        <span th:text="${startPage}"></span>
-                        <span th:text="${endPage}"></span> -->
+
+                        <div class="row mb-3">
+                            <div class="col ps-0">
+                                <span>전체 공고 수(</span>
+                                <span class="recruitmentCount fw-bold"  th:text="${allRecruitmentCount}"></span>
+                                <span>)</span>
+                            </div>
+                        </div>
 
 
                         <div class="row border recruitmentTable" style="border-top: 2px solid black !important;">
-                            <div class="col" th:if="${recruitmentList != null and #lists.isEmpty(recruitmentList) == false}">
+                            <div class="col recruitmentListDiv" th:if="${recruitmentList != null and #lists.isEmpty(recruitmentList) == false}">
+                                <!-- recruitmentEachRowWrapper가 들어갈곳 -->
                                 <!-- 반복 부분 -->
                                 <div class="row border-bottom recruitmentEachRow"  th:each="recruitment : ${recruitmentList}">
                                     <div class="col-2 border-end p-3" th:onclick="'moveCompanyInfoPage('+ ${recruitment.external_company_id} +')'">
@@ -586,8 +950,8 @@
                                     </div>
                                     <div class="col p-3">
                                         <div class="row mb-2">
-                                            <div class="col recruitmentTitleSpan" th:onclick="'moveRecruitmentDetailPage(' + ${recruitment.id} + ')'">
-                                                <span class="fw-bold font-1-1" th:text="${recruitment.title}"></span>
+                                            <div class="col recruitmentTitleDiv" th:onclick="'moveRecruitmentDetailPage(' + ${recruitment.id} + ')'">
+                                                <span class="fw-bold font-1-1 recruitmentTitleSpan" th:text="${recruitment.title}"></span>
                                             </div>
                                         </div>
                                         <div class="row font-0-7-5 color-666 mb-1">
@@ -614,13 +978,6 @@
                                     </div>
                                     <div class="col-2 p-3">
                                         <div class="row mb-2">
-                                            <!-- <div class="col text-end" th:if="${!#maps.containsKey(recruitment, 'applyCount') or recruitment.applyCount == 0}">
-                                                <button class="btn btn-custom rounded-0 font-0-8 fw-bold" th:onclick="'openApply(' + ${recruitment.id} + ')'">지원하기</button>
-                                            </div>
-                                            <div class="col text-end" th:unless="${!recruitment.contains('applyCount') || recruitment.contains('applyCount') == 0}">
-                                                <button class="btn btn-custom rounded-0 font-0-8 fw-bold" th:onclick="'openApply(' + ${recruitment.id} + ')'">지원하기</button>
-                                            </div> -->
-
                                             <div class="col text-end">
                                                 <div th:if="${!#maps.containsKey(recruitment, 'applyCount') or recruitment.applyCount == 0}">
                                                     <button class="btn btn-custom rounded-0 font-0-8 fw-bold" th:onclick="|openApply(${recruitment.id})|">지원하기</button>
@@ -652,7 +1009,7 @@
 
                             </div>
 
-                            <div class="col" th:unless="${recruitmentList != null and #lists.isEmpty(recruitmentList) == false}">
+                            <div class="col notRecruitFirstDiv" th:unless="${recruitmentList != null and #lists.isEmpty(recruitmentList) == false}">
                                 <div class="row py-5">
                                     <div class="col text-center">
                                         <i class="bi bi-folder-x fs-1 mb-4 "></i>
@@ -664,7 +1021,7 @@
                         </div>
 
 
-                        <div class="paginationDiv">
+                        <div class="paginationDiv mt-3">
                             <div class="recruitmentListPaginationDiv d-flex justify-content-center gap-1">
                                 <!-- 항상 보이는 이전 버튼 -->
                                 <button class="btn rounded-0 px-2 py-1 border-0"
@@ -674,13 +1031,15 @@
                                     <i class="bi bi-chevron-left"></i>
                                 </button>
 
-                                <!-- 숫자 버튼 -->
-                                <button th:each="page : ${#numbers.sequence(startPage, endPage)}"
-                                        class="btn rounded-0 px-2 py-1 paginationBtn"
-                                        th:classappend="${page == currentPage} ? 'fw-bold bg-white border' : 'font-color-636363'"
-                                        th:text="${page}"
-                                        th:onclick="|moveToPage(${page})|">
-                                </button>
+                                <div class="btnDiv">
+                                    <!-- 숫자 버튼 -->
+                                    <button th:each="page : ${#numbers.sequence(startPage, endPage)}"
+                                            class="btn rounded-0 px-2 py-1 paginationBtn"
+                                            th:classappend="${page == currentPage} ? 'fw-bold bg-white border' : 'font-color-636363'"
+                                            th:text="${page}"
+                                            th:onclick="|moveToPage(${page})|">
+                                    </button>
+                                </div>
 
                                 <!-- 항상 보이는 다음 버튼 -->
                                 <button class="btn rounded-0 px-2 py-1 border-0"
@@ -970,11 +1329,118 @@
         </div>
     </div>
 
-    <!-- 템플릿 -->
+    <!-- 페이지네이션 템플릿 -->
+    <div id="recruitmentListPaginationTemplate" class="d-none">
+        <div class="listPaginationWrapper d-flex justify-content-center gap-1">
+            <!-- 항상 보이는 이전 버튼 -->
+            <button class="btn rounded-0 px-2 py-1 border-0">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+
+            <div class="btnDiv">
+
+            </div>
+            <!-- 항상 보이는 다음 버튼 -->
+            <button class="btn rounded-0 px-2 py-1 border-0">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+        </div>
+
+    </div>
+
     <!-- 페이지 버튼 템플릿 -->
     <div id="recruitmentPaginationButtonTemplate" class="d-none">
         <button class="btn rounded-0 paginationBtn px-2 py-1"></button>
     </div>
+
+
+    <!-- 직무 중분류 템플릿 -->
+    <!-- workMiddleCateDiv에 들어갈 곳 -->
+    <div id="workCateTemplate" class="d-none">
+        <div class="row workCateWrapper">
+            <div class="col cate-list-item-div px-0">
+                <span class="cate-list-item font-0-9 color-666 d-block px-3 py-2" data-value=""></span>
+            </div>
+            <div class="col cate-list-item-div px-0">
+                <span class="cate-list-item font-0-9 color-666 d-block px-3 py-2" data-value=""></span>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 채용 공고 한줄 템플릿 -->
+    <div id="recruitmentEachRowTemplate" class="d-none">
+        <div class="row border-bottom recruitmentEachRowWrapper">
+            <div class="col-2 border-end p-3">
+                <span class="pe-0 recruitmentEachCompany"></span>
+                <i class="bi bi-chevron-right "></i>
+            </div>
+            <div class="col p-3">
+                <div class="row mb-2">
+                    <div class="col recruitmentTitleDiv">
+                        <span class="fw-bold font-1-1 recruitmentTitleSpan"></span>
+                    </div>
+                </div>
+                <div class="row font-0-7-5 color-666 mb-1">
+                    <div class="col-auto pe-2">
+                        <span class="weeklyWorkDaysSpan"></span>
+                    </div>
+                    <div class="col-auto pe-2">
+                        <span class="employeeTypeNameSpan"></span>
+                    </div>
+                    <div class="col-auto pe-2">
+                        <span class="fullRegionNameSpan"></span>
+                    </div>
+                    <div class="col-auto">
+                        <span class="salaryDisplaySpan"></span>
+                    </div>
+                </div>
+                <div class="row font-0-7-5 color-666">
+                    <div class="col-auto pe-2">
+                        <span class="jobCategoryFullNameSpan"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-2 p-3">
+                <div class="row mb-2">
+                    <div class="col text-end">
+                        <div class="applyBtnWrapper">
+                            <button class="btn rounded-0 font-0-8 fw-bold applyRowBtn"></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col font-0-7-5 text-end color-666">
+                        <div class="row">
+                            <div class="col">
+                                <span class="createdDateOnlySpan"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <span class="applyDeadlineSpan"></span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 채용공고 존재 안할때 -->
+    <div id="notRecruitTemplate" class="d-none">
+        <div class="row py-5 notRecruitDiv">
+            <div class="col text-center">
+                <i class="bi bi-folder-x fs-1 mb-4 "></i>
+                <h4 class=" fw-bold mb-2">등록된 채용공고가 없습니다.</h4>
+                <p class="mb-3 font-my-gray font-0-9">조건을 변경하거나 나중에 다시 확인해 주세요.</p>
+            </div>
+        </div>
+    </div>
+
+
+
 
 
 

@@ -286,6 +286,22 @@ public class JobCareerCompanyServiceImpl {
         return map;
     }
 
+    // 기업 목록 불러오기
+    public List<Map<String,Object>> findAllCompany(String CompanyName) {
+        List<Map<String, Object>> companyList = jobCareerCompanyMapper.findAllCompany(CompanyName);
+        for (Map<String, Object> company : companyList) {
+            String isDeleted = (String) company.get("is_deleted");
+            if ("N".equals(isDeleted)) {
+                company.put("deleted_status_label", "존재");
+            } else {
+                company.put("deleted_status_label", "삭제");
+            }
+        }
+        System.out.println(companyList);
+        return companyList;
+    }
+
+
     // 기업 측에서 기업 정보 조회할 때
 
 

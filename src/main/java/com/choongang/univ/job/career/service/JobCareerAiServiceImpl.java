@@ -31,33 +31,49 @@ public class JobCareerAiServiceImpl {
     public String getResumeSummary(int resumeId){
         // 선생님이 공식문서 보면서 적은 코드
         // https://mvnrepository.com/artifact/com.openai/openai-java/0.30.0
+        String answer = "";
+        // System.out.println("????대체 왜 안돼??");
+        // System.out.println("💡 현재 API KEY: [" + apiKey + "]");
+        // System.out.println(getApiKey());
 
-        // 학생이 쓴 2번 이력서 불러오기
+        if (apiKey == null || apiKey.trim().isEmpty() || !apiKey.trim().startsWith("sk-")) {
+            answer = "죄송합니다. 현재 기술 점검으로 인해 AI 요약 기능 사용이 일부 제한되고 있습니다. 잠시 후 다시 시도해주시기 바랍니다. 불편을 드려 죄송합니다.";
+            return answer;
+        }
+
+        // 이력서 불러오기
         JobCareerResumeDto resumeDto = jobCareerStudentMapper.findResumeById(resumeId);
 
-        String estimateResume = (String)resumeDto.getMotivation() + ", "  + (String)resumeDto.getWorkExperience() + ", " + (String)resumeDto.getCareerPlan() + ", "
-        + (String)resumeDto.getCareerActivity() + ", " +  (String)resumeDto.getAwardsLog();
-        // System.out.println(estimateResume);
+        // 요금이 생각보다 너무 많이 빠져나가길래 몇 개 생략함
+        String estimateResume = (String)resumeDto.getMotivation() + ", "
+        + (String)resumeDto.getPersonality() + ", "
+        + (String)resumeDto.getSkill() + ", "
+        + (String)resumeDto.getCareerActivity() + ", "
+        + (String)resumeDto.getLicense() + ", "
+        + (String)resumeDto.getWorkExperience() + ", "
+        + (String)resumeDto.getAwardsLog();
+        // + (String)resumeDto.getCareerPlan() + ", " // 입사 후 포부
+        // + (String)resumeDto.getEtcComments() + ", " // 하고싶은말
 
+        // System.out.println(estimateResume);
 
         // OpenAIClient envCode = OpenAIOkHttpClient.fromEnv();
         OpenAIClient client = OpenAIOkHttpClient.builder()
                                 .apiKey(apiKey)
                                 .build();
 
-
         ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
-                                                .addUserMessage("자 특정 학생의 이력서 내용을 줄 테니까 이것에 대해 네가 점수를 매겨 달라. 100자 이내로 ")
+                                                .addUserMessage("자 특정 학생의 이력서 내용을 줄 테니까 이것에 대해 200자 이내로 요약본을 출력해줘.")
                                                 .addUserMessage(": " + estimateResume)
                                                 // .addUserMessage("단, 숫자로만 출력해줘.")
-                                                .addUserMessage("요약본을 출력해줘.")
+                                                .addUserMessage("그리고 마지막 한마디로 네가 이 이력서와 해당 지원자는 어떻다고 평가도 해줘.")
                                                 .model(ChatModel.O3_MINI)
                                                 .build()
                                                 ;
 
         ChatCompletion aaa =  client.chat().completions().create(params);
 
-        String answer = aaa.choices().get(0).message().content().orElseThrow();
+        answer = aaa.choices().get(0).message().content().orElseThrow();
         System.out.println(answer);
 
         return answer;
@@ -66,11 +82,15 @@ public class JobCareerAiServiceImpl {
     public String getResumeScore(int resumeId){
         JobCareerResumeDto resumeDto = jobCareerStudentMapper.findResumeById(resumeId);
 
-        String estimateResume = (String)resumeDto.getMotivation() + ", "  + (String)resumeDto.getWorkExperience() + ", " + (String)resumeDto.getCareerPlan() + ", "
-        + (String)resumeDto.getCareerActivity() + ", " +  (String)resumeDto.getAwardsLog();
+        String estimateResume = (String)resumeDto.getMotivation() + ", "
+        + (String)resumeDto.getPersonality() + ", "
+        + (String)resumeDto.getSkill() + ", "
+        + (String)resumeDto.getCareerActivity() + ", "
+        + (String)resumeDto.getLicense() + ", "
+        + (String)resumeDto.getWorkExperience() + ", "
+        + (String)resumeDto.getAwardsLog();
 
 
-        // OpenAIClient envCode = OpenAIOkHttpClient.fromEnv();
         OpenAIClient client = OpenAIOkHttpClient.builder()
                                 .apiKey(apiKey)
                                 .build();

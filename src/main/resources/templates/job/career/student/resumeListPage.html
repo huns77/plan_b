@@ -130,16 +130,20 @@
             margin-top: 0.75rem;
         }
 
-        a {
-            color: #36b6b0; /* 원하는 색상 */
+        /* a {
+            color: #36b6b0;
             text-decoration: none;
         }
 
         a:hover {
-            color: #2a8f8a; /* 호버 시 색상 (선택사항) */
+            color: #2a8f8a;
             text-decoration: underline;
-        }
+        } */
 
+        .a-text {
+            color: #1c2c50;
+            text-decoration: none;
+        }
 
 
     </style>
@@ -156,14 +160,13 @@
             bootstrap.Modal.getOrCreateInstance(document.querySelector("#resumeDeleteCheckModal")).show();
         }
 
-
         function deleteResume(resumeId) {
-            resumeDeleteOkBtn.setAttribute("onclick", `deleteResume(${resumeId})`);
-            bootstrap.Modal.getOrCreateInstance(document.querySelector("#completeResumeDeleteModal")).show();
+            // 이력서 삭제 로직
+            location.href = "/job/career/student/resumeDeleteProcess?resumeId=" + resumeId;
         }
 
-        function moveUpdatePage(resumeId) {
-            location.href = "/job/career/student/resumeUpdatePage?resumeId=" + resumeId;
+        function moveDetailResumePage(resumeId) {
+            location.href = "/job/career/student/resumeDetailPage?resumeId=" + resumeId;
         }
 
         function reloadPage() {
@@ -186,12 +189,12 @@
             <div class="col">
                 <div class="row mx-auto mb-2 mt-4">
                     <div class="col">
-                        <span class="font-0-8 page-category-gray d-flex justify-content-end align-items-center gap-2">
-                            <a href="/job/center/jobStudentCenterIntro">
+                        <span class="font-0-8 a-text d-flex justify-content-end align-items-center gap-2">
+                            <a class="a-text" href="/job/center/jobStudentCenterIntro">
                                 <span>취업 창업 센터</span>
                             </a>
                             <span>&gt;</span>
-                            <a href="/job/career/student/resumeListPage">
+                            <a class="a-text" href="/job/career/student/resumeListPage">
                                 <span>이력서 관리 </span>
                             </a>
                         </span>
@@ -291,7 +294,7 @@
                                                 <!-- 테이블 내용(반복) -->
                                                 <div class="row border-bottom border-start border-end resumeListRow" th:each="jobCareerResumeDto, iterStat : ${jobCareerResumeDtoList}">
                                                     <div class="col-6 border-end p-2 d-flex flex-column justify-content-center" >
-                                                        <span class="w-100 ellipsis-box" th:text="${jobCareerResumeDto.title}" th:onclick="'moveUpdatePage(' + ${jobCareerResumeDto.id} + ')'"></span>
+                                                        <span class="w-100 ellipsis-box" th:text="${jobCareerResumeDto.title}" th:onclick="'moveDetailResumePage(' + ${jobCareerResumeDto.id} + ')'"></span>
                                                     </div>
                                                     <div class="col border-end py-2 text-center d-flex flex-column justify-content-center">
                                                         <!-- 포맷팅된 등록일 표시 -->
@@ -309,7 +312,6 @@
                                                             </div>
                                                             <div class="col ps-2" th:if="${applyCountList[iterStat.index].applyCount == 0}">
                                                                 <a th:if="${applyCountList[iterStat.index].applyCount == 0}"
-                                                                    th:href="|/job/career/student/resumeDeleteProcess?resumeId=${jobCareerResumeDto.id}|"
                                                                     th:onclick="'openDeleteResumeCheckModal(' + ${jobCareerResumeDto.id} + ')'"
                                                                     class="btn btnborder text-danger rounded-0 font-0-8 fw-bold gray-btn-border">삭제</a>
                                                             </div>
@@ -456,7 +458,7 @@
     <!-- 이력서 삭제 버튼 눌렀을 때 모달 -->
     <div class="modal fade" id="resumeDeleteCheckModal" tabindex="-1" aria-labelledby="staticBackdropLabel" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-3 shadow-lg">
+            <div class="modal-content rounded-0 shadow-lg">
                 <div class="modal-header border-0 pb-0">
                     <h5 class="modal-title fs-5 text-center w-100 fw-bold fw-bold" id="staticBackdropLabel">이력서 삭제 확인</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -464,34 +466,27 @@
                 <div class="modal-body text-center py-5 pb-2">
                     <div class="row mb-3">
                         <div class="col">
-                            <i class="bi bi-exclamation-circle text-warning" style="font-size: 4rem;"></i>
+                            <i class="bi bi-exclamation-circle text-danger" style="font-size: 4rem;"></i>
                         </div>
                     </div>
                     <div class="row">
                         <div class="col">
                             <div class="row">
                                 <div class="col">
-                                    <i class="bi bi-exclamation-circle text-warning" style="font-size: 4rem;"></i>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col">
-                                    <span>정말로 '</span>
-                                    <span class="resumeDeleteCheckTitleSpan"></span>
                                     <span class="">
-                                        ' 이력서를 삭제하시겠습니까? 확인 버튼을 누르시면 해당 이력서의 정보가 모두 삭제되며 이후 해당 이력서로 이력서 지원 및 열람이 불가능해집니다.
+                                        정말로 이력서를 삭제하시겠습니까?<br> 확인 버튼을 누르시면 해당 이력서의 정보가 모두 삭제되며 <br>이후 해당 이력서로 이력서 지원 및 열람이 불가능해집니다.
                                     </span>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer justify-content-center border-0 pt-0 pb-4">
-                    <button type="button" class="btn btn-custom rounded-0 px-4 py-2 fw-bold resumeDeleteOkBtn">
-                        확인
-                    </button>
-                    <button type="button" class="btn btn-outline-secondary rounded-0 px-4 py-2 fw-bold" data-bs-dismiss="modal">
+                <div class="modal-footer justify-content-center border-0 pt-0 pb-4 mt-4">
+                    <button type="button" class="btn btn-outline-secondary back-page-btn rounded-0  fw-bold" data-bs-dismiss="modal">
                         취소
+                    </button>
+                    <button type="button" class="btn text-danger back-page-btn rounded-0 fw-bold resumeDeleteOkBtn">
+                        확인
                     </button>
                 </div>
             </div>
