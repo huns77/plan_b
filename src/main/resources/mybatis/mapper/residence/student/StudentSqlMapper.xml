@@ -147,20 +147,26 @@
         limit 1 -- 가장 최근 신청 1개만 가져옴
     </select>
 
-    <!-- 마지막으로 배정 받은방 -->
-    <select id="findLatestRoomInfoByStudentId">
+    <!-- 학생 페이지 정보-->
+    <select id="findStudentMyPageInfoByStudentId">
         select
+            s.name as name,
+            s.birth as birth,
+            s.student_no as studentNo,
+            s.phone as phoneNumber,
+            (select d.name from department as d where d.id = s.major) as major,
             rb.name as buildingName,
             rr.number as roomNumber,
-            concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
-        from residence_student rs
-             inner join residence_room_assignment rra on rra.id = rs.room_assignment_id
-             inner join residence_room rr on rr.id = rra.room_id
-             inner join residence_building rb on rb.id = rr.building_id
-             inner join residence_room_type rrt on rrt.id = rr.room_type_id
-        where rs.student_id = #{studentId}
-        order by rra.id desc
-        limit 1
+            concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
+            date_format(rra.check_in, '%Y-%m-%d %H시 %i분') as checkIn,
+            date_format(rra.check_out, '%Y-%m-%d %H시 %i분') as checkOut
+        from student s
+            left join residence_student rs on s.id = rs.student_id
+            left join residence_room_assignment rra on rra.id = rs.room_assignment_id
+            left join residence_room rr on rr.id = rra.room_id
+            left join residence_building rb on rb.id = rr.building_id
+            left join residence_room_type rrt on rrt.id = rr.room_type_id
+        where s.id = #{studentId}
     </select>
 
 </mapper>
