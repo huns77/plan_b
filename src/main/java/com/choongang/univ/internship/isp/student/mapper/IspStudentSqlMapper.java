@@ -71,7 +71,9 @@ public interface IspStudentSqlMapper {
     public String getProfMajorByRecruitId(@Param("recruitId") int recruitId);
 
     // 학점(dto)
-    public IspProfessorStudentScoreDto getGradeByRecruitId(@Param("recruitId") int recruitId);
+    public IspProfessorStudentScoreDto getGradeByRecruitId(
+            @Param("recruitId") int recruitId,
+            @Param("internshipStudentId") int internshipStudentId);
 
 
     // 년도필터를 위한 년도추출

@@ -136,19 +136,16 @@
                         <colgroup>
                             <col style="width:5%">
                             <col style="width:5%">
-                            <col style="width:18%">
+                            <col style="width:19%">
                             <col style="width:9%">
                             <col style="width:12%">
                             <col style="width:12%">
                             <col style="width:7%">
-                            <col style="width:13%">
-                            <col style="width:9%">
-                            <col style="width:17%">
+                            <col style="width:15%">
+                            <col style="width:11%">
+                            <col style="width:14%">
                         </colgroup>
                         <thead class="table-light">
-                            <!-- <tr>
-                                <th colspan="13" class="text-center fs-5">📋 물품 대여 현황 및 내역</th>
-                            </tr> -->
                             <tr>
                                 <th rowspan="2" scope="col" class="align-middle">No</th>
                                 <th colspan="2" scope="col">물품 정보</th>
@@ -314,9 +311,15 @@
             const date = new Date(dateStr);
             const span = document.createElement("span");
 
+            const yyyy = date.getFullYear();
+            const mm = String(date.getMonth() + 1).padStart(2, "0");
+            const dd = String(date.getDate()).padStart(2, "0");
+            const hh = String(date.getHours()).padStart(2, "0");
+            const min = String(date.getMinutes()).padStart(2, "0");
+
             const dateText = showTime
-                ? date.toLocaleString("ko-KR")
-                : date.toLocaleDateString("ko-KR");
+                ? `${yyyy}-${mm}-${dd} ${hh}:${min}`
+                : `${yyyy}-${mm}-${dd}`;
 
             span.textContent = dateText;
             span.classList.add("text-muted");
@@ -366,7 +369,7 @@
                 clone.querySelector(".roomNumber").textContent = item.roomNumber;
                 clone.querySelector(".phone").textContent = item.phone;
 
-                // 🔽 여기에 추가하면 됩니다!
+                // 여기에 추가하면 됩니다!
                 const recordCell = clone.querySelector(".record");
                 const statusCell = clone.querySelector(".status");
                 const status = item.status;
@@ -400,13 +403,8 @@
                     recordCell.appendChild(createStyledDateTimeElement(item.repairAt));
                     recordCell.appendChild(document.createTextNode(" ~"));
                 } else if (status === "반납 완료") {
-                    const startDate = new Date(item.appliedAt);
                     const endDate = new Date(item.returnAt);
-                    const sameDay = startDate.toDateString() === endDate.toDateString();
-
-                    recordCell.appendChild(createStyledDateTimeElement(item.appliedAt, true));
-                    recordCell.appendChild(document.createTextNode(" ~ "));
-                    recordCell.appendChild(createStyledDateTimeElement(item.returnAt, !sameDay));
+                    recordCell.appendChild(createStyledDateTimeElement(item.returnAt));
                 }
 
                 // 나머지 셀에도 필요한 정보 넣고

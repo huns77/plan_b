@@ -195,7 +195,7 @@ public interface residenceRentalMapper {
     public residenceRentalItemDTO findItemDtoByApplyId(int id);
     public int findResiStuIdByApplyId(int id);
 
-    public int findResiStuIdByLostItemId(int itemId);
+    public int findResiStuIdByLostItemId(@Param("itemId")int itemId);
 
     public LocalDateTime findRentalCreatedTimeByApplyId(int id);
 }
