@@ -108,4 +108,16 @@ public class RestExRelationController {
     }
 
 
+    // 실습 진행중으로 변경
+    @RequestMapping("startInternship")
+    public Map<String, Object> startInternship(@RequestParam("recruitId") int recruitId){
+        Map<String, Object> map = new HashMap<>();
+        internshipService.updateProgress(recruitId);
+
+        map.put("result", "success");
+        return map;
+    }
+
+
+
 }

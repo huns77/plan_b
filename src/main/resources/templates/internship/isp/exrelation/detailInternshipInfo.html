@@ -216,6 +216,42 @@
             });
         });
 
+        //  진행상태 변경
+        document.addEventListener("DOMContentLoaded", function() {
+            const confirmButton = document.getElementById("customConfirmOk");
+
+            confirmButton.addEventListener("click", function() {
+                // 여기서 recruitId를 매번 새로 읽어오기
+                const recruitId = new URLSearchParams(window.location.search).get("recruitId");
+
+                // 여기서 새로 생성
+                const formData = new URLSearchParams();
+                formData.append("recruitId", recruitId);
+
+                fetch("/api/internship/isp/exrelation/startInternship", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: formData.toString()
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.result === "success") {
+                            const modal = bootstrap.Modal.getInstance(document.getElementById("customProgressConfirmModal"));
+                            modal.hide();
+
+                            const completeModal = new bootstrap.Modal(document.getElementById("completeModal"));
+                            completeModal.show();
+                        } else {
+                            alert("진행 상태 변경에 실패했습니다.");
+                        }
+                    })
+                    .catch(() => alert("서버 오류가 발생했습니다."));
+            });
+        });
+
+
+
+
         window.addEventListener("pageshow", function (event) {
             // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
             const spinner = document.getElementById("page-loading-spinner");
@@ -248,6 +284,11 @@
                                 <span onclick="window.location.href=document.referrer" style="cursor: pointer;" id="backButton" class="me-2"><i class="bi bi-chevron-left" style="font-size: x-large;"></i></span>
                                 <span style="font-size: xx-large; color: #002453; font-weight: bold;">실습현황 보기</span>
                                 <span class="badge text-bg-warning" th:text="${list.ispRecruitDto.progress}"></span>
+                                <button class="btn btn-sm mb-1 ms-3" th:if="${list.ispRecruitDto.progress == '실습예정'}" style="border-radius: 0; border-bottom: #ffc107 1px solid; color: #ffc107"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#customProgressConfirmModal">
+                                    <span>실습 시작하기</span>
+                                </button>
                             </div>
                             <div class="col text-end me-2" style="display: inline;" th:each="list : ${recruitList}">
                                 <a th:href="|/internship/isp/exrelation/updateInternship?recruitId=${list.ispRecruitDto.id}|">
@@ -456,7 +497,7 @@
                                             <td th:text="${student.studentDto.birth}"></td>
                                             <td th:text="${student.studentDto.phone}"></td>
                                             <td th:text="${student.studentDto.email}"></td>
-                                            <td>
+                                            <td th:if="${list.ispRecruitDto.progress == '진행중'}">
                                                 <a href="#" class="btn btn-sm btn-outline-success open-score-canvas"
                                                 th:attr="data-student-id=${student.studentDto.id}, data-recruit-id=${list.ispRecruitDto.id}"
                                                 th:id="'score-btn-' + ${student.studentDto.id}"
@@ -464,11 +505,25 @@
                                                 점수 입력
                                                 </a>
                                             </td>
+                                            <td th:if="${list.ispRecruitDto.progress != '진행중'}">
+                                                <span class="d-inline-block" tabindex="0"
+                                                      data-bs-toggle="popover"
+                                                      data-bs-placement="right"
+                                                      data-bs-trigger="hover focus"
+                                                      data-bs-content="실습이 진행되어야 이용할 수 있습니다.">
+                                                    <button href="#" class="btn btn-sm btn-secondary"
+                                                       th:attr="data-student-id=${student.studentDto.id}, data-recruit-id=${list.ispRecruitDto.id}"
+                                                       th:id="'score-btn-' + ${student.studentDto.id}"
+                                                       style="border-radius: 0;" disabled>
+                                                        점수 입력
+                                                    </button>
+                                                </span>
+                                            </td>
                                             <td>
-                                                <a href="#" class="btn btn-sm btn-outline-primary"
+                                                <a href="#" class="btn btn-sm"
                                                 data-bs-toggle="modal" data-bs-target="#studentApplicationModal"
                                                 th:attr="data-student-id=${student.studentDto.id}"
-                                                style="border-radius: 0;">
+                                                style="border-radius: 0; border: #002453 1px solid; color: #002453">
                                                 확인
                                                 </a>
                                             </td>
@@ -522,7 +577,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col mb-5">
+                    <div class="col mb-5" id="ect-container">
                         <input readonly type="text" id="modal-title" class="form-control" style="border-radius:0;">
                     </div>
                 </div>
@@ -649,7 +704,7 @@
 
                 <!-- 어학능력 -->
                 <div class="row">
-                    <div class="col mt-3">
+                    <div class="col mt-3" id="language-container">
                         <h4>어학 능력</h4>
                     </div>
                 </div>
@@ -665,7 +720,7 @@
 
                 <!-- 자격증 -->
                 <div class="row">
-                    <div class="col mt-3">
+                    <div class="col mt-3" id="cert-container">
                         <h4>자격증</h4>
                     </div>
                 </div>
@@ -686,7 +741,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col mb-3">
+                    <div class="col mb-3" id="ect-container">
                         <textarea readonly id="modal-information" class="form-control" style="border-radius:0;height:10em;"></textarea>
                     </div>
                 </div>
@@ -698,7 +753,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col mb-3">
+                    <div class="col mb-3" id="ect-container">
                         <textarea readonly id="modal-motivation" class="form-control" style="border-radius:0;height:10em;"></textarea>
                     </div>
                 </div>
@@ -710,7 +765,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col mb-5">
+                    <div class="col mb-5" id="ect-container">
                         <textarea readonly id="modal-personality" class="form-control" style="border-radius:0;height:10em;"></textarea>
                     </div>
                 </div>
@@ -810,8 +865,17 @@
     <!-- 알림 모달 끝 -->
 
 <script>
-    const formData = new URLSearchParams();
+
+    // 팝오버 초기화
+    document.addEventListener("DOMContentLoaded", function () {
+        const popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+        popoverTriggerList.forEach(function (popoverTriggerEl) {
+            new bootstrap.Popover(popoverTriggerEl);
+        });
+    });
+
     // 신청서
+    const formData = new URLSearchParams();
     document.addEventListener("DOMContentLoaded", function () {
 
     // 학생점수 입력했는지 여부 확인
@@ -1077,6 +1141,48 @@
             로딩 중입니다...
         </div>
     </div>
-</div>        
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal fade" id="customProgressConfirmModal" tabindex="-1" aria-labelledby="customProgressConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 0">
+            <div class="modal-header" style="border-bottom: none">
+                <h5 class="modal-title" id="customProgressConfirmModalLabel">알림</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+            </div>
+            <div class="modal-body text-center p-0" id="customConfirmMessage">
+                <i class="bi bi-exclamation-circle text-danger" style="font-size: 3em;"></i>
+                <p class="m-0">실습을 시작하시겠습니까?</p>
+                <p>진행상태를 변경하면 다시 변경이 불가합니다.</p>
+            </div>
+            <div class="modal-footer justify-content-center" style="border: none">
+                <button type="button" class="btn btn-secondary" id="customConfirmCancel" data-bs-dismiss="modal" style="border-radius: 0;">닫기</button>
+                <button type="button" class="btn btn-danger" id="customConfirmOk" style="border-radius: 0;">변경</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 처리 완료 모달 (공통) -->
+<div class="modal fade" id="completeModal" tabindex="-1" aria-labelledby="completeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 0">
+            <div class="modal-header" style="border-bottom: none">
+                <h5 class="modal-title" id="completeModalLabel">알림</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center p-0">
+                <i class="bi bi-check-lg" style="color: #3cb131; font-size: 3em;"></i>
+                <p>요청이 정상적으로 처리되었습니다.</p>
+            </div>
+            <div class="modal-footer justify-content-center" style="border: none">
+                <button type="button" class="btn" data-bs-dismiss="modal" style="border-radius: 0; background-color: #002453; color: white"
+                        onclick="window.location.href='/internship/isp/exrelation/internshipManagement'">확인</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>

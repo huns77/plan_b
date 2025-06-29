@@ -280,7 +280,7 @@ public class JobProgramAdminServiceImpl {
 
 
 
-    // 3.[관리자]출석 관리 목록 페이지
+// 3.[관리자]출석 관리 목록 페이지
     public List<JobProgramDto> getAllPrograms() {
         return jobProgramAdminMapper.findAllPrograms();
     }
@@ -312,7 +312,7 @@ public class JobProgramAdminServiceImpl {
     // 출석 저장용
     public void saveAttendance(List<JobProgramAttendanceDto> attendanceList) {
 
-        // 기존 출석 정보 삭제 (중복 저장 방지위해서 그냥 전체삭제 하고 통째로 다시 덮어씌우는 방식) — 회차 ID 기준
+        // 기존 출석 정보 삭제 (중복 저장 방지 위해서 그냥 전체삭제 하고 통째로 다시 덮어씌우는 방식) — 회차 ID 기준
         if (!attendanceList.isEmpty()) {
             int programId = attendanceList.get(0).getProgramId(); // 배열 인덱스 느낌인거임
             int dailyLectureId = attendanceList.get(0).getDailyLectureId();
