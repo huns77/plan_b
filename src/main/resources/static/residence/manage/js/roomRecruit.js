@@ -12,12 +12,13 @@ function fetchAndRenderRoomRecruits() {
     }).then(response => {
         if (!response.ok) {
             return response.json().then(error => {
-                throw new Error(error);
+                throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
             });
         }
         return response.json();
     }).then(json => {
         totalPages = Math.max(1, json.result.totalPages);
+        currentPage = Math.min(currentPage, totalPages);
         renderRoomRecruits(json.result.items);
         renderPagination(fetchAndRenderRoomRecruits);
     }).catch(error => {
@@ -29,7 +30,10 @@ function getRoomTypes(gender) {
     return fetch(`/api/residence/manage/roomTypes?gender=${gender}`, {
         method: "get"
     }).then(res => res.json())
-        .then(json => json.result);
+        .then(json => json.result)
+        .catch(error => {
+            alert(error.message);
+        });
 }
 
 function renderRoomRecruits(list) {
@@ -69,7 +73,7 @@ function renderRoomRecruits(list) {
             tbody.appendChild(tr);
         });
     }
-    
+
     updateCheckAllCheckboxState();
 }
 
@@ -148,24 +152,22 @@ function saveApplicationRoom() {
         method: "post",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(param)
-    }).then((response) => {
+    }).then(response => {
         if (!response.ok) {
             return response.json().then(error => {
                 throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
             });
         }
         return response.json();
-    })
-        .then((json) => {
-            inputCapacity.value = "";
-            inputFee.value = "";
+    }).then((json) => {
+        inputCapacity.value = "";
+        inputFee.value = "";
 
-            alert("모집 정보가 등록되었습니다.");
-            fetchAndRenderRoomRecruits();
-        })
-        .catch(error => {
-            alert(error.message);
-        });
+        alert("모집 정보가 등록되었습니다.");
+        fetchAndRenderRoomRecruits();
+    }).catch(error => {
+        alert(error.message);
+    });
 }
 
 async function deleteApplicationRoomList() {
@@ -184,23 +186,22 @@ async function deleteApplicationRoomList() {
     const deletePromises = ids.map(id =>
         fetch(`/api/residence/manage/roomRecruit/${id}`, {
             method: "delete"
-        }).then(res => {
-            if (!res.ok) {
-                return res.json().then(error => {
-                    throw new Error(error.message || `ID ${id} 모집 정보 삭제 중 알 수 없는 오류 발생`);
+        }).then(response => {
+            if (!response.ok) {
+                return response.json().then(error => {
+                    throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
                 });
             }
-            return res.json();
+            return response.json();
+        }).catch(error => {
+            alert(error.message);
         })
     );
 
-    try {
-        await Promise.all(deletePromises);
-        alert("선택된 모집 정보가 삭제되었습니다.");
-        fetchAndRenderRoomRecruits();
-    } catch (error) {
-        alert(error.message);
-    }
+    await Promise.all(deletePromises);
+    alert("선택된 모집 정보가 삭제되었습니다.");
+    currentPage = 1;
+    fetchAndRenderRoomRecruits();
 }
 
 window.addEventListener("DOMContentLoaded", () => {

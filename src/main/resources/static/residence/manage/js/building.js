@@ -12,16 +12,17 @@ function fetchAndRenderBuildingList() {
     }).then(response => {
         if (!response.ok) {
             return response.json().then(error => {
-                throw new Error(error);
+                throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
             });
         }
         return response.json();
     }).then(json => {
         totalPages = Math.max(1, json.result.totalPages);
+        currentPage = Math.min(currentPage, totalPages);
         renderBuildingList(json.result.items);
         renderPagination(fetchAndRenderBuildingList);
     }).catch(error => {
-        console.log(error);
+        alert(error.message);
     });
 }
 

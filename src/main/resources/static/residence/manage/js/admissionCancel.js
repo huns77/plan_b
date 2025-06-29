@@ -35,16 +35,17 @@ function fetchAndRenderCancelApplications() {
     }).then(response => {
         if (!response.ok) {
             return response.json().then(error => {
-                throw new Error(error);
+                throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
             });
         }
         return response.json();
     }).then(json => {
         totalPages = Math.max(1, json.result.totalPages);
+        currentPage = Math.min(currentPage, totalPages);
         renderCancelApplications(json.result.items);
         renderPagination(fetchAndRenderCancelApplications);
     }).catch(error => {
-        console.log(error);
+        alert(error.message);
     });
 }
 
@@ -125,14 +126,15 @@ function processApplicationCancels(cancels) {
     }).then(response => {
         if (!response.ok) {
             return response.json().then(error => {
-                throw new Error(error);
+                throw new Error(error.message || "알 수 없는 서버 오류가 발생했습니다.");
             });
         }
         return response.json();
     }).then(json => {
+        alert("처리 되었습니다.");
         fetchAndRenderCancelApplications();
     }).catch(error => {
-        console.error(error);
+        alert(error.message);
     });
 }
 

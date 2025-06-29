@@ -41,10 +41,11 @@ function fetchAndRenderAssignments() {
         return response.json();
     }).then(json => {
         totalPages = Math.max(1, json.result.totalPages);
+        currentPage = Math.min(currentPage, totalPages);
         renderAssignments(json.result.items);
         renderPagination(fetchAndRenderAssignments);
     }).catch(error => {
-        console.log(error);
+        alert(error.message);
     });
 }
 
