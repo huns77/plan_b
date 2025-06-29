@@ -11,13 +11,18 @@
     <link rel="stylesheet" href="/job/common/css/std.css">
     <link rel="stylesheet" href="/job/common/css/stdTitle.css">
 
+    <!-- FullCalendar -->
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css' rel='stylesheet' />
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js'></script>
+
+
     <title>취창업센터</title>
 
 
     <script>
     let mySessionId = null;
     const urlParam = new URL(window.location.href).searchParams;
-    const programId = urlParam.get("id"); //
+    const programId = urlParam.get("programId"); //
 
     function setMySessionId() {
         fetch("/api/job/program/student/mySessionId")
@@ -118,6 +123,87 @@
         }
     });
     </script>
+
+
+<!-- JS: 전환 버튼 + FullCalendar 초기화 -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const cardBtn = document.getElementById("cardViewBtn");
+  const calBtn = document.getElementById("calendarViewBtn");
+
+  cardBtn.addEventListener("click", function () {
+    document.getElementById("cardViewSection").style.display = "block";
+    document.getElementById("calendarViewSection").style.display = "none";
+  });
+
+  calBtn.addEventListener("click", function () {
+    document.getElementById("cardViewSection").style.display = "none";
+    document.getElementById("calendarViewSection").style.display = "block";
+    loadCalendar();
+  });
+
+  function loadCalendar() {
+    const calendarEl = document.getElementById("calendar");
+
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+      initialView: 'dayGridMonth',
+      locale: 'ko',
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'dayGridMonth,listWeek'
+      },
+      events: function (info, successCallback, failureCallback) {
+        fetch('/api/job/program/student/showCalendarProgramList')
+          .then(response => response.json())
+          .then(data => {
+            successCallback(data);
+          })
+          .catch(error => {
+            console.error("캘린더 로딩 실패", error);
+            failureCallback(error);
+          });
+      },
+      eventClick: function(info) {
+        info.jsEvent.preventDefault();
+        if (info.event.url) {
+          window.location.href = info.event.url;
+        }
+      }
+    });
+
+    calendar.render();
+  }
+});
+</script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const cardBtn = document.getElementById("cardViewBtn");
+    const calBtn = document.getElementById("calendarViewBtn");
+
+    const cardSection = document.getElementById("cardViewSection");
+    const calendarSection = document.getElementById("calendarViewSection");
+
+    function setActiveView(activeBtn, inactiveBtn) {
+      activeBtn.classList.add("active-view");
+      inactiveBtn.classList.remove("active-view");
+    }
+
+    cardBtn.addEventListener("click", function () {
+      cardSection.style.display = "block";
+      calendarSection.style.display = "none";
+      setActiveView(cardBtn, calBtn);
+    });
+
+    calBtn.addEventListener("click", function () {
+      cardSection.style.display = "none";
+      calendarSection.style.display = "block";
+      setActiveView(calBtn, cardBtn);
+    });
+  });
+</script>
+
 
 
 
@@ -230,6 +316,15 @@
     }
 
 
+  .btn-group .btn.active-view {
+    background-color: #1c2c50;
+  }
+
+  .btn-group .btn.active-view i {
+    color: white;
+  }
+
+
 
 
 
@@ -311,6 +406,37 @@
                                         </div>
                                     </form>
                                 </div>
+
+                                <!-- 형식 전환 버튼 (심플 스타일) -->
+                                <div class="d-flex justify-content-end mt-3">
+                                    <div class="btn-group border rounded overflow-hidden" role="group">
+                                        <button type="button" class="btn bg-white border-0 px-3 py-2" id="calendarViewBtn" title="달력형 보기">
+                                        <i class="bi bi-calendar3 fs-5 text-dark"></i>
+                                        </button>
+                                        <button type="button" class="btn bg-white border-0 px-3 py-2" id="cardViewBtn" title="카드형 보기">
+                                        <i class="bi bi-list fs-5 text-dark"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+
+                                <!-- 카드형 영역 -->
+                                <div id="cardViewSection" style="display: block;">
+                                <!-- 기존 카드형 목록 코드 전체 -->
+                                </div>
+
+                                <!-- 달력형 영역 -->
+                                <div id="calendarViewSection" style="display: none;">
+                                    <div id="calendar" class="mt-5" style="max-width: 100%; margin: 0 auto;"></div>
+                                </div>
+
+
+
+                                
+
+
+
+
                             </div>
 
 

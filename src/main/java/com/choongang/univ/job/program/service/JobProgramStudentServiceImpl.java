@@ -334,4 +334,12 @@ public class JobProgramStudentServiceImpl {
 
 
 
+
+
+
+    // 달력형 보기
+    public List<JobProgramDto> getProgramListForCalendar() {
+        return jobProgramStudentMapper.findProgramListForCalendar();
+    }
+
 }
