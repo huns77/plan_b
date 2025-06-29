@@ -95,6 +95,12 @@ public interface InternshipSqlMapper {
     // ///////////////////////////////////// 실습 진행상태 변경 /////////////////////////////////////////
     public void updateProgressByRecruitId(@Param("recruitId") int recruitId);
 
+    // 학생도 진행중으로
+    public void updateApplicationStateOnGoingByRecruitId(@Param("recruitId") int recruitId);
+
+    // 미선발로 변경
+    public void updateApplicationStateRetiredByRecruitId(@Param("recruitId") int recruitId);
+
 
 
 
