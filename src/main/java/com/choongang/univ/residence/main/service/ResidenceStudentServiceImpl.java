@@ -78,7 +78,7 @@ public class ResidenceStudentServiceImpl {
         studentSqlMapper.createApplicationCancel(applicationCancel);
     }
 
-    public Map<String, Object> getLatestRoomInfo(int studentId) {
-        return studentSqlMapper.findLatestRoomInfoByStudentId(studentId);
+    public Map<String, Object> getStudentMyPageInfo(int studentId) {
+        return studentSqlMapper.findStudentMyPageInfoByStudentId(studentId);
     }
 }

@@ -103,6 +103,11 @@ public interface InternshipSqlMapper {
 
 
 
+    // 실습점수 매기면서 실습종료
+    public void updateProgressFinishByRecruitId(@Param("recruitId") int recruitId);
+    // 학생도 실습 종료로
+    public void updateApplicationStateFinishByRecruitId(@Param("recruitId") int recruitId);
+
 
 
 }

@@ -76,6 +76,7 @@ public class RestExRelationController {
 
         IspInternshipStudentDto intern = internshipService.internInfo(studentId, recruitId);
         internshipService.inputInternScore(intern.getId(), score);
+        internshipService.updateProgressToFinish(recruitId);
         map.put("result", "success");
         return map;
     }

@@ -215,7 +215,7 @@
         json.forEach((d, idx) => { //상담예약(d) 데이터의 index를 아코디언에 붙인다? 숫자 붙이기..
  
             if(d.counsel.process=="complete"){
-               const tmpl = document.querySelector("#counseltemplate3 .completeCounselWrapper").cloneNode(true);
+                const tmpl = document.querySelector("#counseltemplate3 .completeCounselWrapper").cloneNode(true);
             //  console.log(d);
             
             tmpl.classList.add("accordion-wait");
@@ -239,7 +239,7 @@
             tmpl.querySelector(".counselTime").innerText = d.time.counselTime.slice(0, 5);
             tmpl.querySelector(".counselDate1").innerText=  d.time.counselDate;
             tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
-            tmpl.querySelector(".process").innerText = "완료";
+            tmpl.querySelector(".process").innerText = "상담완료";
             tmpl.querySelector(".process").classList.add("status-complete");
             tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
             // tmpl.querySelector(".content").innerText = d.counsel.content;
@@ -249,6 +249,7 @@
             tmpl.querySelector(".adminName").innerText =d.admin.name;
             tmpl.querySelector(".phone").innerText =d.admin.phone;
             tmpl.querySelector(".email").innerText =d.admin.email;
+           
 
             if (d.result || d.result.content) {
               tmpl.querySelector(".result").innerText = d.result.content;
@@ -260,19 +261,19 @@
               const viewButton = tmpl.querySelector(".viewButton");
               viewButton.classList.add("d-none");
               tmpl.querySelector(".reviewBtn").addEventListener("click", (e) => reviewCounsel(e.currentTarget));
-              
+              tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
             }else{
-                tmpl.querySelector(".viewReview").value=d.review.review;
+               tmpl.querySelector(".viewReview").value=d.review.review;
                tmpl.querySelector(".viewScore").value=d.review.score;
+               
               const reviewButton = tmpl.querySelector(".reviewButton");
               reviewButton.classList.add("d-none");
               const viewButton = tmpl.querySelector(".viewButton");
               viewButton.classList.remove("d-none");
               tmpl.querySelector(".viewBtn").addEventListener("click", (e) => viewCounsel(e.currentTarget));
-
+              tmpl.querySelector(".closeBtn1").addEventListener("click", (e) => closeCounsel(e.currentTarget));
             }
 
-            tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
             group.appendChild(tmpl);
 
           }
@@ -301,9 +302,7 @@
       }else if(container.querySelector(".viewScore").value==5){
         writeScore.innerText="★★★★★ (5점)";
       }
-
-
-       
+ 
     }
 
      function reviewCounsel(btn){
@@ -334,18 +333,26 @@
           });
     }
 
-   function closeCounsel(btn) {
-    // accordion-item3 기준으로 찾아감
-    const container = btn.closest(".accordion-item3");
-    const collapseElement = container?.querySelector(".accordion-collapse");
-
-    if (collapseElement) {
-        const bsCollapse = bootstrap.Collapse.getInstance(collapseElement) ||
-                        new bootstrap.Collapse(collapseElement, { toggle: false });
+       function closeCounsel(btn){
+      const collapseElement = btn.closest(".accordion-collapse");
+      if (collapseElement) {
+        const bsCollapse = new bootstrap.Collapse(collapseElement, {
+        toggle: false
+        });
         bsCollapse.hide();
+      }
+      setTimeout(() => renderCounsel(), 300); // 0.3초 후 다시 렌더링
     }
 
-    setTimeout(() => renderCounsel(), 300);
+      function closeCounsel1(btn){
+      const collapseElement = btn.closest(".accordion-collapse");
+      if (collapseElement) {
+        const bsCollapse = new bootstrap.Collapse(collapseElement, {
+        toggle: false
+        });
+        bsCollapse.hide();
+      }
+      setTimeout(() => searchCounsel(), 300); // 0.3초 후 다시 렌더링
     }
   </script>
 
@@ -598,16 +605,16 @@
                     
 
                         <div class="row reviewButton pt-3 pb-3 text-end p-0 m-0">
-                            <div class="col  pe-3">
+                            <div class="col  pe-1">
                                 <button class="btn btn-primary reviewBtn" style="  border-radius: 0; border: none; background-color: rgb(0, 0, 0)">후기작성</button>
                                 <button class="btn btn-primary closeBtn applyBtn" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0)">닫기</button>
                             </div>
                         </div>
 
                         <div class="row viewButton pt-3 pb-3 text-end p-0 m-0 d-none">
-                        <div class="col  pe-3">
+                        <div class="col  pe-1">
                             <button class="btn btn-primary viewBtn" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0)">작성한 후기 보기</button>
-                            <button class="btn btn-primary closeBtn applyBtn" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0)">닫기</button>
+                            <button class="btn btn-primary closeBtn1 applyBtn" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0)">닫기</button>
                         </div>
                         </div>
 

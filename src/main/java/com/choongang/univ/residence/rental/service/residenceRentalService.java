@@ -10,8 +10,15 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
@@ -28,6 +35,25 @@ import com.choongang.univ.residence.rental.mapper.residenceRentalMapper;
 
 @Service
 public class residenceRentalService {
+    @Autowired
+    @Qualifier("fileRootPath")
+    private String fileRootPath;
+
+    @Value("${deposit.kakao.api.secret-key}")
+    private String secretKey;
+
+    @Value("${deposit.kakao.api.cid}")
+    private String cid;
+
+    @Value("${deposit.kakao.api.approval-url}")
+    private String approvalUrl;
+
+    @Value("${deposit.kakao.api.cancel-url}")
+    private String cancelUrl;
+
+    @Value("${deposit.kakao.api.fail-url}")
+    private String failUrl;
+
     @Autowired
     private residenceRentalMapper residenceRentalMapper;
 
@@ -279,8 +305,11 @@ public class residenceRentalService {
                     } else {
                         remainingTimeStr = String.format("%02d:%02d 남음", hours, minutes);
                     }
-                    map.put("remainingTime", "ok");
-                    map.put("appliedAt", remainingTimeStr);
+
+                    if(diffMinutes <= 10){
+                        map.put("remainingTime", "ok");
+                        map.put("appliedAt", remainingTimeStr);
+                    }
 
                 } else if (diffMinutes < 0) {
                     // 초과 시간
@@ -305,6 +334,34 @@ public class residenceRentalService {
     public void returnItemAndUpdateStatusToAvailable(int applyId){
         residenceRentalMapper.addReturnTable(applyId);
         residenceRentalMapper.updateStatusToAvailableByapplyId(applyId);
+        // 포인트 환급
+        residenceRentalItemDTO itemDTO = residenceRentalMapper.findItemDtoByApplyId(applyId);
+        residencePointLogDTO pointLogDTO = new residencePointLogDTO();
+        String itemName = itemDTO.getName();
+        int point = itemDTO.getRequiredPoint();
+
+        int limitHours = itemDTO.getUsageLimitHours();
+        LocalDateTime appliedAt = residenceRentalMapper.findRentalCreatedTimeByApplyId(applyId);
+
+        LocalDateTime deadline = appliedAt.plusHours(limitHours);
+        LocalDateTime now = LocalDateTime.now();
+
+        int overdueHours = 0;
+        if (now.isAfter(deadline)) {
+            overdueHours = (int)Duration.between(deadline, now).toHours(); // 초과된 시간(정수 시간 단위)
+        } else {
+            overdueHours = 0; // 아직 연체 안됨
+        }
+
+        int resiStudentId = residenceRentalMapper.findResiStuIdByApplyId(applyId);
+        pointLogDTO.setAmount(point-(10*overdueHours));
+        if(overdueHours == 0){
+            pointLogDTO.setReason("(반납) "+itemName);
+        }else{
+            pointLogDTO.setReason("("+overdueHours+"시간 연체) "+itemName);
+        }
+        pointLogDTO.setResidenceStudentId(resiStudentId);
+        residenceRentalMapper.createRentalPointLog(pointLogDTO);
     }
 
     // 수리중 리스트
@@ -506,6 +563,21 @@ public class residenceRentalService {
     }
     public void createDamagedItem(residenceDamagedItemDTO residenceDamagedItemDTO){
         residenceRentalMapper.createDamagedItem(residenceDamagedItemDTO);
+        int applyId = residenceDamagedItemDTO.getApplyId();
+        // 포인트 차감 2배(훼손)
+        residenceRentalItemDTO itemDTO = residenceRentalMapper.findItemDtoByApplyId(applyId);
+        residencePointLogDTO pointLogDTO = new residencePointLogDTO();
+        String itemName = itemDTO.getName();
+        int point = itemDTO.getRequiredPoint();
+        int resiStudentId = residenceRentalMapper.findResiStuIdByApplyId(applyId);
+        pointLogDTO.setAmount(-(point*2));
+        pointLogDTO.setReason("(훼손) "+itemName);
+        pointLogDTO.setResidenceStudentId(resiStudentId);
+        residenceRentalMapper.createRentalPointLog(pointLogDTO);
+    }
+
+    public int getResiStuIdByLostItemId(int itemId){
+        return residenceRentalMapper.findResiStuIdByLostItemId(itemId);
     }
 
     public int getAllItemQuantityByItemName(String name){
@@ -593,21 +665,59 @@ public class residenceRentalService {
     public void reportLostItem(int applyId){
         residenceRentalMapper.setRentalItemStatusToLost(applyId);
         residenceRentalMapper.reportLostItemByApplyId(applyId);
+        // 포인트 차감 2배(분실)
+        residenceRentalItemDTO itemDTO = residenceRentalMapper.findItemDtoByApplyId(applyId);
+        residencePointLogDTO pointLogDTO = new residencePointLogDTO();
+        String itemName = itemDTO.getName();
+        int point = itemDTO.getRequiredPoint();
+        int resiStudentId = residenceRentalMapper.findResiStuIdByApplyId(applyId);
+        pointLogDTO.setAmount(-(point*2));
+        pointLogDTO.setReason("(분실) "+itemName);
+        pointLogDTO.setResidenceStudentId(resiStudentId);
+        residenceRentalMapper.createRentalPointLog(pointLogDTO);
     }
 
     // 대여 신청
     @Transactional
     public void applyRental(int studentId, int itemId){
-        
         int rentalAvailableItemId = residenceRentalMapper.findRentalAvailableItemIdByItemIdForUpdate(itemId);
         residenceRentalMapper.updateStatusToApply(rentalAvailableItemId);  // 상태 '대여신청'으로 변경
         residenceRentalMapper.createApply(studentId, rentalAvailableItemId);
-    }
 
-    // 
+        // 포인트 차감
+        residenceRentalItemDTO itemDTO = residenceRentalMapper.findItemDtoByItemId(itemId);
+        int point = itemDTO.getRequiredPoint();
+        String itemName = itemDTO.getName();
+        String reason = "(대여) "+itemName;
+        residencePointLogDTO pointLogDTO = new residencePointLogDTO();
+        pointLogDTO.setAmount(-point);
+        pointLogDTO.setReason(reason);
+        pointLogDTO.setResidenceStudentId(studentId);
+        residenceRentalMapper.createRentalPointLog(pointLogDTO);
+    }
 
     //신청 취소
     public void cancleRental(int id){
+        // 포인트 다시 반환(기록)
+        residenceRentalItemDTO itemDTO = residenceRentalMapper.findItemDtoByApplyId(id);
+        residencePointLogDTO pointLogDTO = new residencePointLogDTO();
+        String itemName = itemDTO.getName();
+        int point = itemDTO.getRequiredPoint();
+        int resiStudentId = residenceRentalMapper.findResiStuIdByApplyId(id);
+        
+        LocalDateTime appliedAt = residenceRentalMapper.findRentalCreatedTimeByApplyId(id);
+        int limitHours = itemDTO.getUsageLimitHours();
+        //  반납 가능 마감 시간 계산
+        LocalDateTime deadline = appliedAt.plusHours(limitHours);
+        // 현재 시간
+        LocalDateTime now = LocalDateTime.now();
+        if (!now.isAfter(deadline)) {
+            pointLogDTO.setAmount(point);
+            pointLogDTO.setReason("(대여취소) "+itemName);
+            pointLogDTO.setResidenceStudentId(resiStudentId);
+            residenceRentalMapper.createRentalPointLog(pointLogDTO);
+        } 
+
         residenceRentalMapper.updateStatusToAvailableByapplyId(id);
         residenceRentalMapper.cancleRentalByApplyId(id);
     }
@@ -713,7 +823,7 @@ public class residenceRentalService {
             String imgLink = residenceRentalMapper.findImgLinkByItemIdOne(sameItemId);
             System.out.println(imgLink);
             
-            // ✅ Timestamp -> LocalDateTime으로 변환
+            // Timestamp -> LocalDateTime으로 변환
             Timestamp ts = (Timestamp) rentalItem.get("applied_at");
             LocalDateTime appliedAt = ts.toLocalDateTime();
 
@@ -749,10 +859,74 @@ public class residenceRentalService {
     public Map<String, Object> findResiStudentPointLogList(int residenceStudentId){
         Map<String, Object> map = new HashMap<>();
         List<residencePointLogDTO> pointLogList = residenceRentalMapper.findResiStudentPointLogDto(residenceStudentId);
-        int sumPoint = residenceRentalMapper.findPointSumByResiStuId(residenceStudentId);
+        Integer sumPoint = residenceRentalMapper.findPointSumByResiStuId(residenceStudentId);
         map.put("pointLogList", pointLogList);
         map.put("sumPoint", sumPoint);
         return map;
+    }
+
+    public void createNewRentalPointLog(residencePointLogDTO residencePointLogDTO){
+        residenceRentalMapper.createRentalPointLog(residencePointLogDTO);
+    }
+
+    public int getPointSumByResiStuId(int residenceStudentId){
+        return residenceRentalMapper.findPointSumByResiStuId(residenceStudentId);
+    }
+
+    // 카카오 페이
+    public Map<String, Object> popKakao() {
+        RestTemplate restTemplate = new RestTemplate();
+
+        // 1. Header
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "SECRET_KEY " + secretKey);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("cid", cid);
+        body.put("partner_order_id", "donation_001");
+        body.put("partner_user_id", "anonymous_donor");
+        body.put("item_name", "보증금 결제");
+        body.put("quantity", 1);
+        body.put("total_amount", 15000);
+        body.put("vat_amount", 0);
+        body.put("tax_free_amount", 0);
+        body.put("approval_url", approvalUrl);
+        body.put("cancel_url", cancelUrl);
+        body.put("fail_url", failUrl);
+
+        HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+
+        String url = "https://open-api.kakaopay.com/online/v1/payment/ready";
+
+        ResponseEntity<Map> response = restTemplate.postForEntity(url, request, Map.class);
+
+        return response.getBody();
+    }
+
+    // 결제 승인
+    public Map<String, Object> kakaoPayApprove(String tid, String pgToken) {
+        RestTemplate restTemplate = new RestTemplate();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "SECRET_KEY " + secretKey);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("cid", cid);
+        body.put("tid", tid);
+        body.put("partner_order_id", "donation_001");
+        body.put("partner_user_id", "anonymous_donor");
+        body.put("pg_token", pgToken);
+
+        HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+
+
+        String url = "https://open-api.kakaopay.com/online/v1/payment/approve";
+
+        ResponseEntity<Map> response = restTemplate.postForEntity(url, request, Map.class);
+
+        return response.getBody();
     }
 
 }
