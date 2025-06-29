@@ -494,7 +494,23 @@
       return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
     }
 
+    // 월 달력 조절 - 문자열 방식
+// function updateMonthTabActive() {
+//   document.querySelectorAll(".month-tab").forEach(t => t.classList.remove("active"));
+//   const currentTab = document.querySelector(`.month-tab[data-month="${currentMonth}"]`);
+//   if (currentTab) currentTab.classList.add("active");
+// }
 
+function updateMonthTabActive() {
+  document.querySelectorAll(".month-tab").forEach(t => {
+    const tabMonth = parseInt(t.dataset.month); // 문자열 → 숫자 변환
+    if (tabMonth === currentMonth) {
+      t.classList.add("active");
+    } else {
+      t.classList.remove("active");
+    }
+  });
+}
     window.addEventListener("DOMContentLoaded", () => {
       fetchAndRenderMyReservationList();
       fetchAndRenderNearestReservation();
@@ -516,9 +532,12 @@
           currentMonth = 11;
           currentYear--;
         }
-        renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
-        fetchReservedDatesByMonth(currentYear, currentMonth); // ← 필터링용으로 바꾸면 더 좋음
         updateMonthTabActive();
+        renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
+        fetchReservedDates();
+        fetchReservedDatesByMonth(currentYear, currentMonth); // ← 필터링용으로 바꾸면 더 좋음
+        
+        
       });
 
       document.getElementById("nextYear").addEventListener("click", () => {
@@ -527,9 +546,11 @@
           currentMonth = 0;
           currentYear++;
         }
-        renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
-        fetchReservedDatesByMonth(currentYear, currentMonth); // ← 필터링용으로 바꾸면 더 좋음
         updateMonthTabActive();
+        renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
+        fetchReservedDates();
+        fetchReservedDatesByMonth(currentYear, currentMonth); // ← 필터링용으로 바꾸면 더 좋음
+        
       });
       // document.getElementById("prevYear").addEventListener("click", () => {
       //   currentYear--;
@@ -582,6 +603,7 @@
           if (result.result === "success") {
             alert("예약취소가 신청되었습니다 .");
             fetchAndRenderMyReservation(); // 다시 조회
+            fetchAndRenderMyReservationList(); // 내 예약리스트 
           } else {
             alert("예약 취소에 실패했습니다.");
           }
