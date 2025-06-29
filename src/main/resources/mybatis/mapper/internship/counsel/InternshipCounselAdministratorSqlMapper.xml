@@ -214,16 +214,20 @@ insert into isp_counsel_report(
     type,
     administrator_id,
     title,
-    content
-)values(#{type},#{administratorId},#{title},#{content})
+    content,
+    is_fixed
+)values(#{type},#{administratorId},#{title},#{content},#{isFixed})
 </select>
 <select id="allReport">
 SELECT *
-  FROM isp_counsel_report
-  WHERE id != 1
-  ORDER BY id DESC
-  LIMIT 10
-
+FROM isp_counsel_report
+ORDER BY 
+    is_fixed DESC, -- 'Y'가 먼저 나오도록
+    CASE 
+        WHEN is_fixed = 'Y' THEN id      
+        WHEN is_fixed = 'N' THEN -id    
+    END
+LIMIT 10
 </select>
 <select id="nextMonthSchedule">
 select *

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+
+    <title>home</title>
+
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .tab-menu {
+            /* display: flex;
+            gap: 12px;
+            margin: 20px 0; */
+            margin-left: 0 !important;
+            padding-left: 0 !important;
+        }
+
+        /* 메뉴바 선택 부분 */
+        .tab-item {
+            font-size: 0.9rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.375rem;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        .tab-item-select {
+            font-size: 0.9rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.375rem;
+            background-color: #dbeafe;
+            color: #1d4ed8;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        .tab-item:hover {
+            background-color: #e9ecef;
+        }
+
+        .tab-item-color {
+            color: #495057;
+            margin-right: 0.3rem;
+        }
+
+        .tab-item.active {
+            background-color: #dbeafe;
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+
+        .tab-item i {
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+
+
+        /* ✅ 테이블 헤더와 본문 공통 스타일 */
+        .notice-table th,
+        .notice-table td {
+            padding: 14px 18px;
+            border-bottom: 1px solid #eaeef2;
+            color: #2b3b52;
+            vertical-align: middle;
+            font-size: 16px;
+        }
+
+        /* ✅ 헤더 전용 스타일 */
+        .notice-table th {
+            background-color: #f7f9fc;
+            font-weight: 600;
+            font-size: 17px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        /* ✅ 셀 본문 스타일 */
+        .notice-table td {
+            text-align: center;
+        }
+
+        /* ✅ 제목만 좌측 정렬 */
+        .notice-table td.title-column {
+            text-align: left;
+        }
+
+        /* ✅ 마지막 행 보더 제거 */
+        .notice-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ✅ 테이블 wrapper 여백 제거 */
+        .table-wrapper {
+            padding: 0;
+            margin: 0;
+        }
+
+    </style>
+
+    <script>
+        const urlParam = new URL(window.location.href).searchParams;
+        const enrollmentId = urlParam.get("enrollmentId");
+        const studentId = urlParam.get("studentId");
+
+        window.addEventListener("DOMContentLoaded", () => {
+            // document.getElementById("evaluationEvaluationContainer").classList.add("d-none");
+            // document.getElementById("attendanceListContainer").classList.add("d-none");
+            // document.getElementById("scoreAssignmentContainer").classList.add("d-none");
+            // document.getElementById("scoreExamContainer").classList.add("d-none");
+            // document.getElementById("articleListContainer").classList.add("d-none");
+            
+            const tabs = document.querySelectorAll(".tab-item");
+
+                tabs.forEach(tab => {
+                tab.addEventListener("click", function () {
+                    // 모든 탭에서 active 제거
+                    tabs.forEach(t => t.classList.remove("active"));
+                    // 현재 클릭한 탭에 active 추가
+                    this.classList.add("active");
+                });
+            });
+
+            showArticleList();
+        });
+
+        window.addEventListener('load', function () {
+            const path = window.location.pathname;
+
+            document.querySelectorAll('.side-menu a').forEach(link => {
+                const href = link.getAttribute('href');
+
+                // 평생 교육원 소개는 정확히 이 두 경로에만 해당
+                if (
+                    href === '/exRelation/lifeEduStudent' &&
+                    (path === '/exRelation/lifeEduStudent' || path === '/exRelation/lifeEduStudent/')
+                ) {
+                    link.style.setProperty('color', '#3495ac', 'important');
+                }
+
+                // 다른 메뉴는 prefix가 같을 때 적용
+                else if (href !== '/exRelation/lifeEduStudent' && path.startsWith(href)) {
+                    link.style.setProperty('color', '#3495ac', 'important');
+                }
+            });
+        });
+
+        // 게시글 출력
+        function showArticleList() {
+            fetch(`/api/exRelation/lifeEduStudent/getLectureArticle?enrollmentId=${enrollmentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const container = document.getElementById("articleListBody");
+                    const tableWrapper = document.getElementById("articleListContainer");
+                    const noArticleMessage = document.getElementById("noArticleMessage");
+
+                    container.innerHTML = "";
+
+                    if (json.length === 0) {
+                        // 게시글 없을 때: 테이블 숨기고 안내 문구 표시
+                        tableWrapper.classList.add("d-none");
+                        noArticleMessage.classList.remove("d-none");
+                    } else {
+                        // 게시글 있을 때: 테이블 표시하고 안내 문구 숨김
+                        tableWrapper.classList.remove("d-none");
+                        noArticleMessage.classList.add("d-none");
+
+                        json.forEach(item => {
+                            const article = item.leLectureArticleDto;
+                            const lecture = item.leLectureDto;
+                            const lecturer = item.leLecturerDto;
+
+                            const row = document.createElement("tr");
+                            row.innerHTML = `
+                                <td>${article.type}</td>
+                                <td style="cursor:pointer; color:black;" onclick="openArticleModal('${escapeQuotes(article.title)}', '${escapeQuotes(article.content)}')">
+                                    ${article.title}
+                                </td>
+                                <td>${lecturer.name}</td> <!-- ✅ 강사명 표시 -->
+                                <td>1</td>
+                                <td>${formatDate(new Date(article.createdAt))}</td>
+                            `;
+                            container.appendChild(row);
+                        });
+
+                    }
+                });
+        }
+
+        function escapeQuotes(str) {
+            if (!str) return "";
+            return str.replace(/'/g, "\\'").replace(/"/g, "&quot;").replace(/\n/g, "\\n");
+        }
+
+        function formatDate(date) {
+            return `${date.getFullYear()}.${(date.getMonth() + 1).toString().padStart(2, "0")}.${date.getDate().toString().padStart(2, "0")}`;
+        }
+
+        function openArticleModal(title, content) {
+            const articleTitle = document.getElementById("articleTitle");
+            articleTitle.innerText = title;
+
+            const articleContent = document.getElementById("articleContent");
+            articleContent.innerText = content;
+
+            const modal = new bootstrap.Modal(document.getElementById("readDetailArticle"));
+            modal.show();
+        }
+
+        /* 메뉴 선택 */
+        function clickClassInfo() {
+            location.href=`/exRelation/lifeEduStudent/education/classroom?enrollmentId=${enrollmentId}&studentId=${studentId}`;
+        }
+
+        function clickArticle() {
+            location.href=`/exRelation/lifeEduStudent/education/classroom/boardPage?enrollmentId=${enrollmentId}&studentId=${studentId}`;
+        }
+
+        function clickAttendance() {
+            location.href=`/exRelation/lifeEduStudent/education/classroom/attendancePage?enrollmentId=${enrollmentId}&studentId=${studentId}`;
+        }
+
+        function clickAssignment() {
+            location.href=`/exRelation/lifeEduStudent/education/classroom/assignmentPage?enrollmentId=${enrollmentId}&studentId=${studentId}`;
+        }
+
+        function clickExam() {
+            location.href=`/exRelation/lifeEduStudent/education/classroom/examPage?enrollmentId=${enrollmentId}&studentId=${studentId}`;
+        }
+
+        function clickScore() {
+            location.href=`/exRelation/lifeEduStudent/education/classroom/gradePage?enrollmentId=${enrollmentId}&studentId=${studentId}`;
+        }
+
+        function clickEvaluation() {
+            location.href=`/exRelation/lifeEduStudent/education/classroom/surveyPage?enrollmentId=${enrollmentId}&studentId=${studentId}`;
+        }
+    </script>
+    
+
+</head>
+<body>
+
+
+<!-- Topbar -->
+ <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+<div th:replace="~{common/studentTopbar::studentTopbar}" ></div>
+
+<!-- <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;"> -->
+<div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
+
+
+    <img src="/common/img/visual.png"  />
+
+    <!-- Body -->
+    <div class="row">
+        <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+            <!-- 사이드바 위치 -->
+            <div th:replace="~{lifeedu/common/studentSidebar::studentSidebar}" style="color: #3495ac"></div>
+        </div>
+
+
+
+        <div class="col ms-5 me-5 mb-5">
+            <!-- 본문 위치 -->
+            <div class="row mt-4">
+                <div class="col">
+                    <div class="row">
+                        <div class="col-auto">
+                            <div class="row mt-4 mb-3">
+                                <div class="col-auto px-0">
+                                    <h2 class="fw-bold"><i class="bi bi-list"></i></h2>
+                                </div>
+                                <div class="col">
+                                    <h2 class="fw-bold" th:text="${classroomData.leLectureDto.title}" onclick="clickClassInfo()"></h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <div class="row ms-2">
+                                <div class="col">
+                                    · 이 페이지는 수강 중인 강의의 주요 정보와 학습 활동을 관리할 수 있는 공간입니다.
+                                </div>
+                            </div>
+                            <div class="row ms-2">
+                                <div class="col">
+                                    · 상단 메뉴를 통해 게시글 확인, 출결 현황 조회, 과제 제출, 시험 응시, 성적 확인 등 다양한 학습 기능을 이용하실 수 있습니다.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+            
+                    <div class="row text-center g-2 mt-3">
+                        <div class="col-auto tab-item me-2" onclick="clickClassInfo()">
+                            <span class="tab-item-color">
+                                <i class="bi bi-house"></i>
+                            </span>홈
+                        </div>
+                        <div class="col-auto tab-item-select me-2" onclick="clickArticle()">
+                            <span class="tab-item-color">
+                                <i class="bi bi-chat-left"></i>
+                            </span>게시글
+                        </div>
+                        <div class="col-auto tab-item me-2" onclick="clickAttendance()">
+                            <span class="tab-item-color">
+                                <i class="bi bi-calendar-check"></i>
+                            </span>출결
+                        </div>
+                        <div class="col-auto tab-item me-2" onclick="clickAssignment()">
+                            <span class="tab-item-color">
+                                <i class="bi bi-clipboard2-check"></i>
+                            </span>과제
+                        </div>
+                        <div class="col-auto tab-item me-2" onclick="clickExam()">
+                            <span class="tab-item-color">
+                                <i class="bi bi-trophy"></i>
+                            </span>시험
+                        </div>
+                        <div class="col-auto tab-item me-2" onclick="clickScore()">
+                            <span class="tab-item-color">
+                                <i class="bi bi-star"></i>
+                            </span>성적
+                        </div>
+                        <div class="col-auto tab-item me-2" onclick="clickEvaluation()">
+                            <span class="tab-item-color">
+                                <i class="bi bi-file-text"></i>
+                            </span>설문
+                        </div>
+                    </div>
+
+                    <!-- 게시판 -->
+                    <div class="row mt-3 d-none" id="articleListContainer">
+                        <div class="col px-5 fs-5">
+                            <table class="notice-table text-center">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 10%;">유형</th>
+                                        <th style="width: 60%;">제목</th>
+                                        <th style="width: 15%;">작성자</th>
+                                        <th>조회수</th>
+                                        <th style="width: 15%;">날짜</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="articleListBody">
+                                    <!-- JS로 채워짐 -->
+                                </tbody>
+                                
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="row d-none" id="noArticleMessage">
+                        <div class="col text-center text-muted py-5">
+                            <div class="row">
+                                <div class="col">
+                                    <i class="bi bi-chat-left-dots fs-1 mb-3 text-secondary"></i>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <span class="fw-semibold">등록된 게시글이 없습니다.</span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <span class="small">새로운 소식이 등록되면 이곳에 표시됩니다.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<!-- Footer -->
+<div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- 공지사항에서 내용 보는 모달 -->
+<div class="modal fade" id="readDetailArticle" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content shadow rounded-4">
+      <div class="modal-header bg-light border-bottom-0">
+        <h3 class="modal-title fw-bold text-dark" id="articleTitle">게시글</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body px-4 py-3">
+        <div class="row">
+            <div class="col text-dark lh-lg" id="articleContent" style="white-space: pre-wrap; font-size: 1rem;"></div>
+        </div>
+      </div>
+      <div class="modal-footer bg-light border-top-0">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

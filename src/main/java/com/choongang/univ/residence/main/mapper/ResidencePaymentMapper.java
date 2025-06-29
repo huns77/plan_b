@@ -9,7 +9,9 @@ import java.util.Map;
 
 @Mapper
 public interface ResidencePaymentMapper {
-    public void createPaymentHistory(int applicationId);
+    public void createPaymentHistory(ResidencePaymentHistoryDto paymentHistory);
+
+    public ResidencePaymentHistoryDto findPaymentHistoryByApplicationId(int applicationId);
 
     public int countAllPaymentHistories(ResidencePaymentHistorySearchDto searchDto);
 
@@ -21,4 +23,6 @@ public interface ResidencePaymentMapper {
 
     // TODO: 리팩토링되면 없어져야할 메서드
     public int findResidenceStudentIdByPaymentHistoryId(int paymentHistoryId);
+
+    public Map<String, Object> findPaymentInfoByApplicationId(int applicationId);
 }

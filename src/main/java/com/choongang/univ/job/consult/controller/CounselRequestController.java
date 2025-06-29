@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.choongang.univ.barrierfree.linku.controller.AdminController;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
-import com.choongang.univ.job.consult.dto.MindPostitDto;
 import com.choongang.univ.job.consult.dto.PagingResultDto;
 import com.choongang.univ.job.consult.dto.StudentFeedbackDto;
 import com.choongang.univ.job.consult.servcie.AdminConsultService;
@@ -47,6 +46,9 @@ public class CounselRequestController {
     @RequestMapping("consultRequest")
     public String consultRequest(Model model){
         model.addAttribute("currentMenu", "consultRequest");
+        List<JobCounselorDto> counselors = consultRequestService.getAllCounselors();
+        model.addAttribute("counselors", counselors);
+        System.out.println("counselors.size() = " + counselors.size());
         return "job/consult/consultRequest";
     }
 
@@ -63,7 +65,7 @@ public class CounselRequestController {
 
         List<JobCounselorDto> counselorList = consultRequestService.gettAllCounselors();
         model.addAttribute("counselorList", counselorList);
-
+        System.out.println(counselorList);
         return "job/consult/consultRequestForm";
     }
 
@@ -176,53 +178,19 @@ public class CounselRequestController {
         return "job/consult/studentCounselorList";
     }
 
-
-    @PostMapping("/mindPostIt")
-    @ResponseBody
-    public String mindPostIt(@RequestBody MindPostitDto mindPostitDto, HttpSession session) {
-        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-
-        System.out.println("🔥 POST 호출됨!");
-        System.out.println("🔥 받은 데이터: " + mindPostitDto);
-        System.out.println("memoComment: " + mindPostitDto.getMemoComment());
-        System.out.println("isPublic: " + mindPostitDto.getIsPublic());
-        System.out.println("isAnonymous: " + mindPostitDto.getIsAnonymous());
-        if (studentDto == null) {
-            return "error: no student login info";
-        }
-
-        mindPostitDto.setStudentId(studentDto.getId());
-        mindPostitDto.setQuestionId(1);
-
-        consultRequestService.saveMindPostit(mindPostitDto);
-        return "job/consult/mindPostItPage";
-    }
-
-    //색상부여 조회용
-    @RequestMapping("mindPostItPage")
-    public String mindPostItPage(Model model, HttpSession session){ // <-- HttpSession 추가
-        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-
-        // 로그인 여부에 따른 처리 (선택 사항이지만 안전을 위해 추가)
-        if(studentDto == null){
-            // 로그인되어 있지 않다면 로그인 페이지로 리다이렉트
-            // 아니면 그냥 student가 null인 상태로 페이지를 렌더링해도 됨 (th:value="${student?.id}"는 안전하게 동작)
-            return "redirect:/portal/studentLoginPage"; // 로그인을 강제하는 경우
-        }
-
-        // 로그인된 학생 정보를 모델에 추가해야 HTML에서 ${student?.id} 등으로 접근 가능
-        model.addAttribute("student", studentDto);
-
-        List<MindPostitDto> publicMemos = consultRequestService.getPublicMemos();
-        model.addAttribute("publicMemos", publicMemos);
-
-        return "job/consult/mindPostItPage";
-    }
-
     //ui 확인용..
     @RequestMapping("ex")
     public String ex(){
         return "job/consult/ex";
     }
     
+
+    //다시갈아엎는 나의..
+    @RequestMapping("counselorDetail")
+    public String counselorDetail(Model model, @RequestParam("id") int id){
+        JobCounselorDto counselor = consultRequestService.findByCounselorId(id);
+        model.addAttribute("counselor", counselor);
+        System.out.println("상담자 : " + counselor);
+        return "job/consult/counselorDetail";
+    }
 }
