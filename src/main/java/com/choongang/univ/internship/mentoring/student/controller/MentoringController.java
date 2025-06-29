@@ -224,12 +224,7 @@ public class MentoringController {
         StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
 
         if (sessionStudentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/mentoring/student/myMentoringPage"; // 로그인
-                                                                                                                  // 안
-                                                                                                                  // 되어
-                                                                                                                  // 있으면
-                                                                                                                  // 로그인
-                                                                                                                  // 페이지로
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/mentoring/student/myMentoringPage"; 
         }
 
         model.addAttribute("studentInfo", sessionStudentDto);

@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.client.RestTemplate;
 
+import com.choongang.univ.barrierfree.rental.dto.BfRentalDisabilityTypeRatioDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentCategoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalMonthlyRentalDto;
@@ -31,6 +32,9 @@ import com.choongang.univ.barrierfree.rental.dto.BfRentalMyPenaltyHistoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalMyRentalHistoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalPenaltyRecordDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalRentalRecordDto;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalTopDevicesByRental;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalTopStudentsByRental;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalYearlyRentalDto;
 import com.choongang.univ.barrierfree.rental.mapper.BarrierfreeRentalSqlMapper;
 
 import net.coobird.thumbnailator.Thumbnails;
@@ -345,6 +349,18 @@ public class BarrierfreeRentalServiceImpl {
     // 그래프
     public List<BfRentalMonthlyRentalDto> getMonthlyRentalStats() {
         return barrierfreeRentalSqlMapper.findMonthlyRentalStats();
+    }
+    public List<BfRentalYearlyRentalDto> getYearlyRentalStats() {
+        return barrierfreeRentalSqlMapper.findYearlyRentalStats();
+    }
+    public List<BfRentalDisabilityTypeRatioDto> getDisabilityTypeRatio() {
+        return barrierfreeRentalSqlMapper.findDisabilityTypeRatio();
+    }
+    public List<BfRentalTopStudentsByRental> getTopStudentsByRental() {
+        return barrierfreeRentalSqlMapper.findTopStudentsByRental();
+    }
+    public List<BfRentalTopDevicesByRental> getTopDevicesByRental() {
+        return barrierfreeRentalSqlMapper.findTopDevicesByRental();
     }
 
 
