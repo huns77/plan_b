@@ -98,29 +98,6 @@ window.addEventListener("DOMContentLoaded", () => {
             drawRoomStats(stats.roomTypeCounts, stats.buildingRoomCounts);
             drawPaymentChart(stats.paymentStatus);
 
-            // 사용 가능한 방 수는 숫자이므로 직접 갱신하고, 0일 경우 '데이터 없음' 처리
-            const availableRoomsElement = document.getElementById("availableRooms");
-            const availableRoomsMessage = document.querySelector("#availableRooms + .no-data-message");
-            if (stats.availableRooms === 0 && scheduleIdParam !== null) { // 특정 스케줄에만 해당하고 0인 경우
-                availableRoomsElement.style.display = "none";
-                if (availableRoomsMessage) {
-                    availableRoomsMessage.style.display = "block";
-                }
-                availableRoomsElement.innerText = "0"; // 명시적으로 0으로 설정
-            } else if (stats.availableRooms === 0 && scheduleIdParam === null) { // 전체 스케줄에서 0인 경우 (진짜 0인 경우)
-                availableRoomsElement.style.display = "block";
-                if (availableRoomsMessage) {
-                    availableRoomsMessage.style.display = "none";
-                }
-                availableRoomsElement.innerText = "0";
-            } else {
-                availableRoomsElement.style.display = "block";
-                if (availableRoomsMessage) {
-                    availableRoomsMessage.style.display = "none";
-                }
-                availableRoomsElement.innerText = stats.availableRooms;
-            }
-
             document.getElementById("totalPaidAmount").innerText = stats.totalPaidAmount.toLocaleString() + "원";
 
         } catch (error) {
@@ -132,15 +109,7 @@ window.addEventListener("DOMContentLoaded", () => {
             document.getElementById("totalRooms").innerText = "0";
             document.getElementById("cumulativeResidents").innerText = "0";
             document.getElementById("totalApplications").innerText = "0";
-            document.getElementById("availableRooms").innerText = "0";
             document.getElementById("totalPaidAmount").innerText = "0원";
-
-            const availableRoomsElement = document.getElementById("availableRooms");
-            const availableRoomsMessage = document.querySelector("#availableRooms + .no-data-message");
-            availableRoomsElement.style.display = "none";
-            if (availableRoomsMessage) {
-                availableRoomsMessage.style.display = "block";
-            }
         }
     }
 

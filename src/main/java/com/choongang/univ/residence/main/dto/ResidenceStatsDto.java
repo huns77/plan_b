@@ -15,7 +15,6 @@ public class ResidenceStatsDto {
     private Map<String, Integer> applicationPassed;
     private Map<String, Integer> genderApplications;
     private List<Map<String, Object>> roomTypeCounts;
-    private int availableRooms;
     private List<Map<String, Object>> buildingRoomCounts;
     private Map<String, Integer> paymentStatus;
     private Long totalPaidAmount;
