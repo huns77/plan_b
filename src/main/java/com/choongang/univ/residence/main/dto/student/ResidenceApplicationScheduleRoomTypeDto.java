@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 
 @Data
 public class ResidenceApplicationScheduleRoomTypeDto {
+    private Integer id;
     private Integer scheduleId;
     private String scheduleName;
     private Integer year;
