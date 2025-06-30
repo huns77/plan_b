@@ -669,4 +669,24 @@
         select created_at from residence_rental_apply
         where id = #{id}
     </select>
+
+    <!--포인트 현황-->
+    <select id="findStudentsPointList" resultType="map">
+        SELECT DISTINCT
+        s.name as student_name,
+        s.student_no as student_number,
+        s.grade as student_grade,
+        d.name as student_major,
+        s.phone as student_phone,
+        rb.name as building_name,
+        rr.number as room_number,
+        rs.id as resi_stu_id
+        FROM residence_student rs 
+        inner join student s on s.id = rs.student_id 
+        inner join residence_room_assignment rra on rra.id = rs.room_assignment_id
+        inner join residence_room rr on rr.id = rra.room_id
+        inner join residence_building rb on rb.id = rr.building_id 
+        inner join residence_point_log rpl on rpl.residence_student_id = rs.id
+        inner join department d on d.id = s.major
+    </select>
 </mapper>

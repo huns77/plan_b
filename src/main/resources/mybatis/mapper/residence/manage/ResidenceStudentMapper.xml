@@ -24,7 +24,7 @@
         LIMIT #{pageSize} OFFSET #{offset}
     </select>
 
-    <select id="countAllSchedules" resultType="int">
+    <select id="countAllSchedules">
         SELECT COUNT(id)
         FROM residence_application_schedule
     </select>
@@ -44,7 +44,8 @@
         rrt.gender,
         rrt.room_size AS roomSize,
         rrt.room_content AS roomContent,
-        rrr.fee
+        rrr.fee,
+        rrr.id AS id -- room_recruit_id를 위해 추가
         FROM
         residence_application_schedule sas
         JOIN
@@ -58,6 +59,43 @@
         </foreach>
         ORDER BY
         sas.application_start_date ASC, sas.term ASC, rrt.gender ASC, rrt.capacity ASC
+    </select>
+
+    <select id="findRoomRecruitById">
+        SELECT rrr.id AS id, -- room_recruit_id
+               sas.id AS scheduleId,
+               sas.name AS scheduleName,
+               sas.year,
+               sas.term,
+               sas.application_start_date AS applicationStartDate,
+               sas.application_end_date AS applicationEndDate,
+               sas.stay_start_date AS stayStartDate,
+               sas.stay_end_date AS stayEndDate,
+               rrt.id AS roomTypeId,
+               rrt.capacity,
+               rrt.gender,
+               rrt.room_size AS roomSize,
+               rrt.room_content AS roomContent,
+               rrr.fee
+        FROM residence_room_recruit rrr
+             JOIN
+             residence_application_schedule sas ON rrr.application_schedule_id = sas.id
+             JOIN
+             residence_room_type rrt ON rrr.room_type_id = rrt.id
+        WHERE rrr.id = #{roomRecruitId}
+    </select>
+
+    <insert id="insertApplication" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO residence_application
+            (student_id, room_recruit_id, address, requirement, gpa)
+        VALUES (#{studentId}, #{roomRecruitId}, #{address}, #{requirement}, #{gpa})
+    </insert>
+
+    <select id="countExistingApplication">
+        SELECT COUNT(id)
+        FROM residence_application
+        WHERE student_id = #{studentId}
+          AND room_recruit_id = #{roomRecruitId}
     </select>
 
 </mapper>

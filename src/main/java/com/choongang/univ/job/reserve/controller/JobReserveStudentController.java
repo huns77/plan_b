@@ -109,8 +109,7 @@ public class JobReserveStudentController {
             LocalDate reserveDate = LocalDate.parse(date);
             List<String> timeList = Arrays.asList(times.split(","));
             // 예약 정보 조회
-            JobReservationViewDto reservationInfoList = jobReserveStdService.getReservationInfo(studentId, roomId,
-                    reserveDate);
+            JobReservationViewDto reservationInfoList = jobReserveStdService.getReservationInfo(studentId, roomId, reserveDate);
 
             // 모델에 추가
             model.addAttribute("currentMenu", "reserveMainPage");
