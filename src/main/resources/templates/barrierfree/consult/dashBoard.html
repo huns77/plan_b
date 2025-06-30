@@ -47,155 +47,194 @@
             font-family: 'Noto Sans KR', sans-serif;
             overflow-x: hidden;
         }
+
+        .border-left-primary {
+            border-left: 0.25rem solid #0d6efd !important;
+        }
+
+        .border-left-success {
+            border-left: 0.25rem solid #198754 !important;
+        }
+
+        .border-left-info {
+            border-left: 0.25rem solid #23a9c4 !important;
+        }
+
+        .border-left-warning {
+            border-left: 0.25rem solid #ffc107 !important;
+        }
+
+        .border-left-danger {
+            border-left: 0.25rem solid #dc3545 !important;
+        }
+
+        .text-gray-300 {
+            color: #d1d3e2 !important;
+        }
     </style>
-   <script>
-  let disabilityChart = null;
-  let monthlyChart = null;
+    <script>
+        let disabilityChart = null;
+        let monthlyChart = null;
 
-  // 상담사 리스트 불러오고 첫 상담사 자동 선택 + 차트 초기 렌더링
-  function loadCounselorList() {
-    fetch("/api/counselor/getCounselorName")
-      .then(res => res.json())
-      .then(data => {
-        const select = document.getElementById("counselorSelect");
-        select.innerHTML = `<option value="">전체 상담사</option>`;
-        data.forEach(c => {
-          const option = document.createElement("option");
-          option.value = c.id;
-          option.textContent = c.name;
-          select.appendChild(option);
-        });
-
-        if (data.length > 0) {
-          // 첫 상담사 선택
-          select.value = data[0].id;
-          fetchDisabilityData(data[0].id);
-          fetchMonthlyData(data[0].id);
+        function loadSummaryStats() {
+            fetch("/api/counselor/summary")
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById("totalConsulting").textContent = data.total;
+                    document.getElementById("noShowCount").textContent = data.noshow;
+                    document.getElementById("cancelCount").textContent = data.cancel;
+                    document.getElementById("reviewCount").textContent = data.review;
+                    document.getElementById("completedCount").textContent = data.success;
+                })
+                .catch(console.error);
         }
 
-        // 상담사 선택 변경 이벤트 설정
-        select.addEventListener("change", () => {
-          const counselorId = select.value;
-          if (!counselorId) {
-            clearCharts();
-            return;
-          }
-          fetchDisabilityData(counselorId);
-          fetchMonthlyData(counselorId);
-        });
-      });
-  }
+        // 상담사 리스트 불러오고 첫 상담사 자동 선택 + 차트 초기 렌더링
+        function loadCounselorList() {
+            fetch("/api/counselor/getCounselorName")
+                .then(res => res.json())
+                .then(data => {
+                    const select = document.getElementById("counselorSelect");
+                    select.innerHTML = `<option value="">전체 상담사</option>`;
+                    data.forEach(c => {
+                        const option = document.createElement("option");
+                        option.value = c.id;
+                        option.textContent = c.name;
+                        select.appendChild(option);
+                    });
 
-  // 장애유형별 차트 데이터 조회 및 렌더링
-  function fetchDisabilityData(counselorId) {
-  fetch(`/api/counselor/disability-count/${counselorId}`)
-    .then(res => res.json())
-    .then(data => {
-      const labels = data.map(item => item.disability_name);
-      const counts = data.map(item => item.count);
+                    if (data.length > 0) {
+                        // 첫 상담사 선택
+                        select.value = data[0].id;
+                        fetchDisabilityData(data[0].id);
+                        fetchMonthlyData(data[0].id);
+                    }
 
-      if (disabilityChart) {
-        disabilityChart.data.labels = labels;
-        disabilityChart.data.datasets[0].data = counts;
-        disabilityChart.update();
-      } else {
-        const ctx = document.getElementById("disabilityChart").getContext("2d");
-        disabilityChart = new Chart(ctx, {
-          type: 'pie',  // 원그래프로 변경
-          data: {
-            labels: labels,
-            datasets: [{
-              label: '상담 건수',
-              data: counts,
-              backgroundColor: [
-                'rgba(255, 99, 132, 0.7)',
-                'rgba(54, 162, 235, 0.7)',
-                'rgba(255, 206, 86, 0.7)',
-                'rgba(75, 192, 192, 0.7)',
-                'rgba(153, 102, 255, 0.7)',
-                'rgba(255, 159, 64, 0.7)'
-                // 색깔은 필요하면 더 추가 가능
-              ]
-            }]
-          },
-          options: {
-            responsive: true,
-            plugins: {
-              legend: {
-                position: 'right',
-              },
-              tooltip: {
-                enabled: true
-              }
-            }
-          }
-        });
-      }
-    })
-    .catch(console.error);
-}
-
-
-  // 월별 상담 건수 차트 데이터 조회 및 렌더링
-  function fetchMonthlyData(counselorId) {
-     fetch(`/api/counselor/monthly-counseling-count/${counselorId}`)
-      .then(res => res.json())
-      .then(data => {
-        const labels = data.map(item => item.month);
-        const counts = data.map(item => item.count);
-
-        if (monthlyChart) {
-          monthlyChart.data.labels = labels;
-          monthlyChart.data.datasets[0].data = counts;
-          monthlyChart.update();
-        } else {
-          const ctx = document.getElementById("monthlyChart").getContext("2d");
-          monthlyChart = new Chart(ctx, {
-            type: 'line',
-            data: {
-              labels: labels,
-              datasets: [{
-                label: '상담 건수',
-                data: counts,
-                fill: false,
-                borderColor: 'rgba(255, 99, 132, 0.8)',
-                tension: 0.1
-              }]
-            },
-            options: {
-              responsive: true,
-              scales: {
-                y: { beginAtZero: true }
-              }
-            }
-          });
+                    // 상담사 선택 변경 이벤트 설정
+                    select.addEventListener("change", () => {
+                        const counselorId = select.value;
+                        if (!counselorId) {
+                            clearCharts();
+                            return;
+                        }
+                        fetchDisabilityData(counselorId);
+                        fetchMonthlyData(counselorId);
+                    });
+                });
         }
-      })
-      .catch(console.error);
-  }
 
-  // 차트 초기화 (전체 상담사 선택 시 필요시)
-  function clearCharts() {
-    if (disabilityChart) {
-      disabilityChart.data.labels = [];
-      disabilityChart.data.datasets[0].data = [];
-      disabilityChart.update();
-    }
-    if (monthlyChart) {
-      monthlyChart.data.labels = [];
-      monthlyChart.data.datasets[0].data = [];
-      monthlyChart.update();
-    }
-  }
+        // 장애유형별 차트 데이터 조회 및 렌더링
+        function fetchDisabilityData(counselorId) {
+            fetch(`/api/counselor/disability-count/${counselorId}`)
+                .then(res => res.json())
+                .then(data => {
+                    const labels = data.map(item => item.disability_name);
+                    const counts = data.map(item => item.count);
 
-  document.addEventListener("DOMContentLoaded", () => {
-    loadCounselorList();
-  });
-</script>
+                    if (disabilityChart) {
+                        disabilityChart.data.labels = labels;
+                        disabilityChart.data.datasets[0].data = counts;
+                        disabilityChart.update();
+                    } else {
+                        const ctx = document.getElementById("disabilityChart").getContext("2d");
+                        disabilityChart = new Chart(ctx, {
+                            type: 'pie',  // 원그래프로 변경
+                            data: {
+                                labels: labels,
+                                datasets: [{
+                                    label: '상담 건수',
+                                    data: counts,
+                                    backgroundColor: [
+                                        'rgba(255, 99, 132, 0.7)',
+                                        'rgba(54, 162, 235, 0.7)',
+                                        'rgba(255, 206, 86, 0.7)',
+                                        'rgba(75, 192, 192, 0.7)',
+                                        'rgba(153, 102, 255, 0.7)',
+                                        'rgba(255, 159, 64, 0.7)'
+                                        // 색깔은 필요하면 더 추가 가능
+                                    ]
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                plugins: {
+                                    legend: {
+                                        position: 'right',
+                                    },
+                                    tooltip: {
+                                        enabled: true
+                                    }
+                                }
+                            }
+                        });
+                    }
+                })
+                .catch(console.error);
+        }
+
+
+        // 월별 상담 건수 차트 데이터 조회 및 렌더링
+        function fetchMonthlyData(counselorId) {
+            fetch(`/api/counselor/monthly-counseling-count/${counselorId}`)
+                .then(res => res.json())
+                .then(data => {
+                    const labels = data.map(item => item.month);
+                    const counts = data.map(item => item.count);
+
+                    if (monthlyChart) {
+                        monthlyChart.data.labels = labels;
+                        monthlyChart.data.datasets[0].data = counts;
+                        monthlyChart.update();
+                    } else {
+                        const ctx = document.getElementById("monthlyChart").getContext("2d");
+                        monthlyChart = new Chart(ctx, {
+                            type: 'line',
+                            data: {
+                                labels: labels,
+                                datasets: [{
+                                    label: '상담 건수',
+                                    data: counts,
+                                    fill: false,
+                                    borderColor: 'rgba(255, 99, 132, 0.8)',
+                                    tension: 0.1
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                scales: {
+                                    y: { beginAtZero: true }
+                                }
+                            }
+                        });
+                    }
+                })
+                .catch(console.error);
+        }
+
+        // 차트 초기화 (전체 상담사 선택 시 필요시)
+        function clearCharts() {
+            if (disabilityChart) {
+                disabilityChart.data.labels = [];
+                disabilityChart.data.datasets[0].data = [];
+                disabilityChart.update();
+            }
+            if (monthlyChart) {
+                monthlyChart.data.labels = [];
+                monthlyChart.data.datasets[0].data = [];
+                monthlyChart.update();
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadCounselorList();
+            loadSummaryStats();
+        });
+    </script>
 
 </head>
 
 <!-- ... 상단 생략 ... -->
+
 <body>
     <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
 
@@ -217,13 +256,85 @@
                     <div class="col">
                         <div class="d-flex align-items-center justify-content-between mb-2">
                             <h4 class="fw-bold mb-0">
-                                <span style="color: #3495ac;" class="fw-bold">|</span> 대시 보드
+                                <span style="color: #3495ac;" class="fw-bold">|</span> 상담 운영 현황
                             </h4>
                         </div>
                         <hr class="mb-3" style="opacity: 0.1;">
                         <p class="text-muted">상담사 별 건수랑 분포도를 알 수 있습니다. </p>
                     </div>
                 </div>
+                <div class="row g-3 mb-4">
+                    <!-- 총 상담 건수 -->
+                    <div class="col">
+                        <div class="card stat-card border-left-primary shadow h-100 py-2">
+                            <div class="card-body d-flex align-items-center justify-content-between">
+                                <div>
+                                    <div class="text-xs fw-bold text-primary text-uppercase mb-1">총 상담 건수</div>
+                                    <div class="fs-5 fw-bold text-dark" id="totalConsulting">0건</div>
+                                </div>
+                                <i class="bi bi-chat-dots fs-2 text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 취소 건수 -->
+                    <div class="col">
+                        <div class="card stat-card border-left-danger shadow h-100 py-2">
+                            <div class="card-body d-flex align-items-center justify-content-between">
+                                <div>
+                                    <div class="text-xs fw-bold text-danger text-uppercase mb-1">취소 건수</div>
+                                    <div class="fs-5 fw-bold text-dark" id="cancelCount">0건</div>
+                                </div>
+                                <i class="bi bi-x-circle fs-2 text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 노쇼 건수 -->
+                    <div class="col">
+                        <div class="card stat-card border-left-warning shadow h-100 py-2">
+                            <div class="card-body d-flex align-items-center justify-content-between">
+                                <div>
+                                    <div class="text-xs fw-bold text-warning text-uppercase mb-1">노쇼 건수</div>
+                                    <div class="fs-5 fw-bold text-dark" id="noShowCount">0건</div>
+                                </div>
+                                <i class="bi bi-exclamation-triangle fs-2 text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 후기 건수 -->
+                    <div class="col">
+                        <div class="card stat-card border-left-info shadow h-100 py-2">
+                            <div class="card-body d-flex align-items-center justify-content-between">
+                                <div>
+                                    <div class="text-xs fw-bold text-uppercase mb-1" style="color: #23a9c4;">후기 건수</div>
+                                    <div class="fs-5 fw-bold text-dark" id="reviewCount">0건</div>
+                                </div>
+                                <i class="bi bi-star-fill fs-2 text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 완료 건수 -->
+                    <div class="col">
+                        <div class="card stat-card border-left-success shadow h-100 py-2">
+                            <div class="card-body d-flex align-items-center justify-content-between">
+                                <div>
+                                    <div class="text-xs fw-bold text-success text-uppercase mb-1">상담 완료 건수</div>
+                                    <div class="fs-5 fw-bold text-dark" id="completedCount">0건</div>
+                                </div>
+                                <i class="bi bi-check-circle fs-2 text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+
+
+
 
                 <!-- 상담사 선택 -->
                 <div class="row mb-4">
@@ -264,4 +375,5 @@
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
 </body>
+
 </html>

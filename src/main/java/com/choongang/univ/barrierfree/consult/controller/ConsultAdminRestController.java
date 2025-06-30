@@ -55,8 +55,6 @@ public class ConsultAdminRestController {
         return result;
     }
 
-
-    
     // @PathVariable은 URL 경로 안의 값을 변수로 받아오는 방법
     @RequestMapping("getSchedulesByCounselor")
     public List<Map<String, Object>> getSchedulesByCounselor(@RequestParam("counselorId") int counselorId) {
@@ -127,7 +125,7 @@ public class ConsultAdminRestController {
         return consultService.deleteReview(id);
     }
 
-    //대시보드용
+    // 대시보드용
     @GetMapping("/disability-count/{counselorId}")
     public ResponseEntity<List<Map<String, Object>>> getDisabilityCount(@PathVariable("counselorId") int counselorId) {
         List<Map<String, Object>> result = consultService.countDisabilityTypeByCounselor(counselorId);
@@ -135,8 +133,20 @@ public class ConsultAdminRestController {
     }
 
     @GetMapping("/monthly-counseling-count/{counselorId}")
-    public ResponseEntity<List<Map<String, Object>>> getMonthlyCounselingCount(@PathVariable("counselorId") int counselorId) {
+    public ResponseEntity<List<Map<String, Object>>> getMonthlyCounselingCount(
+            @PathVariable("counselorId") int counselorId) {
         List<Map<String, Object>> result = consultService.countMonthlyCounselingByCounselor(counselorId);
         return ResponseEntity.ok(result);
+    }
+
+    @RequestMapping("summary")
+    public Map<String, Integer> getSummaryStats() {
+        Map<String, Integer> result = new HashMap<>();
+        result.put("total", consultService.countTotalConsulting());
+        result.put("noshow", consultService.countNoShowConsulting());
+        result.put("cancel", consultService.countCansle());
+        result.put("review", consultService.countReviews());
+        result.put("success", consultService.countSucess());
+        return result;
     }
 }
