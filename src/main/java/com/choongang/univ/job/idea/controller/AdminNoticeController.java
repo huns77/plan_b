@@ -37,7 +37,7 @@ public class AdminNoticeController {
     }
 
     // ✅ 공지사항 상세 조회
-    @RequestMapping("notice/detail")
+    @RequestMapping("noticeDetail")
     public String noticeDetail(@RequestParam("noticeId") int noticeId, Model model) {
         AdminNoticeDto notice = adminNoticeService.selectNoticeById(noticeId);
         model.addAttribute("notice", notice);
@@ -45,13 +45,13 @@ public class AdminNoticeController {
     }
 
     // ✅ 공지사항 작성 페이지 이동
-    @RequestMapping("notice/write")
+    @RequestMapping("noticeWrite")
     public String noticeWritePage() {
         return "job/idea/adminPage/noticeWrite";
     }
 
     // ✅ 공지사항 등록 처리
-    @RequestMapping("notice/insert")
+    @RequestMapping("noticeInsert")
     public String insertNotice(HttpSession session, AdminNoticeDto adminNoticeDto) {
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
         // 로그인 안되어있으면 로그인페이지로 이동
@@ -63,7 +63,7 @@ public class AdminNoticeController {
     }
 
     // ✅ 공지사항 수정 페이지 이동
-    @RequestMapping("notice/edit")
+    @RequestMapping("noticeEdit")
     public String noticeEditPage(@RequestParam("noticeId") int noticeId, Model model) {
         AdminNoticeDto notice = adminNoticeService.selectNoticeById(noticeId);
         model.addAttribute("notice", notice);
@@ -71,14 +71,14 @@ public class AdminNoticeController {
     }
 
     // ✅ 공지사항 수정 처리
-    @RequestMapping("notice/update")
+    @RequestMapping("noticeUpdate")
     public String updateNotice(AdminNoticeDto adminNoticeDto) {
         adminNoticeService.updateNotice(adminNoticeDto);
-        return "redirect:/job/idea/admin/notice/detail?noticeId=" + adminNoticeDto.getNoticeId();
+        return "redirect:/job/idea/admin/noticeList";
     }
 
     // ✅ 공지사항 삭제 처리
-    @RequestMapping("notice/delete")
+    @RequestMapping("noticeDelete")
     public String deleteNotice(@RequestParam("noticeId") int noticeId) {
         adminNoticeService.deleteNotice(noticeId);
         return "redirect:/job/idea/admin/noticeList";

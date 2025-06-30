@@ -1,211 +1,794 @@
-<div class="table-header bg-dark text-white p-3">
-                            <div class="row text-center">
-                                <div class="col-1">No</div>
-                                <div class="col-1">이름</div>
-                                <div class="col-1 ps-5">학과</div>
-                                <div class="col-5 ps-5">제목</div>
-                                <div class="col-2 pe-5">학습목표</div>
-                                <div class="col-2 pe-5">작성일</div>
-                            </div>
-                        </div>
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 
-                        <!-- 등록된 글이 없을 경우 메시지 -->
-                        <div th:if="${#lists.isEmpty(dataList)}" class="text-center text-secondary py-5">
-                            <p style="font-size: 1.1rem;">현재 등록된 글이 없습니다.</p>
-                        </div>
+<head>
+    <meta charset="UTF-8">
 
-                        <div class="accordion" id="mentorAccordion">
-                            <div th:each="data : ${dataList}" class="accordion-item border-0">
-                                <h2 class="accordion-header" th:id="'heading-' + ${data.article.id}">
-                                    <button class="accordion-button accordion-button-white collapsed" type="button"
-                                        data-bs-toggle="collapse"
-                                        th:attr="data-bs-target='#collapse-' + ${data.article.id}, aria-controls='collapse-' + ${data.article.id}">
-                                        <div class="row w-100 text-center">
-                                            <div class="col-1" th:text="${data.article.id}"></div>
-                                            <div class="col-1" th:text="${data.thisStudent.name}"></div>
-                                            <div class="col-2" th:text="${data.departmentDto.name}"></div>
-                                            <div class="col-4 ellipsis" th:text="${data.article.title}"></div>
-                                            <div class="col-2 ellipsis" th:text="${data.article.learningGoal}"></div>
-                                            <div class="col-2" th:text="${data.article.openingDate}"></div>
-                                        </div>
-                                    </button>
-                                </h2>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
-                                <div class="accordion-collapse collapse" th:id="'collapse-' + ${data.article.id}"
-                                    th:attr="aria-labelledby='heading-' + ${data.article.id}"
-                                    data-bs-parent="#mentorAccordion">
-                                    <div class="accordion-body">
+    <title>internshipAdminPage</title>
 
-                                        <div class="row pt-4 pb-2">
-                                            <h5><strong><span style="border: #252286ce 2px solid;"
-                                                        class="me-3"></span>인적사항</strong></h5>
-                                        </div>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
-                                        <div class="row align-items-stretch">
-                                            <!-- 사진 영역 -->
-                                            <div class="col-md-3 text-center">
-                                                <img src="/internship/manage/images/person.png" alt="증명사진"
-                                                    class="img-thumbnail"
-                                                    style="width: 150px; height: auto; min-height: 230px;">
-                                            </div>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+    </style>
 
-                                            <!-- 표 영역 -->
-                                            <div class="col-md-9">
-                                                <table class="table table-bordered mb-3" style="min-height: 230px;">
-                                                    <tbody>
-                                                        <tr>
-                                                            <td class="label text-center">이름</td>
-                                                            <td class="value"><span
-                                                                    th:text="${data.thisStudent.name}"></span></td>
-                                                            <td class="label text-center">보유스킬</td>
-                                                            <td class="value"><span
-                                                                    th:text="${data.info.skills}"></span></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td class="label text-center">전공</td>
-                                                            <td class="value"><span
-                                                                    th:text="${data.departmentDto.name}"></span>
-                                                            </td>
-                                                            <td class="label text-center">리뷰 수</td>
-                                                            <td class="value">0개</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td class="label text-center">학년</td>
-                                                            <td class="value"><span
-                                                                    th:text="${data.thisStudent.grade}"></span></td>
-                                                            <td class="label text-center">희망기간</td>
-                                                            <td class="value"><span
-                                                                    th:text="${data.info.preferDay}"></span></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td class="label text-center">전화번호</td>
-                                                            <td class="value"><span
-                                                                    th:text="${data.thisStudent.phone}"></span></td>
-                                                            <td class="label text-center">멘토링 접수기간</td>
-                                                            <td class="value"><span
-                                                                    th:text="${data.article.openingDate}"></span> ~
-                                                                <span th:text="${data.article.closingDate}"></span>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td class="label text-center">이메일</td>
-                                                            <td class="value"><span
-                                                                    th:text="${data.thisStudent.email}"></span></td>
-                                                            <td class="label text-center">멘토링 진행기간</td>
-                                                            <td class="value"><span
-                                                                    th:text="${data.article.startDate}"></span> ~
-                                                                <span th:text="${data.article.endDate}"></span>
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
+
+    <style>
+        .custom-select {
+            appearance: none;
+            /* 기본 화살표 제거 */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/icons/caret-down-fill.svg");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            /* 오른쪽 정렬 */
+            background-size: 1em;
+            padding-right: 2rem;
+            /* 오른쪽 공간 확보 */
+        }
 
 
 
-                                        <div class="row pt-4 pb-2">
-                                            <h5><strong><span style="border: #252286ce 2px solid;"
-                                                        class="me-3"></span>상세내용</strong></h5>
-                                        </div>
+        .container-fluid {
+            /* min-height: 100vh; */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .row.flex-grow-1 {
+            flex-grow: 1;
+        }
+
+        #sidebar {
+            min-height: 100vh;
+            /* 기본 높이 보장 */
+
+            /* background-color: rgb(0, 36, 83);
+            color: white; */
+        }
 
 
-                                        <!-- 상세내용 박스 -->
-                                        <div>
-                                            <div class="col border content px-3 pt-3" style="min-height: 8em;">
-                                                <span th:text="${data.article.content}"></span>
-                                            </div>
-                                        </div>
 
-                                        <div class="row pt-3 fs-5">
-                                            <div class="col add d-flex justify-content-center align-items-center ">
-                                            </div>
-                                        </div>
+        /* a태그 */
+        a {
+            color: inherit;
+        }
 
-                                        <div class="row ms-2 pt-2 pb-2 text-end">
+        html {
+            scroll-behavior: smooth;
+        }
 
-                                            <!-- 내가 작성한 글일 경우 -->
-                                            <div class="col d-flex align-items-center justify-content-end"
-                                                th:if="${data.article.mentoringInfoId == loginUserInfoId}">
-                                                <a th:href="@{'/internship/mentoring/student/updateFindMentorArticlePage/' + ${data.article.id}}"
-                                                    class="btn btn-primary btnHover ms-2">수정하기</a>
+        .top-button {
+            position: fixed;
+            bottom: 20px;
+            /* 아래 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);
+            /* 오른쪽 여백 */
+            width: 48px;
+            height: 48px;
+            background-color: #ffffff;
+            color: white;
+            text-align: center;
+            line-height: 48px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            /*transition: transform 0.2s ease-in-out;*/
+        }
 
-                                                <form
-                                                    th:action="@{'/internship/mentoring/student/deleteArticleProcess'}"
-                                                    method="post">
-                                                    <input type="hidden" name="mentoringId"
-                                                        th:value="${data.article.id}" />
-                                                    <button type="submit"
-                                                        class="btn btn-primary btnHover ms-2">삭제하기</button>
-                                                </form>
-                                            </div>
+        .top-button:hover {
+            background-color: #ffffff;
+        }
 
-                                            <!-- 내가 작성한 글이 아닐 때: 신청 or 신청취소 -->
-                                            <div class="col d-flex align-items-center justify-content-end"
-                                                th:if="${data.article.mentoringInfoId != loginUserInfoId and data.match == null}">
-                                                <form
-                                                    action="/internship/mentoring/student/applyMentoringProcessInFindMentor"
-                                                    method="post">
-                                                    <input type="hidden" name="mentoringId"
-                                                        th:value="${data.article.id}" />
-                                                    <button class="btn btn-primary btnHover">신청하기</button>
-                                                </form>
-                                            </div>
+        .sideNavi {
+            width: 16em;
+            /* height: 100vh; */
+        }
 
-                                            <div class="col d-flex align-items-center justify-content-end"
-                                                th:if="${data.article.mentoringInfoId != loginUserInfoId and data.match != null}">
-                                                <form
-                                                    action="/internship/mentoring/student/cancleMatchingRequestInFindMentor"
-                                                    method="post">
-                                                    <input type="hidden" name="mentoringId"
-                                                        th:value="${data.article.id}" />
-                                                    <button class="btn btn-danger btnHover">신청취소</button>
-                                                </form>
-                                            </div>
+        .content {
+            width: calc(1440px - 16em);
+            /* 가운데 정렬 */
+            margin: 0 auto;
+        }
 
-                                        </div>
+        .wrapper {
+            min-width: 1440px;
+            margin: 0 auto;
+        }
 
-                                    </div>
-                                    <!-- <div class="row">
-                                            <div class="col-md-2 text-center">
-                                                <img src="/internship/manage/images/person.png" alt="증명사진"
-                                                    class="img-thumbnail"
-                                                    style="width: 150px; height: auto; min-height: 230px;">
-                                            </div>
-                                            <div class="col-md-7">
-                                                <p><strong>상세 내용:</strong> <span
-                                                        th:text="${data.article.content}"></span></p>
-                                                <p><strong>멘토링 기간:</strong> <span
-                                                        th:text="${data.article.startDate}"></span> ~
-                                                    <span th:text="${data.article.endDate}"></span>
-                                                </p>
-                                                <p><strong>보유 스킬:</strong> <span th:text="${data.info.skills}"></span>
-                                                </p>
-                                                <p><strong>희망기간:</strong> <span th:text="${data.info.preferDay}"></span>
-                                                </p>
-                                            </div>
-                                            <div class="col-md-3 d-flex align-items-center justify-content-center"
-                                                th:if="${data.match == null}">
-                                                <form
-                                                    action="/internship/mentoring/student/applyMentoringProcessInFindMentor"
-                                                    method="post">
-                                                    <input type="hidden" name="mentoringId"
-                                                        th:value="${data.article.id}" />
-                                                    <button class="btn btn-primary btnHover btn-apply">신청하기</button>
-                                                </form>
-                                            </div>
-                                            <div class="col-md-3 d-flex align-items-center justify-content-center"
-                                                th:if="${data.match != null}">
-                                                <form
-                                                    action="/internship/mentoring/student/cancleMatchingRequestInFindMentor"
-                                                    method="post">
-                                                    <input type="hidden" name="mentoringId"
-                                                        th:value="${data.article.id}" />
-                                                    <button class="btn btn-danger btnHover btn-apply">신청취소</button>
-                                                </form>
-                                            </div>
-                                        </div> -->
+        .row {
+            margin-right: 0;
+            margin-left: 0;
+        }
 
+        .col {
+            padding-right: 0;
+            padding-left: 0;
+        }
+
+        /* 이 페이지만 적용 */
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* 아코디언 버튼에 경계선 제거 */
+        .accordion-button {
+            border: none !important;
+            box-shadow: none !important;
+            /* background-color: rgb(17, 18, 90);
+            color: white; */
+        }
+
+        /* .accordion-button.collapsed::after,
+        .accordion-button:not(.collapsed)::after {
+            filter: brightness(0) invert(1);
+            흰색 아이콘
+        } */
+
+        .accordion-item,
+        .accordion-collapse,
+        .accordion-body,
+        .accordion {
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        /* 아코디언 선택 시 색상빼기 */
+        .accordion-button:not(.collapsed) {
+            background-color: #ffffff !important;
+            color: inherit;
+            /* 글자색 유지 */
+        }
+
+        /* 해당 페이지 들어가면 글자 강조 */
+        .active-menu {
+            color: #cba874 !important;
+            font-weight: bold;
+        }
+
+        .accordion-button-white {
+            background-color: white;
+            color: black;
+            transition: background-color 0.2s;
+        }
+
+        .accordion-button-white:hover {
+            background-color: #f2f2f2;
+        }
+
+        .accordion-button-white:focus {
+            box-shadow: none;
+        }
+
+        .accordion-button-white::after {
+            filter: none;
+        }
+
+        .accordion-button-white:not(.collapsed) {
+            background-color: white !important;
+            color: black;
+        }
+
+        .accordion-button-white .row {
+            width: 100%;
+        }
+
+        .btnHover {
+            transition: all 0.15s ease;
+            padding: 0.6em 1em;
+            font-size: 1rem;
+            border-radius: 0.2rem;
+        }
+
+        .btn-primary.btnHover {
+            background-color: rgb(17, 18, 90);
+            border: none;
+            color: white;
+        }
+
+        .btn-primary.btnHover:hover {
+            background-color: #002453;
+            color: white;
+        }
+
+        .ellipsis {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex-shrink: 1;
+            min-width: 0;
+            /* flex-item에서 꼭 필요함 */
+        }
+    </style>
+
+    <style>
+        .accordion-button {
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        .accordion-item,
+        .accordion-collapse,
+        .accordion-body,
+        .accordion {
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        .accordion-wait .accordion-button {
+            background-color: #ffffff;
+            color: #000000;
+            margin-bottom: 0 !important;
+            background-color: #ffffff;
+            border-radius: 0 !important;
+            color: #000000;
+        }
+
+        .accordion-wait .summary-row {
+            transition: background-color 1.0s ease;
+            background-color: #ffffff !important;
+            transition: none;
+        }
+
+        .accordion-wait .summary-row.open {
+            transition: background-color 1.0s ease;
+            background-color: #f0f0f0 !important;
+            transition: none;
+        }
+
+        .custom-select {
+            appearance: none;
+            /* 기본 화살표 제거 */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/icons/caret-down-fill.svg");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            /* 오른쪽 정렬 */
+            background-size: 1em;
+            padding-right: 2rem;
+            /* 오른쪽 공간 확보 */
+        }
+
+        .accordion-wait .summary-row.open .accordion-button {
+            background-color: #f0f0f0 !important;
+        }
+        
+        .accordion-item {
+            border-top: 1px solid #dee2e6 !important;
+        }
+
+        .accordion {
+            border-left: 1px solid #dee2e6;
+            border-right: 1px solid #dee2e6;
+            border-bottom: 1px solid #dee2e6;
+            border-radius: 0 0 0.25rem 0.25rem;
+        }
+        
+    </style>
+
+    <script>
+        // 스피너
+        document.addEventListener("DOMContentLoaded", function () {
+            const spinner = document.getElementById("page-loading-spinner");
+
+            if (!spinner) return;
+
+            // 링크 클릭 시
+            document.querySelectorAll("a[href]").forEach(function (link) {
+                if (link.target === "_blank") return;
+
+                link.addEventListener("click", function (e) {
+                    const href = link.getAttribute("href");
+
+                    if (
+                        !href ||
+                        href.startsWith("#") ||
+                        href.startsWith("javascript:") ||
+                        e.ctrlKey || e.metaKey || e.button !== 0
+                    ) return;
+
+                    spinner.classList.remove("d-none");
+                });
+            });
+
+            // 폼 제출 시
+            document.querySelectorAll("form").forEach(function (form) {
+                form.addEventListener("submit", function () {
+                    spinner.classList.remove("d-none");
+                });
+            });
+        });
+
+        window.addEventListener("pageshow", function (event) {
+            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
+        });
+    </script>
+
+    <script>
+
+        document.addEventListener("shown.bs.collapse", function (e) {
+            const accordionItem = e.target.closest(".accordion-item1");
+            const wrapper = accordionItem?.closest(".accordion-wait");
+            const summaryRow = wrapper?.querySelector(".summary-row");
+            if (summaryRow) summaryRow.classList.add("open");
+        });
+
+        document.addEventListener("hidden.bs.collapse", function (e) {
+            const accordionItem = e.target.closest(".accordion-item1");
+            const wrapper = accordionItem?.closest(".accordion-wait");
+            const summaryRow = wrapper?.querySelector(".summary-row");
+            if (summaryRow) {
+                summaryRow.classList.remove("open");
+            }
+        });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            renderCounsel();
+        });
+
+        // 장소 리스트를 특정 select 박스에 채우는 함수
+        function renderPlaceList(selectElement, counselTimeId) {
+            fetch(`/api/internship/counsel/admin/findCounselPlaceListProcess?counselTimeId=${counselTimeId}`)
+                .then(response => response.json())
+                .then(json => {
+                    selectElement.innerHTML = ""; // 기존 옵션 제거
+                    json.forEach(place => {
+                        const option = document.createElement("option");
+                        option.value = place.id;
+                        option.textContent = place.name;
+                        selectElement.appendChild(option);
+                    });
+                });
+        }
+
+        function renderCounsel() {
+            fetch("/api/internship/counsel/admin/findWaitCounselByAdministratorIdProcess")
+                .then(response => response.json())
+                .then(json => {
+                    // console.log("✅ 받은 json:", json);
+                    const listWrap = document.getElementById("waitCounselList");
+                    listWrap.innerHTML = "";
+                    const group = document.createElement("div");
+                    group.classList.add("col");
+                    group.classList.add("p-0");
+                    group.classList.add("m-0");
+                    group.classList.add("accordion");
+                    group.id = "accordionGroup";
+
+                    json.forEach((d, idx) => {
+                        const tmpl = document.querySelector("#counseltemplate1 .waitCounselWrapper").cloneNode(true);
+                        tmpl.classList.add("accordion-wait");
+                        // 아코디언 고유 ID 설정
+                        const collapseId = `collapse-${idx}`;
+                        const headingId = `heading-${idx}`;
+                        // button.setAttribute("data-bs-target", #${collapseId});
+                        const button = tmpl.querySelector(".accordion-button");
+                        const collapse = tmpl.querySelector(".accordion-collapse");
+                        const header = tmpl.querySelector(".accordion-header");
+
+                        button.setAttribute("data-bs-target", `#${collapseId}`);
+                        button.setAttribute("aria-controls", collapseId);
+                        collapse.id = collapseId;
+                        collapse.setAttribute("aria-labelledby", headingId);
+                        header.id = headingId;
+
+                        // 데이터 삽입
+                        tmpl.querySelector(".name").innerText = d.student.name;
+                        tmpl.querySelector(".name1").innerText = d.student.name;
+                        tmpl.querySelector(".counselDate").innerText = d.time.counselDate;
+                        tmpl.querySelector(".counselTime").innerText = d.time.counselTime.slice(0, 5);
+                        tmpl.querySelector(".counselDate1").innerText = d.time.counselDate;
+                        tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
+                        tmpl.querySelector(".process").innerText = d.counsel.process;
+                        tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
+                        const content = tmpl.querySelector(".content")
+                        if (content) {
+                            content.innerText = d.counsel.content?.trim() ? d.counsel.content : "기재 사항 없음";
+                        }
+                        tmpl.querySelector(".counselTime1").innerText = d.time.counselTime;
+                        tmpl.querySelector(".counselId").value = d.counsel.id;
+                        tmpl.querySelector(".timeId").value = d.counsel.counselTimeId;
+                        // const choiceplaceId = tmpl.querySelector(".placeList").value;
+
+                        // 닫기 버튼 이벤트
+                        tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
+                        tmpl.querySelector(".successBtn").addEventListener("click", (e) => sucessCounselProcess(e.currentTarget));
+                        tmpl.querySelector(".cancelBtn").addEventListener("click", (e) => cancelCounselProcess(e.currentTarget));
+                        // 장소 select 채우기
+                        // const placeSelect = tmpl.querySelector(".placeList");
+                        // const timeId =d.counsel.counselTimeId
+                        // renderPlaceList(placeSelect,timeId); // 각 아코디언마다 따로 채워주기
+
+                        group.appendChild(tmpl);
+                    });
+
+                    listWrap.appendChild(group);
+                });
+        }
+
+        function cancelCounselProcess(btn) {
+            const container = btn.closest(".accordion-item1");
+            document.getElementById("reason").value = "";
+
+            const counselId = container.querySelector(".counselId").value;
+            const cancelModal = bootstrap.Modal.getOrCreateInstance("#cancelModal");
+            cancelModal.show();
+            const conformBtn = document.getElementById("conformBtn");
+
+            // 기존 이벤트 핸들러 제거
+            conformBtn.replaceWith(conformBtn.cloneNode(true));
+            const newConformBtn = document.getElementById("conformBtn");
+
+            newConformBtn.addEventListener("click", () => {
+                const reason = document.getElementById("reason").value;
+                const cancelReason = document.getElementById("cancelReason").value;
+                registerReason(counselId, reason, cancelReason);
+            });
+        }
+
+        function registerReason(counselId, reason, cancelReason) {
+            fetch("/api/internship/counsel/admin/registerChoiceReasonProcess", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                }, body: `counselId=${counselId}&reason=${reason}&cancelReason=${cancelReason}`
+            }).then(response => response.json())
+                .then(json => {
+                    const cancelModal = bootstrap.Modal.getOrCreateInstance("#cancelModal");
+                    cancelModal.hide();
+                    renderCounsel();
+                });
+        }
+
+        function sucessCounselProcess(btn) {
+            const container = btn.closest(".accordion-item1");
+            const timeId = container.querySelector(".timeId").value;
+            const counselId = container.querySelector(".counselId").value;
+
+            const successModalEl = document.getElementById("successModal");
+            const successModal = new bootstrap.Modal(successModalEl);
+            successModal.show();
+
+            // successModal 내의 select 요소를 찾음
+            const placeSelect = successModalEl.querySelector(".placeList");
+            renderPlaceList(placeSelect, timeId); // 장소 리스트 채움
+
+            // 성공 버튼 핸들링
+            const successButton = successModalEl.querySelector("#successButton");
+
+            // 기존 이벤트 제거 후 다시 연결 (중복 방지)
+            successButton.replaceWith(successButton.cloneNode(true));
+            const newSuccessButton = successModalEl.querySelector("#successButton");
+            newSuccessButton.addEventListener("click", () => {
+                const choiceplaceId = successModalEl.querySelector(".choiceplaceId").value;
+                registerChoicePlace(counselId, choiceplaceId);
+                successModal.hide();
+            });
+        }
+
+        function registerChoicePlace(counselId, choiceplaceId) {
+            fetch("/api/internship/counsel/admin/registerChoicePlaceProcess", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: `counselId=${counselId}&choiceplaceId=${choiceplaceId}`
+
+            })
+                .then(response => response.json())
+                .then(json => {
+                    fetch("/api/internship/counsel/admin/updateCounselSuccessProcess", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded"
+                        },
+                        body: `counselId=${counselId}`
+                    }).then(response => response.json())
+                        .then(json => {
+                            renderCounsel();
+                        });
+                });
+        }
+
+        function closeCounsel(btn) {
+            // 1. 현재 버튼 기준으로 가장 가까운 .accordion-collapse 찾기
+            const collapseElement = btn.closest(".accordion-collapse");
+
+            // 2. Collapse 인스턴스를 만들고 hide() 호출
+            const bsCollapse = new bootstrap.Collapse(collapseElement, {
+                toggle: false
+            });
+            bsCollapse.hide();
+
+            // 3. 필요 시 다시 렌더링
+            renderCounsel();  // ← 진짜 새로고침이 필요한 경우에만 유지
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('button[data-bs-target="#deleteModal"]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const mentoringId = btn.getAttribute('data-id');
+                    document.getElementById('deleteMentoringId').value = mentoringId;
+                });
+            });
+        });
+    </script>
+
+</head>
+
+<body class="min-vh-100 d-flex flex-column" id="top">
+    <!-- 상단 네비게이션 -->
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+    <div th:replace="~{internship/common/adminTopbar::adminTopbar}"></div>
+
+    <main class="flex-grow-1 wrapper">
+        <div class="container-fluid flex-grow-1 p-0">
+
+            <div class="row" style="width: 1440px;">
+                <!-- 사이드바 -->
+                <div class="col-2 sideNavi p-0 d-flex flex-column">
+                    <div style="position: sticky; top: 5rem;">
+                        <div th:replace="~{internship/common/adminSideNavi(page='findMentorListPageForAdmin')}"></div>
+                    </div>
+                </div>
+
+                <!-- 본문 -->
+                <div class="col content" style="margin-top: 1rem;">
+                    <div class="row">
+                        <div class="col m-4 px-2">
+                            <div class="row pb-3">
+                                <div class="col fw-bold pb-4">
+                                    <span style="font-size: 2em;">삭제한 글 목록</span>
                                 </div>
                             </div>
+
+                            <div class="row mb-4">
+                                <div class="col">
+                                    <div class="d-flex align-items-center p-3 rounded-2 shadow-sm"
+                                        style="background-color: #f8f9fc;">
+                                        <div class="row">
+                                            <div class="col-auto d-flex align-items-center">
+                                                <i class="bi bi-info-circle-fill me-3"
+                                                    style="font-size: 1.3rem; color: #000000;"></i>
+                                            </div>
+                                            <div class="col">
+                                                <p style="font-size: 0.95rem; color: #495057;" class="m-0">
+                                                    해당 페이지에서는 삭제한 게시글을 볼 수 있습니다. 
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-auto fw-bold fs-4 ps-0">
+                                    <span><span style="border: #252286ce 2px solid;" class="me-3"></span>삭제된 게시글
+                                    </span>
+                                </div>
+
+                                
+                            </div>
+
+                            <div class="table-header p-3 border" style="background-color: #e9e9e960;">
+                                <div class="row text-center fw-bold text-dark">
+                                    <div class="col-1">No</div>
+                                    <div class="col-1">이름</div>
+                                    <div class="col-2">학과</div>
+                                    <div class="col-4">제목</div>
+                                    <div class="col-2">학습목표</div>
+                                    <div class="col-2">작성일</div>
+                                </div>
+                            </div>
+                            <div th:if="${#lists.isEmpty(dataList)}" class="text-center text-secondary py-5">
+                                <p style="font-size: 1.1rem;">현재 등록된 글이 없습니다.</p>
+                            </div>
+
+                            <div class="accordion" id="mentorAccordion">
+                                <div th:each="data : ${dataList}" class="accordion-item border-0">
+                                    <h2 class="accordion-header" th:id="'heading-' + ${data.article.id}">
+                                        <button class="accordion-button accordion-button-white collapsed" type="button"
+                                            data-bs-toggle="collapse"
+                                            th:attr="data-bs-target='#collapse-' + ${data.article.id}, aria-controls='collapse-' + ${data.article.id}">
+                                            <div class="row w-100 text-center">
+                                                <div class="col-1" th:text="${data.article.id}"></div>
+                                                <div class="col-1" th:text="${data.thisStudent.name}"></div>
+                                                <div class="col-2" th:text="${data.departmentDto.name}"></div>
+                                                <div class="col-4 ellipsis" th:text="${data.article.title}"></div>
+                                                <div class="col-2 ellipsis" th:text="${data.article.learningGoal}">
+                                                </div>
+                                                <div class="col-2" th:text="${data.article.openingDate}"></div>
+                                            </div>
+                                        </button>
+                                    </h2>
+
+                                    <div class="accordion-collapse collapse" th:id="'collapse-' + ${data.article.id}"
+                                        th:attr="aria-labelledby='heading-' + ${data.article.id}"
+                                        data-bs-parent="#mentorAccordion">
+                                        <div class="accordion-body">
+                                            <div class="row pt-4 pb-2">
+                                                <h5><strong><span style="border: #252286ce 2px solid;"
+                                                            class="me-3"></span>인적사항</strong></h5>
+                                            </div>
+
+                                            <div class="row align-items-stretch">
+                                                <div class="col-md-3 text-center">
+                                                    <img src="/internship/manage/images/person.png" alt="증명사진"
+                                                        class="img-thumbnail"
+                                                        style="width: 150px; height: auto; min-height: 230px;">
+                                                </div>
+
+                                                <div class="col-md-9">
+                                                    <table class="table table-bordered mb-3" style="min-height: 230px;">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="label text-center">이름</td>
+                                                                <td class="value"><span
+                                                                        th:text="${data.thisStudent.name}"></span></td>
+                                                                <td class="label text-center">보유스킬</td>
+                                                                <td class="value"><span
+                                                                        th:text="${data.info.skills}"></span></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="label text-center">전공</td>
+                                                                <td class="value"><span
+                                                                        th:text="${data.departmentDto.name}"></span>
+                                                                </td>
+                                                                <td class="label text-center">리뷰 수</td>
+                                                                <td class="value">0개</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="label text-center">학년</td>
+                                                                <td class="value"><span
+                                                                        th:text="${data.thisStudent.grade}"></span></td>
+                                                                <td class="label text-center">희망기간</td>
+                                                                <td class="value"><span
+                                                                        th:text="${data.info.preferDay}"></span></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="label text-center">전화번호</td>
+                                                                <td class="value"><span
+                                                                        th:text="${data.thisStudent.phone}"></span></td>
+                                                                <td class="label text-center">멘토링 접수기간</td>
+                                                                <td class="value">
+                                                                    <span th:text="${data.article.openingDate}"></span>
+                                                                    ~
+                                                                    <span th:text="${data.article.closingDate}"></span>
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="label text-center">이메일</td>
+                                                                <td class="value"><span
+                                                                        th:text="${data.thisStudent.email}"></span></td>
+                                                                <td class="label text-center">멘토링 진행기간</td>
+                                                                <td class="value">
+                                                                    <span th:text="${data.article.startDate}"></span> ~
+                                                                    <span th:text="${data.article.endDate}"></span>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+
+                                            <div class="row pt-4 pb-2">
+                                                <h5><strong><span style="border: #252286ce 2px solid;"
+                                                            class="me-3"></span>상세내용</strong></h5>
+                                            </div>
+
+                                            <!-- 상세내용 박스 -->
+                                            <div class="border content p-3 ms-5"
+                                                style="min-height: 8em; width: 94%; overflow-x: auto; word-break: break-word; white-space: pre-line;">
+                                                <span th:text="${data.article.content}"></span>
+                                            </div>
+
+                                            <!-- 삭제 버튼 (오른쪽 하단 정렬) -->
+                                            <div class="row pt-3 pb-2">
+                                                <div class="col text-end">
+                                                    <button type="button" class="btn btn-danger btnHover me-3"
+                                                        data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                                        th:attr="data-id=${data.article.id}">
+                                                        삭제하기
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 하단 올라가기 버튼 -->
+            <div class="row">
+                <div class="col">
+                    <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
+                        <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
+                    </a>
+                </div>
+            </div>
+
+
+
+
+        </div>
+
+
+    </main>
+
+
+
+
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq" crossorigin="anonymous">
+        </script>
+
+    <!-- 스피너 -->
+    <div id="page-loading-spinner" class="d-none" style="
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.4);
+        z-index: 2000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+     ">
+        <div style="
+        background: white;
+        padding: 2rem 2.5rem;
+        border-radius: 1.25rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        min-width: 220px;
+        text-align: center;
+     ">
+            <!-- ✨ fancy spinner -->
+            <div style="
+            margin: 0 auto 1rem;
+            width: 48px;
+            height: 48px;
+            border: 6px solid #e0e0e0;
+            border-top: 6px solid #0d6efd;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        "></div>
+
+            <div style="font-weight: 500; font-size: 1rem; color: #333;">
+                로딩 중입니다...
+            </div>
+        </div>
+    </div>
+
+
+
+</body>
+
+</html>

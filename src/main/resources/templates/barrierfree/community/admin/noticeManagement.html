@@ -48,6 +48,7 @@
 
     .pagination .page-link {
       border: none;
+      color: #000;
     }
 
     /* 검색 조건, 검색창 포커스 시 아무 스타일 변화 없음 */
@@ -109,6 +110,29 @@
       border-color: #004080;
       color: #fff;
       /* 텍스트 흰색 */
+    }
+
+    .popover {
+      border-radius: 0 !important;
+    }
+
+    .popover ul {
+      list-style: none;
+      padding-left: 0 !important;
+      margin: 0;
+    }
+
+    .popover ul li {
+      position: relative;
+      padding-left: 1em;
+      margin-bottom: 4px;
+    }
+
+    .popover ul li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: #333;
     }
   </style>
 </head>
@@ -204,11 +228,19 @@
                   <td th:text="${#temporals.format(noticeAttachments['notice'].createdAt, 'yyyy-MM-dd')}"
                     style="background-color: #fefbf2;"></td>
                   <td style="background-color: #fefbf2;">
-                    <i class="bi bi-floppy"
+                    <i class="bi bi-paperclip"
                       th:if="${noticeAttachments['attachments'] != null and #lists.size(noticeAttachments['attachments']) > 0}"
-                      tabindex="0" role="button" data-bs-toggle="popover" data-bs-placement="bottom"
-                      th:data-bs-content="'첨부파일이 있습니다.'">
+                      tabindex="0" role="button" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-html="true"
+                      th:attr="data-popover-id=${'popover-top-' + noticeAttachments['notice'].id}">
                     </i>
+                    <div th:id="'popover-top-' + ${noticeAttachments['notice'].id}" style="display: none;">
+                      <ul class="mb-0">
+                        <li th:each="file : ${noticeAttachments['attachments']}">
+                          <a th:href="@{/admin/barrierFree/downloadNoticeFile(filePath=${file.filePath}, fileName=${file.fileName})}"
+                            th:text="${file.fileName}" class="text-decoration-none"></a>
+                        </li>
+                      </ul>
+                    </div>
                   </td>
                   <td th:text="${noticeAttachments['notice'].readCount}" style="background-color: #fefbf2;"></td>
                 </tr>
@@ -224,14 +256,23 @@
                   <td th:text="${#temporals.format(noticeAttachments['notice'].createdAt, 'yyyy-MM-dd')}"
                     style="background-color: #ffffffe8;"></td>
                   <td style="background-color: #ffffffe8;">
-                    <i class="bi bi-floppy"
+                    <i class="bi bi-paperclip"
                       th:if="${noticeAttachments['attachments'] != null and #lists.size(noticeAttachments['attachments']) > 0}"
-                      tabindex="0" role="button" data-bs-toggle="popover" data-bs-placement="bottom"
-                      th:data-bs-content="'첨부파일이 있습니다.'">
+                      tabindex="0" role="button" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-html="true"
+                      th:attr="data-popover-id=${'popover-' + noticeAttachments['notice'].id}">
                     </i>
+                    <div th:id="'popover-' + ${noticeAttachments['notice'].id}" style="display: none;">
+                      <ul class="mb-0">
+                        <li th:each="file : ${noticeAttachments['attachments']}">
+                          <a th:href="@{/admin/barrierFree/downloadNoticeFile(filePath=${file.filePath}, fileName=${file.fileName})}"
+                            th:text="${file.fileName}" class="text-decoration-none"></a>
+                        </li>
+                      </ul>
+                    </div>
                   </td>
                   <td th:text="${noticeAttachments['notice'].readCount}" style="background-color: #ffffffe8;"></td>
                 </tr>
+
 
                 <!-- 검색 결과 없음 -->
                 <tr th:if="${#lists.isEmpty(attachmentsList)}">
@@ -296,13 +337,19 @@
     </script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
-      const triggerList = document.querySelectorAll('[data-bs-toggle="popover"]');
-      triggerList.forEach(function (el) {
-        new bootstrap.Popover(el, {
-          trigger: 'click',
-          container: 'body',
-          html: true
-        });
+      const triggers = document.querySelectorAll('[data-bs-toggle="popover"]');
+      triggers.forEach(triggerEl => {
+        const id = triggerEl.getAttribute('data-popover-id');
+        const contentElement = document.getElementById(id);
+        if (contentElement) {
+          new bootstrap.Popover(triggerEl, {
+            html: true,
+            content: contentElement.innerHTML,
+            trigger: 'click',
+            placement: 'bottom',
+            container: 'body'
+          });
+        }
       });
     });
   </script>

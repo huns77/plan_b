@@ -79,6 +79,7 @@
         .sideNavi{
             width: 16em;
             /* height: 100vh; */
+            background-color: #862633;
         }
 
         .content{
@@ -176,58 +177,17 @@
         background-color: #e0e0e0 !important;
         color: black !important;
     }
-
-    /* 현재 페이지 (Bootstrap에서 .active 클래스로 표시됨) */
     .page-item.active .page-link {
         color: black !important;
         border-color: black !important;
     }
-input[type="checkbox"]:disabled {
-    accent-color: #535353; /* 지원 브라우저에서 체크박스 색상 변경 */
-    cursor: not-allowed;
-    opacity: 0.15;
-}
+    input[type="checkbox"]:disabled {
+        accent-color: #535353; 
+        cursor: not-allowed;
+        opacity: 0.15;
+    }
     </style>
 
-    <script>
-        // 스피너
-        document.addEventListener("DOMContentLoaded", function () {
-            const spinner = document.getElementById("page-loading-spinner");
-
-            if (!spinner) return;
-
-            // 링크 클릭 시
-            document.querySelectorAll("a[href]").forEach(function (link) {
-                if (link.target === "_blank") return;
-
-                link.addEventListener("click", function (e) {
-                    const href = link.getAttribute("href");
-
-                    if (
-                        !href ||
-                        href.startsWith("#") ||
-                        href.startsWith("javascript:") ||
-                        e.ctrlKey || e.metaKey || e.button !== 0
-                    ) return;
-
-                    spinner.classList.remove("d-none");
-                });
-            });
-
-            // 폼 제출 시
-            document.querySelectorAll("form").forEach(function (form) {
-                form.addEventListener("submit", function () {
-                    spinner.classList.remove("d-none");
-                });
-            });
-        });
-
-        window.addEventListener("pageshow", function (event) {
-            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
-            const spinner = document.getElementById("page-loading-spinner");
-            if (spinner) spinner.classList.add("d-none");
-        });
-    </script>
 
 </head>
 <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
@@ -253,7 +213,7 @@ input[type="checkbox"]:disabled {
                     <div class="col mx-4">
                         <div class="container my-5">
                             <!-- 제목 -->
-                            <h3 class="fw-bold mb-4"><i class="bi bi-journal-check"></i> 세미나 등록 승인 목록</h3>
+                            <h3 class="fw-bold mb-4">세미나 등록 승인 목록</h3>
 
                             <!-- 탭 -->
                             <ul class="nav nav-tabs custom-tab border-bottom-0">
@@ -664,6 +624,24 @@ input[type="checkbox"]:disabled {
                     renderPagination(data.currentPage, data.totalPages);
                 });
         }
+        const allcheckbox = document.querySelector("#statusAll");
+        const checkboxes = document.querySelectorAll("input[type='checkbox'][id^='status']:not(#statusAll)");
+
+        allcheckbox.addEventListener("change", function() {
+            checkboxes.forEach(cb => cb.checked = this.checked);
+        });
+
+        checkboxes.forEach(cb => {
+            cb.addEventListener("change", function() {
+                if (!this.checked) {
+                    allcheckbox.checked = false;
+                } else {
+                    if ([...checkboxes].every(cb => cb.checked)) {
+                        allcheckbox.checked = true;
+                    }
+                }
+            });
+        });
         function getCheckedStatusList() {
             const checked = [];
             document.querySelectorAll("input[type='checkbox'][id^='status']:checked").forEach(cb => {

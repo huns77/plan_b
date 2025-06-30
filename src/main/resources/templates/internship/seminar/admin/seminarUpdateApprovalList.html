@@ -79,6 +79,7 @@
         .sideNavi{
             width: 16em;
             /* height: 100vh; */
+            background-color: #862633;
         }
 
         .content{
@@ -138,6 +139,10 @@
         } 
         .changed-row td{
             background-color: #fff3cd;
+        }
+        .form-check-input:checked {
+            background-color: #cba874 !important;
+            border-color: #cba874;
         }
     </style>
 
@@ -205,7 +210,7 @@
                     <div class="col mx-4">
                         <!-- row부터 잡기 사이드바에 page=''이거 본인 페이지명!!!! -->
                         <div class="container my-5">
-                                    <h3 class="fw-bold mb-4"><i class="bi bi-journal-check"></i> 수정/삭제 요청</h3>
+                                    <h3 class="fw-bold mb-4">세미나 수정/삭제 요청</h3>
                                         <ul class="nav nav-tabs custom-tab border-bottom-0">
                                             <li class="nav-item">
                                                 <button class="nav-link active" id="tab-approval" onclick="activateTab('update')">수정 대기</button>
@@ -238,7 +243,7 @@
                                                     <input type="text" class=" bg-light-subtle custom-input form-control border-0 border-bottom rounded-0"  id="searchKeyword" placeholder="검색어를 입력하세요">
                                                 </div>
                                                 <div class="col-auto">
-                                                    <button class="btn px-4" style="background-color: #5a77a8  ; color: white;" onclick="applySearch()">검색</button>
+                                                    <button class="btn px-4" style="background-color: #862633  ; color: white;" onclick="applySearch()">검색</button>
                                                 </div>
                                             </div>
                                         </div>
@@ -252,8 +257,8 @@
                                                             <th style="width: 20%;">세미나명</th>
                                                             <th style="width: 15%;">요청일</th>
                                                             <th style="width: 20%">사유</th>
-                                                            <th style="width: 5%;">상태</th>
-                                                            <th style="width: 8%;">처리</th>
+                                                            <th style="width: 8%;">상태</th>
+                                                            <th style="width: 13%;">처리</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody id="approvalTableBody">
@@ -288,9 +293,34 @@
 
 
 </div>
+<!-- 삭제승인확인 -->
+<div class="modal fade" tabindex="-1" id="deleteCheckModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger-subtle">
+                <h5 class="modal-title">삭제 승인 확인</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <p>정말로 삭제 승인하시겠습니까?</p>
+                <p>삭제하시면 다시 복구가 불가능합니다.</p>
+                <!-- 승인됨 메시지 -->
+                <p id="deleteApprovedMsg" class="text-success fw-bold" style="display: none;">
+                이미 삭제 승인이 처리되었습니다.
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" id="approveDeleteBtn" onclick="approveDeleteModal()">삭제 승인</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- 반려 사유 작성 모달-->
- <div class="modal" id="rejectReasonModal" tabindex="-1">
+ <div class="modal fade" id="rejectReasonModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -344,7 +374,7 @@
             </div>
 
             <div class="modal-footer bg-light border-top-0">
-                <div class="text-end">
+                <div class="text-end" id="modalFooter">
                     <button type="button" class="btn btn-outline-primary me-2" onclick="okButton()">승인</button>
                     <button type="button" class="btn btn-outline-danger" onclick="failButton()">반려</button>
                 </div>
@@ -363,6 +393,7 @@
         <script>
         let seminarLogData = null;
         let isAfter = false;
+        let deleteId = null;
             function activateTab(type) {
                 document.getElementById("tab-approval").classList.remove("active");
                 document.getElementById("tab-approved").classList.remove("active");
@@ -405,8 +436,31 @@
                     tbody.innerHTML = "";
                     
                     for (const data of json.getDeleteApprovalList) {
-
+                        let buttonHtml = "";
+                        if(data.status === '승인'){
+                            buttonHtml = `<span>승인처리완료</span>`;
+                        }else if(data.status === '반려'){
+                            buttonHtml  = `<button class="btn btn-warning btn-sm">반려처리보기</button>`;
+                        }
+                        else{
+                            buttonHtml=`
+                            <button class="btn btn-success btn-sm me-1" onclick="confirmDelete(${data.seminarId}, ${data.status})">승인</button>
+                            <button class="btn btn-danger btn-sm" onclick="rejectDelete(${data.seminarId})">반려</button>`
+                        }
                         const date = formatDateTimeKorean(data.createdAt);
+                        let statusColor = "text-secondary"; //기본
+                        switch(data.status){
+                            case "대기":
+                            case "삭제대기":
+                                statusColor = "text-secondary";
+                                break;
+                            case "승인":
+                                statusColor = "text-success";
+                                break;
+                            case "반려":
+                                statusColor = "text-danger";
+                                break;
+                        }
                         const tr = document.createElement("tr");
                         tr.innerHTML = `
                         <td>${data.id}</td>
@@ -416,29 +470,57 @@
                         </td>
                         <td>${date}</td>
                         <td>${data.memo || "-"}</td>
-                        <td>${data.status}</td>
-                        <td>
-                            <button class="btn btn-success btn-sm me-1" onclick="approveDelete(${data.seminarId})">승인</button>
-                            <button class="btn btn-danger btn-sm" onclick="rejectDelete(${data.seminarId})">반려</button>
+                        <td class="${statusColor}">${data.status}</td>
+                        <td id="buttonss">
+                            ${buttonHtml}
                         </td>
                         `;
                         tbody.appendChild(tr);
                     }
                 });
             }
-            function approveDelete(id){
-                console.log(id);
-                fetch(`/api/admin/seminar/approveDeleteConfirm?seminarId=${id}`, {
+
+            function confirmDelete(id, status){
+                deleteId = id;
+                const modal = new bootstrap.Modal(document.getElementById("deleteCheckModal"));
+                modal.show();
+            }
+            let isAlreadyApproved = false;
+            function approveDeleteModal(){
+                console.log(deleteId);
+                if(!deleteId) return;
+                fetch(`/api/admin/seminar/approveDeleteConfirm?seminarId=${deleteId}`, {
                     method : 'POST',
                 })
                 .then(res => res.json())
                 .then(json => {
                     if(json.result === "success"){
-                        alert("승인되었습니다.");
+                        alert("삭제 승인 완료!");
+                        isAlreadyApproved = true;
                         location.reload();
+                        
+                    }else {
+                        alert("삭제실패");
                     }
                 })
                     
+            }
+            function openDeleteCheckModal(alreadyApproved) {
+                isAlreadyApproved = alreadyApproved;
+
+                const approvedMsg = document.getElementById("deleteApprovedMsg");
+                const approveBtn = document.getElementById("approveDeleteBtn");
+
+                if (isAlreadyApproved) {
+                    approveBtn.style.display = "none";
+                    approvedMsg.style.display = "block";
+                } else {
+                    approveBtn.style.display = "inline-block";
+                    approvedMsg.style.display = "none";
+                }
+
+                const modal = new bootstrap.Modal(document.getElementById('deleteCheckModal'));
+                modal.show();
             }
             function rejectDelete(id){
                 const modalElement = document.getElementById('rejectReasonModal');
@@ -476,6 +558,19 @@
 
                         for(data of json.getUpdateApprovalList){
                             const date = formatDateTimeKorean(data.createdAt);
+                            let statusColor = "text-secondary"; //기본
+                            switch(data.status){
+                                case "대기":
+                                case "삭제대기":
+                                    statusColor = "text-secondary";
+                                    break;
+                                case "승인":
+                                    statusColor = "text-success";
+                                    break;
+                                case "반려":
+                                    statusColor = "text-danger";
+                                    break;
+                            }
                             const tr = document.createElement("tr");
                             tr.innerHTML = ` 
                                 <td>${data.id}</td>
@@ -485,8 +580,8 @@
                                 </td>
                                 <td>${date}</td>
                                 <td>${data.memo}</td>
-                                <td>${data.status}</td>
-                                <td><button class="btn btn-outline-secondary" onclick="updateLog(${data.id})">수정확인</button></td>
+                                <td class="${statusColor}">${data.status}</td>
+                                <td><button class="btn btn-outline-secondary" onclick="updateLog(${data.id},'${data.status}')">수정확인</button></td>
                             ` 
                             approval.appendChild(tr);
                         }
@@ -545,7 +640,6 @@
                     .then(json => {
                         if (json.result === "success") {
                             alert("반려 처리 완료");
-
                             // update 모달도 닫기
                             const updateModalEl = document.getElementById("rejectReasonModal");
                             const updateModal = bootstrap.Modal.getOrCreateInstance(updateModalEl);
@@ -562,7 +656,7 @@
                 };
             }
 
-function updateLog(tempId) {
+function updateLog(tempId,status) {
     fetch(`/api/admin/seminar/getSeminarComparison?tempId=${tempId}`)
         .then(res => res.json())
         .then(json => {
@@ -601,7 +695,18 @@ function updateLog(tempId) {
                 `;
                 tbody.appendChild(tr);
             });
-
+            const footer = document.getElementById("modalFooter");
+            if (status === "반려") {
+                footer.innerHTML = `<span class="fw-bold text-danger">반려처리완료</span>`;
+            } 
+            else if (status === "승인") {
+                footer.innerHTML = `<span class="fw-bold text-success">승인처리완료</span>`; 
+            }else {
+                footer.innerHTML = `
+                <button type="button" class="btn btn-outline-primary me-2" onclick="okButton()">승인</button>
+                <button type="button" class="btn btn-outline-danger" onclick="failButton()">반려</button>
+                `;
+            }
             new bootstrap.Modal(document.getElementById("requestDetailModal")).show();
         });
 }

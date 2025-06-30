@@ -29,6 +29,11 @@ public class InternshipServiceImpl {
         internshipSqlMapper.createRecruitInfo(ispRecruitDto);
     }
 
+    // 전공 리스트 가져오기
+    public List<String> departmentNameList(){
+        return internshipSqlMapper.getDepartmentNameList();
+    }
+
     // 실습모집글 수정
     public void updateRecruit(IspRecruitDto ispRecruitDto){
 //        if(ispRecruitDto.getState().contains("반려")){

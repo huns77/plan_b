@@ -23,4 +23,6 @@ public interface AdminNoticeMapper {
 
     // 공지삭제
     public void deleteNotice(int noticeId);
+    //공지사항2개만 출력
+    public List<AdminNoticeDto> selectLatestNoticeList();
 }

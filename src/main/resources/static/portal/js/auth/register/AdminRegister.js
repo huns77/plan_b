@@ -128,7 +128,7 @@ const adminRegisterAction = function () {
 const renderRegCheck = function (adminDtoResponse, fileRootPath) {
     console.log(adminDtoResponse);
     const adminCheckPhoto = document.getElementById('adminCheckPhoto');
-    adminCheckPhoto.src = '/uploadFiles/admin/' + adminDtoResponse['administrationNo'] + '/' + adminDtoResponse['idPhotoLoc'];
+    adminCheckPhoto.src = '/uploadFiles/' + adminDtoResponse['idPhotoLoc'];
     console.log(fileRootPath + adminDtoResponse['idPhotoLoc']);
 
     const adminCheckCenterSelect = document.getElementById('adminCheckCenterSelect');
