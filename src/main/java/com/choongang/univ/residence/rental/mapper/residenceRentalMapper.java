@@ -193,6 +193,9 @@ public interface residenceRentalMapper {
     public int findAllRentalCount();
     public List<LocalDateTime> findRentalAppliedAtListByItemId(int itemId);
     public List<residenceRentalItemDTO> findRentalItemListDto();
+    // 차트
+    public List<residenceRentalItemCategoryDTO> findBigCateDtoList();
+    public int findItemCountByBigCateId(int categoryId);
 
     // 포인트
     public void createRentalPointLog(residencePointLogDTO residencePointLogDTO);

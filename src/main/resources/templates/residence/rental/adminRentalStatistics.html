@@ -31,41 +31,61 @@
     </style>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            // 예시 데이터 - 추후 fetch로 교체
-            const categoryLabels = ["청소용품", "전자기기", "기타"];
-            const categoryData = [12, 8, 5];
+            renderCategoryItemsChart();
+            renderDetailItemChart();
+            renderCategoryRentalChart();
+            renderDetailRentalChart();
 
-            const ctx = document.getElementById("applicationStatusChart").getContext("2d");
-
-            if (categoryData.length === 0) {
-                document.querySelector("#applicationStatusChart").style.display = "none";
-                document.querySelector("#applicationStatusChart").nextElementSibling.style.display = "block"; // "데이터 없음"
-            } else {
-                new Chart(ctx, {
-                    type: "bar",
-                    data: {
-                        labels: categoryLabels,
-                        datasets: [{
-                            label: "대여 수",
-                            data: categoryData,
-                            backgroundColor: "#244568"
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        plugins: {
-                            legend: { display: false }
-                        },
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                                ticks: { stepSize: 1 }
-                            }
-                        }
-                    }
-                });
-            }
         });
+        
+        function renderCategoryItemsChart(){
+            fetch("/api/residence/rental/chart/category")  // ← 백엔드에서 JSON으로 데이터 넘겨줘야 함
+                .then(res => res.json())
+                .then(data => {
+                    const categoryLabels = data.map(item => item.category);  // 예: "생활용품"
+                    const categoryData = data.map(item => item.count);       // 예: 12
+
+                    const ctx = document.getElementById("applicationStatusChart").getContext("2d");
+
+                    if (categoryData.length === 0) {
+                        document.querySelector("#applicationStatusChart").style.display = "none";
+                        document.querySelector("#applicationStatusChart").nextElementSibling.style.display = "block";
+                    } else {
+                        new Chart(ctx, {
+                            type: "bar",
+                            data: {
+                                labels: categoryLabels,
+                                datasets: [{
+                                    label: "대여 수",
+                                    data: categoryData,
+                                    backgroundColor: "#244568"
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                plugins: {
+                                    legend: { display: false }
+                                },
+                                scales: {
+                                    y: {
+                                        beginAtZero: true,
+                                        ticks: { stepSize: 1 }
+                                    }
+                                }
+                            }
+                        });
+                    }
+                })
+        }
+        function renderDetailItemChart(){
+
+        }
+        function renderCategoryRentalChart(){
+            
+        }
+        function renderDetailRentalChart(){
+
+        }
     </script>
 </head>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -150,7 +170,7 @@
                                         카테고리별 물품 현황
                                     </div>
                                     <div class="card-body chart-container-wrapper">
-                                        <canvas id="applicationStatusChart"></canvas>
+                                        <canvas id="categoryItemRental"></canvas>
                                         <div class="no-data-message text-muted" style="display: none;">데이터 없음</div>
                                     </div>
                                 </div>

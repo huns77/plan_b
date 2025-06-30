@@ -889,6 +889,24 @@ public class residenceRentalService {
         return residenceRentalMapper.findAllRentalCount();
     }
 
+    // 차트
+    public List<Map<String, Object>> categoryItemsChart(){
+        List<Map<String, Object>> list = new ArrayList<>();
+
+        List<residenceRentalItemCategoryDTO> cateDtoList = residenceRentalMapper.findBigCateDtoList();
+        for(residenceRentalItemCategoryDTO categoryDTO : cateDtoList){
+            Map<String, Object> map = new HashMap<>();
+            int cateCount = residenceRentalMapper.findItemCountByBigCateId(categoryDTO.getId());
+            String cateName = categoryDTO.getName();
+            map.put("cateName", cateName);
+            map.put("cateCount", cateCount);
+
+            list.add(map);
+        }
+
+        return list;
+    }
+
     public int getOverdueItemsCount(){
         int overdueCount = 0;
         int onTimeCount = 0;
