@@ -1,6 +1,8 @@
 package com.choongang.univ.portal.auth.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import lombok.RequiredArgsConstructor;
@@ -53,7 +55,8 @@ public class SwitchController {
         return "internship/internshipStudentPage";
     }
     @RequestMapping("residence")
-    public String residenceStudentPage() {
+    public String residenceStudentPage(Model model, HttpServletRequest request) {
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/student/residenceStudentIntro";
     }
     @RequestMapping("hospital")
