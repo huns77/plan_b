@@ -79,6 +79,7 @@
         .sideNavi{
             width: 16em;
             /* height: 100vh; */
+            background-color: #862633;
         }
 
         .content{
@@ -182,7 +183,7 @@
                                 <div class="col ">
                                     <!-- 내용. row부터잡기 -->
                                     <div class="container my-5">
-                                        <h3 class="mb-4 mx-3"><i class="bi bi-building me-1"></i> 세미나 출석 관리</h3>
+                                        <h3 class="mb-4 fw-bold">세미나 출석 관리</h3>
                                         <!--세미나 선택 필터 -->
                                         <div class="row align-items-center mb-4 px-4 border pt-3 shadow-sm">
                                             <div class="col-md-4 p-0">
@@ -315,7 +316,7 @@
                         renderSeminarList(json.offSetList);  
                     });
             }
-            //세미나 랜더링(offset)
+            //세미나 랜더링(offcanves)
             function renderSeminarList(list) {
                 const seminarList = document.getElementById("seminarList");
                 seminarList.innerHTML = "";
@@ -330,13 +331,8 @@
                         li.setAttribute("data-id", seminar.id);
                         li.setAttribute("data-title", seminar.title);
                         li.addEventListener("click", () => {
-                            alert(`선택한 세미나 : ${seminar.title}`);
-
-                            document.getElementById("seminarSearhInput").value = seminar.title;
-
-                            document.getElementById("seminarId").value = seminar.id;
+                            selectSeminar(seminar.id, seminar.title);
                         })
-                        li.onclick = () => selectSeminar(seminar.id, seminar.title);
                         row.appendChild(li);
 
                         li.innerHTML = seminar.image ? `
@@ -382,6 +378,13 @@
                 selectedSeminarTitle = title;
                 document.getElementById("selectedSeminarTitle").value = title;
                 document.getElementById("selectedSeminarId").value = id;
+
+                alert(`선택한 세미나 : ${title}`);
+
+                const offcanvas = bootstrap.Offcanvas.getInstance(document.getElementById("seminarSidebar"));
+                if(offcanvas) {
+                    offcanvas.hide();
+                }
                 renderAttended(id);
             }
             function selectCheckAll(event) {

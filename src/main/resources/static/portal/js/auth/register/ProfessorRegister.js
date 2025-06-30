@@ -156,7 +156,7 @@ const renderRegCheck = function (profDtoResponse, fileRootPath) {
     console.log(professorNoResultValue);
 
     const profCheckPhoto = document.getElementById('profCheckPhoto');
-    profCheckPhoto.src = '/uploadFiles/prof/' + profDtoResponse['professorNo'] + '/' + profDtoResponse['idPhotoLoc'];
+    profCheckPhoto.src = '/uploadFiles/' + profDtoResponse['idPhotoLoc'];
     console.log(fileRootPath + profDtoResponse['idPhotoLoc']);
 
     const profCheckDepartmentSelect = document.getElementById('profCheckDepartmentSelect');
