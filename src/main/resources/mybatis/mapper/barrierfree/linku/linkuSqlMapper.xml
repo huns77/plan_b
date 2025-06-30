@@ -5,7 +5,7 @@
 
     <!-- 닉네임 중복 확인 -->
     <select id="selectNicknameByUserId" resultType="string">
-        SELECT linku_nickname
+        SELECT nickname
         FROM bf_student_linku_nickname
         WHERE ds_student_id = #{dsStudentId};
     </select>
@@ -96,6 +96,11 @@
         VALUES (#{linkuStudentId}, #{articleId});
     </insert>
 
+    <delete id="deleteArticleLike">
+        DELETE FROM bf_linku_like
+        WHERE linku_student_id = #{linkuStudentId} AND article_id = #{articleId}
+    </delete>
+
     <select id="selectArticleLikeCount" parameterType="int" resultType="int">
         SELECT COUNT(*) FROM bf_linku_like WHERE article_id = #{articleId}
     </select>
@@ -110,9 +115,9 @@
     <insert id="insertComment">
         INSERT INTO bf_linku_comment (
             article_id,
-            linku_student_id,
+            ds_student_id,
             content)
-        VALUES (#{articleId}, #{linkuStudentId}, #{content});
+        VALUES (#{articleId}, #{dsStudentId}, #{content});
     </insert>
 
     <select id="findCommentByArticleId" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuCommentDto">
@@ -128,10 +133,23 @@
         WHERE ds_student_id = #{dsStudentId}
     </select>
 
+    <!--댓글 삭제-->
     <delete id="deleteCommentById">
         DELETE FROM bf_linku_comment  
         WHERE id = #{id}
     </delete>
+
+    <!-- 댓글 수정 -->
+    <update id="updateComment" parameterType="com.choongang.univ.barrierfree.linku.dto.LinkuCommentDto">
+        UPDATE bf_linku_comment
+        SET content = #{content}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findCommentById" parameterType="int" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuCommentDto">
+        SELECT * FROM bf_linku_comment 
+        WHERE id = #{id}
+    </select>
 
     <select id="getCommentCountByArticleId" resultType="int">
         SELECT COUNT(*) FROM bf_linku_comment
@@ -425,6 +443,27 @@
     <!--특정 아이디 좋아요 수-->
     <select id="getTotalLikedArticlesCountByStudentId" parameterType="int" resultType="int">
         SELECT COUNT(*)
+        FROM bf_linku_like
+        WHERE linku_student_id = #{studentId}
+    </select>
+
+    <!-- 특정 학생 작성한 글 수 -->
+    <select id="getMyArticleCount" parameterType="int" resultType="int">
+        SELECT COUNT(*) 
+        FROM bf_linku_article
+        WHERE linku_student_id = #{studentId}
+    </select>
+
+    <!-- 특정 학생 작성한 댓글 수 -->
+    <select id="getMyCommentCount" parameterType="int" resultType="int">
+        SELECT COUNT(*) 
+        FROM bf_linku_comment
+        WHERE ds_student_id = #{studentId}
+    </select>
+
+    <!-- 특정 학생 찜한 글 수 -->
+    <select id="getMyFavoriteCount" parameterType="int" resultType="int">
+        SELECT COUNT(*) 
         FROM bf_linku_like
         WHERE linku_student_id = #{studentId}
     </select>

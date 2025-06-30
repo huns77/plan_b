@@ -25,6 +25,27 @@ public class RestJobCareerCompanyController {
     @Autowired
     private JobCareerCompanyServiceImpl jobCareerCompanyService;
 
+    @RequestMapping("companyMain")
+    public Map<String, Object> companyMain(
+        @RequestParam(value = "searchOption", required = false) String searchOption,
+        HttpSession session
+    ) {
+        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        // System.out.println(exRelationDto);
+
+        Map<String, Object> map = new HashMap<>();
+        if (exRelationDto == null) {
+            map.put("result", "fail");
+            return map;
+        }
+        map.put("result", jobCareerCompanyService.findExternalCompanyByRelationId(exRelationDto.getId()));
+
+
+        return map;
+    }
+
+
+
     @RequestMapping("getMiddleWorkCategoryList")
     public List<JobCareerMiddleWorkCategoryDto> findJobCareerMiddleWorkCategoryByMajorCategoryId(@RequestParam("workCategoryId") int workCategoryId) {
         List<JobCareerMiddleWorkCategoryDto> middleWorkCategoryList = jobCareerCompanyService.findJobCareerMiddleWorkCategoryByMajorCategoryId(workCategoryId);
@@ -47,6 +68,7 @@ public class RestJobCareerCompanyController {
         @RequestParam(value = "searchWord", required = false) String searchWord
     ) {
         ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+
         // System.out.println("레스트쪽 " + exRelationDto);
         // System.out.println("레스트쪽 " + searchOption);
         // System.out.println("레스트쪽 " + searchWord);
@@ -139,7 +161,7 @@ public class RestJobCareerCompanyController {
     public Map<String, Object> changeApplicationIsRead (
         @RequestParam("applicationId") int applicationId
     ) {
-        System.out.println("컨트 changeApplicationIsRead applicationId " + applicationId);
+        // System.out.println("컨트 changeApplicationIsRead applicationId " + applicationId);
         Map<String, Object> map = new HashMap<>();
         jobCareerCompanyService.updateApplyIsReadById(applicationId);
         map.put("result", "success");
@@ -178,6 +200,12 @@ public class RestJobCareerCompanyController {
         // System.out.println(searchOption);
         // System.out.println(searchOption);
 
+        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+
+        // if (exRelationDto == null) {
+        //     return "redirect:/portal/exRelationLoginPage"; // 로그인 페이지로 리디렉션
+        // }
+
         // 테이블 = 지원 번호, 지원자 성명, 공고 제목, 생년월일, 접수일자, 희망연봉, 지원직무, 열람여부, 지원상태
         // 끌어올거 지원내역, 채용공고, 이력서, 채용공고 직무 중분류, 직무 중분류, 직무 대분류
         JobCareerExternalCompanyDto jobCareerExternalCompanyDto = jobCareerCompanyService.findExternalCompanyByRelationId(exRelationLoginInfo.getId());
@@ -198,7 +226,7 @@ public class RestJobCareerCompanyController {
 
                 // System.out.println(applyResult);
                 String isRead = (String) data.get("is_read");
-                System.out.println(data.get("is_read"));
+                // System.out.println(data.get("is_read"));
                 // System.out.println(applyDeadlineObj);
                 // System.out.println(applyResultStatus);
 

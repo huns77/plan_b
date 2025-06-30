@@ -225,6 +225,15 @@ public class AdminController {
         return "barrierFree/linku/admin/linkuReadArticleManagement";
     }
 
+    @RequestMapping("deleteCommentProcessManagement")
+    public String deleteCommentProcessManagement(@RequestParam("id") int id, 
+    @RequestParam("articleId") int articleId) {
+
+        linkuService.deleteComment(id);
+
+        return "redirect:/admin/barrierFree/linkuReadArticleManagement?id=" + articleId;
+    }
+
     
 
 }
