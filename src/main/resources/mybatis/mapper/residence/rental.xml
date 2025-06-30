@@ -640,6 +640,31 @@
         where rs.student_id = #{studentId} and rri.status ='대여 중'
     </select>
 
+<!--대시보드-->
+    <select id="findAllItemCount">
+        select count(id) from residence_rental_item rri 
+    </select>
+    <select id="findRentalItemCount">
+        select count(id) from residence_rental_item rri 
+        where rri.status = '대여 중'
+    </select>
+    <select id="findAllRentalCount">
+        select count(id) from residence_rental_apply
+    </select>
+    <!--연체중인 대여-->
+    <select id="findRentalAppliedAtListByItemId">
+        select rra.created_at from residence_rental_item rri 
+        inner join residence_rental_apply rra on rra.item_id = rri.id
+        where rri.status = '대여 중' and item_id = #{itemId}
+        order by rra.id DESC 
+        limit 1
+    </select>
+    <select id="findRentalItemListDto">
+        select * from residence_rental_item rri 
+        where rri.status = '대여 중'
+    </select>
+
+
 <!--포인트 관련-->
     <insert id="createRentalPointLog">
         insert into residence_point_log(residence_student_id, amount, reason) values(#{residenceStudentId},#{amount},#{reason})

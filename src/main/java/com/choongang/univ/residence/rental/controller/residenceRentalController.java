@@ -1,6 +1,8 @@
 package com.choongang.univ.residence.rental.controller;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -131,6 +133,18 @@ public class residenceRentalController {
     @RequestMapping("adminRentalStatistics")
     public String adminRentalStatistics(Model model, HttpServletRequest request){
         model.addAttribute("currentUri", request.getRequestURI());
+
+        int totalItems = rentalService.getAllItemCount();
+        model.addAttribute("totalItems", totalItems);
+        int rentalItems = rentalService.getRentalItemCount();
+        model.addAttribute("rentalItems", rentalItems);
+        int getAllRentalCount = rentalService.getAllRentalCount();
+        model.addAttribute("allRentalCount", getAllRentalCount);
+
+        int getOverdueItemsCount = rentalService.getOverdueItemsCount();
+        model.addAttribute("overdueItemsCount", getOverdueItemsCount);
+        
+
         return "residence/rental/adminRentalStatistics";
     }
 }
