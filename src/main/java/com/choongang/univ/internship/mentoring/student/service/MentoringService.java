@@ -13,6 +13,7 @@ import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringInfoDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringMatchingDto;
 import com.choongang.univ.internship.mentoring.student.mapper.MentoringSqlMapper;
+import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
@@ -301,6 +302,18 @@ public class MentoringService {
         mentoringSqlMapper.markMentoringAsDeleted(dto.getMentoringId());
     }
 
-    
+    public List<AdministrationDto> findDeletedMentorArticleList() {
+        return mentoringSqlMapper.findDeletedMentorArticleList();
+    }
+
+    // 기존 메서드 수정 → 새로운 id 사용
+    public List<Map<String, Object>> getDeletedMentorList() {
+        return mentoringSqlMapper.selectDeletedMentorListFixed();
+    }
+
+    // 유지
+    public List<Map<String, Object>> getDeletedMentoringList(String writerType) {
+        return mentoringSqlMapper.selectDeletedMentorList(writerType);
+    }
 
 }

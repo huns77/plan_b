@@ -49,6 +49,7 @@ public class JobCareerStudentController {
             return "redirect:/portal/studentLoginPage?redirectUrl=/job/career/student/resumeRegiserPage";
         }
         model.addAttribute("studentDto", studentDto);
+        System.out.println(studentDto);
 
         // 로그인에서 학생 정보 받아와서 학생의 학적 정보 다 가져오기..
         // System.out.println("resumeRegiserPage studentLoginInfo " + studentDto);
@@ -72,7 +73,11 @@ public class JobCareerStudentController {
 
         // 성적평점 (각각 다른 테이블)
         Map<String,Object> gradeAvg =  jobCareerStudentService.findStudentGradeAVG(studentDto.getId());
-        model.addAttribute("gradeAvg", gradeAvg.get("avg_grade"));
+        if (gradeAvg != null) {
+            model.addAttribute("gradeAvg", gradeAvg.get("avg_grade"));
+            System.out.println("gradeAvg " + gradeAvg);
+        }
+
         System.out.println(model);
 
         return "job/career/student/resumeRegiserPage";
