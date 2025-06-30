@@ -12,11 +12,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.lifeedu.edu.dto.LeAnswerSubmissionDto;
-import com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
-import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
-import com.choongang.univ.lifeedu.edu.dto.LeLectureArticleDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationAnswerDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
@@ -151,9 +148,15 @@ public class RestEduStudentController {
     }
 
     // 시험 목록들
+    // @RequestMapping("getLectureExam")
+    // public List<LeExamDto> getLectureExam(@RequestParam("enrollmentId") int enrollmentId) {
+    //     return leEduStudentService.getLectureExamList(enrollmentId);
+    // // }
     @RequestMapping("getLectureExam")
-    public List<LeExamDto> getLectureExam(@RequestParam("enrollmentId") int enrollmentId) {
-        return leEduStudentService.getLectureExamList(enrollmentId);
+    public List<Map<String, Object>> getLectureExam(
+            @RequestParam("enrollmentId") int enrollmentId,
+            @RequestParam("studentId") int studentId) {
+        return leEduStudentService.getExamScoreList(enrollmentId, studentId);
     }
     
     // 시험 문제들 
@@ -190,8 +193,10 @@ public class RestEduStudentController {
 
     // 과제 목록들
     @RequestMapping("getLectureAssignment")
-    public List<LeAssignmentDto> getLectureAssignment(@RequestParam("enrollmentId") int enrollmentId) {
-        return leEduStudentService.getLectureAssignmentList(enrollmentId);
+    public List<Map<String, Object>> getLectureAssignment(
+        @RequestParam("enrollmentId") int enrollmentId,
+        @RequestParam("studentId") int studentId) {
+        return leEduStudentService.getAssignmentScoreList(enrollmentId, studentId);
     }
 
     // 과제에 대한 정보들
@@ -246,9 +251,11 @@ public class RestEduStudentController {
     @RequestMapping("getScoreAssignment")
     public List<Map<String, Object>> getScoreAssignment(
         @RequestParam("studentId") int studentId,
-        @RequestParam("lectureSectionId") int lectureSectionId
+        @RequestParam("enrollmentId") int enrollmentId
     ) {
-        return leEduStudentService.getScoreAssignmentList(studentId, lectureSectionId);
+
+        System.out.println("dsfds - " + leEduStudentService.getScoreAssignmentList(studentId, enrollmentId));
+        return leEduStudentService.getScoreAssignmentList(studentId, enrollmentId);
     }
 
     // 수강 id로 분반 정보 가져오기
@@ -261,9 +268,9 @@ public class RestEduStudentController {
     @RequestMapping("getScoreExam")
     public List<Map<String, Object>> getScoreExam(
         @RequestParam("studentId") int studentId,
-        @RequestParam("lectureSectionId") int lectureSectionId
+        @RequestParam("enrollmentId") int enrollmentId
     ) {
-        return leEduStudentService.getScoreExamList(studentId, lectureSectionId);
+        return leEduStudentService.getScoreExamList(studentId, enrollmentId);
     }
 
     // 분반별 게시글 목록 불러오기
@@ -303,6 +310,15 @@ public class RestEduStudentController {
         Map<String, Object> getLectureData = leEduStudentService.getLectureData2(enrollmentId);
 
         return getLectureData;
+    }
+
+    // 성적 정보 가져오기
+    @RequestMapping("getScoreAttendance")
+    public Map<String, Object> getScoreAttendance(
+        @RequestParam("studentId") int studentId,
+        @RequestParam("enrollmentId") int enrollmentId
+    ) {
+        return leEduStudentService.getScoreAttendance(studentId, enrollmentId);
     }
 
 }

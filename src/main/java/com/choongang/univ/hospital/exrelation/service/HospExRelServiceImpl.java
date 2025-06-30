@@ -16,6 +16,7 @@ import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -120,6 +121,7 @@ public class HospExRelServiceImpl implements  HospExRelService{
 
     @Override
     public void printRx(HospRxDto hospRxDto) {
+        System.out.println("hospRxDto = " + hospRxDto);
         hospExRelSqlMapper.updateRxPrint(hospRxDto);
     }
 
@@ -136,6 +138,39 @@ public class HospExRelServiceImpl implements  HospExRelService{
     @Override
     public void reservationToPt(HospPtRequestDto hospPtRequestDto) {
         hospExRelSqlMapper.insertPtByReservation(hospPtRequestDto);
+    }
+
+    @Override
+    public List<HospResTimeDto> registerReservationDateTime(List<HospResTimeDto> list) {
+        List<HospResTimeDto> failed = new ArrayList<>();
+
+        for (HospResTimeDto dto : list) {
+            boolean exists = hospExRelSqlMapper.checkReservationExists(dto);
+            if (!exists) {
+                hospExRelSqlMapper.insertReservationDateTime(dto);
+            } else {
+                failed.add(dto); // 중복 발생한 항목
+            }
+        }
+
+        return failed; // 실패한 항목만 반환
+    }
+
+    @Override
+    public void cancelReservationTimes(List<HospResTimeDto> dtoList) {
+        for (HospResTimeDto dto : dtoList) {
+            hospExRelSqlMapper.deleteReservationTime(dto);
+        }
+    }
+
+    @Override
+    public void cancelReservationById(int id) {
+        hospExRelSqlMapper.deleteReservationById(id);
+    }
+
+    @Override
+    public List<HospResTimeDto> getReservationDateTime(String date) {
+        return hospExRelSqlMapper.selectReservationDateTime(date);
     }
 
     @Override
@@ -160,8 +195,12 @@ public class HospExRelServiceImpl implements  HospExRelService{
         HospRxDto hospRxDto = new HospRxDto();
         hospRxDto.setDxId(dxId);
         hospRxDto.setExpiry(3);
-
         hospExRelSqlMapper.insertRx(hospRxDto);
+
+        HospReceiptDto hospReceiptDto = new HospReceiptDto();
+        hospReceiptDto.setDxId(dxId);
+        hospReceiptDto.setAmount(20000);
+        hospExRelSqlMapper.insertReceipt(hospReceiptDto);
 
         // 4) 처방 목록: null 체크 후 스트림으로 dxId 세팅 및 insert
         if (hospRxMeRequestDtoList != null && !hospRxMeRequestDtoList.isEmpty()) {

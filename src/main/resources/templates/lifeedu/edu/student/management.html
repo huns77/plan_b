@@ -16,6 +16,15 @@
             overflow-x: hidden;
         }
 
+        .font-color {
+            color: #1e64c8;
+        }
+
+        .btn-color {
+            background-color: #1e64c8;
+            color: white;
+        }
+
         .menu-tab {
             padding: 12px 16px;
             font-weight: bold;
@@ -30,13 +39,14 @@
         }
 
         /* 과목 홈 버튼 색 지정 */
-        .btn-color {
+        .btn-color-bill {
             background-color: #f1f1f1;
             border: 1px solid #e2e2e2;
             padding: 6px 12px;
             border-radius: 6px;
             font-weight: 500;
             font-size: 14px;
+            color: black;
             cursor: pointer;
             transition: background-color 0.2s ease;
             font-weight: bold;
@@ -84,23 +94,37 @@
         }
 
         /* 환불 상태별 스타일 */
-        .refund-requested {
-            background-color: #0d6efd;  /* 파랑 */
-            color: #fff;
-            padding: 6px 14px;
+        .btn-refund-pending {
+            /* background-color: #f1f1f1 !important;
+            border: 1px solid #e2e2e2 !important; */
+            background-color: #f1f1f1 !important;   /* 아주 연한 회색 */
+            border: 1px solid #e2e2e2 !important;   /* 중간 회색 */
+            color: #000000;
+            padding: 6px 12px;
             border-radius: 6px;
             font-weight: 500;
-            font-size: 0.95rem;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-weight: bold;
         }
 
-        .refund-approved {
-            background-color: #198754;  /* 초록 */
-            color: #fff;
-            padding: 6px 14px;
+        .btn-refund-approved {
+            /* background-color: #d0ebff !important;
+            border: 1px solid #74c0fc !important; */
+            background-color: #bddaef !important;   /* 연한 하늘색 */
+            border: 1px solid #90caf9 !important;   /* 하늘색 테두리 */
+            color: #000000;
+            padding: 6px 12px;
             border-radius: 6px;
             font-weight: 500;
-            font-size: 0.95rem;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-weight: bold;
         }
+        </style>
+
 
 
     </style>
@@ -192,8 +216,6 @@
                         const lecturerName = lectureUnpaidWrapper.querySelector(".lecturerName");
                         lecturerName.innerText = lectureUnpaidData.leLecturerDto.name;
 
-                        // s
-
                         const lecturerSectionStartDate = lectureUnpaidWrapper.querySelector(".lecturerSectionStartDate");
                         const StartDateCreatedAt = new Date(lectureUnpaidData.leLectureSectionDto.startDate);
 
@@ -209,29 +231,47 @@
                             .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
                         lecturerSectionEndDate.innerText = endFormattedDate;
 
-/**/
                         const lectureTimeWrapper = lectureUnpaidWrapper.querySelector(".lectureTimeList");
                         lectureTimeWrapper.innerHTML = ""; // 초기화
 
                         const lectureTimeList = lectureUnpaidData.leLectureTime;
+                        const institutionDayList = lectureUnpaidWrapper.querySelectorAll(".institutionDay");
+                        const timeTextList = Array.isArray(lectureTimeList) ? lectureTimeList.map(time => {
+                            const day = time.day ?? "요일";
+                            const start = time.startTime?.slice(0, 5) ?? "00:00";
+                            const end = time.endTime?.slice(0, 5) ?? "00:00";
+                            const room = time.classroomId ?? "강의실 미정";
+                            return `${day} ${start}~${end} (${room})`;
+                        }) : [];
 
-                        if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
-                            const timeTextList = lectureTimeList.map(time => {
-                                const day = time.day ?? "요일";
-                                const start = time.startTime?.slice(0, 5) ?? "00:00";
-                                const end = time.endTime?.slice(0, 5) ?? "00:00";
-                                const room = time.classroomId ?? "강의실 미정";
-                                return `${day} ${start}~${end} (${room})`;
-                            });
+                        let html = "";
 
-                            const fullText = timeTextList.join('<br>');
-
-                            // 여기서 'lectureUnpaidWrapper' 내에서만 찾는다!
-                            const institutionDayList = lectureUnpaidWrapper.querySelectorAll(".institutionDay");
-                            institutionDayList.forEach(el => el.innerHTML = fullText);
-                        } else {
-                            const institutionDayList = lectureUnpaidWrapper.querySelectorAll(".institutionDay");
+                        if (timeTextList.length === 0) {
+                            // 시간 정보 없음
                             institutionDayList.forEach(el => el.innerText = "시간/강의실 미정");
+                        } else {
+                            // 짝수 인덱스 → 첫 줄
+                            const evenItems = timeTextList.filter((_, idx) => idx % 2 === 0);
+                            // 홀수 인덱스 → 둘째 줄
+                            const oddItems = timeTextList.filter((_, idx) => idx % 2 === 1);
+
+                            // 첫 줄 (짝수 인덱스)
+                            html += `<div class="d-flex flex-wrap gap-4 mb-1">`;
+                            evenItems.forEach(item => {
+                                html += `<div class="text-nowrap">${item}</div>`;
+                            });
+                            html += `</div>`;
+
+                            // 둘째 줄 (홀수 인덱스가 있는 경우만)
+                            if (oddItems.length > 0) {
+                                html += `<div class="d-flex flex-wrap gap-4">`;
+                                oddItems.forEach(item => {
+                                    html += `<div class="text-nowrap">${item}</div>`;
+                                });
+                                html += `</div>`;
+                            }
+
+                            institutionDayList.forEach(el => el.innerHTML = html);
                         }
 
                         // 고지서 출력
@@ -299,6 +339,7 @@
 
                         const lectureName = lecturePaidWrapper.querySelector(".lectureName");
                         lectureName.innerText = lecturePaidData.leLectureDto.title;
+                        lectureName.setAttribute("onclick", `showLectureDetailInfo(${lecturePaidData.leLectureSectionDto.id})`);
 
                         const lectureSectionClass = lecturePaidWrapper.querySelector(".lectureSectionClass");
                         lectureSectionClass.innerText = lecturePaidData.leLectureSectionDto.classification;
@@ -324,6 +365,50 @@
                             .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
                         lecturerSectionEndDate.innerText = endFormattedDate;
 
+                         /**/
+                        const lectureTimeWrapper = lecturePaidWrapper.querySelector(".lectureTimeList");
+                        lectureTimeWrapper.innerHTML = ""; // 초기화
+
+                        const lectureTimeList = lecturePaidData.leLectureTime;
+                        const institutionDayList = lecturePaidWrapper.querySelectorAll(".institutionDay");
+                        const timeTextList = Array.isArray(lectureTimeList) ? lectureTimeList.map(time => {
+                            const day = time.day ?? "요일";
+                            const start = time.startTime?.slice(0, 5) ?? "00:00";
+                            const end = time.endTime?.slice(0, 5) ?? "00:00";
+                            const room = time.classroomId ?? "강의실 미정";
+                            return `${day} ${start}~${end} (${room})`;
+                        }) : [];
+
+                        let html = "";
+
+                        if (timeTextList.length === 0) {
+                            // 시간 정보 없음
+                            institutionDayList.forEach(el => el.innerText = "시간/강의실 미정");
+                        } else {
+                            // 짝수 인덱스 → 첫 줄
+                            const evenItems = timeTextList.filter((_, idx) => idx % 2 === 0);
+                            // 홀수 인덱스 → 둘째 줄
+                            const oddItems = timeTextList.filter((_, idx) => idx % 2 === 1);
+
+                            // 첫 줄 (짝수 인덱스)
+                            html += `<div class="d-flex flex-wrap gap-4 mb-1">`;
+                            evenItems.forEach(item => {
+                                html += `<div class="text-nowrap">${item}</div>`;
+                            });
+                            html += `</div>`;
+
+                            // 둘째 줄 (홀수 인덱스가 있는 경우만)
+                            if (oddItems.length > 0) {
+                                html += `<div class="d-flex flex-wrap gap-4">`;
+                                oddItems.forEach(item => {
+                                    html += `<div class="text-nowrap">${item}</div>`;
+                                });
+                                html += `</div>`;
+                            }
+
+                            institutionDayList.forEach(el => el.innerHTML = html);
+                        }
+
                         // 환불 신청 버튼 처리
                         const printRefundButton = lecturePaidWrapper.querySelector(".printRefundButton");
 
@@ -331,19 +416,19 @@
                             if (now > StartDateCreatedAt) {
                                 // 환불 불가 처리
                                 printRefundButton.innerText = "환불 불가";
-        printRefundButton.classList.remove("btn-outline-danger", "btn-danger"); // 혹시 남아있을 수 있는 클래스 제거
-        printRefundButton.classList.add("btn-secondary"); // 회색
-        printRefundButton.style.cursor = "not-allowed";
-        printRefundButton.removeAttribute("onclick"); // 클릭 비활성화
+                                printRefundButton.classList.remove("btn-outline-danger", "btn-danger"); // 혹시 남아있을 수 있는 클래스 제거
+                                printRefundButton.classList.add("btn-secondary"); // 회색
+                                printRefundButton.style.cursor = "not-allowed";
+                                printRefundButton.removeAttribute("onclick"); // 클릭 비활성화
                             } else {
                                 printRefundButton.innerText = "환불 신청";
-        printRefundButton.classList.remove("btn-secondary", "btn-outline-danger");
-        printRefundButton.classList.add("btn-danger"); // 진한 빨강 배경
-        printRefundButton.style.cursor = "pointer";
-        printRefundButton.setAttribute("onclick", `showRefundInfo(${lecturePaidData.lePaymentDto.id})`);
+                                printRefundButton.classList.remove("btn-secondary", "btn-outline-danger");
+                                printRefundButton.classList.add("btn-danger"); // 진한 빨강 배경
+                                printRefundButton.style.cursor = "pointer";
+                                printRefundButton.setAttribute("onclick", `showRefundInfo(${lecturePaidData.lePaymentDto.id})`);
                             }
                         } else {
-                            console.warn("⚠️ 환불 버튼이 복제된 템플릿에 없습니다.");
+                            console.warn("환불 버튼이 복제된 템플릿에 없습니다.");
                         }
 
                         
@@ -408,6 +493,7 @@
 
                         const lectureName = lectureRefundWrapper.querySelector(".lectureName");
                         lectureName.innerText = lectureRefundData.leLectureDto.title;
+                        lectureName.setAttribute("onclick", `showLectureDetailInfo(${lectureRefundData.leLectureSectionDto.id})`);
 
                         const lectureSectionClass = lectureRefundWrapper.querySelector(".lectureSectionClass");
                         lectureSectionClass.innerText = lectureRefundData.leLectureSectionDto.classification;
@@ -433,6 +519,46 @@
                             .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
                         lecturerSectionEndDate.innerText = endFormattedDate;
 
+                        const lectureTimeList = lectureRefundData.leLectureTime;
+                        const institutionDayList = lectureRefundWrapper.querySelectorAll(".institutionDay");
+                        const timeTextList = Array.isArray(lectureTimeList) ? lectureTimeList.map(time => {
+                            const day = time.day ?? "요일";
+                            const start = time.startTime?.slice(0, 5) ?? "00:00";
+                            const end = time.endTime?.slice(0, 5) ?? "00:00";
+                            const room = time.classroomId ?? "강의실 미정";
+                            return `${day} ${start}~${end} (${room})`;
+                        }) : [];
+
+                        let html = "";
+
+                        if (timeTextList.length === 0) {
+                            // 시간 정보 없음
+                            institutionDayList.forEach(el => el.innerText = "시간/강의실 미정");
+                        } else {
+                            // 짝수 인덱스 → 첫 줄
+                            const evenItems = timeTextList.filter((_, idx) => idx % 2 === 0);
+                            // 홀수 인덱스 → 둘째 줄
+                            const oddItems = timeTextList.filter((_, idx) => idx % 2 === 1);
+
+                            // 첫 줄 (짝수 인덱스)
+                            html += `<div class="d-flex flex-wrap gap-4 mb-1">`;
+                            evenItems.forEach(item => {
+                                html += `<div class="text-nowrap">${item}</div>`;
+                            });
+                            html += `</div>`;
+
+                            // 둘째 줄 (홀수 인덱스가 있는 경우만)
+                            if (oddItems.length > 0) {
+                                html += `<div class="d-flex flex-wrap gap-4">`;
+                                oddItems.forEach(item => {
+                                    html += `<div class="text-nowrap">${item}</div>`;
+                                });
+                                html += `</div>`;
+                            }
+
+                            institutionDayList.forEach(el => el.innerHTML = html);
+                        }
+
                         const lectureRefundStatus = lectureRefundWrapper.querySelector(".lectureRefundStatus");
                         const status = lectureRefundData.leRefundDto?.status || null;
 
@@ -441,18 +567,29 @@
                         statusButton.style.minWidth = "6.5rem";
                         statusButton.disabled = true;
 
+                        // if (status === "REQUESTED") {
+                        //     statusButton.innerText = "환불 대기";
+                        //     statusButton.classList.add("btn-color");
+                        //     statusButton.style.cursor = "default";
+                        // } else if (status === "APPROVED") {
+                        //     statusButton.innerText = "환불 승인";
+                        //     statusButton.classList.add("btn-success");
+                        //     statusButton.style.cursor = "default";
+                        // } else {
+                        //     statusButton.innerText = "환불 정보 없음";
+                        //     statusButton.classList.add("btn-secondary");
+                        //     statusButton.style.cursor = "default";
+                        // }
+
                         if (status === "REQUESTED") {
                             statusButton.innerText = "환불 대기";
-                            statusButton.classList.add("btn-primary");
-                            statusButton.style.cursor = "default";
+                            statusButton.classList.add("btn-refund-pending");
                         } else if (status === "APPROVED") {
                             statusButton.innerText = "환불 승인";
-                            statusButton.classList.add("btn-success");
-                            statusButton.style.cursor = "default";
+                            statusButton.classList.add("btn-refund-approved");
                         } else {
                             statusButton.innerText = "환불 정보 없음";
-                            statusButton.classList.add("btn-secondary");
-                            statusButton.style.cursor = "default";
+                            // statusButton.classList.add("btn-secondary");
                         }
 
                         lectureRefundStatus.innerHTML = "";
@@ -528,6 +665,7 @@
             setSelectedTab("tabRefund");
         }
 
+        // 강의 상세 정보 보기
         function showLectureDetailInfo(lectureSectionId) {
             fetch(`/api/exRelation/lifeEduStudent/showLectureDetailInfo?lectureSectionId=${lectureSectionId}`)
                 .then(response => response.json())
@@ -748,43 +886,18 @@
                                                 </div>
                                             </div>
                                             <div class="col">
-                                                <!-- <div class="row mb-1">
-                                                    <i class="bi bi-geo-alt-fill"></i>
-                                                    <span class="col lectureRoom"></span>
-                                                </div> -->
                                                 <div class="row mb-1">
                                                     <div class="col-auto d-flex align-items-center">
-                                                        <!-- <i class="bi bi-clock me-1"></i> -->
                                                         <span class="lectureTimeList institutionDay"></span>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
-
-                                        <!-- 강사 -->
-                                        <!-- <div class="row align-items-center mb-1 text-muted" style="font-size: 0.9rem;">
-                                            <div class="col-auto d-flex align-items-center">
-                                                <i class="bi bi-person-circle me-1"></i>
-                                                <span class="lecturerName text-dark fw-medium"></span> 강사
-                                            </div>
-
-                                            <div class="col lectureRoom"></div>
-                                        </div> -->
-
-                                        <!-- 수강 기간 -->
-                                        <!-- <div class="row align-items-center text-muted" style="font-size: 0.9rem;">
-                                            <div class="col-auto d-flex align-items-center">
-                                                <i class="bi bi-calendar me-1"></i>
-                                                <span class="lecturerSectionStartDate"></span>
-                                                <span class="mx-1">~</span>
-                                                <span class="lecturerSectionEndDate"></span>
-                                            </div>
-                                        </div> -->
                                     </div>
 
                                     <!-- 고지서 출력 버튼 -->
                                     <div class="col-auto d-flex align-items-center">
-                                        <button class="btn printBillButton btn-color btn-sm px-3" style="min-width: 110px;">
+                                        <button class="btn printBillButton btn-color-bill btn-sm px-3" style="min-width: 6.5rem;">
                                             고지서 출력
                                         </button>
                                     </div>
@@ -871,29 +984,35 @@
                                     <div class="col">
                                         <!-- 강의명 + 분반 -->
                                         <div class="row align-items-center mb-2">
-                                            <div class="col d-flex align-items-center">
-                                                <div class="lectureName fw-bold fs-5 text-dark me-2"></div>
-                                                <div class="text-muted fw-semibold small">
-                                                    (<span class="lectureSectionClass"></span>)
+                                            <div class="col-auto lectureName fw-bold text-dark text-decoration-underline" style="font-size: 1.3rem;"></div>
+                                            <div class="col-auto text-muted fw-semibold ps-0">
+                                                (<span class="lectureSectionClass"></span>)
+                                            </div>
+                                        </div>
+
+                                        <div class="row align-items-center mb-1 text-muted" style="font-size: 0.9rem;">
+                                            <div class="col-3">
+                                                <div class="row mb-1">
+                                                    <div class="col-auto d-flex align-items-center">
+                                                        <i class="bi bi-person-circle me-1"></i>
+                                                        <span class="lecturerName text-dark fw-medium"></span> 강사
+                                                    </div>
+                                                </div>
+                                                <div class="row mb-1">
+                                                    <div class="col-auto d-flex align-items-center">
+                                                        <i class="bi bi-calendar me-1"></i>
+                                                        <span class="lecturerSectionStartDate"></span>
+                                                        <span class="mx-1">~</span>
+                                                        <span class="lecturerSectionEndDate"></span>
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
-
-                                        <!-- 강사 -->
-                                        <div class="row align-items-center mb-1 text-muted" style="font-size: 0.9rem;">
-                                            <div class="col-auto d-flex align-items-center">
-                                                <i class="bi bi-person-circle me-1"></i>
-                                                <span class="lecturerName text-dark fw-medium"></span> 강사
-                                            </div>
-                                        </div>
-
-                                        <!-- 수강 기간 -->
-                                        <div class="row align-items-center text-muted" style="font-size: 0.9rem;">
-                                            <div class="col-auto d-flex align-items-center">
-                                                <i class="bi bi-calendar me-1"></i>
-                                                <span class="lecturerSectionStartDate"></span>
-                                                <span class="mx-1">~</span>
-                                                <span class="lecturerSectionEndDate"></span>
+                                            <div class="col">
+                                                <div class="row mb-1">
+                                                    <div class="col-auto d-flex align-items-center">
+                                                        <span class="lectureTimeList institutionDay"></span>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -988,40 +1107,49 @@
                                     <div class="col">
                                         <!-- 강의명 + 분반 -->
                                         <div class="row align-items-center mb-2">
-                                            <div class="col d-flex align-items-center">
-                                                <div class="lectureName fw-bold fs-5 text-dark me-2"></div>
-                                                <div class="text-muted fw-semibold small">
-                                                    (<span class="lectureSectionClass"></span>)
+                                            <div class="col-auto lectureName fw-bold text-dark text-decoration-underline" style="font-size: 1.3rem;"></div>
+                                            <div class="col-auto text-muted fw-semibold ps-0">
+                                                (<span class="lectureSectionClass"></span>)
+                                            </div>
+                                        </div>
+
+                                        <div class="row align-items-center mb-1 text-muted" style="font-size: 0.9rem;">
+                                            <div class="col-3">
+                                                <div class="row mb-1">
+                                                    <div class="col-auto d-flex align-items-center">
+                                                        <i class="bi bi-person-circle me-1"></i>
+                                                        <span class="lecturerName text-dark fw-medium"></span> 강사
+                                                    </div>
+                                                </div>
+                                                <div class="row mb-1">
+                                                    <div class="col-auto d-flex align-items-center">
+                                                        <i class="bi bi-calendar me-1"></i>
+                                                        <span class="lecturerSectionStartDate"></span>
+                                                        <span class="mx-1">~</span>
+                                                        <span class="lecturerSectionEndDate"></span>
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
-
-                                        <!-- 강사 -->
-                                        <div class="row align-items-center mb-1 text-muted" style="font-size: 0.9rem;">
-                                            <div class="col-auto d-flex align-items-center">
-                                                <i class="bi bi-person-circle me-1"></i>
-                                                <span class="lecturerName text-dark fw-medium"></span> 강사
-                                            </div>
-                                        </div>
-
-                                        <!-- 수강 기간 -->
-                                        <div class="row align-items-center text-muted" style="font-size: 0.9rem;">
-                                            <div class="col-auto d-flex align-items-center">
-                                                <i class="bi bi-calendar me-1"></i>
-                                                <span class="lecturerSectionStartDate"></span>
-                                                <span class="mx-1">~</span>
-                                                <span class="lecturerSectionEndDate"></span>
+                                            <div class="col">
+                                                <div class="row mb-1">
+                                                    <div class="col-auto d-flex align-items-center">
+                                                        <span class="lectureTimeList institutionDay"></span>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
 
                                     <!-- 환불 상태 뱃지 영역 -->
-                                    <div class="col-auto d-flex align-items-center lectureRefundStatus">
-                                        <!-- 예: <span class="badge bg-success">환불 완료</span> -->
-                                        <button class="btn btn-outline-danger btn-sm printRefundButton px-2" style="min-width: 6.5rem;">
+                                    <!-- <div class="col-auto d-flex align-items-center">
+                                        <button class="lectureRefundStatus px-2 btn" style="min-width: 6.5rem;">
                                             환불
                                         </button>
+                                    </div> -->
+                                    <div class="col-auto d-flex align-items-center">
+                                        <div class="lectureRefundStatus"></div>
                                     </div>
+
                                 </div>
 
                             </div>
@@ -1084,7 +1212,7 @@
 
         <!-- 아이콘 -->
         <div class="row">
-          <div class="col text-primary fs-1 mb-3">
+          <div class="col font-color fs-1 mb-3">
             <i class="bi bi-exclamation-circle"></i>
           </div>
         </div>
@@ -1112,7 +1240,7 @@
       <div class="modal-footer border-0 bg-white pt-0">
         <input type="hidden" id="paymentId">
         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">취소</button>
-        <button type="button" class="btn btn-primary" onclick="clickLectureRefund()">환불 신청</button>
+        <button type="button" class="btn btn-color" onclick="clickLectureRefund()">환불 신청</button>
       </div>
 
     </div>
@@ -1167,97 +1295,106 @@
 
       <!-- Footer -->
       <div class="modal-footer bg-white">
-        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
+        <button type="button" class="btn btn-color" data-bs-dismiss="modal">확인</button>
       </div>
 
     </div>
   </div>
 </div>
 
-<!-- 해당 강의의 상세 정보 모달 -->
+<!-- 강의 상세 정보 모달 -->
 <div class="modal fade" id="lectureDetailPage" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
+  <div class="modal-dialog modal-dialog-centered modal-lg"> <!-- 너비 넓힘 -->
     <div class="modal-content border-0 shadow-sm rounded-3">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5 fw-bold text-dark" id="institutionTitle"></h1>
+
+      <!-- 헤더 -->
+      <div class="modal-header border-bottom-0 pb-2 mt-2">
+        <h5 class="modal-title fw-bold text-dark" id="institutionTitle">강의 상세 정보</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
       </div>
-      <div class="modal-body px-4">
-        <div class="row">
-            <div class="col">
-                <h5 class="fw-bold text-dark mb-3 mt-2">강사 정보</h5>
-            </div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-4 text-secondary fw-semibold">강사명</div>
-            <div class="col-8" id="institutorName"></div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-4 text-secondary fw-semibold">이메일</div>
-            <div class="col-8" id="institutorEmail"></div>
-        </div>
+
+      <!-- 본문 -->
+      <div class="modal-body px-4" style="line-height: 1.7;">
+
+        <!-- 강사 정보 & 강의 정보 -->
         <div class="row mb-4">
-            <div class="col-4 text-secondary fw-semibold">전화번호</div>
-            <div class="col-8" id="institutorPhone"></div>
+          <!-- 강사 정보 -->
+          <div class="col-md-6">
+            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">강사 정보</h6>
+            <div class="mb-2">
+              <div class="text-secondary small">이름</div>
+              <div id="institutorName" class="fw-semibold text-dark"></div>
+            </div>
+            <div class="mb-2">
+              <div class="text-secondary small">이메일</div>
+              <div id="institutorEmail" class="text-dark"></div>
+            </div>
+            <div class="mb-2">
+              <div class="text-secondary small">전화번호</div>
+              <div id="institutorPhone" class="text-dark"></div>
+            </div>
+          </div>
+
+          <!-- 강의 정보 -->
+          <div class="col-md-6">
+            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">강의 정보</h6>
+            <div class="mb-2">
+              <div class="text-secondary small">강의명</div>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <span id="institutionTitleName" class="fw-semibold text-dark"></span>
+                <a id="syllabusLink" href="#" target="_blank" class="small link-primary" style="display: none;">강의계획서 보기</a>
+                <span id="noSyllabusText" class="small text-muted" style="display: none;">강의계획서 없음</span>
+              </div>
+            </div>
+            <div class="mb-2">
+              <div class="text-secondary small">강의료</div>
+              <div class="fw-bold text-danger">
+                <span id="institutionTuitionFee"></span>원
+              </div>
+            </div>
+            <div class="mb-2">
+              <div class="text-secondary small">평가 비율</div>
+              <div class="text-dark">
+                시험 <span id="institutionExamRatio"></span>% /
+                과제 <span id="institutionAssignmentRatio"></span>% /
+                출석 <span id="institutionAttendenceRatio"></span>%
+              </div>
+            </div>
+            <div>
+              <div class="text-secondary small">강의 요일/시간</div>
+              <div id="institutionDay" class="fw-semibold text-dark"></div>
+            </div>
+          </div>
         </div>
 
-        <div class="row">
-            <div class="col">
-                <h5 class="fw-bold text-dark mb-3 mt-4">강의 정보</h5>
-            </div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-4 text-secondary fw-semibold">강의명</div>
-            <div class="col" id="institutionTitleName"></div>
-            <div class="col">
-                <a id="syllabusLink" href="#" target="_blank" style="display: none;">강의계획서 보기</a>
-                <span id="noSyllabusText" style="color: gray;">등록된 강의계획서가 없습니다.</span>
-            </div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-4 text-secondary fw-semibold">강의료</div>
-            <div class="col-8 text-danger fw-bold" id="institutionTuitionFee"></div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-4 text-secondary fw-semibold">시험/과제/출석</div>
-            <div class="col-8 text-dark">
-                <span id="institutionExamRatio"></span>% / 
-                <span id="institutionAssignmentRatio"></span>% / 
-                <span id="institutionAttendenceRatio"></span>%
-            </div>
-        </div>
-        <div class="row mb-4">
-            <div class="col-4 text-secondary fw-semibold">강의 요일</div>
-            <div class="col-8">
-                <span class="mb-0 text-dark"  id="institutionDay"></span>
-            </div>
+        <!-- 강의 세부사항 -->
+        <div class="mt-3">
+          <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">강의 세부사항</h6>
+          <div class="row mb-2">
+            <div class="col-4 text-secondary small">분반</div>
+            <div class="col-8 fw-semibold text-dark" id="institutionClassification"></div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-4 text-secondary small">총 차시</div>
+            <div class="col-8 fw-semibold text-dark" id="institutionTotalSession"></div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-4 text-secondary small">강의 시작일</div>
+            <div class="col-8 text-dark" id="institutionStartDate"></div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-4 text-secondary small">강의 종료일</div>
+            <div class="col-8 text-dark" id="institutionEndDate"></div>
+          </div>
         </div>
 
-        <div class="row">
-            <div class="col">
-                <h5 class="fw-bold text-dark mb-3 mt-4">강의 세부사항</h5>
-            </div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-4 text-secondary fw-semibold">분반</div>
-            <div class="col-8" id="institutionClassification"></div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-4 text-secondary fw-semibold">총 차시</div>
-            <div class="col-8" id="institutionTotalSession"></div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-4 text-secondary fw-semibold">강의 시작일</div>
-            <div class="col-8" id="institutionStartDate"></div>
-        </div>
-        <div class="row">
-            <div class="col-4 text-secondary fw-semibold">강의 종료일</div>
-            <div class="col-8" id="institutionEndDate"></div>
-        </div>
       </div>
-      <div class="modal-footer border-0">
-        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
+
+      <!-- 하단 버튼 -->
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-color px-4" data-bs-dismiss="modal">확인</button>
       </div>
+
     </div>
   </div>
 </div>

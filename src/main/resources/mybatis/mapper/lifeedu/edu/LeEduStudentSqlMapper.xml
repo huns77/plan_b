@@ -155,8 +155,18 @@
         inner join le_lecture_section lls 
         on lls.id = le.lecture_section_id
         where lp.status = 'PAID' and le.is_passed = 0 and le.active = 0
-        and le.student_id = #{studentId} 
-        order by lls.start_date desc, le.created_at desc
+        and le.student_id = #{studentId}
+        and lp.id not in (
+            select lp.id from le_payment lp
+            inner join le_enrollment le
+            on lp.enrollment_id = le.id
+            inner join le_lecture_section lls 
+            on lls.id = le.lecture_section_id
+            inner join le_refund lr 
+            on lr.payment_id = lp.id
+            where lp.status = 'PAID' and le.is_passed = 0 and le.active = 0
+            and le.student_id = #{studentId})
+        order by lp.paid_at desc
     </select>
 
     <!-- 수강 id로 수강 정보 찾기 -->
@@ -223,7 +233,7 @@
     </select>
 
     <!-- 과목별 시험 리스트 찾기 -->
-    <select id="findLectureExamList">
+    <!-- <select id="findLectureExamList">
         select * from le_exam le 
         where le.lecture_section_id = (
 	        select lls.id from le_lecture_section lls 
@@ -232,7 +242,28 @@
 		        where le.id = #{enrollmentId}
 	        )
         )
+    </select> -->
+
+    <select id="findCalculatedExamScoreList" resultType="map">
+        SELECT 
+        ex.id AS examId,
+        ex.title,
+        ex.start_time AS startTime,
+        ex.end_time AS endTime,
+        SUM(CASE WHEN q.answer = a.answer THEN q.score ELSE NULL END) AS score
+    FROM le_exam ex
+    INNER JOIN le_enrollment en ON ex.lecture_section_id = en.lecture_section_id
+    LEFT JOIN le_question q ON ex.id = q.exam_id
+    LEFT JOIN le_answer_submission a 
+        ON q.id = a.question_id AND a.student_id = #{studentId}
+    WHERE en.id = #{enrollmentId}
+    GROUP BY ex.id, ex.title, ex.start_time, ex.end_time
     </select>
+
+    <select id="countQuestionByExamId" resultType="int">
+        SELECT COUNT(*) FROM le_question WHERE exam_id = #{examId}
+    </select>
+
 
     <!-- 시험 id로 시험 정보 찾기 -->
     <select id="findExamById">
@@ -270,16 +301,24 @@
     </select>
 
     <!-- 과목 별 과제 리스트 찾기 -->
-    <select id="findLectureAssignmenList">
-        select * from le_assignment la 
-        where la.lecture_section_id = (
-	        select lls.id from le_lecture_section lls 
-	        where lls.id = (
-		        select le.lecture_section_id from le_enrollment le 
-		        where le.id = #{enrollmentId}
-	        )
+    <select id="findAssignmentScoreMapList" resultType="map">
+        SELECT 
+            la.id AS id, 
+            la.title AS title,
+            la.start_time AS startTime,
+            la.end_time AS endTime,
+            las.received_score AS score
+            FROM le_assignment la
+            LEFT JOIN le_assignment_submission las 
+            ON la.id = las.assignment_id AND las.student_id = #{studentId}
+            WHERE la.lecture_section_id = (
+                SELECT le.lecture_section_id 
+                FROM le_enrollment le 
+                WHERE le.id = #{enrollmentId}
         )
+        order by la.start_time desc
     </select>
+
 
     <!-- 과제 id로 과제 정보 찾기 -->
     <select id="findAssignmentById">
@@ -395,9 +434,11 @@
     <!-- 성적에서 과제 점수 확인 -->
     <select id="findAssignmentScoreList">
         select la.* from le_assignment la 
-        inner join le_assignment_submission las 
+        inner join le_assignment_submission las
         on la.id = las.assignment_id
-        where las.student_id = #{studentId} and la.lecture_section_id = #{lectureSectionId}
+        inner join le_enrollment le
+        on le.lecture_section_id = la.lecture_section_id
+        where las.student_id = #{studentId} and le.id = #{enrollmentId}
     </select>
 
     <!-- 수강 id로 분반 정보 가져오기 -->
@@ -411,7 +452,9 @@
     <!-- 성적에서 시험 점수 확인 -->
     <select id="findExamScoreList">
         select * from le_exam le 
-        where le.lecture_section_id = #{lectureSectionId}
+        inner join le_enrollment le2
+        on le2.lecture_section_id = le.lecture_section_id
+        where le2.id = #{enrollmentId}
     </select>
 
     <!-- 질문id로 질문 정보 찾기 -->
@@ -531,5 +574,72 @@
         where las.student_id = #{studentId} and la.id = #{assignmentId}
     </select>
 
+    <!-- 시험 id를 가지고 해당 강의 정보 가져오기 -->
+    <select id="findLectureDataByExamId">
+        select ll.* from le_enrollment le 
+        inner join le_exam le2 
+        on le2.lecture_section_id = le.lecture_section_id
+        inner join le_lecture_section lls 
+        on lls.id = le.lecture_section_id
+        inner join le_lecture ll
+        on ll.id = lls.lecture_id
+        where le2.id = #{examId} and le.student_id = #{studentId}
+    </select>
+
+    <!-- 과제 id를 가지고 해당 강의 정보 가져오기 -->
+    <select id="findLectureDataByAssignmentId">
+        select ll.* from le_enrollment le 
+        inner join le_assignment la
+        on la.lecture_section_id = le.lecture_section_id
+        inner join le_lecture_section lls 
+        on lls.id = le.lecture_section_id
+        inner join le_lecture ll
+        on ll.id = lls.lecture_id
+        where la.id = #{assignmentId} and le.student_id = #{studentId}
+    </select>
+
+    <!-- 분반 id로 시험 개수 확인 -->
+    <select id="findExamCountByLectureSectionId">
+        select COALESCE(COUNT(*), 0) from le_exam le
+        where le.lecture_section_id = #{lectureSectionId}
+    </select>
+    
+    <!-- 분반 id로 과제 개수 확인 -->
+    <select id="findAssignmentCountByLectureSectionId">
+        select COALESCE(COUNT(*), 0) from le_assignment la 
+        where la.lecture_section_id = #{lectureSectionId}
+    </select>
+
+    <!-- 분반 id로 게시글 개수 확인 -->
+    <select id="findArticleCountByLectureSectionId">
+        select COALESCE(COUNT(*), 0) from le_lecture_article lla 
+        where lla.lecture_section_id = #{lectureSectionId}
+    </select>
+
+    <!-- 출석 점수 리스트 가져오기 -->
+    <select id="findAttendanceScoreList">
+        SELECT 
+            le.student_id,
+            le.id AS enrollment_id,
+            COUNT(la.id) AS attend_count,
+            lls.total_session,
+            ROUND(
+                SUM(
+                    CASE 
+                        WHEN la.status = 'PRESENT' THEN 1
+                        WHEN la.status = 'LATE' THEN 0.5
+                        WHEN la.status = 'LEAVE' THEN 0.5
+                        WHEN la.status = 'ABSENT' THEN 0
+                        ELSE 0
+                    END
+                ) / lls.total_session * 100, 2
+            ) AS attendance_score_percentage
+        FROM le_attendence la
+        INNER JOIN le_enrollment le ON le.id = la.enrollment_id
+        INNER JOIN le_lecture_section lls ON lls.id = le.lecture_section_id
+        WHERE le.student_id = #{studentId}
+        AND le.id = #{enrollmentId}
+        GROUP BY le.student_id, le.id, lls.id, lls.total_session
+    </select>
     
 </mapper>

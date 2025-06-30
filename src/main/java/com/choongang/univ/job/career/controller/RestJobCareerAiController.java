@@ -20,6 +20,7 @@ public class RestJobCareerAiController {
     @RequestMapping("getResumeSummary")
     public Map<String, Object> getResumeSummary(@RequestParam("resumeId") int resumeId) {
         Map<String, Object> map = new HashMap<>();
+        System.out.println("dd");
         String summary = jobCareerAiService.getResumeSummary(resumeId);
         map.put("result", summary);
         return map;

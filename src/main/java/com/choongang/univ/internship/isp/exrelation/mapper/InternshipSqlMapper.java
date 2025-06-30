@@ -2,14 +2,11 @@ package com.choongang.univ.internship.isp.exrelation.mapper;
 
 import java.util.List;
 
+import com.choongang.univ.internship.isp.dto.*;
 import com.choongang.univ.portal.dto.DepartmentDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
-import com.choongang.univ.internship.isp.dto.IspInternshipStudentDto;
-import com.choongang.univ.internship.isp.dto.IspInternshipStudentScoreDto;
-import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.portal.dto.ProfessorDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
@@ -18,6 +15,9 @@ public interface InternshipSqlMapper {
 
     // 실습모집글 등록
     public void createRecruitInfo(IspRecruitDto ispRecruitDto);
+
+    // 실습등록 시 전공 드롭다운
+    public List<String> getDepartmentNameList();
 
     // 실습모집글 수정
     public void updateRecruitInfo(IspRecruitDto ispRecruitDto);
@@ -86,8 +86,30 @@ public interface InternshipSqlMapper {
 
 
 
+    // ///////////////////////////////////// 신청서 정보 가져오기 /////////////////////////////////////////
+    public IspStudentApplicationDto getStudentApplicationInfoByRecruitIdAndStudentId(
+            @Param("recruitId") int recruitId,
+            @Param("studentId") int studentId);
 
 
+
+
+
+    // ///////////////////////////////////// 실습 진행상태 변경 /////////////////////////////////////////
+    public void updateProgressByRecruitId(@Param("recruitId") int recruitId);
+
+    // 학생도 진행중으로
+    public void updateApplicationStateOnGoingByRecruitId(@Param("recruitId") int recruitId);
+
+    // 미선발로 변경
+    public void updateApplicationStateRetiredByRecruitId(@Param("recruitId") int recruitId);
+
+
+
+    // 실습점수 매기면서 실습종료
+    public void updateProgressFinishByRecruitId(@Param("recruitId") int recruitId);
+    // 학생도 실습 종료로
+    public void updateApplicationStateFinishByRecruitId(@Param("recruitId") int recruitId);
 
 
 

@@ -61,8 +61,8 @@ public class ResidenceApplicationCancelServiceImpl {
         applicationMapper.updateApplication(
                 ResidenceApplicationDto.builder()
                         .id(applicationId)
-                        .applicationStatus("서류미확인")
-                        .applicationPassed("신청")
+                        .applicationStatus("취소")
+                        .applicationPassed("취소")
                         .build());
     }
 }

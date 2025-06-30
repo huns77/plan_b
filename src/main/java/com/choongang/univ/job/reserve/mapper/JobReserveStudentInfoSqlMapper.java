@@ -46,4 +46,9 @@ public interface JobReserveStudentInfoSqlMapper {
 
     // 예약 id기반 학생 정보 조회 - 취소 
     public JobReservationViewDto getReservationFullInfo(int id);
+
+    // 월별 학생 예약 조회 0630
+    public List<JobReservationViewDto> selectByUserAndDateRange(@Param("studentId") int studentId,
+                                               @Param("startDate") String startDate,
+                                               @Param("endDate") String endDate);
 }
