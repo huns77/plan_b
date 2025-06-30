@@ -25,19 +25,20 @@ public class HospStdServiceImpl implements  HospStdService{
 
     @Override
     public List<HospResDetailDto> getStudentReservation(int id) {
+//        System.out.println("id = " + id);
         return hospStdSqlMapper.selectStudentReservation(id);
     }
 
     @Override
     public void reservationStudent(HospResRequestDto hospResRequestDto) {
-        System.out.println("hospResRequestDto = " + hospResRequestDto);
+//        System.out.println("hospResRequestDto = " + hospResRequestDto);
 
         HospResTimeDto hospResTimeDto = new HospResTimeDto();
         hospResTimeDto.setDate(LocalDate.parse(hospResRequestDto.getDate()));
         hospResTimeDto.setTime(LocalTime.parse(hospResRequestDto.getTime()));
         hospResTimeDto = hospStdSqlMapper.selectHospResTimeDto(hospResTimeDto);
 
-        System.out.println("hospResTimeDto = " + hospResTimeDto);
+//        System.out.println("hospResTimeDto = " + hospResTimeDto);
         
         HospResDto hospResDto = new HospResDto();
         hospResDto.setStdId(hospResRequestDto.getStdId());
