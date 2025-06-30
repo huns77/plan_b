@@ -16,7 +16,7 @@ import com.choongang.univ.lifeedu.funding.service.LeFundingQnaService;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
-@RequestMapping("exRelation/lifeEduStudent")
+@RequestMapping("exRelation/lifeEduStudent/funding")
 public class LeFundingMyPageController {
 
     @Autowired
@@ -30,7 +30,7 @@ public class LeFundingMyPageController {
     public String myPageMain(HttpSession session, Model model) {
         LeStudentDto sessionLeStudentDto = (LeStudentDto) session.getAttribute("leStudentLoginInfo");
         if (sessionLeStudentDto == null) {
-            return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/myPageMain";
+            return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/funding/myPageMain";
         }
 
         int relationId = sessionLeStudentDto.getRelationId();
