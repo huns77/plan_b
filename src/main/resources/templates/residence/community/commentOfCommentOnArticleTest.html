@@ -20,7 +20,179 @@
 
         }
 
+        .drag-unable {
+
+            -ms-user-select: none; 
+            -moz-user-select: none;
+            -khtml-user-select: none;
+            -webkit-user-select: none;
+            user-select: none;
+
+        }
+
+        .bannertable-layout-1 {
+
+            background-color : rgb(255, 255, 255);
+            border-top : 0.125rem rgb(61, 164, 233) solid;
+            border-bottom : 0.125rem rgb(61, 164, 233) solid;
+
+        }
+
+        .cardtable-layout-1 {
+
+            background-color : rgb(255, 255, 255);
+            border : 0.0625rem rgb(85, 199, 234);
+            border-style : solid;
+
+        }
+
+        .backtable-layout-1 {
+
+            background-color : #f6feff;
+            border : 0.0625rem rgb(65, 179, 255);
+            border-style : solid;
+
+        }
+
+        .boardlisttable-layout-1 {
+
+            background-color : #ffffff;
+
+        }
+
+        .boardlisttable-layout-2 {
+
+            background-color : #fafeff;
+
+        }
+        
+        .boardlisttable-layout-4 {
+
+            background-color : #f5feff;
+
+        }
+
+        .border-for-area-distinction-1 {
+
+            border-bottom : 0.125rem rgb(130, 204, 235) solid;
+
+        }
+
+        .btn-to-register {
+
+            background-color: #81abe6;
+            color: white;
+            font-weight: bold;
+            border: none;
+            border-radius: 0.1875rem;
+            transition: background-color 0.3s ease;
+
+        }
+
+        .btn-to-register:hover {
+
+            background-color: #6b8dbb;
+            color: white;
+            font-weight: bold;
+
+        }
+
+        .btn-to-goto-prevpage {
+
+            background-color: #9ed6f0;
+            color: white;
+            font-weight: bold;
+            border: none;
+            border-radius: 0.1875rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-to-goto-prevpage:hover {
+
+            background-color: #7cb5cf;
+            color: white;
+            font-weight: bold;
+
+        }
+        
     </style>
+    
+    <script>
+        
+        function writeCommentOfCommentOnArticleProcess() {
+            
+            const residenceCommunityUserIdConst = document.querySelector('input[name="residenceCommunityUserId"]');
+            const boardIdConst = document.querySelector('input[name="boardId"]');
+            const articleIdConst = document.querySelector('input[name="articleId"]');
+            const commentIdConst = document.querySelector('input[name="commentId"]');
+            const contentConst = document.querySelector('textarea[name="content"]');
+            const isCommentOfCommentIdConst = document.querySelector('input[name="isCommentOfCommentId"]');
+            const isUserResidenceInfoPublicConst = document.querySelector('input[name="isUserResidenceInfoPublic"]');
+            const isProfileOfCommentWriterPublicConst = document.querySelector('input[name="isProfileOfCommentWriterPublic"]:checked');
+            
+            const informationsForWriteCommentOfCommentOnArticle = 
+            new URLSearchParams({
+                
+                residenceCommunityUserId : residenceCommunityUserIdConst.value,
+                boardId : boardIdConst.value,
+                articleId : articleIdConst.value,
+                commentId : commentIdConst.value,
+                content : contentConst.value,
+                isCommentOfCommentId : isCommentOfCommentIdConst.value,
+                isUserResidenceInfoPublic : isUserResidenceInfoPublicConst.value,
+                isProfileOfCommentWriterPublic : isProfileOfCommentWriterPublicConst.value
+                
+            });
+            
+            fetch(`/rest/residence/community/writeCommentOfCommentOnArticleProcess`, {
+                
+                method : "POST",
+                headers : {
+                    
+                    "Content-Type" : "application/x-www-form-urlencoded"
+                    
+                },
+                body : informationsForWriteCommentOfCommentOnArticle.toString()
+            
+            })
+            .then(response => response.json())
+            .then(json => {
+                
+                gotoBackPageOrMainPage()
+                
+            });
+            
+        }
+        
+        function gotoBackPageOrMainPage() {
+
+            const referrer = document.referrer;
+            const currentDomain = location.hostname;
+
+            try {
+
+                const referrerUrl = new URL(referrer);
+                const referrerDomain = referrerUrl.hostname;
+
+                if (referrerDomain === currentDomain) {
+
+                    window.location.href = referrer;
+
+                } else {
+
+                    window.location.href = '/residence/community/mainPage';
+                    
+                }
+
+            } catch (e) {
+
+                window.location.href = '/residence/community/mainPage';
+
+            }
+
+        }
+        
+    </script>
 
 </head>
 <body>
@@ -54,74 +226,350 @@
 
         <div class="col">
             <!-- 본문 위치 -->
-            <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0; width : 1440px;">
-                <div class="row gx-0">
-                    <div class="col-12">
-                        <!-- topbar 사용 -->
-                        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+                
+                
+                
+            <div class = "row">
+
+                <div class = "col">
+
+                    <div th:replace = "residence/community/group1/residenceCommunityBannerTable::bannerTable">
+                        
                     </div>
-                </div>
 
-                <div th:if = "${session.studentLoginInfo != null && accessPermitted == 1}">
+                    <div class = "row">
 
-                    <form th:action = "|/residence/community/commentOfCommentOnArticleProcessTest?boardId=${boardId}&articleId=${articleId}|" method = "post">
+                        <div class = "col" style = "padding-bottom : 0.75rem; padding-left : 0.75rem; padding-right : 0.75rem;">
 
-                        댓글에 남길 답글을 입력하세요.
+                            <div class = "row">
 
-                        <div>
+                                <div class = "col" style = "flex-grow : 3;">
 
-                            <textarea name = "content"></textarea>
+                                </div>
 
-                            <br>
+                                <div class = "col" style = "flex-grow : 10;">
+
+                                    <div th:if = "${session.studentLoginInfo != null && accessPermitted == 1}">
+
+                                            <div class = "row">
+
+                                                <div class = "col backtable-layout-1">
+
+                                                    <div class = "row">
+
+                                                        <div class = "col border-for-area-distinction-1" style = "padding-top : 0.625rem; padding-bottom : 1.25rem;
+                                                        padding-left : 2.25rem; padding-right : 2.25rem; margin-left : 1.25rem; margin-right : 1.25rem;">
+
+                                                            <div class = "row">
+
+                                                                <div class = "col">
+
+                                                                    <div class = "row">
+                    
+                                                                        <div class = "col" style = "padding-top : 0.5rem; padding-bottom : 0.5rem;">
+                    
+                                                                            <span style = "font-size : 1.625rem; font-weight : bold;"
+                                                                            th:text = "|[ 답글 작성 ]|"></span>
+                    
+                                                                        </div>
+                    
+                                                                    </div>
+                    
+                                                                    <div class = "row">
+                    
+                                                                        <div class = "col" style = "padding-top : 0.375rem; padding-bottom : 0.375rem;">
+                    
+                                                                            <span th:text = "|* 선택한 댓글에 답글을 작성합니다. |"></span>
+                                                                        
+                                                                        </div>
+                    
+                                                                    </div>
+                                                                    
+                                                                </div>
+                                                            
+                                                            </div>
+
+                                                        </div>
+
+                                                    </div>
+
+                                                    <div class = "row">
+
+                                                        <div class = "col" style = "padding-top : 1.25rem; padding-bottom : 1.25rem; padding-left : 2.5rem; padding-right : 2.5rem;">
+                                                            
+                                                            <div class = "row">
+                                                                
+                                                                <div class = "col" style = "margin-bottom : 1rem;">
+                                                                    
+                                                                    <div class = "row">
+
+                                                                        <div class = "col" style = "margin-top : 0.375rem; margin-bottom : 1rem; margin-left : 1.5rem; margin-right : 1.5rem;">
+
+                                                                            <span style = "font-size : 1.125rem;" th:text = "|선택한 댓글|"></span>
+
+                                                                        </div>
+
+                                                                    </div>
+                                                                    
+                                                                    <div class = "row">
+                                                                        
+                                                                        <div class = "col" style = "border-top : 0.0625rem solid rgb(180, 229, 229); border-bottom : 0.0625rem solid rgb(180, 229, 229);
+                                                                        margin-bottom : 1.25rem;">
+                                                                            
+                                                                            <div class = "row">
+
+                                                                                <div class = "col boardlisttable-layout-2" style = "flex-grow : 6; min-height : 6.5rem;">
+
+                                                                                    <div class = "row h-100">
+
+                                                                                        <div class = "col w-100"
+                                                                                        style = "display : flex; align-items : center; justify-content : center; text-align : center;">
+
+                                                                                            <span th:if = "${infosAboutCommentsOnBoard.residenceCommunityCommentOfBoardDto.isProfileOfCommentWriterPublic} == |Y|">
+
+                                                                                                <span th:text = "|${infosAboutCommentsOnBoard.residenceCommunityUserDto.nickname} |"></span>
+
+                                                                                            </span>
+
+                                                                                            <span th:unless = "${infosAboutCommentsOnBoard.residenceCommunityCommentOfBoardDto.isProfileOfCommentWriterPublic} == |Y|">
+
+                                                                                                <span th:text = "|익명|"></span>
+                                                                                                
+                                                                                                <span th:if = "${session.studentLoginInfo.id} == ${infosAboutCommentsOnBoard.residenceCommunityCommentOfBoardDto.residenceCommunityUserId}">
+
+                                                                                                    <span style = "font-size : 0.75rem;" 
+                                                                                                    th:utext = "|<br>
+                                                                                                    (본인 작성)|"></span>
+
+                                                                                                </span>
+
+                                                                                            </span>
+
+                                                                                        </div>
+
+                                                                                    </div>
+
+                                                                                </div>
+
+                                                                                <div class = "col boardlisttable-layout-1" style = "flex-grow : 21; padding-top : 0.75rem; padding-bottom : 0.75rem;
+                                                                                padding-left : 1.75rem; padding-right : 1.75rem; min-height : 6.5rem;">
+
+                                                                                    <div class = "row">
+
+                                                                                        <div class = "col">
+
+                                                                                            <div class = "row">
+
+                                                                                                <div class = "col">
+
+                                                                                                    <span class = "preserve-space"
+                                                                                                    th:utext = "${infosAboutCommentsOnBoard.residenceCommunityCommentOfBoardDto.content}"></span>
+
+                                                                                                </div>
+
+                                                                                            </div>
+
+                                                                                        </div>
+
+                                                                                    </div>
+
+                                                                                </div>
+
+                                                                                <div class = "col boardlisttable-layout-4" style = "flex-grow : 11; min-height : 6.5rem;
+                                                                                display : flex; align-items : center; justify-content : center; text-align : center; flex-direction : column;">
+
+                                                                                    <div class = "row">
+
+                                                                                        <div class = "col">
+
+                                                                                            <div class = "row">
+
+                                                                                                <div class = "col" style = "flex-direction : column; margin-bottom : 0.25rem;">
+
+                                                                                                    <div class = "row">
+
+                                                                                                        <div class = "col">
+
+                                                                                                            <span style = "font-size : 0.75rem;" 
+                                                                                                            th:text = "|작성일&nbsp;| +
+                                                                                                            |${#temporals.format(infosAboutCommentsOnBoard.residenceCommunityCommentOfBoardDto.createdAt, 'yyyy-MM-dd HH:mm:ss')}|"></span>
+
+                                                                                                        </div>
+
+                                                                                                    </div>
+
+                                                                                                    <div class = "row" th:if = "${infosAboutCommentsOnBoard.residenceCommunityCommentOfBoardDto.editedAt != null}">
+
+                                                                                                        <div class = "col">
+
+                                                                                                            <span style = "font-size : 0.75rem;"
+                                                                                                            th:text = "|최종 수정일&nbsp;| +
+                                                                                                            |${#temporals.format(infosAboutCommentsOnBoard.residenceCommunityCommentOfBoardDto.editedAt, 'yyyy-MM-dd HH:mm:ss')}|"></span>
+
+                                                                                                        </div>
+
+                                                                                                    </div>
+
+                                                                                                </div>
+
+                                                                                            </div>
+                                                        
+                                                                                        </div>
+
+                                                                                    </div>
+
+                                                                                </div>
+
+                                                                            </div>
+                                                                                                
+                                                                        </div>
+                                                                        
+                                                                    </div>
+                                                                    
+                                                                </div>
+                                                                
+                                                            </div>
+                                                            
+                                                            <div class = "row">
+                                                                
+                                                                <div class = "col" style = "margin-left : 8rem; margin-right : 8rem;">
+                                                                    
+                                                                    <div class = "row">
+
+                                                                        <div class = "col" style = "margin-top : 0.375rem; margin-bottom : 1rem; margin-left : 1.5rem; margin-right : 1.5rem;">
+
+                                                                            <span style = "font-size : 1.125rem;" th:text = "|작성할 내용|"></span>
+
+                                                                        </div>
+
+                                                                    </div>
+
+                                                                    <div class = "row">
+
+                                                                        <div class = "col cardtable-layout-1" style = "padding-top : 1.25rem; padding-bottom : 1.25rem; padding-left : 3.25rem; padding-right : 3.25rem;">
+
+                                                                            <div class = "row">
+
+                                                                                <div class = "col" style = "padding-left : 1.25rem; padding-right : 1.25rem;">
+
+                                                                                    <div class = "row">
+
+                                                                                        <div class = "col" style = "padding-top : 0.375rem; padding-bottom : 0.375rem;">
+
+                                                                                            <textarea id = "content" class = "form-control" name = "content" style = "padding-top : 0.375rem; padding-bottom : 0.375rem; 
+                                                                                            padding-left : 0.75rem; padding-right : 0.75rem; resize : none;" 
+                                                                                            th:placeholder = "|내용을 작성하세요.|" rows = "4"></textarea>
+
+                                                                                        </div>
+
+                                                                                    </div>
+
+                                                                                </div>
+
+                                                                            </div>
+
+                                                                            <div class = "row">
+
+                                                                                <div class = "col" style = "padding-top : 0.5rem; padding-bottom : 0.5rem;">
+
+                                                                                    <div class = "row">
+
+                                                                                        <div class = "col" style = "font-size : 0.75rem; padding-top : 0.0625rem; padding-bottom : 0.0625rem; 
+                                                                                        padding-left : 1.25rem; padding-right : 1.25rem; margin-bottom : 1rem;">
+
+                                                                                            댓글 작성자 정보에서 본인의 프로필 공개하기 : 
+                                                                                            <input id = "isProfileOfCommentWriterPublicYes" type = "radio" name = "isProfileOfCommentWriterPublic" value = "Y" th:text = "|허용|"
+                                                                                            th:checked = "${infosAboutCommentsOnBoard.residenceCommunityCommentOfBoardDto.isProfileOfCommentWriterPublic} == |Y|">
+                                                                                            <input id = "isProfileOfCommentWriterPublicNo" type = "radio" name = "isProfileOfCommentWriterPublic" value = "N" th:text = "|비허용|"
+                                                                                            th:checked = "${infosAboutCommentsOnBoard.residenceCommunityCommentOfBoardDto.isProfileOfCommentWriterPublic} == |N|">
+                                                                                    
+                                                                                        </div>
+
+                                                                                    </div>
+
+                                                                                </div>
+
+                                                                            </div>
+
+                                                                            <input type = "hidden" name = "residenceCommunityUserId" th:value = "${residenceCommunityUserId}">
+                                                                            <input type = "hidden" name = "boardId" th:value = "${boardId}">
+                                                                            <input type = "hidden" name = "articleId" th:value = "${articleId}">
+                                                                            <input type = "hidden" name = "commentId" th:value = "${commentId}">
+                                                                            <input type = "hidden" name = "isCommentOfCommentId" th:value = "|Y|">
+                                                                            
+                                                                            <input id = "isUserResidenceInfoPublicNo" type = "hidden" name = "isUserResidenceInfoPublic" th:value = "|N|">
+
+                                                                            <div class = "row">
+
+                                                                                <div class = "col">
+
+                                                                                </div>
+
+                                                                                <div class = "col" style = "display : flex; align-items : center; justify-content : center; text-align : center;">
+                                                                                    
+                                                                                    <div class = "row">
+                                                                                        
+                                                                                        <div class = "col">
+                                                                                            
+                                                                                            <button class = "btn btn-to-register" type = "button" onclick = "writeCommentOfCommentOnArticleProcess()">작성</button>
+                                                                                            
+                                                                                        </div>
+                                                                                        
+                                                                                    </div>
+
+                                                                                </div>
+
+                                                                                <div class = "col" style = "display : flex; align-items : center; justify-content : right; text-align : center;">
+                                                                                    
+                                                                                    <button class = "btn btn-to-goto-prevpage" type = "button" onclick = "gotoBackPageOrMainPage()">취소</button>
+                    
+                                                                                </div>
+
+                                                                            </div>
+
+                                                                        </div>
+
+                                                                    </div>
+                                                                    
+                                                                </div>
+                                                                
+                                                            </div>
+
+                                                        </div>
+
+                                                    </div>
+                                                
+                                                </div>
+
+                                            </div>
+
+                                    </div>
+
+                                    <div th:unless = "${session.studentLoginInfo != null && accessPermitted == 1}">
+
+                                        접근 권한이 없습니다.
+
+                                    </div>
+
+                                </div>
+
+                                <div class = "col" style = "flex-grow : 3;">
+
+                                </div>
+
+                            </div>
 
                         </div>
 
-                        <div>
-
-                            댓글 작성 시점 기준 본인의 생활관 거주 정보 공개하기 :
-                            <input type = "radio" name = "isUserResidenceInfoPublic" value = "Y" th:text = "|허용|">
-                            <input type = "radio" name = "isUserResidenceInfoPublic" value = "N" th:text = "|비허용|" checked>
-                            <br>
-                            댓글 작성자 정보에서 본인의 프로필 공개하기 :
-                            <input type = "radio" name = "isProfileOfCommentWriterPublic" value = "Y" th:text = "|허용|">
-                            <input type = "radio" name = "isProfileOfCommentWriterPublic" value = "N" th:text = "|비허용|" checked>
-
-                            <input type = "hidden" name = "residenceCommunityUserId" th:value = "${residenceCommunityUserId}">
-                            <input type = "hidden" name = "boardId" th:value = "${boardId}">
-                            <input type = "hidden" name = "articleId" th:value = "${articleId}">
-                            <input type = "hidden" name = "commentId" th:value = "${commentId}">
-                            <input type = "hidden" name = "isCommentOfCommentId" th:value = "|Y|">
-
-                            <br>
-
-                            <input type = "submit" value = "답글 등록">
-
-                        </div>
-
-                    </form>
-
-                    <form th:action = "|/residence/community/articlePage?boardId=${boardId}&articleId=${articleId}|">
-
-                        <input type = "hidden" name = "boardId" th:value = "${boardId}">
-                        <input type = "hidden" name = "articleId" th:value = "${articleId}">
-
-                        <input type = "submit" value = "취소">
-
-                    </form>
+                    </div>
 
                 </div>
 
-                <div th:unless = "${session.studentLoginInfo != null && accessPermitted == 1}">
-
-                    접근 권한이 없습니다.
-
-                </div>
-
+            </div>
 
         </div>
 
     </div>
-
 
 </div>
 
