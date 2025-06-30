@@ -54,11 +54,48 @@ public class RestEduStudentController {
 
     // 수강 신청 목록들
     @RequestMapping("getLectureApplyList")
-    public List<Map<String, Object>> getLectureApplyList(@RequestParam("studentId") int studentId) {
-        List<Map<String, Object>> lectureApplyData = leEduStudentService.getLectureApplyList(studentId);
-
-        return lectureApplyData;
+    public List<Map<String, Object>> getLectureApplyList(
+        @RequestParam("studentId") int studentId,
+        @RequestParam(value = "condition", required = false) String condition,
+        @RequestParam(value = "keyword", required = false) String keyword
+    ) {
+        // System.out.println("fsdf - " + leEduStudentService.getLectureApplyList(studentId, condition, keyword)); 
+        return leEduStudentService.getLectureApplyList(studentId, condition, keyword);
     }
+    
+    // @RequestMapping("getLectureApplyList")
+    // public Map<String, Object> getLectureApplyList(
+    //     @RequestParam("studentId") int studentId,
+    //     @RequestParam(value = "condition", required = false) String condition,
+    //     @RequestParam(value = "keyword", required = false) String keyword,
+    //     @RequestParam(value = "page", defaultValue = "1") int page
+    // ) {
+        
+    //     // 페이징된 강의 목록
+    //     List<Map<String, Object>> dataList = leEduStudentService.getLectureApplyList(studentId, condition, keyword, page);
+
+    //     // 총 개수 → 페이지 수 계산
+    //     int totalCount = leEduStudentService.getLectureApplyListCount(condition, keyword);
+    //     int lastPage = (int) Math.ceil(totalCount / 10.0);
+    //     int startPage = ((page - 1) / 5) * 5 + 1;
+    //     int endPage = ((page-1)/5+1)*5;
+
+    //     if(endPage > lastPage) {
+    //         endPage = lastPage;
+    //     }
+
+    //     // 응답 구성
+    //     Map<String, Object> result = new HashMap<>();
+    //     result.put("lectures", dataList);
+    //     result.put("totalCount", totalCount);
+    //     result.put("currentPage", page);
+    //     result.put("lastPage", lastPage);
+    //     result.put("startPage", startPage);
+    //     result.put("endPage", endPage);
+
+    //     return result;
+    // }
+
 
     // 환불 신청할 때의 관련 자료
     @RequestMapping("showRefundInfo")
@@ -254,7 +291,7 @@ public class RestEduStudentController {
         @RequestParam("enrollmentId") int enrollmentId
     ) {
 
-        System.out.println("dsfds - " + leEduStudentService.getScoreAssignmentList(studentId, enrollmentId));
+        // System.out.println("dsfds - " + leEduStudentService.getScoreAssignmentList(studentId, enrollmentId));
         return leEduStudentService.getScoreAssignmentList(studentId, enrollmentId);
     }
 
@@ -319,6 +356,21 @@ public class RestEduStudentController {
         @RequestParam("enrollmentId") int enrollmentId
     ) {
         return leEduStudentService.getScoreAttendance(studentId, enrollmentId);
+    }
+
+    // 조회수 올리기
+    @RequestMapping("updateReadCount")
+    public Map<String, Object> updateReadCount(@RequestParam("lectureArticleId") int lectureArticleId) {
+        Map<String, Object> map = new HashMap<>();
+
+        leEduStudentService.updateReadCount(lectureArticleId);
+        
+        map.put("lectureArticleDto", leEduStudentService.getLectureArticleDto(lectureArticleId));
+        map.put("restult", "success");
+
+        System.out.println("lectureArticleDto - " + leEduStudentService.getLectureArticleDto(lectureArticleId));
+
+        return map;
     }
 
 }
