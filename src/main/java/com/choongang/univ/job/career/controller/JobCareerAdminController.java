@@ -15,6 +15,7 @@ import com.choongang.univ.job.career.dto.JobCareerCompanyTypeDto;
 import com.choongang.univ.job.career.dto.JobCareerExternalCompanyDto;
 import com.choongang.univ.job.career.dto.JobCareerIndustrySectorDto;
 import com.choongang.univ.job.career.service.JobCareerAdminServiceImpl;
+import com.choongang.univ.job.career.service.JobCareerCompanyServiceImpl;
 import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
@@ -25,6 +26,8 @@ import jakarta.servlet.http.HttpSession;
 public class JobCareerAdminController {
     @Autowired
     private JobCareerAdminServiceImpl jobCareerAdminService;
+    @Autowired
+    private JobCareerCompanyServiceImpl jobCareerCompanyService;
 
 
     @RequestMapping("externalcompany/registerCompanyPage")
@@ -32,10 +35,15 @@ public class JobCareerAdminController {
         Model model,
         HttpSession session
     ) {
+
         AdministrationDto adminLoginInfo = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if (adminLoginInfo == null) {
             return "redirect:/portal/adminLoginPage?redirectUrl=/job/admin/externalcompany/registerCompanyPage"; // 로그인 페이지로 리디렉션
         }
+
+        // currentMenu 값 설정 (이 문자열이 사이드바에서 비교 기준)
+        model.addAttribute("currentMenu", "registerCompanyPage");
+
 
         List<JobCareerIndustrySectorDto> industrySectorDtoList = jobCareerAdminService.getAllIndustrySectorDto();
         List<JobCareerCompanyTypeDto> CompanyTypeList = jobCareerAdminService.findAllJobCareerCompanyTypeDto();
@@ -87,8 +95,8 @@ public class JobCareerAdminController {
         }
         params.setAdministratorId(adminLoginInfo.getId());
         // params.setAdministratorId(admin.getId());
-        System.out.println("어드민 컨트롤러 fullAddress " + params);
-        System.out.println("어드민 컨트롤러 fullAddress " + uploadFiles);
+        // System.out.println("어드민 컨트롤러 fullAddress " + params);
+        // System.out.println("어드민 컨트롤러 fullAddress " + uploadFiles);
 
         try{
             if(uploadFiles != null) {
@@ -105,7 +113,7 @@ public class JobCareerAdminController {
         }
 
         String fullAddress = jobCareerAdminService.mergeAddress(basicAddress, detailAddress);
-        System.out.println("어드민 컨트롤러 fullAddress " + fullAddress);
+        // System.out.println("어드민 컨트롤러 fullAddress " + fullAddress);
         params.setAddress(fullAddress);
 
         // System.out.println(params);
@@ -113,18 +121,26 @@ public class JobCareerAdminController {
         return "redirect:/job/admin/externalcompany/externalCompanyList";
     }
 
+
+
     @RequestMapping("externalcompany/externalCompanyList")
-    public String externalCompanyList(Model model,
-        HttpSession session
+    public String externalCompanyList(
+        HttpSession session,
+        Model model,
+        @RequestParam(value = "CompanyName", required = false) String CompanyName
     ) {
         AdministrationDto adminLoginInfo = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if (adminLoginInfo == null) {
-            return "redirect:/portal/adminLoginPage?redirectUrl=/job/admin/externalcompany/registerCompanyPage"; // 로그인 페이지로 리디렉션
+            return "redirect:/portal/adminLoginPage"; // 로그인 페이지로 리디렉션
         }
-        List<JobCareerIndustrySectorDto> industrySectorDtoList = jobCareerAdminService.getAllIndustrySectorDto();
-        List<JobCareerCompanyTypeDto> CompanyTypeList = jobCareerAdminService.findAllJobCareerCompanyTypeDto();
-        model.addAttribute("industrySectorDtoList", industrySectorDtoList);
-        model.addAttribute("CompanyTypeList", CompanyTypeList);
+        // currentMenu 값 설정 (이 문자열이 사이드바에서 비교 기준)
+        model.addAttribute("currentMenu", "externalCompanyList");
+
+        List<Map<String,Object>> companyList = jobCareerCompanyService.findAllCompany(CompanyName);
+        System.out.println(companyList);
+        model.addAttribute("companyList", companyList);
+
+
         return "job/admin/externalcompany/externalCompanyList";
     }
 

@@ -30,7 +30,7 @@ public interface JobCareerCompanyMapper {
     public JobCareerMiddleWorkCategoryDto findWorkMiddleCategoryById(int middleCategoryId);
     public JobCareerMajorWorkCategoryDto findWorkMajorCategoryById(int majorCategoryId);
     public List<JobCareerMiddleWorkCategoryDto> findWorkMiddleCategoryByMajorCategoryId(int majorCategoryId);
-
+    public List<Map<String,Object>> findAllCompany(String CompanyName);
 
     public void registerRecruitment(JobCareerRecruitmentPostingDto recruitmentPostingDto);
 

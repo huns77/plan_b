@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.choongang.univ.job.program.dto.CategoryAvgRatingDto;
 import com.choongang.univ.job.program.dto.JobProgramAttendanceDto;
 import com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto;
 import com.choongang.univ.job.program.dto.JobProgramDetailImageDto;
@@ -89,7 +90,7 @@ public class JobProgramAdminController {
             // 등록 처리 (프로그램 정보 + 대표이미지 + 상세이미지)
             int programId = jobProgramAdminService.registerFullProgram(jobProgramDto, thumbnail, detailImageFiles);
 
-            return "redirect:/job/program/admin/registerLecturePlanPage?programId=" + programId;
+            return "redirect:/job/program/admin/adminRegisterProgramCompletePage?programId=" + programId;
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -98,6 +99,19 @@ public class JobProgramAdminController {
 
     }
 
+
+    // 프로그램 등록 완료 페이지
+    @RequestMapping("adminRegisterProgramCompletePage")
+    public String adminRegisterProgramCompletePage(@RequestParam("programId") int programId, Model model) {
+        JobProgramDto program = jobProgramAdminService.getProgramByProgramId(programId);
+
+            System.out.println("🧾 카테고리명: " + program.getCategoryName());
+    System.out.println("🖼️ 썸네일: " + program.getThumbnailPath());
+
+        model.addAttribute("program", program);
+
+        return "job/program/admin/adminRegisterProgramCompletePage";
+    }
 
 
 
@@ -392,7 +406,65 @@ public class JobProgramAdminController {
 
         return "job/program/admin/adminReviewListByProgramIdPage";
     }
-    
+
+
+
+
+
+    // 9.[관리자] 대시보드
+    @RequestMapping("adminDashboard")
+    public String adminDashboard(Model model) {
+        
+        // 1. 프로그램 통계 요약 카드 4개
+        model.addAttribute("totalProgramCount", jobProgramAdminService.getTotalProgramCount());
+        model.addAttribute("totalReviewCount", jobProgramAdminService.getTotalReviewCount());
+        model.addAttribute("reviewRate", jobProgramAdminService.getReviewRate());
+        model.addAttribute("avgRating", jobProgramAdminService.getAverageRating());
+
+        // 2. 프로그램 조회수 랭킹 Top 5
+        model.addAttribute("topViewedPrograms", jobProgramAdminService.getTopViewedPrograms());
+
+        // 3. 프로그램 신청자 수 랭킹 Top 5
+        model.addAttribute("topAppliedPrograms", jobProgramAdminService.getTopAppliedPrograms());
+
+        // 4. 프로그램 만족도 비교 (막대그래프)
+        model.addAttribute("satisfactionList", jobProgramAdminService.getSatisfactionList());
+
+        // 5. 카테고리별 등록 프로그램 수 + 현재 등록된 카테고리 개수 표시 (막대그래프)
+        model.addAttribute("categoryCount", jobProgramAdminService.getCategoryCount());
+        model.addAttribute("categoryProgramList", jobProgramAdminService.getCategoryProgramCountList());
+
+        // 6. 카테고리별 조회수 순위 (Top 5)
+        model.addAttribute("topCategoryViews", jobProgramAdminService.getTopCategoryViews());
+
+        // 7. 월별 신청자 수 (꺾은선 그래프)
+        model.addAttribute("monthlyApplyStats", jobProgramAdminService.getMonthlyApplyStats());
+
+        // 8. 카테고리별 평균 평점
+        List<CategoryAvgRatingDto> categoryAvgRatings = jobProgramAdminService.getCategoryAvgRatings();
+        model.addAttribute("categoryAvgRatings", categoryAvgRatings);
+
+
+
+        // 9. 오늘 신청 프로그램 수 카드
+        int todayApplications = jobProgramAdminService.getTodayApplications();
+        model.addAttribute("todayApplications", todayApplications);
+
+        // 10. 오늘 마감 프로그램 수 카드
+        int todayDeadlines = jobProgramAdminService.getTodayDeadlines();
+        model.addAttribute("todayDeadlines", todayDeadlines);
+
+        // 11. 카테고리별 등록 프로그램 수 도넛 그래프
+        List<Map<String, Object>> categoryProgramCount = jobProgramAdminService.getCategoryProgramCount();
+        model.addAttribute("categoryProgramCount", categoryProgramCount);
+
+
+
+        return "job/program/admin/adminDashboard";
+    }
+
+
+
 }
 
 

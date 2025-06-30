@@ -87,6 +87,8 @@ public class InternalBoardServiceImpl {
     public void updateGroupArticle(GroupPrivateBoardDto groupPrivateBoardDto) {
         internalBoardSqlMapper.updateGroupArticleById(groupPrivateBoardDto);
     }
+
+    
     
 
 }

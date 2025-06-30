@@ -133,22 +133,24 @@ public class IspAdminServiceImpl {
         List<Integer> allAppIds = ispAdminSqlMapper.getApplicationIdsByRecruitId(recruitId);
 
         for (int appId : allAppIds) {
+            StudentDto studentDto = ispAdminSqlMapper.getStudentDtoByApplicationId(appId);
             if (applicationId.contains(appId)) {
+                
                 // System.out.println(" 선발완료 처리: " + appId + " → " + updated); 
                 ispAdminSqlMapper.updateApplicationStateToComplete(appId);
+
+                // 이미 있는지 확인
+                boolean exists = ispAdminSqlMapper.isInternshipStudentExist(recruitId, studentDto.getId());
+                if(!exists){
+                    ispAdminSqlMapper.createInternshipStudentByRecruitIdAndStudentId(recruitId, studentDto.getId());
+                }
                 
-                // progress 상태 변경
-                // internshipSqlMapper.changeRecruitProgressToCompleted(recruitId); 여기가 실습종료...로 바뀌는 구간 ㅠ
-                StudentDto studentDto = ispAdminSqlMapper.getStudentDtoByApplicationId(appId);
-                ispAdminSqlMapper.createInternshipStudentByRecruitIdAndStudentId(recruitId, studentDto.getId());
             } else {
                 // System.out.println(" 신청중 처리: " + appId + " → " + updated);
                 ispAdminSqlMapper.updateApplicationStateToWaiting(appId);
 
                 // progress 상태 변경 > 실습예정
                 // internshipSqlMapper.changeRecruitProgressToWaiting(recruitId);
-                StudentDto studentDto = ispAdminSqlMapper.getStudentDtoByApplicationId(appId);
-                ispAdminSqlMapper.createInternshipStudentByRecruitIdAndStudentId(recruitId, studentDto.getId());
                 ispAdminSqlMapper.deleteInternshipStudentByRecruitIdAndStudentId(recruitId, studentDto.getId());
             }
         }

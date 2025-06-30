@@ -6,6 +6,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -140,7 +141,7 @@ public class HospExRelRestController {
     public Map<String, Object> printRx(
             @RequestBody HospRxDto hospRxDto
     ) {
-//        log.info(String.valueOf(hospRxDto));
+        log.info(String.valueOf(hospRxDto));
         hospExRelService.printRx(hospRxDto);
 
         return Map.of();
@@ -298,4 +299,40 @@ public class HospExRelRestController {
 //        return Map.of();
 //    }
 
+    @GetMapping("showAlreadyRegisteredReservationDateTime")
+    public List<String> showAlreadyRegisteredReservationDateTime(@RequestParam String date) {
+        // 예: 2025-07-03
+        return hospExRelService.getReservationDateTime(date).stream()
+                .map(dto -> dto.getTime().toString().substring(0, 5)) // "HH:mm:ss" → "HH:mm"
+                .toList();
+    }
+
+    @PostMapping("registerReservationDateTime")
+    public ResponseEntity<?> registerReservationDateTime(
+            @RequestBody List<HospResTimeDto> requestList) {
+
+        List<HospResTimeDto> failedList = hospExRelService.registerReservationDateTime(requestList);
+
+        if (failedList.isEmpty()) {
+            return ResponseEntity.ok("success");
+        } else {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(failedList);
+        }
+    }
+
+    @PostMapping("/cancelReservationTime")
+    public ResponseEntity<Void> cancelReservationTime(@RequestBody List<HospResTimeDto> dtoList) {
+        if (dtoList == null || dtoList.isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        hospExRelService.cancelReservationTimes(dtoList);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/cancelReservation/{id}")
+    public ResponseEntity<Void> cancelReservation(@PathVariable int id) {
+        hospExRelService.cancelReservationById(id);
+        return ResponseEntity.ok().build();
+    }
 }

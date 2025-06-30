@@ -332,8 +332,9 @@ public class residenceStudentRentalRestController {
     }
     // 반납 신청
     @RequestMapping("cancleRental")
-    public Map<String, Object> cancleRental(@RequestParam("applyId")int applyId){
+    public Map<String, Object> cancleRental(HttpSession session, @RequestParam("applyId")int applyId){
         Map<String, Object> map = new HashMap<>();
+
         residenceRentalService.cancleRental(applyId);
         map.put("result", "success");
         return map;
@@ -348,4 +349,38 @@ public class residenceStudentRentalRestController {
         return map;
     }
     
+    // 남은 포인트 확인
+    @RequestMapping("checkRemainingPoint")
+    public Map<String, Object> checkRemainingPoint(HttpSession session, @RequestParam("itemId")int itemId){
+        Map<String, Object> map = new HashMap<>();
+
+        if(session != null){
+            StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+            if(studentDto != null){
+                int studentId = studentDto.getId();
+                ResidenceStudentDto residenceStudentDto = residenceRentalService.getResidenceStudentDtoByStId(studentId);
+                if(residenceStudentDto != null){
+                    int residentStudentId = residenceStudentDto.getId();
+                    Integer sumPoint = residenceRentalService.getPointSumByResiStuId(residentStudentId);
+                    residenceRentalItemDTO itemDTO = residenceRentalService.getItemDtoByItemId(itemId);
+                    if(sumPoint != null){
+                        int requiredPoint = itemDTO.getRequiredPoint();
+                        if(requiredPoint > sumPoint){
+                            map.put("result", "cannotRental");
+                        }else{
+                            map.put("result", "rental");
+                        }
+                    }
+                }else{
+                    map.put("login", "resiMyPage");
+                }
+            }else{
+                map.put("login", "resiMyPage");
+            }
+
+        }else{
+            map.put("login", "resiMyPage"); // 아예 로그인 안한 사용자
+        }
+        return map;
+    }
 }
