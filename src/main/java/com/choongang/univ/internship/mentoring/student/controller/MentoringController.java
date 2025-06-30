@@ -10,6 +10,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -224,7 +225,7 @@ public class MentoringController {
         StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
 
         if (sessionStudentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/mentoring/student/myMentoringPage"; 
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/mentoring/student/myMentoringPage";
         }
 
         model.addAttribute("studentInfo", sessionStudentDto);
@@ -498,6 +499,12 @@ public class MentoringController {
 
         mentoringService.updateMentoringArticle(params);
 
+        return "redirect:/internship/mentoring/student/findMenteeListPage";
+    }
+
+    @PostMapping("deleteArticleProcess")
+    public String deleteArticleProcess(@RequestParam("mentoringId") int mentoringId) {
+        mentoringService.markMentoringAsDeleted(mentoringId);
         return "redirect:/internship/mentoring/student/findMenteeListPage";
     }
 
