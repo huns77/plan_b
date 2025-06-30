@@ -41,6 +41,7 @@ const renderReservation = () => {
             const existRes = document.getElementById('existReservationRow');
             const box = document.getElementById('colReservationListBox');
 
+
             if (list.length > 0) {
                 emptyRes.classList.add('d-none');
                 existRes.classList.remove('d-none');
@@ -105,20 +106,35 @@ function popupModal(chart) {
     // 처방 정보
     const rx = dx && dx.hospRxDetailDto;
     const rxSec = document.getElementById('modalRxSection');
-    if (rx && rx.hospRxMeDetailDtoList?.length) {
-        rxSec.classList.remove('d-none');
+    if (rx && Array.isArray(rx.hospRxMeDetailDtoList) && rx.hospRxMeDetailDtoList.length > 0) {
         const list = document.getElementById('modalRxMeList');
         list.innerHTML = '';
+
+        let hasValidMedicine = false;
+
         rx.hospRxMeDetailDtoList.forEach(item => {
             const med = item.hospMedicineDto;
-            const div = document.createElement('div');
-            div.className = 'list-group-item';
-            div.innerHTML = `
-        <strong>${med.name}</strong>
-        <div>횟수: ${item.frequency} / 일일 ${item.count}회 / ${item.duration}일</div>
-        <div>주의사항: ${item.caution || '-'}</div>`;
-            list.append(div);
+            const medName = med?.name?.toLowerCase();
+
+            // 유효한 약명인지 확인 (null, 빈 문자열, "null" 문자열 거름)
+            if (medName && medName !== 'null') {
+                hasValidMedicine = true;
+
+                const div = document.createElement('div');
+                div.className = 'list-group-item';
+                div.innerHTML = `
+                <strong>${med.name}</strong>
+                <div>횟수: ${item.frequency} / 일일 ${item.count}회 / ${item.duration}일</div>
+                <div>주의사항: ${item.caution || '-'}</div>`;
+                list.append(div);
+            }
         });
+
+        if (hasValidMedicine) {
+            rxSec.classList.remove('d-none');
+        } else {
+            rxSec.classList.add('d-none');
+        }
     } else {
         rxSec.classList.add('d-none');
     }
@@ -126,10 +142,14 @@ function popupModal(chart) {
     // 영수증 정보
     const rec = dx?.hospDxDetailDto?.hospReceiptDetailDto;
     const recSec = document.getElementById('modalReceiptSection');
-    if (rec) {
+
+    const amountValid = rec?.amount != null && rec.amount !== '' && rec.amount.toLowerCase?.() !== 'null';
+    const methodValid = rec?.hospPaymentDto?.method != null && rec.hospPaymentDto.method !== '' && rec.hospPaymentDto.method.toLowerCase?.() !== 'null';
+
+    if (rec && (amountValid || methodValid)) {
         recSec.classList.remove('d-none');
-        document.getElementById('modalReceiptAmount').innerText  = rec.amount;
-        document.getElementById('modalPaymentMethod').innerText = rec.hospPaymentDto?.method || '-';
+        document.getElementById('modalReceiptAmount').innerText  = amountValid ? rec.amount : '-';
+        document.getElementById('modalPaymentMethod').innerText = methodValid ? rec.hospPaymentDto.method : '-';
     } else {
         recSec.classList.add('d-none');
     }
