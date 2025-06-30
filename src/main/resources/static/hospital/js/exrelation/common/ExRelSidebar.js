@@ -9,7 +9,8 @@ const sidebarMap = {
     home: '',
     treat: '/treat',
     reservation: '/reservation',
-    billing: '/billing'
+    billing: '/billing',
+    registerReservation: '/reservationCheck'
 };
 
 const sidebarController = function () {

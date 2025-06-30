@@ -32,7 +32,7 @@ public interface JobCareerStudentMapper {
 
     public JobCareerResumeDto findResumeById(int resumeId);
 
-    public List<Map<String,Object>> findAllRecruitment(int offset);
+    public List<Map<String,Object>> findAllRecruitment(@Param("offset") int offset, @Param("selectId") int selectId, @Param("selectOption") String selectOption);
 
     // 해당 이력서에 대한 지원 내역이 있는지 확인
     public int findApplyCountByResumeId(int resumeId);

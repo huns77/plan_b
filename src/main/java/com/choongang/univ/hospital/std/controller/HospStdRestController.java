@@ -64,6 +64,9 @@ public class HospStdRestController {
     ) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
 
+        if (studentDto == null) {
+            return List.of();
+        }
 //        return hospStdService.getStudentChart(studentDto.getId());
         return hospStdService.getStudentChart(studentDto.getId());
     }
