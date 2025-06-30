@@ -6,10 +6,13 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.internship.seminar.dto.InternshipDashboardDto;
+import com.choongang.univ.internship.seminar.dto.InternshipDashboardResponseDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomImgDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarTempDto;
+
 
 @Mapper
 public interface SeminarAdminSqlMapper {
@@ -58,6 +61,7 @@ public interface SeminarAdminSqlMapper {
 
     public void updateSeminarFromTemp(InternshipSeminarTempDto InternshipSeminarTempDto);
 
+    public void updateSeminars(Map<String, Object> paramMap);
     public InternshipSeminarTempDto selectTempSeminarById(int tempId);
 
     public void updateTempStatus(@Param("tempId")int tempId);
@@ -65,18 +69,29 @@ public interface SeminarAdminSqlMapper {
     public void updateStatusChange(@Param("tempId")int tempId,@Param("rejectReason")String rejectReason);
 
     public List<Map<String,Object>> deleteApprovalList();
-
+    public String selectSeminarStatusById(int seminarId);
     public void updateDeleteStatus(int seminarId);
     public void updateSeminarStatusToDelete(int seminarId);
 
     public void updateSeminarStatusCancel(@Param("seminarId")int seminarId, @Param("rejectReason")String rejectReason);
 
-    List<InternshipSeminarDto> selectSeminarsByStatusPaged(@Param("status") String status, @Param("offset") int offset, @Param("size") int size);
-    int countSeminarsByStatus(@Param("status") String status);
+    public List<InternshipSeminarDto> selectSeminarsByStatusPaged(@Param("status") String status, @Param("offset") int offset, @Param("size") int size);
+    public int countSeminarsByStatus(@Param("status") String status);
 
-    List<InternshipSeminarDto> selectSeminarsByStatusListPaged(@Param("statusList") List<String> statusList, @Param("field") String field, @Param("keyword")String keyword, @Param("offset") int offset, @Param("size") int size);
-    int countSeminarsByStatusList(@Param("statusList") List<String> statusList, @Param("field")String field, @Param("keyword")String keyword);
+    public List<InternshipSeminarDto> selectSeminarsByStatusListPaged(@Param("statusList") List<String> statusList, @Param("field") String field, @Param("keyword")String keyword, @Param("offset") int offset, @Param("size") int size);
+    public int countSeminarsByStatusList(@Param("statusList") List<String> statusList, @Param("field")String field, @Param("keyword")String keyword);
 
+
+    // 대시보드
+    //세미나 총 수 및 상태체크
+    public List<Map<String, Object>> getTotalSeminarCount(InternshipDashboardDto internshipDashboardDto);
+    // 월별 등록 현황
+    public List<Map<String,Object>> getTotalApplicants(InternshipDashboardDto internshipDashboardDto);
+    // 신청자, 출석수 
+    public List<Map<String,Object>> getApplicationStatusCounts(InternshipDashboardDto internshipDashboardDto);
+
+    //카테고리, 기관 별 세미나 수
+    public List<Map<String,Object>> getCategoryAgencyCount(InternshipDashboardDto internshipDashboardDto);
 }
 
 
