@@ -17,15 +17,11 @@ public class JobCareerRecruitmentPostingDto {
     private int recruitCount;
     private String jobDescription;
     private String address;
-    private String qualification;
-    private String preference;
     private int weeklyWorkDays;
     private LocalTime workStartTime; // 타입 확인 필요
     private LocalTime workEndTime; // 타입 확인 필요
     private String salaryType;
     private int salary;
-    private String benefit;
-    private String etcInfo;
     private String link;
     private String originalFilename;
     private String isEnd;

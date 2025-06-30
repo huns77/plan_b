@@ -6,6 +6,7 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDeleteArticleDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringInfoDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringMatchingDto;
@@ -80,5 +81,11 @@ public interface MentoringSqlMapper {
 
     // 멘토링 글 수정
     public void updateMentoringArticle(InternshipMentoringDto dto);
+
+    public void updateDeleteStatusOnly(@Param("mentoringId") int mentoringId);
+
+    public void insertDeleteReason(InternshipMentoringDeleteArticleDto dto);
+
+    public void markMentoringAsDeleted(int mentoringId);
 
 }

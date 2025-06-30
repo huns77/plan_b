@@ -38,7 +38,7 @@
 
     /* 해당 페이지 들어가면 글자 강조 */
     .active-menu {
-        color: #D7E3FF !important;
+        color: #f0f8ff !important;
         font-weight: bold;
     }
 
@@ -105,6 +105,22 @@
         left: 0 !important;
     }
 
+    /* 테이블 셀 글자 넘침 처리 */
+    .table td {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 400px;
+    }
+
+    /* 실습명 컬럼만 처리 */
+    /* .table td:nth-child(2) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 200px;
+    } */
+
 </style>
     <!-- 상단리모콘 -->
     <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
@@ -120,7 +136,7 @@
 
         <div class="row" style="width: 1440px;">
             <!-- 사이드바 -->
-            <div class="col-2  p-0 d-flex flex-column sideNavi" style="position: sticky; top: 10vh; background-color: #1A3A87;">
+            <div class="col-2  p-0 d-flex flex-column sideNavi" style="position: sticky; top: 10vh; background-color: #002453;">
                 <div th:replace="~{internship/common/profSideNavi(page='inputScorePage')}"></div>
             </div>
             <!-- 본문 -->
@@ -131,7 +147,7 @@
                         <!-- 제목 -->
                         <div class="row">
                             <div class="col mb-4">
-                                <span style="font-size: xx-large; color: #1A3A87;" class="fw-bold">성적입력</span>
+                                <span style="font-size: xx-large; color: #002453;" class="fw-bold">성적입력</span>
                                 <!-- <hr> -->
                             </div>
                         </div>
@@ -146,26 +162,32 @@
                         <div class="row">
                             <div class="col">
                                 <!-- 필터 둘 공간... -->
-                                <div class="row mb-2">
+                                <!-- <div class="row mb-2">
                                     <div class="col-auto">
-                                        <button class="btn btn-primary" style="border-radius: 25px">
+                                        <button class="btn filter-btn"style="border-radius: 25px; border: #002453 1px solid; color: #002453;">
                                             전체
                                         </button>
                                     </div>
                                     <div class="col-auto ps-0">
-                                        <button class="btn btn-primary" style="border-radius: 25px">
+                                        <button class="btn filter-btn" data-filter="실습예정" style="border-radius: 25px; border: #002453 1px solid; color: #002453;">
                                             실습예정
                                         </button>
                                     </div>
                                     <div class="col-auto ps-0">
-                                        <button class="btn btn-primary" style="border-radius: 25px">
+                                        <button class="btn filter-btn" data-filter="진행중" style="border-radius: 25px; border: #002453 1px solid; color: #002453;">
                                             진행중
                                         </button>
                                     </div>
                                     <div class="col-auto ps-0">
-                                        <button class="btn btn-primary" style="border-radius: 25px">
+                                        <button class="btn filter-btn" data-filter="실습종료" style="border-radius: 25px; border: #002453 1px solid; color: #002453;">
                                             실습종료
                                         </button>
+                                    </div>
+                                </div> -->
+                                <div class="row">
+                                    <div class="col">
+                                        <span class="fw-bold" style="color: #002453; font-size: large;"><i class="bi bi-dot"></i></span>
+                                        <span class="fw-bold" style="color: #002453; font-size: large;">종료된 현장실습 목록</span>
                                     </div>
                                 </div>
                                 <div class="row">
@@ -174,12 +196,12 @@
                                             <table class="table table-bordered align-middle text-center" style="min-width: 1000px; white-space: nowrap;">
                                                 <thead class="table-light">
                                                 <tr>
-                                                    <th>No.</th>
-                                                    <th>현장실습명</th>
-                                                    <th>기간</th>
-                                                    <th>기관명</th>
-                                                    <th>상태</th>
-                                                    <th>학생확인</th>
+                                                    <th width="4%">No.</th>
+                                                    <th width="25%">현장실습명</th>
+                                                    <th width="13%">기간</th>
+                                                    <th width="13%">기관명</th>
+                                                    <th width="7%">상태</th>
+                                                    <th width="7%">학생확인</th>
                                                 </tr>
                                                 </thead>
                                                 <tbody>
@@ -187,7 +209,8 @@
                                                 <th:block th:each="recruit, iterStat : ${myRecruitList}">
                                                     <tr>
                                                         <td th:text="${recruit.get('ispRecruitDto').id}"></td>
-                                                        <td th:text="${recruit.get('ispRecruitDto').title}"></td>
+                                                        <td th:text="${recruit.get('ispRecruitDto').title}"
+                                                            th:attr="title=${recruit.get('ispRecruitDto').title}"></td>
                                                         <td>
                                                             <span th:text="${recruit.get('ispRecruitDto').startDate}"></span>
                                                             <span> ~ </span>
@@ -233,7 +256,8 @@
                                                                             <th>연락처</th>
                                                                             <th>이메일</th>
                                                                             <th>실습기업점수</th>
-                                                                            <th>성적 입력</th>
+                                                                            <th>성적</th>
+                                                                            <th width="8%">성적 입력</th>
                                                                         </tr>
                                                                         </thead>
                                                                         <tbody th:each="intern : ${recruit.get('internList')}">
@@ -250,6 +274,12 @@
                                                                             </td>
                                                                             <td th:if="${intern.get('internScoreDto') == null}">
                                                                                 <span>미입력</span>
+                                                                            </td>
+                                                                            <td th:if="${intern.get('ispProfessorStudentScoreDto') == null}">
+                                                                                <span>-</span>
+                                                                            </td>
+                                                                            <td th:if="${intern.get('ispProfessorStudentScoreDto') != null}">
+                                                                                <span th:text="${intern.get('ispProfessorStudentScoreDto').grade}"></span>
                                                                             </td>
                                                                             <td>
                                                                                 <select class="form-select form-select-sm" name="grade">
@@ -354,6 +384,7 @@
             console.error(err);
         });
     }
+
 </script>
 
 
