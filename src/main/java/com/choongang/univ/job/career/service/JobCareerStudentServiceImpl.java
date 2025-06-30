@@ -224,10 +224,10 @@ public class JobCareerStudentServiceImpl {
         jobCareerStudentMapper.updateResume(jobCareerResumeDto);
     }
 
-    public List<Map<String,Object>> findAllRecruitment(int pageIndex) {
+    public List<Map<String,Object>> findAllRecruitment(int pageIndex, int selectId, String selectOption) {
         // System.out.println(jobCareerStudentMapper.findAllRecruitment());
         int offset = (pageIndex - 1) * 10;
-        List<Map<String, Object>> list = jobCareerStudentMapper.findAllRecruitment(offset);
+        List<Map<String, Object>> list = jobCareerStudentMapper.findAllRecruitment(offset, selectId, selectOption);
 
         // 공고 없을 경우 바로 빈 리스트 반환
         if (list != null) {
@@ -291,6 +291,7 @@ public class JobCareerStudentServiceImpl {
         return jobCareerStudentMapper.countAllRecruitment();
     }
 
+    // 해당 이력서로 뭐라도 지원했는지 확인
     public int findApplyCountByResumeId(int resumeId) {
         return jobCareerStudentMapper.findApplyCountByResumeId(resumeId);
     }

@@ -6,7 +6,7 @@ window.addEventListener("DOMContentLoaded", () => {
             const {login} = data;
 
             if (!login) {
-                location.href = "/job/career/company/companyLoginPage";
+                location.href = "/portal/exRelationLoginPage";
             }
         });
 })

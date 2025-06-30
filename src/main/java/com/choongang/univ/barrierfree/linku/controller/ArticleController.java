@@ -2,8 +2,6 @@ package com.choongang.univ.barrierfree.linku.controller;
 
 import java.util.List;
 import java.util.Map;
-import java.util.ArrayList;
-import java.util.HashMap;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -11,7 +9,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuCommentDto;
@@ -46,7 +43,7 @@ public class ArticleController {
 
             if (studentDto == null) {
                 System.out.println("bfRegisterDisabilityStudentDto: " + studentDto);
-                return "redirect:/barrierFree";
+                return "redirect:/portal/studentLoginPage";
             }
             System.out.println("bfRegisterDisabilityStudentDto: " + studentDto);
 
@@ -167,30 +164,66 @@ public class ArticleController {
     }
 
     @RequestMapping("writeArticleComment")
-    public String writeArticleComment(HttpSession session, 
-    @ModelAttribute LinkuCommentDto params,  @RequestParam("articleId") int articleId) {
+    public String writeArticleComment(HttpSession session,
+        @ModelAttribute LinkuCommentDto params,
+        @RequestParam("articleId") int articleId) {
 
-        LinkuStudentDto linkuStudentInfo = (LinkuStudentDto)session.getAttribute("linkuStudentInfo");
-        if(linkuStudentInfo == null) {
-
-            System.out.println("세션: " + linkuStudentInfo);
-
+        LinkuStudentDto linkuStudentInfo = (LinkuStudentDto) session.getAttribute("linkuStudentInfo");
+        if (linkuStudentInfo == null) {
+            System.out.println("linkuStudentInfo 세션 없음");
             return "redirect:/barrierFree/linku/linkuMainBoardPage";
         }
 
+        // dsStudentId 추가 세팅
+        params.setDsStudentId(linkuStudentInfo.getDsStudentId());
         params.setLinkuStudentId(linkuStudentInfo.getId());
         params.setArticleId(articleId);
+
         linkuService.writeComment(params);
-        
+
         return "redirect:/barrierFree/linku/linkuReadArticlePage?id=" + articleId;
     }
 
     @RequestMapping("deleteCommentProcess")
-    public String deleteCommentProcess(
+    public String deleteCommentProcess(HttpSession session, @ModelAttribute LinkuCommentDto params,
         @RequestParam("articleId") int articleId,
         @RequestParam("id") int id) {
+        
+        LinkuStudentDto linkuStudentInfo = (LinkuStudentDto)session.getAttribute("linkuStudentInfo");
+        if (linkuStudentInfo == null) {
+            System.out.println("linkuStudentInfo 세션 없음");
+            return "redirect:/barrierFree/linku/linkuReadArticlePage?id=" + articleId;
+        } 
 
-        linkuService.deleteComment(id);
+        LinkuCommentDto deleteComment = linkuService.getCommentById(params.getId());
+        Map<String, Object> articleData = linkuService.getArticle(articleId);
+        LinkuArticleDto article = (LinkuArticleDto) articleData.get("linkuArticleDto");
+
+        if (deleteComment != null &&
+            (deleteComment.getDsStudentId() == linkuStudentInfo.getDsStudentId() ||
+             article.getLinkuStudentId() == linkuStudentInfo.getDsStudentId())) {
+            linkuService.deleteComment(id);
+            return "redirect:/barrierFree/linku/linkuReadArticlePage?id=" + articleId;
+        } else {
+            System.out.println("본인이 작성한 댓글이거나, 본인이 작성한 게시글의 댓글만 삭제 가능합니다.");
+            return "redirect:/barrierFree/linku/linkuReadArticlePage?id=" + articleId + "&deleteAlert=true";
+        }
+    }
+
+    @RequestMapping("updateCommentProcess")
+    public String updateCommentProcess(HttpSession session, @ModelAttribute LinkuCommentDto params, @RequestParam("articleId") int articleId) {
+        LinkuStudentDto linkuStudentInfo = (LinkuStudentDto) session.getAttribute("linkuStudentInfo");
+        if (linkuStudentInfo == null) {
+            System.out.println("linkuStudentInfo 세션 없음");
+            return "redirect:/barrierFree/linku/linkuReadArticlePage?id=" + articleId;
+        }
+
+        LinkuCommentDto existingComment = linkuService.getCommentById(params.getId());
+        if (existingComment != null && existingComment.getDsStudentId() == linkuStudentInfo.getDsStudentId()) {
+            linkuService.updateComment(params);
+        } else {
+            System.out.println("본인이 작성한 댓글만 수정 가능합니다.");
+        }
 
         return "redirect:/barrierFree/linku/linkuReadArticlePage?id=" + articleId;
     }

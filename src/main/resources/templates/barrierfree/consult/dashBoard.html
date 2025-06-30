@@ -7,6 +7,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <title>barrierFreeAdminPage</title>
 
     <style>
@@ -47,16 +48,163 @@
             overflow-x: hidden;
         }
     </style>
+   <script>
+  let disabilityChart = null;
+  let monthlyChart = null;
+
+  // 상담사 리스트 불러오고 첫 상담사 자동 선택 + 차트 초기 렌더링
+  function loadCounselorList() {
+    fetch("/api/counselor/getCounselorName")
+      .then(res => res.json())
+      .then(data => {
+        const select = document.getElementById("counselorSelect");
+        select.innerHTML = `<option value="">전체 상담사</option>`;
+        data.forEach(c => {
+          const option = document.createElement("option");
+          option.value = c.id;
+          option.textContent = c.name;
+          select.appendChild(option);
+        });
+
+        if (data.length > 0) {
+          // 첫 상담사 선택
+          select.value = data[0].id;
+          fetchDisabilityData(data[0].id);
+          fetchMonthlyData(data[0].id);
+        }
+
+        // 상담사 선택 변경 이벤트 설정
+        select.addEventListener("change", () => {
+          const counselorId = select.value;
+          if (!counselorId) {
+            clearCharts();
+            return;
+          }
+          fetchDisabilityData(counselorId);
+          fetchMonthlyData(counselorId);
+        });
+      });
+  }
+
+  // 장애유형별 차트 데이터 조회 및 렌더링
+  function fetchDisabilityData(counselorId) {
+  fetch(`/api/counselor/disability-count/${counselorId}`)
+    .then(res => res.json())
+    .then(data => {
+      const labels = data.map(item => item.disability_name);
+      const counts = data.map(item => item.count);
+
+      if (disabilityChart) {
+        disabilityChart.data.labels = labels;
+        disabilityChart.data.datasets[0].data = counts;
+        disabilityChart.update();
+      } else {
+        const ctx = document.getElementById("disabilityChart").getContext("2d");
+        disabilityChart = new Chart(ctx, {
+          type: 'pie',  // 원그래프로 변경
+          data: {
+            labels: labels,
+            datasets: [{
+              label: '상담 건수',
+              data: counts,
+              backgroundColor: [
+                'rgba(255, 99, 132, 0.7)',
+                'rgba(54, 162, 235, 0.7)',
+                'rgba(255, 206, 86, 0.7)',
+                'rgba(75, 192, 192, 0.7)',
+                'rgba(153, 102, 255, 0.7)',
+                'rgba(255, 159, 64, 0.7)'
+                // 색깔은 필요하면 더 추가 가능
+              ]
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: {
+                position: 'right',
+              },
+              tooltip: {
+                enabled: true
+              }
+            }
+          }
+        });
+      }
+    })
+    .catch(console.error);
+}
+
+
+  // 월별 상담 건수 차트 데이터 조회 및 렌더링
+  function fetchMonthlyData(counselorId) {
+     fetch(`/api/counselor/monthly-counseling-count/${counselorId}`)
+      .then(res => res.json())
+      .then(data => {
+        const labels = data.map(item => item.month);
+        const counts = data.map(item => item.count);
+
+        if (monthlyChart) {
+          monthlyChart.data.labels = labels;
+          monthlyChart.data.datasets[0].data = counts;
+          monthlyChart.update();
+        } else {
+          const ctx = document.getElementById("monthlyChart").getContext("2d");
+          monthlyChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: labels,
+              datasets: [{
+                label: '상담 건수',
+                data: counts,
+                fill: false,
+                borderColor: 'rgba(255, 99, 132, 0.8)',
+                tension: 0.1
+              }]
+            },
+            options: {
+              responsive: true,
+              scales: {
+                y: { beginAtZero: true }
+              }
+            }
+          });
+        }
+      })
+      .catch(console.error);
+  }
+
+  // 차트 초기화 (전체 상담사 선택 시 필요시)
+  function clearCharts() {
+    if (disabilityChart) {
+      disabilityChart.data.labels = [];
+      disabilityChart.data.datasets[0].data = [];
+      disabilityChart.update();
+    }
+    if (monthlyChart) {
+      monthlyChart.data.labels = [];
+      monthlyChart.data.datasets[0].data = [];
+      monthlyChart.update();
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadCounselorList();
+  });
+</script>
+
 </head>
 
+<!-- ... 상단 생략 ... -->
 <body>
-    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+
     <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
         <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
 
         <!-- Body -->
-        <div class="row gx-0">
+        <div class="row gx-0" style="background-color: rgb(238, 241, 249);">
             <!-- Sidebar -->
             <div class="col-2">
                 <div th:replace="~{barrierfree/common/new_admin_side::sideNavi}"></div>
@@ -64,53 +212,56 @@
 
             <!-- Main content -->
             <div class="col-10 p-4">
+                <!-- 제목 영역 -->
                 <div class="row">
                     <div class="col">
-                        <!-- 여기에 소제목 작성 -->
-                        <h3 class="mb-1 fw-bold">대시보드</h3>
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <h4 class="fw-bold mb-0">
+                                <span style="color: #3495ac;" class="fw-bold">|</span> 대시 보드
+                            </h4>
+                        </div>
+                        <hr class="mb-3" style="opacity: 0.1;">
+                        <p class="text-muted">상담사 별 건수랑 분포도를 알 수 있습니다. </p>
                     </div>
                 </div>
 
-                <div class="row">
-                    <div class="col">
-
-                        <!-- 본문 작성 -->
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                        <!-- 본문 끝 -->
-
-                        <!-- style, JS 잘 복붙하기!! -->
-
+                <!-- 상담사 선택 -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <label for="counselorSelect" class="form-label fw-bold">상담사 선택</label>
+                        <select id="counselorSelect" class="form-select">
+                            <option value="">전체 상담사</option>
+                        </select>
                     </div>
                 </div>
 
+                <!-- 그래프 영역 -->
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title">장애유형별 상담 건수</h6>
+                                <canvas id="disabilityChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
 
+                    <div class="col-md-6 mb-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title">월별 상담 건수</h6>
+                                <canvas id="monthlyChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-            </div>
-        </div>
-    </div>
-
-
+            </div> <!-- col-10 종료 -->
+        </div> <!-- row 종료 -->
+    </div> <!-- container-fluid 종료 -->
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
 </body>
-
 </html>

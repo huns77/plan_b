@@ -135,93 +135,78 @@
                 <div class="row">
                     <div class="col">
                         <div>
-                        
-                        <!-- 본문 작성 -->
-                        <div class="d-flex justify-content-end align-items-center mb-1">
-                            <div class="dropdown">
-                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    정렬 기준
-                                </button>
-                                <ul class="dropdown-menu custom-dropdown">
-                                    <li><a class="dropdown-item" href="?sort=recent">최신순</a></li>
-                                    <li><a class="dropdown-item" href="?sort=oldest">오래된순</a></li>
-                                </ul>
+                            <!-- 본문 작성 -->
+                            <div class="d-flex justify-content-end align-items-center mb-1">
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        정렬 기준
+                                    </button>
+                                    <ul class="dropdown-menu custom-dropdown">
+                                        <li><a class="dropdown-item" href="?sort=recent">최신순</a></li>
+                                        <li><a class="dropdown-item" href="?sort=oldest">오래된순</a></li>
+                                    </ul>
+                                </div>
                             </div>
+                            <br>
+                                <table class="table table-hover text-center align-middle" style="font-size: 15px;">
+                                    <thead class="text-white" style="background-color: #4a90e2;">
+                                        <tr>
+                                            <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E; width: 7%;">번호</th>
+                                            <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E; width: 7%;">카테고리</th>
+                                            <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E;">제목</th>
+                                            <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E; width: 12%;">작성자</th>
+                                            <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E; width: 10%;">작성일</th>
+                                            <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E; width: 5%;">조회수</th>
+                                        </tr>
+                                    </thead>
+                                    <!--게시글-->
+                                    <tbody th:each="aaa : ${notice}" style="background-color: #f9fcff;">
+                                        <tr>
+                                            <td th:text="${aaa.id}" style="color: grey;"></td>
+                                            <td style="color: grey;">공지사항</td>
+                                            <td class="text-start">
+                                                <a style="text-decoration: none; color: black;" th:href="@{'/admin/barrierFree/linkuReadNoticeManagement?id=' + ${aaa.id}}"
+                                                    th:text="${aaa.title}" >
+                                                </a>
+                                            </td>
+                                            <td style="color: grey;">관리자</td>
+                                            <td th:text="${#temporals.format(aaa.createdAt, 'yyyy-MM-dd')}" style="color: grey;"></td>
+                                            <td th:text="${aaa.readCount}" style="color: grey;"></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <!-- 게시글 리스트 아래쪽에 페이지 네비게이션 추가 -->
+                                <nav class="row" aria-label="Page navigation example">
+                                    <div class="col"></div>
+                                    <ul class="pagination col d-flex justify-content-center">
+                                        <!-- 이전 버튼 -->
+                                        <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                                            <a class="page-link" th:href="@{|?page=${currentPage - 1}|}">이전</a>
+                                        </li>
+
+                                        <!-- 페이지 번호 -->
+                                        <li class="page-item"
+                                            th:each="pageNum : ${#numbers.sequence(1, totalPage)}"
+                                            th:classappend="${pageNum == currentPage} ? 'active'">
+                                        <a class="page-link"
+                                            th:href="@{|?sort=${sort}&page=${pageNum}|}"
+                                            th:text="${pageNum}"></a>
+                                        </li>
+
+                                        <!-- 다음 버튼 -->
+                                        <li class="page-item" th:classappend="${currentPage == totalPage} ? 'disabled'">
+                                            <a class="page-link" th:href="@{|?page=${currentPage + 1}|}">다음</a>
+                                        </li>
+
+                                    </ul>
+                                    <div class="col d-flex justify-content-end">
+                                        <input class="btn btn-primary" style="background-color: #1c2d5a; border-color: #1c2d5a; width: 65px; height: 35px; padding: 4px 8px;" type="submit;"
+                                        value="글쓰기" onclick="location.href='/admin/barrierFree/linkuNoticeRegistration';">
+                                    </div>
+                                </nav>
+
+                            <!-- 본문 끝 -->
                         </div>
-                        <br>
-                            <table class="table table-hover text-center align-middle" style="font-size: 15px;">
-                                <thead class="text-white" style="background-color: #4a90e2;">
-                                    <tr>
-                                        <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E; width: 7%;">번호</th>
-                                        <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E; width: 7%;">카테고리</th>
-                                        <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E;">제목</th>
-                                        <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E; width: 12%;">작성자</th>
-                                        <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E; width: 10%;">작성일</th>
-                                        <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E; width: 5%;">조회수</th>
-                                    </tr>
-                                </thead>
-                                <!--게시글-->
-                                <tbody th:each="aaa : ${notice}" style="background-color: #f9fcff;">
-                                    <tr>
-                                        <td th:text="${aaa.id}" style="color: grey;"></td>
-                                        <td style="color: grey;">공지사항</td>
-                                        <td class="text-start">
-                                            <a style="text-decoration: none; color: black;" th:href="@{'/admin/barrierFree/linkuReadNoticeManagement?id=' + ${aaa.id}}"
-                                                th:text="${aaa.title}" >
-                                            </a>
-                                        </td>
-                                        <td style="color: grey;">관리자</td>
-                                        <td th:text="${#temporals.format(aaa.createdAt, 'yyyy-MM-dd')}" style="color: grey;"></td>
-                                        <td th:text="${aaa.readCount}" style="color: grey;"></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                            <!-- 게시글 리스트 아래쪽에 페이지 네비게이션 추가 -->
-                            <nav aria-label="Page navigation example">
-                                <ul class="pagination justify-content-center">
-                                <!-- 이전 버튼 -->
-                                <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
-                                    <a class="page-link" th:href="@{|?page=${currentPage - 1}|}">이전</a>
-                                </li>
-
-                                <!-- 페이지 번호 -->
-                                <li class="page-item"
-                                    th:each="pageNum : ${#numbers.sequence(1, totalPage)}"
-                                    th:classappend="${pageNum == currentPage} ? 'active'">
-                                <a class="page-link"
-                                    th:href="@{|?sort=${sort}&page=${pageNum}|}"
-                                    th:text="${pageNum}"></a>
-                                </li>
-
-                                <!-- 다음 버튼 -->
-                                <li class="page-item" th:classappend="${currentPage == totalPage} ? 'disabled'">
-                                    <a class="page-link" th:href="@{|?page=${currentPage + 1}|}">다음</a>
-                                </li>
-
-                                </ul>
-                            </nav>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                        <!-- 본문 끝 -->
-
-                        <!-- style, JS 잘 복붙하기!! -->
-
-                    </div>
                 </div>
 
 
