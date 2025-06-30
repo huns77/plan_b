@@ -93,9 +93,14 @@ public interface MentoringSqlMapper {
     public List<AdministrationDto> findDeletedMentorArticleList();
 
     public List<Map<String, Object>> selectDeletedMentorList();
-    
+
     public List<Map<String, Object>> selectDeletedMentorList(@Param("writerType") String writerType);
 
     public List<Map<String, Object>> selectDeletedMentorListFixed();
 
+    // 내가 작성한 멘토 구인글 중 최신글 1개
+    public List<InternshipMentoringDto> findLatestMentorArticleByInfoId(int mentoringInfoId);
+
+    // 내가 작성한 멘티 구인글 중 최신글 1개
+    public List<InternshipMentoringDto> findLatestMenteeArticleByInfoId(int mentoringInfoId);
 }
