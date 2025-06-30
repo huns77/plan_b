@@ -75,6 +75,9 @@
         .room-type-item {
             padding: 15px 0; /* 세로 패딩 증가 */
             border-bottom: 1px dashed #eee;
+            display: flex; /* Flexbox 추가 */
+            justify-content: space-between; /* 내용과 버튼을 양 끝으로 배치 */
+            align-items: center; /* 세로 중앙 정렬 */
         }
 
         .room-type-item:last-child {
@@ -153,7 +156,7 @@
                                     <h5 class="mt-4 mb-3">모집 방 종류:</h5>
                                     <div th:if="${not #lists.isEmpty(roomTypes)}">
                                         <div th:each="roomType : ${roomTypes}" class="room-type-item">
-                                            <p class="mb-1">
+                                            <div><p class="mb-1">
                                                 <strong>성별:</strong> <span
                                                     th:text="${roomType.gender == 'M' ? '남성' : (roomType.gender == 'F' ? '여성' : '혼성/N/A')}"></span>
                                                 |
@@ -162,17 +165,18 @@
                                                 <strong>예상 비용:</strong> <span
                                                     th:text="${#numbers.formatDecimal(roomType.fee, 0, 'COMMA', 0, 'POINT')} + '원'"></span>
                                             </p>
-                                            <p class="mb-0 small text-muted"><strong>제공 설비:</strong> <span
-                                                    th:text="${roomType.roomContent}"></span></p>
+                                                <p class="mb-0 small text-muted"><strong>제공 설비:</strong> <span
+                                                        th:text="${roomType.roomContent}"></span></p>
+                                            </div>
+                                            <div class="ms-auto"><a
+                                                    th:href="@{'/residence/student/apply/' + ${roomType.id}}"
+                                                    class="btn btn-primary btn-sm">신청하기</a>
+                                            </div>
                                         </div>
                                     </div>
                                     <div th:unless="${not #lists.isEmpty(roomTypes)}"
                                          class="alert alert-warning mt-3 text-center" role="alert">
                                         모집 방 종류가 없습니다.
-                                    </div>
-                                    <div class="text-end mt-3">
-                                        <a th:href="@{'/residence/student/apply/' + ${schedule.id}}"
-                                           class="btn btn-primary btn-sm">신청하기</a>
                                     </div>
                                 </div>
                             </div>
