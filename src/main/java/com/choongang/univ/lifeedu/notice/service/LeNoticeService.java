@@ -39,8 +39,6 @@ public class LeNoticeService {
 
     public Map<String, Object> getNotice(int id) {
 
-        leNoticeMapper.increaseReadCount(id);
-
         Map<String, Object> map = new HashMap<>();
         LeNoticeDto leNoticeDto = leNoticeMapper.findNoticeById(id);
         AdministrationDto administrationDto = leNoticeMapper.findAdminById(leNoticeDto.getAdminId());
@@ -55,6 +53,10 @@ public class LeNoticeService {
 
     public void updateNotice(LeNoticeDto leNoticeDto) {
         leNoticeMapper.updateNoticeById(leNoticeDto);
+    }
+
+    public void increaseReadCount(int id) {
+        leNoticeMapper.increaseReadCount(id);
     }
 
 }
