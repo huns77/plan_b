@@ -49,7 +49,7 @@ import net.coobird.thumbnailator.Thumbnails;
 
 @Service
 public class InternshipCounselAdministratorService {
-    @Value("${OPENAI_MINJI_KEY:aaa}")
+    @Value("${openai.minji-api-key:default_api_key}")
     private String OPENAI_MINJI_KEY;
 
     @Autowired
@@ -377,7 +377,7 @@ public void updateCounselSchduleService() {
 
   private final RestTemplate restTemplate = new RestTemplate();
   public String reviewSummary(int adminId){
-    System.out.println("OpenAI KEY하얀: " + OPENAI_MINJI_KEY);
+    // System.out.println("OpenAI KEY하얀: " + OPENAI_MINJI_KEY);
     List<InternshipCounselReviewDto> reviewDtos = administratorMapper.allReviewByAdminId(adminId);
    
     
@@ -393,10 +393,8 @@ public void updateCounselSchduleService() {
     List<String> formattedList = dataList.stream()
     .map(m -> "점수: " + m.get("score") + " / 내용: " + m.get("review"))
     .toList();
-    
-    
-
-    String prompt = "상담 후기입니다. 점수와 내용을 참고하여 긍정적/부정적 요소를 모두 반영해 전체적인 평가를 요약해줘 보기 쉽게 문단을 나눠서 요약본을 만들어줘 단,순서 구분하지말고 숫자는 점수도 절대쓰지마 몇번째 후기인지도 절대 쓰지말아줘 그냥 후기중 일부는 이런식으로 써줘 한 500자 이상으로 단락나눠서  :\n\n"
+  
+    String prompt = "내가 보낸 상담후기의 점수와 내용을 참고하여 긍정적/부정적 요소를 모두 반영해 전체적인 평가를 요약해줘 보기 쉽게 문단을 나눠서 요약본을 만들어줘 단,순서 구분하지말고 숫자는 점수도 절대쓰지마 몇번째 후기인지도 절대 쓰지말아줘 그냥 후기중 일부는 이런식으로 써줘 한 500자 이상으로 단락나눠서  :\n\n"
     + String.join("\n", formattedList);
 
     Map<String, Object> body = new HashMap<>();
