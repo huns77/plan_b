@@ -33,4 +33,13 @@ public interface HospExRelService {
                    List<HospRxMeRequestDto> hospRxMeRequestDtoList,
                    HospChartRequestDto hospChartRequestDto,
                    List<MultipartFile> multipartFileList);
+
+    List<HospResTimeDto> registerReservationDateTime(List<HospResTimeDto> list);
+
+    List<HospResTimeDto> getReservationDateTime(String date);
+    void cancelReservationTimes(List<HospResTimeDto> dtoList);
+
+    void cancelReservationById(int id);
+
+
 }
