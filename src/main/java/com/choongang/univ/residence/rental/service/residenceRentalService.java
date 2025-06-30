@@ -849,7 +849,7 @@ public class residenceRentalService {
 
         for (Map<String, Object> i : pointList) {
             String studentName = (String) i.get("student_name");
-            int studentNumber = (int)i.get("student_number");
+            String studentNumber = (String)i.get("student_number");
             int studentGrade = (int) i.get("student_grade");
             int roomNumber = (int) i.get("room_number");
             int resiStuId = (int) i.get("resi_stu_id");

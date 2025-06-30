@@ -160,7 +160,8 @@ public class residenceRentalRestController {
 
     @RequestMapping("renderStudentPointTable")
     public List<Map<String, Object>> renderStudentPointTable(){
-        return residenceRentalService.getStudentsPointList();
+       List<Map<String, Object>> list = residenceRentalService.getStudentsPointList();
+       return list;
     }
 
     @RequestMapping("renderRequestTable")
