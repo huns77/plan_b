@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequestMapping("internship/seminar/student")
 public class SeminarStudentController {
 
+
     @RequestMapping("seminarListStudent")
     public String seminarListStudent(){
         return "internship/seminar/student/seminarListStudent";
