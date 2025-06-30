@@ -73,7 +73,7 @@ public class BarrierfreeNoticeServiceImpl {
         List<Map<String, Object>> result = new ArrayList<>();
 
         List<BarrierfreeNoticeDto> topNoticesDto = noticeSqlMapper.findTopNotices();
-        
+
         for (BarrierfreeNoticeDto topNotice : topNoticesDto) {
             List<NoticeAttachmentDto> attachments = noticeSqlMapper.selectAttachmentsByNoticeId(topNotice.getId());
 
@@ -138,6 +138,12 @@ public class BarrierfreeNoticeServiceImpl {
 
     public List<NoticeAttachmentDto> getNoticeAttachments(int noticeId) {
         return noticeSqlMapper.findNoticeAttachmentsByNoticeId(noticeId);
+    }
+
+    public void deleteAttachmentById(int id) {
+        // DB에서 삭제
+        noticeSqlMapper.deleteAttachmentById(id); // MyBatis에 쿼리 작성 필요
+        // 실제 파일도 삭제하려면 filePath도 조회해서 삭제
     }
 
 }

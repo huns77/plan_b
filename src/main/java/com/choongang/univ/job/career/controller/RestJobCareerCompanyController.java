@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -23,6 +24,27 @@ import jakarta.servlet.http.HttpSession;
 public class RestJobCareerCompanyController {
     @Autowired
     private JobCareerCompanyServiceImpl jobCareerCompanyService;
+
+    @RequestMapping("companyMain")
+    public Map<String, Object> companyMain(
+        @RequestParam(value = "searchOption", required = false) String searchOption,
+        HttpSession session
+    ) {
+        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        // System.out.println(exRelationDto);
+
+        Map<String, Object> map = new HashMap<>();
+        if (exRelationDto == null) {
+            map.put("result", "fail");
+            return map;
+        }
+        map.put("result", jobCareerCompanyService.findExternalCompanyByRelationId(exRelationDto.getId()));
+
+
+        return map;
+    }
+
+
 
     @RequestMapping("getMiddleWorkCategoryList")
     public List<JobCareerMiddleWorkCategoryDto> findJobCareerMiddleWorkCategoryByMajorCategoryId(@RequestParam("workCategoryId") int workCategoryId) {
@@ -46,6 +68,7 @@ public class RestJobCareerCompanyController {
         @RequestParam(value = "searchWord", required = false) String searchWord
     ) {
         ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+
         // System.out.println("레스트쪽 " + exRelationDto);
         // System.out.println("레스트쪽 " + searchOption);
         // System.out.println("레스트쪽 " + searchWord);
@@ -117,7 +140,7 @@ public class RestJobCareerCompanyController {
         }
 
         Map<String,Object> recruitmentDetailData = jobCareerCompanyService.findRecruitmentPostingById(recruitmentId);
-        System.out.println(recruitmentDetailData);
+        // System.out.println(recruitmentDetailData);
         return recruitmentDetailData;
     }
 
@@ -138,7 +161,7 @@ public class RestJobCareerCompanyController {
     public Map<String, Object> changeApplicationIsRead (
         @RequestParam("applicationId") int applicationId
     ) {
-        System.out.println("컨트 changeApplicationIsRead applicationId " + applicationId);
+        // System.out.println("컨트 changeApplicationIsRead applicationId " + applicationId);
         Map<String, Object> map = new HashMap<>();
         jobCareerCompanyService.updateApplyIsReadById(applicationId);
         map.put("result", "success");
@@ -162,10 +185,101 @@ public class RestJobCareerCompanyController {
     ) {
         Map<String, Object> map = new HashMap<>();
         String companyOriginalAddress = jobCareerCompanyService.findCompanyAddress(companyId);
-        System.out.println("companyOriginalAddress 컨트 : " + companyOriginalAddress);
+        // System.out.println("companyOriginalAddress 컨트 : " + companyOriginalAddress);
 
         map.put("result", companyOriginalAddress);
         return map;
+    }
+
+    @RequestMapping("companyApplicationListPage")
+    public List<Map<String, Object>> companyApplicationListPage(
+        @RequestParam(value = "searchOption", required = false) String searchOption,
+        @ModelAttribute("exRelationLoginInfo") ExRelationDto exRelationLoginInfo,
+        HttpSession session
+    ) {
+        // System.out.println(searchOption);
+        // System.out.println(searchOption);
+
+        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+
+        // if (exRelationDto == null) {
+        //     return "redirect:/portal/exRelationLoginPage"; // 로그인 페이지로 리디렉션
+        // }
+
+        // 테이블 = 지원 번호, 지원자 성명, 공고 제목, 생년월일, 접수일자, 희망연봉, 지원직무, 열람여부, 지원상태
+        // 끌어올거 지원내역, 채용공고, 이력서, 채용공고 직무 중분류, 직무 중분류, 직무 대분류
+        JobCareerExternalCompanyDto jobCareerExternalCompanyDto = jobCareerCompanyService.findExternalCompanyByRelationId(exRelationLoginInfo.getId());
+        List<Map<String,Object>> dataList = jobCareerCompanyService.findAllApplicationByCompanyId(searchOption, jobCareerExternalCompanyDto.getId());
+        // System.out.println(dataList);
+
+        // 현재 날짜 가져오기
+        LocalDate currentDate = LocalDate.now();
+        // model.addAttribute("currentDate", currentDate);
+
+        // 상태 업데이트: 지원 마감일과 현재 날짜를 비교하여 상태 변경
+
+        if (dataList.size() > 0) {
+            for (Map<String, Object> data : dataList) {
+                String applyResult = (String) data.get("apply_result");
+                Object applyDeadlineObj = data.get("apply_deadline");
+                String applyResultStatus = applyResult; // 기본값은 apply_result 상태 그대로
+
+                // System.out.println(applyResult);
+                String isRead = (String) data.get("is_read");
+                // System.out.println(data.get("is_read"));
+                // System.out.println(applyDeadlineObj);
+                // System.out.println(applyResultStatus);
+
+                // "서류합격" 상태는 그대로 출력
+                if ("서류합격".equals(applyResult)) {
+                    applyResultStatus = "서류합격";
+                } else {
+                    // apply_deadline이 null이 아니면 날짜로 파싱
+                    if (applyDeadlineObj != null) {
+                        // apply_deadline이 java.sql.Date 타입이라면
+                        if (applyDeadlineObj instanceof java.sql.Date) {
+                            java.sql.Date sqlDate = (java.sql.Date) applyDeadlineObj;
+                            LocalDate applyDeadline = sqlDate.toLocalDate(); // LocalDate로 변환
+
+                            // 지원완료 상태이고, 마감일이 현재 날짜 이후면 "불합격"
+                            if ("지원완료".equals(applyResult) && applyDeadline.isBefore(LocalDate.now())) {
+                                applyResultStatus = "불합격";
+                            } else if ("지원완료".equals(applyResult)) {
+                                // 지원완료 상태이고, 마감일이 지나지 않으면 "지원완료"
+                                applyResultStatus = "지원완료";
+                            }
+                        }
+                    } else {
+                        // apply_deadline이 없으면 불합격 처리
+                        applyResultStatus = "불합격";
+                    }
+                }
+
+                // 결과 상태를 데이터에 추가
+                data.put("apply_result_status", applyResultStatus);
+                data.put("isRead", isRead);
+
+                 // salary_type과 salary 값 처리
+                String salaryType = (String) data.get("salary_type");
+                Integer salary = (Integer) data.get("salary");
+                String salaryInfo = "";
+
+                // 연봉/월급의 경우 salary와 "만원"을 붙여서 출력
+                if ("연봉".equals(salaryType) || "월급".equals(salaryType)) {
+                    if (salary != null) {
+                        salaryInfo = salary + "만원";
+                    }
+                } else {
+                    // 연봉이나 월급이 아닌 경우 salary_type만 출력
+                    salaryInfo = salaryType;
+                }
+
+                // salary_info 값을 데이터에 추가
+                data.put("salary_info", salaryInfo);
+            }
+        }
+        // System.out.println(dataList);
+        return dataList;
     }
 
 

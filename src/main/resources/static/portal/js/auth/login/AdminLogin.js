@@ -1,44 +1,44 @@
 window.addEventListener("DOMContentLoaded", () => {
     adminLoginAction();
+    tryAutoLoginAdmin();
 });
 
-const adminLoginAction = function () {
-    document.getElementById('adminLogin').onsubmit = (event) => {
-        event.preventDefault(); // 기본 submit 막기
-
-        const adminLoginRequest = {
+function adminLoginAction() {
+    const form = document.getElementById('adminLogin');
+    form.onsubmit = event => {
+        event.preventDefault();
+        const payload = {
             administrationNo: document.getElementById('adminIdInput').value,
-            password: document.getElementById('adminPasswordInput').value,
+            password:         document.getElementById('adminPasswordInput').value,
         };
-
         fetch(`/api/portal/auth/adminLoginProcess`, {
             method: 'post',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(adminLoginRequest)
-        }).then(response => response.json())
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+            .then(res => res.json())
             .then(json => {
-                // 처리
-                const loginError = document.getElementById('loginError');
-                if (json['result'] === false) {
-                    loginError.classList.remove('d-none');
+                if (!json.result) {
+                    document.getElementById('loginError').classList.remove('d-none');
                 } else {
-                    console.log(json['result']['center']);
-
-                    if (json['result']['center'] === 'job') {
-                        location.href = `/admin/job`;
-                    } else if (json['result']['center'] === 'barrierFree') {
-                        location.href = `/admin/barrierFree`;
-                    } else if (json['result']['center'] === 'internship') {
-                        location.href = `/admin/internship`;
-                    } else if (json['result']['center'] === 'residence') {
-                        location.href = `/admin/residence`;
-                    } else if (json['result']['center'] === 'lifeEdu') {
-                        location.href = `/admin/lifeEdu`;
-                    }
-
+                    // 파라미터 읽기
+                    const params    = new URLSearchParams(window.location.search);
+                    const center    = params.get('center')    || json.result.center;
+                    const redirect  = params.get('redirectUrl') || `/admin/${center}`;
+                    window.location.href = redirect;
                 }
             });
+    };
+}
+
+function tryAutoLoginAdmin() {
+    const params = new URLSearchParams(window.location.search);
+    const autoId = params.get('autoId');
+    const autoPw = params.get('autoPw');
+    if (autoId && autoPw) {
+        document.getElementById('adminIdInput').value       = autoId;
+        document.getElementById('adminPasswordInput').value = autoPw;
+        document.getElementById('adminLogin')
+            .dispatchEvent(new Event('submit', { bubbles:true, cancelable:true }));
     }
-};
+}

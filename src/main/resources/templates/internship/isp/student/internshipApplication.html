@@ -261,12 +261,13 @@
 </head>
 <body>
 
-
+<!-- 상단리모콘 -->
+<div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
 <!-- Topbar -->
 <div th:replace="~{common/studentTopbar::studentTopbar}" ></div>
 
 <!-- <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;"> -->
-<div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+<div class="container-fluid d-flex flex-column p-0" style="width: 1440px; margin: 0 auto;">
 
 
     <img src="/common/img/visual.png"  />
@@ -275,7 +276,7 @@
     <div class="row" style="min-height: 100vh;">
         <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
             <!-- 사이드바 위치 -->
-            <div style=" position: sticky; top: 8.5vh;">
+            <div style=" position: sticky; top: 6rem">
                 <div th:replace="~{internship/common/studentSideNavi(page='internshipApplication')}"></div>
             </div>
             
@@ -351,7 +352,7 @@
                     <form th:action="@{/internship/isp/student/internshipApplication}" method="get" class="row my-4">
                         <div class="col-auto align-items-end d-flex" style="padding-left: 0.6rem;">
                             <span style="font-weight: bold; font-size: 1.5em; color: #002c87;">
-                                <span style="border: #002d8760 2px solid;" class="me-1"></span>
+                                <span style="border: #002d8760 2px solid;" class="me-2"></span>
                                 <!-- <i class="bi bi-card-text"></i>  -->
                                 등록된 현장실습 모집 리스트</span>
                         </div>
@@ -390,7 +391,7 @@
                                         <td th:text="${info[ispRecruitDto].id}"></td>
                                         <td>
                                             <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|" style="text-decoration: none;">
-                                                <span th:text="${info[ispRecruitDto].title}"></span>
+                                                <span th:text="${info[ispRecruitDto].title}" style="max-width: 15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></span>
                                             </a>
                                         </td>
                                         <td>
@@ -479,9 +480,9 @@
 <div class="modal fade" id="applicationModal" tabindex="-1" aria-labelledby="applicationModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-l">
         <div class="modal-content" style="border-radius: 0;">
-        <div class="modal-header">
-            <h5 class="modal-title" id="applicationModalLabel">신청서 확인</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+        <div class="modal-header" style="background-color: #002c87; border-radius: 0;">
+            <h5 class="modal-title" id="applicationModalLabel" style="color: white;">신청서 확인</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="닫기"></button>
         </div>
         <div class="modal-body">
 
@@ -489,19 +490,25 @@
             <div class="row">
                 <div class="col my-3">
                     <div class="row">
-                        <div class="col">
+                        <div class="col ms-2 mb-1">
                             <span style="color: #a3a3a3;">총 </span>
                             <span th:text="${applicationCount}" class="fw-bold"></span><span style="color: #a3a3a3;">건</span>
                         </div>
+                        <div class="col text-end me-2 mb-1">
+                            <a href="/internship/isp/student/myInternshipStatus" style="text-decoration: inherit;">
+                                <button class="btn btn-sm" style="color: #a3a3a3; border-color: #a3a3a3;">신청서 확인하러 가기</button>
+                                
+                            </a>
+                        </div>
                     </div>
-                    <div class="row" th:unless="${applicationList.isEmpty()}">
+                    <div class="row mx-2" th:unless="${applicationList.isEmpty()}">
                         <hr>
                         <div class="col-12 px-0" style="border-radius: 15px;" th:each="list : ${applicationList}">
                             <div class="row">
-                                <div class="col-1">
+                                <div class="col-1 d-flex">
                                     <input type="radio" name="id" th:value="${list.id}">
                                 </div>
-                                <div class="col-6">
+                                <div class="col">
                                     <div class="row">
                                         <div class="col">
                                             <div class="row">
@@ -510,13 +517,13 @@
                                                     <span class="ms-2">저장</span>
                                                 </div>
                                             </div>
-                                            <div class="row">
-                                                <div class="col">
-                                                    <h5 class="fw-bold">
-                                                        <span th:text="${list.title}"></span>
-                                                    </h5>
-                                                </div>
-                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col">
+                                            <h5 class="fw-bold">
+                                                <span th:text="${list.title}"></span>
+                                            </h5>
                                         </div>
                                     </div>
                                 </div>
@@ -525,7 +532,7 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col mt-3" style="color: #a3a3a3;">
+                        <div class="col mt-3 mx-2" style="color: #a3a3a3;">
                             <p>제출한 신청서는 해당 실습기관에 제공됩니다.</p>
                             <p>실습 종료 후에는 개인정보 보호법에 따라 신청서를 즉시 파기합니다. 신청서를 제출하실 경우 개인정보 제공에 동의한 것으로 간주됩니다.</p>
                         </div>
@@ -537,7 +544,7 @@
         <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 0;">취소</button>
             <!-- 신청하기 버튼 -->
-            <button type="button" class="btn btn-primary" id="submitApplicationBtn" style="border-radius: 0; background-color: #002c87;">신청하기</button>
+            <button type="button" class="btn" id="submitApplicationBtn" style="border-radius: 0; background-color: #002c87; color: white;">신청하기</button>
 
         </div>
         </div>

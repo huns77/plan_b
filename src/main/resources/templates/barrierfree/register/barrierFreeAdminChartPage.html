@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<!-- 대시보드 (추가 기능) -->
+
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+
+    <title>barrierFreeAdminPage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+
+    <style>
+            .side-menu {
+        width: 100%;
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .side-menu .fw-bold {
+        font-size: 15px;
+        margin-top: 1px;
+        margin-bottom: 4px;
+        text-indent: 6px;
+    }
+
+    .side-menu a {
+        font-size: 14px;
+        padding: 4px 8px;
+        display: block;
+        text-decoration: none;
+        color: #212529;
+        border-radius: 4px;
+    }
+
+    .side-menu a:hover {
+        background-color: #e9ecef;
+    }
+
+    .side-menu a.active {
+        background-color: #0d6efd;
+        color: white !important;
+        font-weight: bold;
+    }
+    body {
+        font-family: 'Noto Sans KR', sans-serif;
+    }
+    body {
+      background-color: #eef1f9;
+      font-family: 'Pretendard', sans-serif;
+    }
+
+    .chart-card {
+      background-color: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.05);
+      height: 100%;
+    }
+
+    .chart-title {
+      font-weight: bold;
+      font-size: 22px;
+      color: #003366;
+      margin-bottom: 1.5rem;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 100% !important;
+      transition: transform 0.3s ease;
+    }
+
+    canvas:hover {
+      transform: scale(1.02);
+    }
+
+    </style>
+
+
+        <!-- <!— session 확인용: 인터셉터 설정전 임시 스니펫 —> -->
+    <script>
+    window.addEventListener("DOMContentLoaded", () => {
+    fetch("/api/portal/auth/adminSessionCheck")
+        .then(res => res.json())
+        .then(data => {
+            const {login} = data;
+
+            if (!login) {
+                location.href = "/portal/adminLoginPage";
+            }
+        });
+    });
+    </script>
+
+</head>
+
+<body>
+  <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+    <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
+        <!-- Topbar -->
+        <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
+
+        <!-- Body -->
+        <div class="row gx-0">
+            <!-- Sidebar -->
+            <div class="col-2">
+                <div th:replace="~{barrierfree/common/new_admin_side::sideNavi}"></div>
+            </div>
+
+            <!-- Main content -->
+            <div class="col-10 p-4" style="background-color: #eef1f9;">
+                <!-- 상단 제목 -->
+                <div class="row">
+                    <div class="col">
+                        <h4 class="fw-bold mb-0">
+                            <span style="color: #3495ac;" class="fw-bold">|</span> 장애학생 관련 차트
+                        </h4>
+                        <hr class="mb-3" style="opacity: 0.1;">
+                        <p class="text-muted">장애학생 관련 차트를 볼 수 있습니다.</p>
+                    </div>
+                </div>
+
+                <!-- 테이블 카드 -->
+                <div class="row g-4">
+                  <!-- 장애유형별 바 차트 -->
+                  <div class="col-md-6">
+                    <div class="chart-card" style="height: 400px;">
+                      <div class="chart-title">장애유형별 통계</div>
+                      <canvas id="disabilityChart"></canvas>
+                    </div>
+                  </div>
+
+                  <!-- 오른쪽 파이 차트 수정 -->
+                  <div class="col-md-6">
+                    <div class="chart-card" style="height: 400px;">
+                      <div class="chart-title">장애학생 학과별 분포</div>
+                      <canvas id="majorChart"></canvas>
+                    </div>
+                  </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+
+    <!-- Chart.js CDN (필수) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+ <!-- 차트 데이터 바인딩 및 렌더링 -->
+<script th:inline="javascript">
+  // ✅ 장애유형별 바 차트
+  let disabilityChartData = /*[[${disabilityChartData}]]*/ [];
+
+  let disabilityLabels = [];
+  let disabilityCounts = [];
+
+  disabilityChartData.forEach(item => {
+    disabilityLabels.push(item.disability_name);
+    disabilityCounts.push(item.count);
+  });
+
+  const disabilityCtx = document.getElementById('disabilityChart').getContext('2d');
+  new Chart(disabilityCtx, {
+    type: 'bar',
+    data: {
+      labels: disabilityLabels,
+      datasets: [{
+        label: '장애유형별 학생 수',
+        data: disabilityCounts,
+        backgroundColor: ['#4B77BE', '#5C97BF', '#89C4F4', '#3A539B', '#1E8BC3'],
+        borderRadius: 6,
+        barThickness: 40
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: {
+        padding: {
+          bottom: 30  // 여백 조절값 (필요하면 값 변경)
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        title: {
+          display: true,
+          // text: 제거해서 차트 내 타이틀은 안 보이게 함
+          font: { size: 20, weight: 'bold' },
+          color: '#003366',
+          padding: { top: 10, bottom: 20 }
+        },
+        tooltip: {
+          backgroundColor: '#003366',
+          bodyColor: '#fff'
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { stepSize: 1 },
+          grid: {
+            color: 'rgba(0,0,0,0.05)'
+          }
+        },
+        x: {
+          grid: { display: false }
+        }
+      }
+    }
+  });
+</script>
+
+<script th:inline="javascript">
+  // ✅ 학과별 파이 차트
+  let majorChartData = /*[[${majorChartData}]]*/ [];
+
+  let majorLabels = [];
+  let majorCounts = [];
+
+  majorChartData.forEach(item => {
+    majorLabels.push(item.major_name);
+    majorCounts.push(item.count);
+  });
+
+  function generateColors(length) {
+    const colors = [];
+    for (let i = 0; i < length; i++) {
+      const hue = Math.floor((360 / length) * i);
+      colors.push(`hsl(${hue}, 70%, 60%)`);
+    }
+    return colors;
+  }
+
+  const majorColors = generateColors(majorLabels.length);
+
+  const majorCtx = document.getElementById('majorChart').getContext('2d');
+  new Chart(majorCtx, {
+    type: 'pie',
+    data: {
+      labels: majorLabels,
+      datasets: [{
+        data: majorCounts,
+        backgroundColor: majorColors,
+        borderColor: '#ffffff',
+        borderWidth: 2,
+        hoverOffset: 12
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      radius: '100%',
+      layout: {
+        padding: {
+          bottom: 30,  // 파이 차트 아래 여백도 조절
+          top: 10,
+          left: 10,
+          right: 10
+        }
+      },
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            boxWidth: 14,
+            padding: 15, // 범례와 차트 간격 조금 더 벌림
+            font: { size: 13 }
+          }
+        },
+        title: {
+          display: true,
+          // text: 제거해서 차트 내 타이틀은 안 보이게 함
+          font: { size: 20, weight: 'bold' },
+          color: '#003366',
+          padding: { top: 10, bottom: 20 }
+        },
+        tooltip: {
+          backgroundColor: '#003366',
+          bodyColor: '#fff'
+        }
+      }
+    }
+  });
+</script>
+</body>
+
+</html>

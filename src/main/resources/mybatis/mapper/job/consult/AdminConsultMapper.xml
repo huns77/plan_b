@@ -321,4 +321,48 @@
             </if>
         ORDER BY cr.counsel_date DESC
     </select> -->
+
+    <insert id="saveCounselor">
+        <selectKey keyProperty="id" resultType="int" order="AFTER">
+            SELECT LAST_INSERT_ID();
+        </selectKey>
+        INSERT INTO job_counselor(
+            administration_id,
+            available_time_id,
+            counsel_type_id,
+            short_intro,
+            profile_image,
+            career_detail,
+            education,
+            counsel_location,
+            interview
+        )VALUES(
+            #{administrationId}, #{availableTimeId}, #{counselTypeId}, #{shortIntro}, #{profileImage}, #{careerDetail}, #{education}, #{counselLocation}, #{interview}
+        )
+    </insert>
+
+    <insert id="saveImages">
+        INSERT INTO job_counselor_profile_image(
+            job_counselor_id,
+            profile_image_link
+        )VALUES(
+            #{jobCounselorId}, #{profileImageLink}
+        )
+    </insert>
+
+    <select id="findAdminInfoByCounselor">
+        SELECT *
+        FROM administration
+        WHERE id = #{administrationId}
+    </select>
+
+    <select id="selectAllAvailableTimes" resultType="com.choongang.univ.job.consult.dto.AvailableTimeDto">
+        SELECT *
+        FROM available_time
+    </select>
+
+    <select id="selectAllCounselTypes" resultType="com.choongang.univ.job.consult.dto.CounselTypeDto">
+        SELECT *
+        FROM counsel_type
+    </select>
 </mapper>

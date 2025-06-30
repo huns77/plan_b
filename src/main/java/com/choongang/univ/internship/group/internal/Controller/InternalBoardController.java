@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.util.HtmlUtils;
 
-import com.choongang.univ.internship.group.dto.GroupDto;
 import com.choongang.univ.internship.group.dto.GroupPrivateBoardDto;
 import com.choongang.univ.internship.group.internal.Service.InternalBoardServiceImpl;
 import com.choongang.univ.internship.group.internal.Service.InternalCommentServiceImpl;
@@ -42,27 +41,19 @@ public class InternalBoardController {
             return "redirect:/portal/studentLoginPage";        
     }
 
-        // 1. 리스트 없음
-
-        List<GroupDto> myGroups = internalServiceImpl.getMyGroups(loginUser.getId());
-        if (myGroups == null || myGroups.isEmpty()) {
-            model.addAttribute("errorMessage", "가입한 그룹이 없습니다.");
-            return "internship/group/internal/accessDeniedPage";
-        }
-
-        // 2. 권한(멤버) 체크
+        // 1. 권한(멤버) 체크
         boolean isMember = internalServiceImpl.isGroupMember(groupId, loginUser.getId());
         if (!isMember) {
             model.addAttribute("errorMessage", "이 그룹에 소속된 인원만 접근할 수 있습니다.");
             return "redirect:/internship/group/recruit/recruitArticlePage";
         }    
 
-        // 3. 오케이 
+        // 2. 오케이 
         List<GroupPrivateBoardDto> postList = internalBoardServiceImpl.getPostsByGroupId(groupId);
         model.addAttribute("postList", postList);
         
         return "internship/group/internal/groupMainPage";
-}
+}          
         
     // 그룹 게시글 쓰기
     @RequestMapping("writeGroupArticlePage")
@@ -113,7 +104,7 @@ public class InternalBoardController {
     @RequestMapping("deleteGroupArticlePage")
     public String deleteGroupArticlePage(@RequestParam("id") int id, @RequestParam("groupId") int groupId) {
         internalBoardServiceImpl.deleteBoardArticle(id);
-        return "redirect:/internship/group/internal/groupArticlePage?groupId=" + groupId;
+        return "redirect:/internship/group/internal/groupMainPage?groupId=" + groupId;
     }
 
     @RequestMapping("updateGroupArticlePage")

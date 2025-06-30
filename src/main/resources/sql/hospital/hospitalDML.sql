@@ -1,5 +1,5 @@
-insert into hosp_doc (name, registration_no, gender, birth, comment, specialty, phone, room)
-values ('의사1', '900101-1111111', 'M', '1990-01-01', '안녕하세요1', '가정의학과', '010-1111-2222', '진료실1');
+insert into hosp_doc (name, registration_no, gender, birth, specialty, phone, room)
+values ('이은성', '900101-1111111', 'M', '1990-01-01',  '가정의학과', '010-3242-5452', '진료실1');
 
 insert into hosp_doc (name, registration_no, gender, birth, comment, specialty, phone, room)
 values ('의사2', '000101-1111111', 'F', '2000-01-01', '안녕하세요2', '가정의학과', '010-3333-4444', '진료실2');
@@ -43,10 +43,21 @@ values (1, '2025-06-26', '10:00');
 insert into hosp_res_time (doc_id, date, time)
 values (1, '2025-06-26', '11:00');
 
+insert into hosp_res_time (doc_id, date, time)
+values (3, '2025-06-27', '11:00');
+insert into hosp_res_time (doc_id, date, time)
+values (3, '2025-06-28', '11:00');
+insert into hosp_res_time (doc_id, date, time)
+values (3, '2025-06-29', '11:00');
+insert into hosp_res_time (doc_id, date, time)
+values (3, '2025-06-30', '11:00');
 
 
 insert into hosp_res (std_id, time_id, comment)
-values (2, 1, '아파1');
+values (62, 114, '아파1');
+insert into hosp_res (std_id, time_id, comment)
+values (62, 113, '아파1');
+
 insert into hosp_res (std_id, time_id, comment)
 values (2, 5, '아파2');
 insert into hosp_res (std_id, time_id, comment)

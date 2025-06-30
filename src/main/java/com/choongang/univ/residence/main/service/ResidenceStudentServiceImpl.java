@@ -36,7 +36,30 @@ public class ResidenceStudentServiceImpl {
     }
 
     public void createApplication(ResidenceApplicationDto residenceApplicationDto) {
+        Double gpa = studentSqlMapper.findLatestGpaByStudentId(residenceApplicationDto.getStudentId());
+
+        residenceApplicationDto.setGpa(gpa != null ? gpa : 0.0);
+        residenceApplicationDto.setGpaScore(convertGpaToScore(gpa != null ? gpa : 0.0));
+
         studentSqlMapper.createApplication(residenceApplicationDto);
+    }
+
+    private int convertGpaToScore(double gpa) {
+        if (gpa >= 4.0 && gpa <= 4.5) {
+            return 100;
+        } else if (gpa >= 3.5) {
+            return 90;
+        } else if (gpa >= 3.0) {
+            return 80;
+        } else if (gpa >= 2.5) {
+            return 70;
+        } else if (gpa >= 2.0) {
+            return 60;
+        } else if (gpa >= 1.5) {
+            return 50;
+        } else {
+            return 40;
+        }
     }
 
     public List<Map<String, Object>> getRoomRecruits(int studentId) {
@@ -47,15 +70,15 @@ public class ResidenceStudentServiceImpl {
         return studentSqlMapper.findAllCancelableApplicationsByStudentId(studentId);
     }
 
+    public Map<String, Object> getRecentPayableApplication(int studentId) {
+        return studentSqlMapper.findRecentPayableApplicationByStudentId(studentId);
+    }
+
     public void doApplicationCancel(ResidenceApplicationCancelDto applicationCancel) {
         studentSqlMapper.createApplicationCancel(applicationCancel);
     }
 
-    public Map<String, Object> getRoomAssignment(int studentId) {
-        return studentSqlMapper.findRecentRoomAssignmentByStudentId(studentId);
-    }
-    
-    public Map<String, Object> getLatestRoomInfo(int studentId) {
-        return studentSqlMapper.findLatestRoomInfoByStudentId(studentId);
+    public Map<String, Object> getStudentMyPageInfo(int studentId) {
+        return studentSqlMapper.findStudentMyPageInfoByStudentId(studentId);
     }
 }

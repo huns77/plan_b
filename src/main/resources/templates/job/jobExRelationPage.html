@@ -38,9 +38,36 @@
         }
 
     </style>
+    <script>
+        window.addEventListener("DOMContentLoaded", () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const applicationId = urlParams.get('applicationId');
+            console.log();
+
+            fetch("/api/job/career/company/companyMain")
+                .then(response => response.json())
+                .then(json => {
+                    if(json.result == "fail") {
+                        location.href = "/portal/exRelationLoginPage";
+                    }
+
+                    const companyInfo = json.result;
+                    console.log(companyInfo);
+                    document.querySelector(".companyNameSpan").innerText = companyInfo.name;
+
+
+
+
+
+                });
+
+
+        });
+    </script>
 </head>
 <body>
 
+    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
         <div th:replace="~{job/career/common/externalCompanyTopNavi::externalCompanyTopNavi}"></div>
 
@@ -49,7 +76,31 @@
                 <!-- 외부 기업 관리자 사이드바 들어가야 함 -->
                 <div th:replace="~{job/career/common/externalCompanySideBar::jobCompanySideBar}"></div>
             </div>
-            <div class="col-10 p-4">
+            <div class="col-10">
+                <div class="row">
+                    <div class="col ps-4 mt-3">
+
+                        <div class="row">
+                            <div class="col">
+                                <span class="font-1-3 companyNameSpan"></span>
+                                <span class="font-1-3">기업 회원님 환영합니다.</span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <span class="" th:text="${#dates.format(#dates.createNow(), 'yyyy-MM-dd')}">현황</span>
+
+                            </div>
+                        </div>
+
+
+
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- <div class="col-10 p-4">
                 <div class="row mb-4">
                     <div class="col">
                         <span class="fw-bold font-2">외부 기업 메인 페이지</span>
@@ -95,7 +146,8 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> -->
+
         </div>
 
         <!-- 센터 관리자 액터쪽 하단 푸터 -->

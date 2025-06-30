@@ -10,27 +10,96 @@
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
     <style>
-        h4 {
-            font-weight: bold;
-        }
-
-        .btn-toggle-group {
+        .forms-container {
             display: flex;
-            gap: 8px;
-            margin-bottom: 24px;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+            /* 가운데 정렬 */
         }
 
-        .form-card {
-            max-width: 500px;
+        form {
             background-color: #fff;
-            padding: 24px;
-            border-radius: 16px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #ddd;
+            box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+            padding: 28px 30px;
+            border-radius: 4px;
+            flex: 1 1 480px;
+            max-width: 480px;
+            min-width: 320px;
+            transition: box-shadow 0.2s ease;
         }
 
-        .form-label {
-            font-weight: 500;
+        form:hover {
+            box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
         }
+
+        form h5 {
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+        }
+
+        form .description {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 1.4rem;
+        }
+
+        label.form-label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: block;
+            font-size: 0.95rem;
+            color: #333;
+        }
+
+        input.form-control,
+        select.form-select {
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            padding: 8px 10px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s ease;
+        }
+
+        input.form-control:focus,
+        select.form-select:focus {
+            border-color: #3495ac;
+            box-shadow: 0 0 6px rgba(52, 149, 172, 0.5);
+            outline: none;
+        }
+
+        .form-check-label {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-check-input {
+            cursor: pointer;
+            margin-top: 0.3rem;
+        }
+
+        .btn-secondary {
+            border-radius: 4px;
+            font-weight: 600;
+            padding: 0.45rem 0;
+            font-size: 1rem;
+            background-color: #557a95;
+            border-color: #557a95;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-secondary:hover {
+            background-color: #3e5f77;
+            border-color: #3e5f77;
+        }
+
+        /* 메시지 스타일 */
+        .alert i {
+            margin-right: 6px;
+        }
+
 
         select,
         input[type="date"],
@@ -41,16 +110,6 @@
         button.w-100 {
             border-radius: 8px;
             font-weight: bold;
-        }
-
-
-        .custom-alert {
-            background-color: #f3f6fb;
-            border-left: 5px solid rgb(24, 40, 78);
-            padding: 16px 20px;
-            border-radius: 8px;
-            color: #1a1f36;
-            margin-bottom: 24px;
         }
 
 
@@ -93,19 +152,6 @@
     </style>
 
     <script>
-        function showSingleForm() {
-            document.getElementById("singleForm").style.display = "block";
-            document.getElementById("repeatForm").style.display = "none";
-            document.getElementById("singleBtn").classList.add("active");
-            document.getElementById("repeatBtn").classList.remove("active");
-        }
-
-        function showRepeatForm() {
-            document.getElementById("singleForm").style.display = "none";
-            document.getElementById("repeatForm").style.display = "block";
-            document.getElementById("singleBtn").classList.remove("active");
-            document.getElementById("repeatBtn").classList.add("active");
-        }
 
         window.addEventListener('DOMContentLoaded', function () {
             const dateInput = document.getElementById('dateInput');
@@ -136,15 +182,13 @@
                 endDateInput.setAttribute('min', minDate);
                 endDateInput.setAttribute('max', maxDate);
             }
-
-            // 초기 상태
-            showSingleForm();
         });
     </script>
 
 </head>
 
 <body>
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
     <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
         <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
@@ -158,7 +202,17 @@
 
             <!-- Main content -->
             <div class="col-10 p-4">
-                <h3 class="mb-3 fw-bold">상담사 일정 등록</h3>
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h4 class="fw-bold mb-0">
+                        <span style="color: #3495ac;" class="fw-bold">|</span> 상담사 일정 등록
+                    </h4>
+                </div>
+                <hr class="mb-3" style="opacity: 0.1;">
+                <p class="text-secondary" style="font-size: 1rem;">
+                    상담 일정은 <span class="fw-bold text-black">다음 달의 일정을 이번 달 21일까지</span> 등록해야 합니다.<br>
+                    예: 6월 일정 등록 ➝ 5월 1일 ~ 21일 사이
+                </p>
+
                 <!-- alert 메시지 영역 -->
                 <div th:if="${error}" class="alert alert-danger" role="alert" style="margin-bottom: 20px;">
                     <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${error}"></span>
@@ -167,125 +221,152 @@
                 <div th:if="${success}" class="alert alert-success" role="alert" style="margin-bottom: 20px;">
                     <i class="bi bi-check-circle-fill"></i> <span th:text="${success}"></span>
                 </div>
-                <div class="custom-alert">
+                <!-- <div class="custom-alert">
                     <strong>안내:</strong> 상담 일정은 <strong>다음 달의 일정을 이번 달 21일까지</strong> 등록해야 합니다.<br>
                     예: <code>6월 일정 등록 ➝ 5월 1일 ~ 21일 사이</code>
-                </div>
+                </div> -->
 
-                <div class="btn-toggle-group mb-3">
+                <!-- <div class="btn-toggle-group mb-3">
                     <button id="singleBtn" class="btn btn-outline-warning active" onclick="showSingleForm()">단일 일정
                         등록</button>
                     <button id="repeatBtn" class="btn btn-outline-secondary" onclick="showRepeatForm()">반복 일정
                         등록</button>
+                </div> -->
+
+                <!-- 폼 영역 전체 감싸기 -->
+                <div class="forms-container mt-4">
+
+                    <!-- 단일 일정 등록 폼 -->
+                    <form id="singleForm" action="realScheduleProcess" method="post">
+                        <h5>단일 일정 등록</h5>
+                        <p class="description">한 날짜에 하나의 상담 일정을 등록합니다.</p>
+
+                        <!-- 상담사 선택 -->
+                        <div class="mb-3">
+                            <label for="counselorSelect" class="form-label">상담사 선택</label>
+                            <select id="counselorSelect" class="form-select" name="counselorId" required>
+                                <option value="">상담사를 선택하세요</option>
+                                <option th:each="consultName : ${counselorList}" th:value="${consultName.id}"
+                                    th:text="${consultName.name}"></option>
+                            </select>
+                        </div>
+
+                        <!-- 날짜 및 시간 -->
+                        <div class="mb-3">
+                            <label for="dateInput" class="form-label">상담 날짜</label>
+                            <input type="date" id="dateInput" class="form-control" name="date" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="startTimeInputSingle" class="form-label">시작 시간</label>
+                            <select id="startTimeInputSingle" class="form-select" name="startTime" required>
+                                <option value="">시간 선택</option>
+                                <option value="09:00">09:00</option>
+                                <option value="10:00">10:00</option>
+                                <option value="11:00">11:00</option>
+                                <option value="12:00">12:00</option>
+                                <option value="13:00">13:00</option>
+                                <option value="14:00">14:00</option>
+                                <option value="15:00">15:00</option>
+                                <option value="16:00">16:00</option>
+                                <option value="17:00">17:00</option>
+                                <option value="18:00">18:00</option>
+                                <option value="19:00">19:00</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-secondary">일정 등록</button>
+                    </form>
+
+                    <!-- 반복 일정 등록 폼 -->
+                    <form id="repeatForm" action="repeatScheduleProcess" method="post">
+                        <h5>반복 일정 등록</h5>
+                        <p class="description">특정 기간 동안 반복되는 일정을 설정합니다.</p>
+
+                        <!-- 상담사 선택 -->
+                        <div class="mb-3">
+                            <label for="repeatCounselorSelect" class="form-label">상담사 선택</label>
+                            <select id="repeatCounselorSelect" class="form-select" name="counselorId" required>
+                                <option value="">상담사를 선택하세요</option>
+                                <option th:each="consultName : ${counselorList}" th:value="${consultName.id}"
+                                    th:text="${consultName.name}"></option>
+                            </select>
+                        </div>
+
+                        <!-- 날짜 및 시간 -->
+                        <div class="mb-3">
+                            <label for="startDateInput" class="form-label">시작 날짜</label>
+                            <input type="date" id="startDateInput" class="form-control" name="startDate" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="endDateInput" class="form-label">종료 날짜</label>
+                            <input type="date" id="endDateInput" class="form-control" name="endDate" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="startTimeInputRepeat" class="form-label">시작 시간</label>
+                            <select id="startTimeInputRepeat" class="form-select" name="startTime" required>
+                                <!-- 시간 옵션들 -->
+                                <option value="">시간 선택</option>
+                                <option value="09:00">09:00</option>
+                                <option value="10:00">10:00</option>
+                                <option value="11:00">11:00</option>
+                                <option value="12:00">12:00</option>
+                                <option value="13:00">13:00</option>
+                                <option value="14:00">14:00</option>
+                                <option value="15:00">15:00</option>
+                                <option value="16:00">16:00</option>
+                                <option value="17:00">17:00</option>
+                                <option value="18:00">18:00</option>
+                                <option value="19:00">19:00</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="endTimeInput" class="form-label">종료 시간</label>
+                            <select id="endTimeInput" class="form-select" name="endTime" required>
+                                <!-- 시간 옵션들 -->
+                                <option value="">시간 선택</option>
+                                <option value="09:00">09:00</option>
+                                <option value="10:00">10:00</option>
+                                <option value="11:00">11:00</option>
+                                <option value="12:00">12:00</option>
+                                <option value="13:00">13:00</option>
+                                <option value="14:00">14:00</option>
+                                <option value="15:00">15:00</option>
+                                <option value="16:00">16:00</option>
+                                <option value="17:00">17:00</option>
+                                <option value="18:00">18:00</option>
+                                <option value="19:00">19:00</option>
+                            </select>
+                        </div>
+
+                        <!-- 반복 요일 -->
+                        <div class="mb-3">
+                            <label class="form-label">반복 요일 선택</label><br>
+                            <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox"
+                                    name="mon" value="true" id="mon"><label class="form-check-label" for="mon">월</label>
+                            </div>
+                            <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox"
+                                    name="tue" value="true" id="tue"><label class="form-check-label" for="tue">화</label>
+                            </div>
+                            <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox"
+                                    name="wed" value="true" id="wed"><label class="form-check-label" for="wed">수</label>
+                            </div>
+                            <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox"
+                                    name="thu" value="true" id="thu"><label class="form-check-label" for="thu">목</label>
+                            </div>
+                            <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox"
+                                    name="fri" value="true" id="fri"><label class="form-check-label" for="fri">금</label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-secondary">반복 일정 등록</button>
+                    </form>
+
                 </div>
 
-                <!-- 단일 일정 등록 폼 -->
-                <form id="singleForm" action="realScheduleProcess" method="post" class="form-card mb-4">
-                    <div class="mb-3">
-                        <label for="counselorSelect" class="form-label">상담사 선택</label>
-                        <select id="counselorSelect" class="form-select" name="counselorId" required>
-                            <option value="">상담사를 선택하세요</option>
-                            <option th:each="consultName : ${counselorList}" th:value="${consultName.id}"
-                                th:text="${consultName.name}"></option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="dateInput" class="form-label">상담 날짜</label>
-                        <input type="date" id="dateInput" class="form-control" name="date" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="startTimeInputSingle" class="form-label">시작 시간</label>
-                        <select id="startTimeInputSingle" class="form-select" name="startTime" required>
-                            <option value="">시간 선택</option>
-                            <option value="09:00">09:00</option>
-                            <option value="10:00">10:00</option>
-                            <option value="11:00">11:00</option>
-                            <option value="12:00">12:00</option>
-                            <option value="13:00">13:00</option>
-                            <option value="14:00">14:00</option>
-                            <option value="15:00">15:00</option>
-                            <option value="16:00">16:00</option>
-                            <option value="17:00">17:00</option>
-                            <option value="18:00">18:00</option>
-                            <option value="19:00">19:00</option>
-                        </select>
-                    </div>
-                    <button type="submit" class="btn btn-warning w-100">일정 등록</button>
-                </form>
-
-                <!-- 반복 일정 등록 폼 -->
-                <form id="repeatForm" action="repeatScheduleProcess" method="post" class="form-card mb-4"
-                    style="display: none;">
-                    <div class="mb-3">
-                        <label for="repeatCounselorSelect" class="form-label">상담사 선택</label>
-                        <select id="repeatCounselorSelect" class="form-select" name="counselorId" required>
-                            <option value="">상담사를 선택하세요</option>
-                            <option th:each="consultName : ${counselorList}" th:value="${consultName.id}"
-                                th:text="${consultName.name}"></option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="startDateInput" class="form-label">시작 날짜</label>
-                        <input type="date" id="startDateInput" class="form-control" name="startDate" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="endDateInput" class="form-label">종료 날짜</label>
-                        <input type="date" id="endDateInput" class="form-control" name="endDate" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="startTimeInputRepeat" class="form-label">시작 시간</label>
-                        <select id="startTimeInputRepeat" class="form-select" name="startTime" required>
-                            <option value="">시간 선택</option>
-                            <option value="09:00">09:00</option>
-                            <option value="10:00">10:00</option>
-                            <option value="11:00">11:00</option>
-                            <option value="12:00">12:00</option>
-                            <option value="13:00">13:00</option>
-                            <option value="14:00">14:00</option>
-                            <option value="15:00">15:00</option>
-                            <option value="16:00">16:00</option>
-                            <option value="17:00">17:00</option>
-                            <option value="18:00">18:00</option>
-                            <option value="19:00">19:00</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="endTimeInput" class="form-label">종료 시간</label>
-                        <select id="endTimeInput" class="form-select" name="endTime" required>
-                            <option value="">시간 선택</option>
-                            <option value="09:00">09:00</option>
-                            <option value="10:00">10:00</option>
-                            <option value="11:00">11:00</option>
-                            <option value="12:00">12:00</option>
-                            <option value="13:00">13:00</option>
-                            <option value="14:00">14:00</option>
-                            <option value="15:00">15:00</option>
-                            <option value="16:00">16:00</option>
-                            <option value="17:00">17:00</option>
-                            <option value="18:00">18:00</option>
-                            <option value="19:00">19:00</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">반복 요일 선택</label><br>
-                        <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox"
-                                name="mon" value="true" id="mon"><label class="form-check-label" for="mon">월</label>
-                        </div>
-                        <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox"
-                                name="tue" value="true" id="tue"><label class="form-check-label" for="tue">화</label>
-                        </div>
-                        <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox"
-                                name="wed" value="true" id="wed"><label class="form-check-label" for="wed">수</label>
-                        </div>
-                        <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox"
-                                name="thu" value="true" id="thu"><label class="form-check-label" for="thu">목</label>
-                        </div>
-                        <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox"
-                                name="fri" value="true" id="fri"><label class="form-check-label" for="fri">금</label>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-secondary w-100">반복 일정 등록</button>
-                </form>
             </div>
 
         </div>

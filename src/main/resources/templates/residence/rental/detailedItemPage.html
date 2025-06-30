@@ -6,9 +6,18 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <title>residenceStudentPage</title>
     <style>
+        .custom-confirm-btn {
+            background-color: #244568 !important; /* 진한 파랑: 주 버튼 */
+            color: white !important;
+            border-radius: 4px !important;
+            padding: 6px 20px;
+            box-shadow: none !important;
+        }
         /* 북마크 색깔 */
         .bookmarkToggle {
             font-size: 40px;
@@ -71,10 +80,10 @@
         .modal-body .usageLimitHours,
         .modal-body .deadLine {
             display: block;              /* 인라인 요소도 강제로 블록 처리 */
-            white-space: nowrap !important;   /* ✅ 줄바꿈 금지 */
-            overflow: hidden !important;      /* ✅ 넘치는 텍스트 숨김 */
-            text-overflow: ellipsis !important; /* ✅ 말줄임표(...) 표시 */
-            max-width: 100% !important;       /* ✅ 영역 내 제한 */
+            white-space: nowrap !important;   /* 줄바꿈 금지 */
+            overflow: hidden !important;      /* 넘치는 텍스트 숨김 */
+            text-overflow: ellipsis !important; /* 말줄임표(...) 표시 */
+            max-width: 100% !important;       /* 영역 내 제한 */
         }
 
         .strong-border-top {
@@ -121,7 +130,7 @@
         align-items: center;
         justify-content: center;
         height: 100%;
-        font-size: 1.5rem;       /* 아이콘 크기 조절 가능 */
+        font-size: 2rem;       /* 아이콘 크기 조절 가능 */
         }
         .row.full-width-button-row {
         margin-left: 0 !important;
@@ -143,8 +152,79 @@
   display: block;
   margin: 0 auto;
 }
-        
+    body {
+        font-family: 'Noto Sans KR', sans-serif;
+    }
 
+#usageLimitHours,
+#requiredPoint,
+#itemQ {
+    display: flex;
+    align-items: flex-end; /* 숫자와 단위를 아래 기준선으로 정렬 */
+    gap: 4px;
+    line-height: 1;
+}
+
+#usageLimitHours span:first-child,
+#requiredPoint span:first-child,
+#itemQ span:first-child {
+    font-size: 24px;
+}
+
+#usageLimitHours span:last-child,
+#requiredPoint span:last-child,
+#itemQ span:last-child {
+    font-size: 15px;
+    align-self: flex-end; /* 부모가 flex일 때 단위는 더 아래 정렬 */
+    padding-bottom: 2px; /* 더 아래로 보이게 */
+}
+/* 잔여 수량 포함한 오른쪽 영역 */
+.col-auto.d-flex.align-items-end {
+    align-items: flex-end !important;  /* 요소 전체 하단 정렬 */
+    gap: 4px;
+}
+
+/* "잔여 수량" 텍스트 자체도 하단으로 */
+.col-auto.d-flex.align-items-end .text-muted.me-2 {
+    align-self: flex-end;
+    padding-bottom: 4px; /* 살짝 더 내려오게 */
+    font-size: 15px;
+}
+/* itemQ 내부 숫자와 단위: 기존 그대로 유지 */
+#itemQ {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    line-height: 1;
+}
+
+#itemQ span:first-child {
+    font-size: 24px;
+}
+
+#itemQ span:last-child {
+    font-size: 15px;
+    align-self: flex-end;
+    padding-bottom: 2px;
+}
+
+/* "잔여 수량" 글자도 itemQ와 baseline 맞춤 */
+.stock-wrapper {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.stock-label {
+    font-size: 15px;
+    line-height: 1;
+    padding-bottom: 2px; /* ← 숫자 아래와 기준선 맞추기 위해 추가 */
+}
+.modal-content {
+    border: none !important;           /* 흰 테두리 제거 */
+    box-shadow: none !important;       /* 그림자 제거 (흰색처럼 보이는 원인 중 하나) */
+    border-radius: 0 !important;       /* 꼭지점 둥글기 제거 (이미 하셨지만 같이 묶음) */
+}
     </style>
     <script>
     const urlParam = new URL(window.location.href).searchParams;
@@ -159,10 +239,6 @@
         fetch(`/api/residence/student/rental/detailedItem?itemId=${itemId}`)
             .then(response => response.json())
             .then(json => {
-                if(json.login === "fail"){
-                    alert("생활관 거주 학생만 이용 가능한 서비스입니다.")
-                    window.location.href = `/portal/studentLoginPage?redirectUrl=/residence/student/rental/detailedItemPage?itemId=${itemId}`; // 로그인페이지로 이동
-                }
                 const itemBox = document.getElementById("itemInfoBox");
                 // itemBox.innerHTML = "";
 
@@ -171,14 +247,53 @@
                 // 텍스트 정보 삽입
                 const itemName = itemBoxWrapper.querySelector(".itemName");
                 itemName.innerText = json.itemName;
+                // 사용 제한 시간
                 const usageLimitHours = itemBoxWrapper.querySelector(".usageLimitHours");
-                usageLimitHours.innerHTML = `<span style="font-size: 24px;">${json.usageLimitHours}</span><span style="font-size: 15px;">시간</span>`;
+                usageLimitHours.innerHTML = ''; // 기존 내용 제거
 
+                const usageHoursSpan = document.createElement("span");
+                usageHoursSpan.style.fontSize = "24px";
+                usageHoursSpan.textContent = json.usageLimitHours;
+
+                const hoursText = document.createElement("span");
+                hoursText.style.fontSize = "15px";
+                hoursText.textContent = "시간";
+
+                usageLimitHours.appendChild(usageHoursSpan);
+                usageLimitHours.appendChild(hoursText);
+
+                // 필요 포인트
                 const requiredPoint = itemBoxWrapper.querySelector(".requiredPoint");
-                requiredPoint.innerHTML = `<span style="font-size: 24px;">${json.requiredPoint}</span><span style="font-size: 15px;">포인트</span>`;
+                requiredPoint.innerHTML = '';
 
+                const pointSpan = document.createElement("span");
+                pointSpan.style.fontSize = "24px";
+                pointSpan.textContent = json.requiredPoint;
+
+                const pointText = document.createElement("span");
+                pointText.style.fontSize = "15px";
+                pointText.textContent = "포인트";
+
+                requiredPoint.appendChild(pointSpan);
+                requiredPoint.appendChild(pointText);
+
+                // 남은 수량
                 const itemQ = itemBoxWrapper.querySelector(".itemQ");
-                itemQ.innerHTML = `<span style="font-size: 24px;">${json.availableQ}</span><span style="font-size: 15px;">개</span>`;
+                itemQ.innerHTML = '';
+
+                const quantitySpan = document.createElement("span");
+                quantitySpan.style.fontSize = "24px";
+                quantitySpan.textContent = json.availableQ;
+                if(json.availableQ<3){
+                    quantitySpan.style.color = "#d94a4a";
+                }
+
+                const quantityText = document.createElement("span");
+                quantityText.style.fontSize = "15px";
+                quantityText.textContent = "개";
+
+                itemQ.appendChild(quantitySpan);
+                itemQ.appendChild(quantityText);
                 
                 const createdAt = itemBoxWrapper.querySelector(".createdAt");
                 createdAt.innerText = json.createdAt.substring(0, 10); // 앞 10자만 (yyyy-MM-dd)
@@ -186,6 +301,7 @@
                 if(json.recentRentalAt === "null"){
                     recentRentalAt.innerText = "대여 내역 없음";
                     recentRentalAt.style.color = "gray";
+                    recentRentalAt.style.fontWeight = "lighter";  // 기존보다 가늘게
                 }else{
                     const date = new Date(json.recentRentalAt);
                     const year = date.getFullYear();
@@ -199,7 +315,7 @@
                 }
 
                 // 필요한 DOM 요소는 모두 itemBoxWrapper 내부에서 querySelector로 찾아야 함
-                const button = itemBoxWrapper.querySelector("#buyNowButton"); // ✅ 여기로 수정
+                const button = itemBoxWrapper.querySelector("#buyNowButton"); // 여기로 수정
                 if(json.availableQ<1){
                     button.innerText = "대여 불가";
                     button.style.backgroundColor = "#d3d3d3"; // 연한 회색
@@ -292,14 +408,27 @@
     function likeItem(itemId){
         fetch(`/api/residence/student/rental/likeRentalItem?itemId=${itemId}`, {
             method: 'GET',
-            credentials: 'include' // ✅ 세션 쿠키 포함!
+            credentials: 'include' // 세션 쿠키 포함!
         })
         .then(response => response.json())
         .then(json => {
-            const bookmarkToggle = document.querySelector(".bookmarkToggle"); // ✅ 현재 화면의 북마크 아이콘 가져오기
+            const bookmarkToggle = document.querySelector(".bookmarkToggle"); // 현재 화면의 북마크 아이콘 가져오기
 
             if(json.result === false){  // 로그인 안 한 사용자
-                window.location.href = "http://localhost:8080/portal/studentLoginPage";
+                Swal.fire({
+                    icon: 'warning',
+                    title: '접근 제한',
+                    text: '현재 생활관에 거주 중인 경우에만 이용 가능한 서비스입니다.',
+                    confirmButtonText: '확인',
+                    customClass: {
+                        confirmButton: 'custom-confirm-btn'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // 확인 버튼 눌렀을 때만 이동
+                        location.href = "/residence/student/residenceStudentMyPage";
+                    }
+                });
             }else if(json.result === "unlike"){
                 // 좋아요 취소 → 빈 하트
                 bookmarkToggle.classList.remove("bi-bookmark-fill");
@@ -310,35 +439,14 @@
             }
         })
     }
-    function rentalApply(itemId){
-        fetch(`/api/residence/student/rental/rentalApply?itemId=${itemId}`)
-            .then(response => response.json())
-            .then(json => {
-                const rentalModal = document.getElementById("rentalModal");
-                if(json.result === "applyComplete"){
-                    alert("신청이 완료되었습니다.");
-                    const modal = bootstrap.Modal.getInstance(rentalModal);
-                    modal.hide(); // 모달 제대로 닫기 (부트스트랩 방식)
-                    window.location.href = "/residence/student/rental/myPage"; // 마이페이지로 이동
 
-                    // setTimeout(() => {
-                    //     renderItemInfo();
-                    //     // imageInfo(); // 중복 제거
-                    // }, 200); // DOM 안정화를 위해 약간의 지연
-                } else if(json.result === "notResidenceStudent" || json.result === "notStudent"){
-                    alert("생활관 학생만 이용할 수 있는 서비스 입니다.");
-                    const modal = bootstrap.Modal.getInstance(rentalModal);
-                    modal.hide();
-                }
-            })
-    }
     //실제 모달
     function rental(itemId){
         fetch(`/api/residence/student/rental/detailedItem?itemId=${itemId}`)
             .then(response => response.json())
             .then(json => {
                 if(json.result === false){  // 로그인 안 한 사용자
-                    window.location.href = "/portal/studentLoginPage?redirectUrl=/residence/student/rental/myBookmark"; // 로그인페이지로 이동
+                    window.location.href = "residence/student/residenceStudentMyPage"; // 로그인페이지로 이동
                 }
 
                 const rentalModal = document.getElementById("rentalModal");
@@ -363,7 +471,7 @@
 
                 deadLine.innerText = `${month}월 ${date}일 ${hours}시 ${minutes}분`;
 
-                // ✅ 모달 열기
+                // 모달 열기
                 if (!window.rentalModalInstance) {
                     window.rentalModalInstance = new bootstrap.Modal(rentalModal);
                 }
@@ -381,6 +489,107 @@
                 modalImgTag.alt = firstImg ? "상품 이미지" : "이미지가 없습니다.";
             });
     }
+    
+    function rentalApply(itemId) {
+        const rentalModal = document.getElementById("rentalModal");
+
+        fetch(`/api/residence/student/rental/checkRemainingPoint?itemId=${itemId}`)
+            .then(response => response.json())
+            .then(json => {
+                if (json.login === "resiMyPage") {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: '접근 제한',
+                        text: '생활관 학생만 이용할 수 있는 서비스입니다.',
+                        confirmButtonText: '확인',
+                        customClass: { confirmButton: 'custom-confirm-btn' }
+                    }).then(result => {
+                        if (result.isConfirmed) {
+                            bootstrap.Modal.getInstance(rentalModal).hide();
+                            window.location.href = "/residence/student/residenceStudentMyPage";
+                        }
+                    });
+                    return;
+                }
+
+                if (json.result === "cannotRental") {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: '포인트 부족',
+                        text: '보유한 포인트가 부족하여 해당 물품을 대여할 수 없습니다.',
+                        confirmButtonText: '확인',
+                        customClass: { confirmButton: 'custom-confirm-btn' }
+                    });
+                    return;
+                }
+
+                if (json.result === "rental") {
+                    fetch(`/api/residence/student/rental/rentalApply?itemId=${itemId}`)
+                        .then(response => response.json())
+                        .then(json => {
+                            if (json.result === "applyComplete") {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: '신청 완료',
+                                    text: '물품 대여 신청이 완료되었습니다.',
+                                    confirmButtonText: '확인',
+                                    customClass: { confirmButton: 'custom-confirm-btn' },
+                                    buttonsStyling: false
+                                }).then(result => {
+                                    if (result.isConfirmed) {
+                                        bootstrap.Modal.getInstance(rentalModal).hide();
+                                        window.location.href = "/residence/student/rental/myPage";
+                                    }
+                                });
+                            } else if (json.result === "notResidenceStudent" || json.result === "notStudent") {
+                                Swal.fire({
+                                    icon: 'warning',
+                                    title: '접근 제한',
+                                    text: '생활관 학생만 이용할 수 있는 서비스입니다.',
+                                    confirmButtonText: '확인',
+                                    customClass: { confirmButton: 'custom-confirm-btn' },
+                                    buttonsStyling: false
+                                }).then(result => {
+                                    if (result.isConfirmed) {
+                                        bootstrap.Modal.getInstance(rentalModal).hide();
+                                        setTimeout(() => {
+                                            window.location.href = "/residence/student/residenceStudentMyPage";
+                                        }, 300);
+                                    }
+                                });
+                            }
+                        });
+                }
+            })
+            .catch(error => {
+                console.error("대여 신청 오류:", error);
+                Swal.fire({
+                    icon: 'error',
+                    title: '오류 발생',
+                    text: '대여 신청 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.',
+                    confirmButtonText: '확인'
+                });
+            });
+    }
+
+    function confirmRentalApply() {
+        const rentalModal = document.getElementById("rentalModal");
+        const itemId = rentalModal.getAttribute("data-itemid");
+
+        Swal.fire({
+            title: "대여 신청 확인",
+            text: "해당 물품의 대여 신청을 진행하시겠습니까?",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "신청",
+            cancelButtonText: "취소",
+        }).then((result) => {
+            if (result.isConfirmed) {
+                rentalApply(itemId);  // 진짜 신청 실행
+            }
+        });
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         const rentalModal = document.getElementById("rentalModal");
 
@@ -399,11 +608,11 @@
 <!--모달 --------------------------------------------------------------------------------------------------------->
 <div class="modal fade" id="rentalModal" tabindex="-1" aria-labelledby="rentalModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <span class="modal-title fw-bold" id="rentalModalLabel">물품 대여 신청</span>
+    <div class="modal-content" style="border-radius: 0 !important;">
+      <div class="modal-header" style="border-radius: 0%; background-color: #244568; color: white;">
+        <span class="modal-title fs-5" id="rentalModalLabel">물품 대여 신청</span>
       </div>
-      <div class="modal-body p-5">
+      <div class="modal-body p-4">
         <div class="row justify-content-center">
             <div class="col">
                 <img id="modalMainImage" class="img-fluid" style="max-width: 100%; max-height: 500px; object-fit: contain;" alt="모달 이미지">
@@ -421,10 +630,10 @@
                         </div>
                     </div>
                 </div>
-                <div class="row py-2">
+                <div class="row pt-3 py-2">
                     <div class="d-flex justify-content-between">
                         <span>대여 포인트</span>
-                        <span class="requiredPoint fw-bold" style="color: #ff4800;"></span>
+                        <span class="requiredPoint fw-bold" style="color: #d94a4a;"></span>
                     </div>
                 </div>
                 <div class="row pt-2">
@@ -434,55 +643,66 @@
                     </div>
                 </div>
                 <div class="d-flex py-4 justify-content-center fw-bold fs-4">
-                    <div class="deadLine me-1" style="color: blue"></div>
+                    <div class="deadLine me-1" style="color: #3b6ea5;"></div>
                     <span>까지 반납</span>
                 </div>
                 <div style="font-size: 0.85em;
                             background-color: #f9f9f9;
-                            padding: 1rem;
+                            padding: 0.5rem;
                             border-radius: 6px;
                             white-space: pre-wrap;
                             color: #555;
                             font-size: 0.9rem;
-                            line-height: 1.5;">
+                            line-height: 1.5;
+                            border-radius: 0%;
+                            padding-right: 5%;
+                            padding-left: 5%;">
 ※ 기숙사 내 물품은 공동 생활 공간에서 여러 입주자가 공유하는 자산입니다. 대여 중 발생하는 사고나 손상에 대해서는 대여자 본인이 책임을 지며, 정당한 사유 없이 물품을 분실하거나 훼손할 경우 해당 비용이 청구될 수 있습니다. 사용 중 안전사고 예방을 위해 반드시 물품 사용법을 숙지하고, 주변에 피해가 가지 않도록 주의해 주시기 바랍니다.
                 </div>
             </div>
         </div>
       </div>
-      <div class="modal-footer d-flex p-0">
-        <button type="button" class="btn btn-light w-50 rounded-0 m-0 border-end py-3" data-bs-dismiss="modal">취소</button>
-        <button type="button" class="btn btn-dark w-50 rounded-0 m-0 py-3" onclick="rentalApply(itemId)">대여 신청</button>
+      <div class="modal-footer d-flex p-0" style="border-radius: 0 !important;">
+        <button type="button" class="btn btn-light w-50 rounded-0 m-0 border-end py-3" data-bs-dismiss="modal" onclick="setTimeout(() => location.reload(), 300)">취소</button>
+        <button id="applyRentalBtn" type="button" class="btn w-50 rounded-0 m-0 py-3 border-0" style="background-color: #244568; color: white;" onclick="confirmRentalApply()">대여 신청</button>
       </div>
     </div>
   </div>
 </div>
 <!--jj-->
-<div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
 
-    <!-- Topbar -->
-        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+<!-- Topbar -->
+<div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+<div th:replace="~{common/studentTopbar::studentTopbar}"></div>
 
+<div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
     <!-- Body -->
-    <div class="row">
-        <div class="col px-0">
-            <div class="row gx-0 flex-grow-1">
-                <!-- Sidebar -->
-                <div class="col-auto">
-                    <div th:replace="~{residence/common/studentSidebar :: studentSidebar}"></div>
-                </div>
-
+    <img src="/common/img/visual.png"/>
+        <!-- Body -->
+        <div class="row">
+            <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+                <!-- 사이드바 위치 -->
+                <div th:replace="~{residence/common/studentSidebar::studentSidebar}"></div>
+            </div>
                 <!-- Main Content -->
-                <div class="col overflow-auto">
+                <div class="col">
                     <div class="container-fluid px-4 py-3">
-                        <!-- 여기에 본문 콘텐츠 -->
-                        <div class="row flex-column flex-md-row align-items-stretch mt-0 pt-4" style="min-height: 500px;">
-                            <div class="col-md-5 mb-3 mb-md-0 d-flex align-items-stretch" style="height: 400px;">
-                                <img src="" alt="상품 이미지" class="img-fluid w-100 img" id="mainImage" style="height: 100%; object-fit: contain;">
+                        <div class="row flex-md-row flex-column justify-content-between align-items-stretch mt-0">
+                            <!-- 왼쪽 이미지 박스 -->
+                            <div class="px-0 mb-3 mb-md-0 d-flex align-items-stretch" style="flex: 0 0 500px; height: 490.27px;">
+                                <div id="imageContainer" class="w-100" style="overflow: hidden; width: 500px; height: 490.27px;">
+                                    <img src="" alt="상품 이미지" id="mainImage"
+                                        style="width: 100%; height: 100%; object-fit: cover;">
+                                </div>
                             </div>
-                            <div class="col-md-7 d-flex flex-column fw-bold fs-2 justify-content-between pb-0" style="height: 400px;">
+
+                            <!-- 가운데 여백 -->
+                            <!-- <div class="col-1 px-0 d-none d-md-block"></div> -->
+
+                            <!-- 오른쪽 정보 박스 -->
+                            <div class="col d-flex flex-column fw-bold fs-2 justify-content-center pb-0 ms-lg-5">
                                 <div id="itemInfoBox">
-                                        <!-- 아이템 정보 -->
+
                                 </div>
                             </div>
                         </div>
@@ -494,7 +714,7 @@
                             <div class="col text-center"><span id="userGuide"></span></div>
                         </div>
                         <div class="row mt-4 justify-content-center">
-                            <div class="col-auto text-center" id="imageGalleryContainer">
+                            <div class="col-12 col-md-8 text-start" id="imageGalleryContainer">
                                 <!-- JS에서 여러 이미지 추가될 곳 -->
                             </div>
                         </div>
@@ -507,65 +727,75 @@
 
 
     <!-- Footer -->
-        <div th:replace="~{common/studentFooter::studentFooter}"></div>
+    <div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
 </div>
 <!--jj-->
 
 <!--템플릿 @@@@@@@@@@@@@@@@-->
 <div id="itemInfotemplete" class="d-none">
     <div class="row itemInfoWrapper">
-        <div class="col">
-            <div class="row border-top strong-border-top">
+        <div class="col px-0">
+            <div class="row  border-top strong-border-top" style="border-color: #244568;">
                 <div class="col fw-bold fs-3 itemName py-4"></div>
-                <div class="col-auto d-flex justify-content-center px-0">
-                    <div style="width:1px; height:70px; background-color:#ccc;"></div>
+
+                <div class="col d-flex justify-content-end text-end fw-bold likeButton py-4" onclick="likeItem(itemId)">
+                    <i class="bookmarkToggle bi bi-bookmark"></i>
                 </div>
-                <div class="col-auto fw-bold likeButton text-end py-4" onclick="likeItem(itemId)"><i class="bookmarkToggle bi bi-bookmark"></i></div>
             </div>
-            <div class="row m-2 p-2 align-items-center justify-content-between" style="background-color: #f4f4f4;">
+            <div class="row p-2 align-items-center justify-content-between mb-3" style="background-color: #f4f4f4;">
                 <div class="col-auto d-flex align-items-center">
                     <span class="usageLimitHours" id="usageLimitHours" style="vertical-align: middle;"></span>
 
                     <span class="mx-4 px-0 fw-lighter" style="width: 1px; height: 60px; background-color: #ccc; display: inline-block; vertical-align: middle;"></span>
 
-                    <span class="col requiredPoint" id="requiredPoint" style="color: #ff4800; vertical-align: middle;"></span>
+                    <span class="col requiredPoint" id="requiredPoint" style="color: #d94a4a; vertical-align: middle;"></span>
                 </div>
 
-                <div class="col-auto d-flex align-items-center">
-                    <span class="text-muted me-3" style="font-size: 15px; line-height: 1; vertical-align: middle;">잔여 수량</span>
-                    <span class="itemQ fw-bold" id="itemQ" style="color: #3b6ea5; line-height: 1; vertical-align: middle;"></span>
+                <div class="col-auto d-flex align-items-end stock-wrapper" style="font-size: 14px;">
+                    <span class="text-muted me-2 stock-label pb-0">잔여 수량</span>
+                    <span class="itemQ fw-bold text-muted" id="itemQ"> <!-- 안에 숫자/단위 flex 구성됨 --></span>
                 </div>
             </div>
-            <hr style="border-color:#ccc;" class="my-4">
+            
             <div class="row align-items-start justify-content-between">
-                <div class="col-auto text-muted" style="font-size: 14px;">
+                
+                <div class="col-auto px-0" style="font-size: 14px; font-weight: normal;">
+                    <div class="fw-bold text-muted">
+                        포인트 관련 유의사항
+                    </div>
+                    <div class="text-muted" style="font-weight: lighter;">
+                        ＊ 연체 시 시간당 <span style="color: #d94a4a;">10포인트 차감</span><br>
+                        ＊ 반납 완료 시 포인트 <span style="color: #d94a4a;">자동 환급</span> <br>
+                        ＊ 분실ㆍ훼손 시 포인트 <span style="color: #d94a4a;">2배 차감 </span>(해당 물품 대여 시 사용한 포인트 기준)
+                    </div>
+                </div>
+                <div class="col-auto px-0 mt-3 text-muted" style="font-size: 14px;">
                     <div class="fw-bold">
                         대여 시 유의사항
                     </div>
                     <div class="fw-light">
-                        반드시 지정된 시간 내 반납해야 합니다.<br>
-                        파손/분실 시 포인트 환급이 제한될 수 있습니다.<br>
-                        타인에게 재대여는 금지되어 있습니다.
-                    </div>
-                </div>
-                <div class="col-auto" style="font-size: 14px; font-weight: normal;">
-                    <div style="color: #ff4800; font-weight: bold;">
-                        ＊ 연체 시 시간당 5포인트 차감<br>
-                        ＊ 반납 완료 시 포인트 자동 환급
+                        - 대여한 물품은 반드시 <strong>지정된 반납 기한 내</strong>에 반환해 주셔야 합니다.<br>
+                        - <strong>파손되거나 분실된 물품</strong>에 대해서는 사용 포인트의 환급이 제한됩니다. <br> 
+                        &nbsp;&nbsp;(경우에 따라 추가 <strong>패널티가 부과될 수 있습니다</strong>.)<br>
+                        - 타인에게 빌려주거나 넘기는 행위는 금지되며, <strong>적발 시 서비스 이용이 제한됩니다</strong>.
                     </div>
                 </div>
             </div>
-            <div class="row align-items-start justify-content-between my-4">
-                <div class="col-auto d-flex align-items-start" style="font-size: 14px;">
-                    등록일 <span class="createdAt px-3"></span>
+            <div class="row align-items-start justify-content-between pe-0 mt-3">
+                <div class="col px-0">
+                    <div class="d-flex align-items-center fw-bold" style="font-size: 14px;">
+                        <span class="me-2" style="color: #244568;">최근 대여</span>
+                        <span class="recentRentalAt">대여내역 없음</span>
+                    </div>
                 </div>
-                <div class="col-auto d-flex align-items-center" style="font-size: 14px;">
-                    최근 대여 <span class="recentRentalAt px-3"></span>
+                <div class="col-auto px-0 d-flex align-items-start" style="font-size: 14px;">
+                    <span class="me-2 fw-normal">등록일 </span><span class="createdAt ps-0 fw-normal"></span>
                 </div>
             </div>
             <div class="row mt-3 px-0">
                 <button class="btn w-100" id="buyNowButton" onclick="rental(itemId)" data-bs-toggle="modal" data-bs-target="#rentalModal"
-                style="border: 1px solid rgb(0, 0, 0); border-radius: 0; font-weight: bold; background-color: black; color: rgb(255, 255, 255); font-size: 0.6em;padding: 0.7em 1em">
+                style="border: 1px solid #244568; border-radius: 0; font-weight: bold; background-color: #244568; color: rgb(255, 255, 255); font-size: 0.6em;padding: 0.7em 1em">
                 대여하기</button>
             </div>
             </div>

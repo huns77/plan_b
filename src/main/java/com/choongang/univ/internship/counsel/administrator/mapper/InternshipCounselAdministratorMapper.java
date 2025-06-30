@@ -1,6 +1,7 @@
 package com.choongang.univ.internship.counsel.administrator.mapper;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -9,6 +10,7 @@ import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.internship.counsel.dto.InternshipChoiceCounselPlaceDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceImageDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselReportDto;
@@ -68,4 +70,16 @@ public List<InternshipCounselReviewDto> reviewListByadministratorId(int administ
 public void registerReport(InternshipCounselReportDto internshipCounselReportDto);
 public List<InternshipCounselReportDto> allReport();
 public List<InternshipCounselScheduleDto> nextMonthSchedule(LocalDate startDay);
+public AdministrationDto findAdminInfo(int adminId);
+public List<InternshipCounselDto> findSearchCounsel(@Param("administratorId") int administratorId,@Param("counselCategory") String counselCategory,@Param("process")String process,@Param("startTime")LocalDateTime startTime,@Param("endTime")LocalDateTime endTime);
+public void updateReport(InternshipCounselReportDto dto);
+public void deleteReport(int reportId);
+public int waitCounselCount(int adminId);
+public int successCounselCount(int adminId);
+public int completeCounselCount(int adminId);
+public int mondayChart(int adminId);
+public int tuesdayChart(int adminId);
+public int wednesday(int adminId);
+public int thursday(int adminId);
+public int fridayChart(int adminId);
 }

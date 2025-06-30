@@ -141,18 +141,43 @@ public class residenceStudentRentalRestController {
         if(studentDto == null){
             map.put("result", false);
         }else{
-            int studentId = studentDto.getId();
-            int sameItemId = residenceRentalService.getSameNameIdByItemId(itemId);
-            boolean isStudentLikeItem = residenceRentalService.isStudentLikeItem(studentId, sameItemId);
-            if(isStudentLikeItem){
-                map.put("result", "unlike");
-                residenceRentalService.cancleBookmark(studentId, itemId);
+            ResidenceStudentDto residenceStudentDto = residenceRentalService.getResidenceStudentDtoByStId(studentDto.getId());
+            if(residenceStudentDto == null){
+                map.put("result", false);
             }else{
-                map.put("result", "like");
-                residenceRentalService.addBookmark(studentId, itemId);
+                int studentId = studentDto.getId();
+                int sameItemId = residenceRentalService.getSameNameIdByItemId(itemId);
+                boolean isStudentLikeItem = residenceRentalService.isStudentLikeItem(studentId, sameItemId);
+                if(isStudentLikeItem){
+                    map.put("result", "unlike");
+                    residenceRentalService.cancleBookmark(studentId, itemId);
+                }else{
+                    map.put("result", "like");
+                    residenceRentalService.addBookmark(studentId, itemId);
+                }
             }
         }
         return map;
+    }
+
+    @RequestMapping("mypointLogs")
+    public Map<String, Object> mypointLogs(HttpSession session){
+        Map<String, Object> map = new HashMap<>();
+
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        if(studentDto != null){
+            ResidenceStudentDto residenceStudentDto = residenceRentalService.getResidenceStudentDtoByStId(studentDto.getId());
+            if(residenceStudentDto != null){
+                int resiStudentId = residenceStudentDto.getId();
+                return residenceRentalService.findResiStudentPointLogList(resiStudentId);
+            }else{
+                map.put("result", "noResiStudent");
+                return map;
+            }
+        }else{
+            map.put("result", "loginfail");
+            return map;
+        }
     }
 
     @RequestMapping("rentalApply")
@@ -268,6 +293,35 @@ public class residenceStudentRentalRestController {
         }
     }
 
+    // 반납 임박 항목
+    @RequestMapping("quickReturnItem")
+    public List<Map<String, Object>> quickReturnItem(HttpSession session){
+        List<Map<String, Object>> data = new ArrayList<>();
+
+        if(session!=null){
+            StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+            if(studentDto != null){
+                int studentId = studentDto.getId();
+                List<Map<String, Object>> resultList = residenceRentalService.getHaveToQuickReturnItemByResiStuId(studentId);
+                Map<String, Object> s = new HashMap<>();
+                s.put("studentId", studentId);
+                resultList.add(s);
+                return resultList;
+            } else {
+            // 로그인 실패 메시지를 담은 Map 생성
+            Map<String, Object> failMap = new HashMap<>();
+            failMap.put("login", "fail");
+            data.add(failMap); // 리스트에 추가
+            }
+        } else {
+            // 세션 자체가 null인 경우도 처리
+            Map<String, Object> failMap = new HashMap<>();
+            failMap.put("login", "fail");
+            data.add(failMap);
+        }
+        return data;
+    }
+
     // 반납 신청
     @RequestMapping("returnRentalItem")
     public Map<String, Object> returnRentalItem(@RequestParam("applyId")int applyId){
@@ -278,8 +332,9 @@ public class residenceStudentRentalRestController {
     }
     // 반납 신청
     @RequestMapping("cancleRental")
-    public Map<String, Object> cancleRental(@RequestParam("applyId")int applyId){
+    public Map<String, Object> cancleRental(HttpSession session, @RequestParam("applyId")int applyId){
         Map<String, Object> map = new HashMap<>();
+
         residenceRentalService.cancleRental(applyId);
         map.put("result", "success");
         return map;
@@ -294,4 +349,38 @@ public class residenceStudentRentalRestController {
         return map;
     }
     
+    // 남은 포인트 확인
+    @RequestMapping("checkRemainingPoint")
+    public Map<String, Object> checkRemainingPoint(HttpSession session, @RequestParam("itemId")int itemId){
+        Map<String, Object> map = new HashMap<>();
+
+        if(session != null){
+            StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+            if(studentDto != null){
+                int studentId = studentDto.getId();
+                ResidenceStudentDto residenceStudentDto = residenceRentalService.getResidenceStudentDtoByStId(studentId);
+                if(residenceStudentDto != null){
+                    int residentStudentId = residenceStudentDto.getId();
+                    Integer sumPoint = residenceRentalService.getPointSumByResiStuId(residentStudentId);
+                    residenceRentalItemDTO itemDTO = residenceRentalService.getItemDtoByItemId(itemId);
+                    if(sumPoint != null){
+                        int requiredPoint = itemDTO.getRequiredPoint();
+                        if(requiredPoint > sumPoint){
+                            map.put("result", "cannotRental");
+                        }else{
+                            map.put("result", "rental");
+                        }
+                    }
+                }else{
+                    map.put("login", "resiMyPage");
+                }
+            }else{
+                map.put("login", "resiMyPage");
+            }
+
+        }else{
+            map.put("login", "resiMyPage"); // 아예 로그인 안한 사용자
+        }
+        return map;
+    }
 }

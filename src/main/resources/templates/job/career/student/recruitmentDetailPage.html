@@ -11,6 +11,7 @@
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
     <link rel="stylesheet" th:href="@{/job/career/css/jobCareer.css}" />
     <link rel="stylesheet" href="/job/common/css/std.css">
+    <link rel="stylesheet" href="/job/common/css/stdTitle.css">
 
     <title>취창업센터</title>
 
@@ -168,6 +169,30 @@
             transform: scaleX(0.98);
         }
 
+        .main-title {
+            color: #1B1B1B;
+            font-size: 1.9rem;
+            padding-left: 0.5rem;
+        }
+
+        .description {
+            color: #1B1B1B;
+            font-size: 0.98rem;
+            margin-top: 0.75rem;
+        }
+
+        .job-point-color {
+            color: #36b6b0; /* 원하는 색상 */
+            text-decoration: none;
+        }
+
+        .job-point-color:hover {
+            color: #2a8f8a; /* 호버 시 색상 (선택사항) */
+            text-decoration: underline;
+        }
+
+
+
 
     </style>
     <script>
@@ -227,6 +252,7 @@
                             resumeSelectRadioBtn.setAttribute("name", "resumeRadioGroup");
                             resumeSelectRadioBtn.setAttribute("value", resumeDto.id);
                             resumeSelectRadioBtn.setAttribute("onclick", `changeApplyModalContent(${resumeDto.id}, ${recruitmentId})`);
+
 
                             resumeListDiv.appendChild(resumeWrapperRow);
                         }
@@ -342,9 +368,18 @@
 
 
 
+
         window.addEventListener("DOMContentLoaded", () => {
             const urlParams = new URLSearchParams(window.location.search);
             const recruitmentId = urlParams.get('recruitmentId');
+
+            let startDate;
+            let endDate;
+
+            const remainingTimeDisplay = document.getElementById('remainingTimeDisplay');
+            const startDateDisplay = document.getElementById('startDateDisplay');
+            const endDateDisplay = document.getElementById('endDateDisplay');
+
             fetch(`/api/job/student/recruitmentDetailPage?recruitmentId=${recruitmentId}`)
                 .then(response => response.json())
                 .then(json => {
@@ -355,11 +390,89 @@
                     }
 
                     // 각 항목에 줄바꿈 처리된 값 넣기
-                    document.querySelector(".recruitmentQualificationSpan").innerHTML = formatTextWithLineBreaks(json.qualification);
-                    document.querySelector(".preferenceSpan").innerHTML = formatTextWithLineBreaks(json.preference);
-                    document.querySelector(".benefitSpan").innerHTML = formatTextWithLineBreaks(json.benefit);
+                    document.querySelector(".recruitmentJobDescriptionSpan").innerHTML = formatTextWithLineBreaks(json.job_description);
 
+                    const rawStartDateString = json.created_at;
+                    const rawEndDateString = json.apply_deadline;
+
+                    let processedStartDateString = rawStartDateString;
+                    if (processedStartDateString.includes('+') || processedStartDateString.includes('-') && processedStartDateString.indexOf('T') !== -1) {
+                        processedStartDateString = processedStartDateString.substring(0, processedStartDateString.indexOf('+'));
+                        if (processedStartDateString.includes('-') && processedStartDateString.lastIndexOf('-') > processedStartDateString.indexOf('T')) {
+                            processedStartDateString = processedStartDateString.substring(0, processedStartDateString.lastIndexOf('-'));
+                        }
+                    }
+                    if (processedStartDateString.includes('.')) {
+                        processedStartDateString = processedStartDateString.substring(0, processedStartDateString.indexOf('.'));
+                    }
+
+                    // fetch 완료 후 startDate와 endDate 변수에 값 할당
+                    startDate = new Date(processedStartDateString);
+                    endDate = new Date(`${rawEndDateString}T00:00:00`);
+
+                    // 화면에 시작일과 마감일 표시 (데이터 로드 완료 후)
+                    startDateDisplay.textContent = startDate.toLocaleDateString('ko-KR', {
+                        year: 'numeric',
+                        month: 'numeric',
+                        day: 'numeric',
+                        weekday: 'short'
+                    })
+                    // 시분초 표시하려다 주석
+                    // + ' ' + startDate.toLocaleTimeString('ko-KR', {
+                    //     hour: '2-digit',
+                    //     minute: '2-digit',
+                    //     second: '2-digit',
+                    //     hour12: false
+                    // });
+
+                    endDateDisplay.textContent = endDate.toLocaleDateString('ko-KR', {
+                        year: 'numeric',
+                        month: 'numeric',
+                        day: 'numeric',
+                        weekday: 'short'
+                    })
+                    // 시분초 표시하려다 주석
+                    //  + ' ' + endDate.toLocaleTimeString('ko-KR', {
+                    //     hour: '2-digit',
+                    //     minute: '2-digit',
+                    //     second: '2-digit',
+                    //     hour12: false
+                    // });
+
+                    console.log("실제 json.created_at:", json.created_at);
+                    console.log("실제 json.apply_deadline:", json.apply_deadline);
+                    console.log("processedStartDateString (가공 후):", processedStartDateString);
+                    console.log("startDate (Date 객체 최종, KST):", startDate.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }));
+                    console.log("endDate (Date 객체 최종, KST):", endDate.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }));
+
+                    // 데이터 로드 완료 후 즉시 카운트다운 업데이트 (그래야 "로딩 중..."이 바로 사라짐)
+                    updateCountdown();
                 });
+
+                function updateCountdown() {
+                    if (!startDate || !endDate) {
+                        return;
+                    }
+
+                    const now = new Date();
+                    const timeLeft = endDate.getTime() - now.getTime();
+
+                    if (timeLeft <= 0) {
+                        remainingTimeDisplay.textContent = "모집 마감";
+                        clearInterval(countdownInterval);
+                        return;
+                    }
+
+                    const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+                    remainingTimeDisplay.textContent = `${days}일 ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                }
+
+                const countdownInterval = setInterval(updateCountdown, 1000);
+                updateCountdown();
 
         });
 
@@ -368,70 +481,62 @@
     </script>
 </head>
 <body>
-    <!-- 이거는 학생 액터쪽 기본 코드 -->
-    <div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
 
-        <!-- Topbar -->
-        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+    <!-- Topbar -->
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+    <!-- 이거는 학생 액터쪽 기본 코드 -->
+    <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
+
         <img src="/common/img/visual.png" />
 
         <!-- Body -->
         <div class="row">
             <!-- <div class="col-2 sideBar"> -->
-            <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
-                <!-- 사이드바 위치 -->
+             <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
                 <div class="sideNavi" th:replace="~{job/common/jobImpliSide::kkk}"style="color: #3495ac; position: sticky;"></div>
             </div>
-            <div class="col mb-4 ms-1 mt-3">
-                <div class="row mx-auto mb-2">
-                    <div class="col mt-2">
-                        <span class="font-0-8 page-category-gray d-flex align-items-center gap-2">
-                            <span>채용 공고</span>
-                            <span>&gt;</span>
-                            <i class="bi bi-briefcase"></i><span>채용 상세</span>
-                        </span>
+            <div class="col">
+                <div class="row mx-auto mb-2 mt-4">
+                    <div class="col mt-1">
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width: 4px; height: 1.7rem; background-color: #1c2c50;"></div>
+                            <span class="fw-bold main-title">채용상세조회</span>
+                        </div>
+                        <p class="description mt-2 mb-0 text-muted mb-4" style="font-size: 0.9rem;">
+                        채용 공고의 상세 정보를 확인할 수 있습니다.
+                        </p>
                     </div>
-                </div>
-                <!-- 채용 정보 제목 -->
-                <div class="row mx-auto mb-4">
                     <div class="col">
-                        <span class="font-2 fw-bold">채용상세</span>
+                        <span class="font-0-8 page-category-gray d-flex justify-content-end align-items-center gap-2">
+                            <a class="a-text" href="/job/center/jobStudentCenterIntro">
+                                <span>취업 창업 센터</span>
+                            </a>
+                            <span>&gt;</span>
+                            <a class="a-text" href="job/career/student/recruitmentListPag">
+                                <span>채용 공고 목록</span>
+                            </a>
+                            <span>&gt;</span>
+                            <span>채용 공고 상세</span>
+                        </span>
                     </div>
                 </div>
 
                 <!-- 채용 정보 요약 -->
-                <div class="row mx-auto letter-spacing-0-8">
+                <div class="row mx-auto letter-spacing-0-8 ps-2">
                     <div class="col">
 
                         <div class="row">
                             <div class="col border p-4 pb-2" style="border-top: 2px solid black !important;">
 
-                                <div class="row mb-4">
+                                <div class="row">
+                                    <div class="col font-1-1 recruitmentCompanyNameSpan" th:text="${recruitmentData.company_name}"></div>
+                                </div>
+
+                                <div class="row mb-3 border-bottom pb-3">
                                     <div class="col font-1-5 fw-bold recruitmentTitleSpan" th:text="${recruitmentData.title}"></div>
                                 </div>
                                 <div class="row mb-4">
-                                    <!-- 지원자격 -->
-                                    <!-- <div class="col px-4">
-                                        <div class="row mb-2 font-0-8 fw-bold">
-                                            <div class="col recruitmentQualificationSpan">지원자격</div>
-                                        </div>
-                                        <div class="row mb-1 font-0-8">
-                                            <div class="col-auto font-gray-959595">지원자격</div>
-                                            <div class="col text-primary recruitmentCareerSpan" th:text="${recruitmentData.qualification}"></div>
-                                        </div> -->
-                                        <!-- <div class="row mb-1 font-0-8">
-                                            <div class="col-auto text-secondary">학력</div>
-                                            <div class="col text-primary">대졸이상</div>
-                                        </div>
-                                        <div class="row mb-1 font-0-8">
-                                            <div class="col-auto text-secondary">스킬</div>
-                                            <div class="col">C#, 영어, MES, WMS</div>
-                                        </div>
-                                        <div class="row font-0-8">
-                                            <div class="col-auto text-secondary">핵심역량</div>
-                                            <div class="col fw-bold">계획성, 성실성, 꼼꼼함</div>
-                                        </div> -->
-                                    <!-- </div> -->
 
                                     <!-- 근무조건 -->
                                     <div class="col px-4">
@@ -439,102 +544,97 @@
                                             <div class="col workConditionSpan">근무조건</div>
                                         </div>
                                         <div class="row mb-1 font-0-8">
-                                            <div class="col-3 font-gray-959595 pe-0">고용형태</div>
-                                            <div class="col ps-0 workTypeSpan" th:text="${recruitmentData.employment_type_name}"></div>
+                                            <div class="col-2 font-gray-959595 pe-0">모집인원</div>
+                                            <div class="col ps-0" th:text="${recruitmentData.recruit_count + '명'}"></div>
                                         </div>
                                         <div class="row mb-1 font-0-8">
-                                            <div class="col-3 font-gray-959595 pe-0">급여</div><div class="col ps-0 workSalarySpan">
+                                            <div class="col-2 font-gray-959595 pe-0">고용형태</div>
+                                            <div class="col ps-0 workTypeSpan color-custom" th:text="${recruitmentData.employment_type_name}"></div>
+                                        </div>
+                                        <div class="row mb-1 font-0-8">
+                                            <div class="col-2 font-gray-959595 pe-0">급여</div><div class="col ps-0 workSalarySpan">
                                                 <span th:if="${recruitmentData.salary_type == '회사 내규에 따름' or recruitmentData.salary_type == '면접 후 결정'}"
                                                     th:text="${recruitmentData.salary_type}"></span>
                                                 <span th:if="${recruitmentData.salary_type != '회사 내규에 따름' and recruitmentData.salary_type != '면접 후 결정'}"
                                                     th:text="${recruitmentData.salary_type + ' ' + recruitmentData.salary + '만원'}"></span>
                                             </div>
                                         </div>
+                                    </div>
+                                    <div class="col px-4">
+                                        <div class="row mb-2 font-0-8 fw-bold invisible">
+                                            <div class="col">ff</div>
+                                        </div>
                                         <div class="row mb-1 font-0-8">
-                                            <div class="col-3 font-gray-959595 pe-0">근무지</div>
+                                            <div class="col-2 font-gray-959595 pe-0">근무지역</div>
                                             <div class="col ps-0">
-                                                <span class="workAddressSpan" th:text="${recruitmentData.address}"></span>
-                                                <!-- <button class="btn btn-sm btn-outline-secondary rounded-0 py-0 px-2">지도 ></button> -->
+                                                <span class="workAddressSpan" th:text="${recruitmentData.basicAddress + ' ' + recruitmentData.detailAddress}"></span>
                                             </div>
                                         </div>
                                         <div class="row font-0-8">
-                                            <div class="col-3 font-gray-959595 pe-0">근무시간</div>
+                                            <div class="col-2 font-gray-959595 pe-0">근무시간</div>
                                             <div class="col ps-0 workTimeSpan">
                                                 <span th:text="'주 ' + ${recruitmentData.weekly_work_days} + '일 / ' + ${#strings.substring(recruitmentData.work_start_time, 0, 5)} + ' ~ ' + ${#strings.substring(recruitmentData.work_end_time, 0, 5)}"></span>
                                             </div>
                                         </div>
                                     </div>
 
+                                </div>
+                            </div>
+                            <div class="col-3 border border-start-0 p-4 pb-2" style="border-top: 2px solid black !important; min-width:19rem;">
 
-                                    <div class="col px-3 ps-4 d-flex flex-column justify-content-center">
-                                        <div class="row mb-2 font-0-8">
-                                            <div class="col">
-                                                <span class="fw-bold">기업정보</span>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-1 font-0-8">
-                                            <div class="col-4 font-gray-959595">
-                                                <span class="">산업(업종)</span>
-                                            </div>
-                                            <div class="col">
-                                                <span class="workAddressSpan" th:text="${recruitmentData.sector_name + ' > ' + recruitmentData.middle_sector_name}"></span>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-1 font-0-8">
-                                            <div class="col-4 font-gray-959595">
-                                                <span class="">설립년도</span>
-                                            </div>
-                                            <div class="col">
-                                                <span class="text-end foundYearSpan"
-                                                    th:text="${#dates.year(recruitmentData.founded_year) + '년 (' + (T(java.time.Year).now().value - #dates.year(recruitmentData.founded_year)) + '년차)'}">
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-1 font-0-8">
-                                            <div class="col-4 font-gray-959595">
-                                                <span class="">기업형태</span>
-                                            </div>
-                                            <div class="col">
-                                                <span class="text-end companyTypeSpan" th:text="${recruitmentData.company_type_name}"></span>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-2 font-0-8">
-                                            <div class="col-4 font-gray-959595">
-                                                <span class="">홈페이지</span>
-                                            </div>
-                                            <div class="col">
-                                                <span class="text-end homepageLinkSpan" th:text="${recruitmentData.hompage_link}"></span>
-                                            </div>
-                                        </div>
-                                        <div class="row mt-1">
-                                            <div class="col gap-2">
-                                                <button class="btn border rounded-0 btn-sm font-0-8 font-gray-959595 companyInfoBtn" th:onclick="'moveCompanyInfoPage(' + ${recruitmentData.company_id} + ')'">
-                                                    <span>기업정보</span>
-                                                    <i class="bi bi-chevron-right text-primary "></i>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
+                                <div class="row mb-3 text-center">
+                                    <img class="img-fluid" style="max-height: 40px; object-fit: contain;" th:src="|/uploadFiles/${recruitmentData.logo_link}|" alt="기업 로고">
+                                </div>
+
+                                <div class="row mb-2 font-0-8 fw-bold">
+                                    <span>기업정보</span>
+                                </div>
+
+                                <div class="row mb-1 font-0-8 d-flex">
+                                    <div class="col-4 text-secondary">산업(업종)</div>
+                                    <div class="col-8" th:text="${recruitmentData.sector_name + ' > ' + recruitmentData.middle_sector_name}" style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"></div>
+                                </div>
+                                <div class="row mb-1 font-0-8 d-flex">
+                                    <div class="col-4 text-secondary">설립년도</div>
+                                    <div class="col" th:text="${#dates.year(recruitmentData.founded_year) + '년 (' + (T(java.time.Year).now().value - #dates.year(recruitmentData.founded_year) + 1) + '년차)'}"></div>
+                                </div>
+                                <div class="row mb-1 font-0-8 d-flex">
+                                    <div class="col-4 text-secondary">기업형태</div>
+                                    <div class="col" th:text="${recruitmentData.company_type_name}"></div>
+                                </div>
+                                <div class="row mb-2 font-0-8 d-flex">
+                                    <div class="col-4 text-secondary">홈페이지</div>
+                                    <div class="col" th:text="${recruitmentData.hompage_link}" style="overflow: hidden; text-overflow: ellipsis;white-space: nowrap;"></div>
+                                </div>
+
+                                <div class="mt-2 text-end">
+                                    <button class="btn border rounded-0 btn-sm font-0-8 font-gray-959595 companyInfoBtn"
+                                            th:onclick="'moveCompanyInfoPage(' + ${recruitmentData.company_id} + ')'">
+                                        기업정보 <i class="bi bi-chevron-right color-custom"></i>
+                                    </button>
                                 </div>
 
                             </div>
                         </div>
 
                         <div class="row my-3">
-                            <div class="col text-center">
-                                <button class="btn btn-primary rounded-0 px-5 letter-spacing-1 fw-bold py-2 scaleX-0-9-7 font-1-3" th:onclick="'openApply(' + ${recruitmentData.id} + ')'"><i class="bi bi-check2 pe-2"></i>지원하기</button>
+                            <div class="col text-center" th:if="${!#maps.containsKey(recruitmentData, 'applyCount') or recruitmentData.applyCount == 0}">
+                                <button class="btn btn-custom rounded-0 px-4 letter-spacing-1 fw-bold py-2 scaleX-0-9-7 " th:onclick="'openApply(' + ${recruitmentData.id} + ')'" >지원하기</button>
+                            </div>
+                            <div class="col text-center" th:if="${#maps.containsKey(recruitmentData, 'applyCount') and recruitmentData.applyCount > 0}">
+                                <button class="btn btn-secondary rounded-0 px-4 letter-spacing-1 fw-bold py-2 scaleX-0-9-7">지원완료</button>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- 채용 공고 상세 -->
-                <div class="row mx-auto letter-spacing-0-8">
+                <div class="row mx-auto letter-spacing-0-8 mb-4 ps-2">
                     <div class="col">
                         <div class="row">
-                            <div class="col border p-5" style="border-top: 2px solid black !important;">
+                            <div class="col border" style="border-top: 2px solid black !important;">
 
-                                <div class="row pb-4 mb-3">
+                                <div class="row p-5 pb-4 mb-3">
                                     <div class="col">
 
                                         <div class="row mb-2">
@@ -562,70 +662,74 @@
                                     </div>
                                 </div>
 
+
+
                                 <div class="row pb-4 mb-3">
                                     <div class="col">
                                         <div class="row">
-                                            <div class="col">
-                                                <img th:src="|/uploadFiles/${recruitmentData.link}|" alt="">
+                                            <div class="col px-0" style="background-color: #002b88;">
+                                                <div class="row d-flex align-items-center justify-content-center" style="min-height: 14rem;">
+                                                    <div class="col text-center">
+                                                        <span class="font-2-3 text-white fw-bold" th:text="${recruitmentData.title}"></span>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
-
                                     </div>
                                 </div>
 
 
-
-                                <div class="row mb-5">
+                                <div class="row px-5 pb-4 mb-3 w-100" th:if="${recruitmentData != null and recruitmentData.containsKey('link')}">
                                     <div class="col">
                                         <div class="row">
-                                            <div class="col mb-3">
-                                                <span class="font-1-4"><i class="bi bi-record-circle-fill text-primary font-1-2 fw-bold"></i> 모집인원</span>
-                                            </div>
-                                        </div>
-
-                                        <div class="row ps-4">
                                             <div class="col">
-                                                <span class="" th:text="${recruitmentData.recruit_count + '명'}"></span>
+                                                <img class="img-fluid" th:src="|/uploadFiles/${recruitmentData.link}|" alt="">
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                                <div class="row" th:unless="${recruitmentData != null and recruitmentData.containsKey('link')}">
+                                    <div class="col">
+                                    </div>
+                                </div>
+
+
+                                <!-- 모집상세 항목 -->
+                                <div class="row px-5  mb-5">
+                                    <div class="col">
+                                        <div class="row d-flex align-items-center justify-content-center mb-2">
+                                            <div class="col-auto mb-2 pe-0">
+                                                <i class="bi bi-record-circle-fill color-custom font-1-2 fw-bold"></i>
+                                            </div>
+                                            <div class="col mb-2 ps-3">
+                                                <span class="font-1-8">모집상세</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col px-4">
+                                                <div class="row border">
+                                                    <div class="col-3 border-end p-4 text-center " style="background-color: #f7f7f7;">
+                                                        <span class="fw-bold font-0-9" th:text="${recruitmentData.title}"></span>
+                                                    </div>
+                                                    <div class="col p-4">
+                                                        <div class="row mb-4">
+                                                            <div class="col">
+                                                                <div class="row">
+                                                                    <div class="col ps-4 pe-3">
+                                                                        <span class="recruitmentJobDescriptionSpan"></span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
 
-                                <!-- 지원자격 항목 -->
-                                <div class="row mb-5">
-                                    <div class="col">
-                                        <div class="row mb-3">
-                                            <div class="col font-1-4"><i class="bi bi-record-circle-fill text-primary font-1-2 fw-bold"></i> 지원자격</div>
-                                        </div>
-                                        <div class="row ps-4">
-                                            <div class="col recruitmentQualificationSpan"></div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- 우대사항 항목 -->
-                                <div class="row mb-5">
-                                    <div class="col">
-                                        <div class="row mb-3">
-                                            <div class="col font-1-4"><i class="bi bi-record-circle-fill text-primary font-1-2 fw-bold"></i> 우대사항</div>
-                                        </div>
-                                        <div class="row ps-4">
-                                            <div class="col preferenceSpan"></div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- 복리후생 항목 -->
-                                <div class="row mb-3">
-                                    <div class="col">
-                                        <div class="row mb-3">
-                                            <div class="col font-1-4"><i class="bi bi-record-circle-fill text-primary font-1-2 fw-bold"></i> 복리후생</div>
-                                        </div>
-                                        <div class="row ps-4">
-                                            <div class="col benefitSpan"></div>
-                                        </div>
-                                    </div>
-                                </div>
 
 
 
@@ -633,7 +737,119 @@
                         </div>
 
 
+                        <!-- 달력, 마감 시간 표시 -->
+                        <div class="row">
+                            <div class="col">
+                                <div id="countdown" style="color: red; font-weight: bold; font-size: 1.5rem;"></div>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col border" style="border-top: 2px solid black !important;">
 
+                                <div class="row p-3">
+                                    <div class="col-3 ps-0 d-flex align-items-center justify-content-center">
+
+                                        <div class="row">
+                                            <div class="col">
+                                                <div class="row">
+                                                    <div class="col text-center">
+                                                        <i class="bi bi-calendar-check font-color-c2c2c2 font-2"></i>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col text-center">
+                                                        <span class="font-color-c2c2c2 font-0-8-5">남은시간</span>
+                                                    </div>
+                                                </div>
+                                                <div class="row mb-2">
+                                                    <div class="col text-center">
+                                                        <span class="deadline-color font-1-6" id="remainingTimeDisplay">로딩 중</span>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col text-center">
+                                                        <div class="row">
+                                                            <div class="col">
+                                                                <p class="mb-1 font-color-636363 font-0-9">시작일 <span id="startDateDisplay" class="ps-1 font-color-414141 fw-bold"></span></p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col">
+                                                                <p class="mb-0 font-color-636363 font-0-9">마감일 <span id="endDateDisplay" class="ps-1 font-color-414141 fw-bold"></span></p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    <div class="col border-start">
+                                        <div class="row">
+                                            <div class="col px-5 py-3">
+                                                <div class="row my-1">
+                                                    <div class="col" th:if="${!#maps.containsKey(recruitmentData, 'applyCount') or recruitmentData.applyCount == 0}">
+                                                        <button class="btn btn-custom rounded-0 px-5 letter-spacing-1 fw-bold py-2 scaleX-0-9-7 font-1-3" th:onclick="'openApply(' + ${recruitmentData.id} + ')'" ><i class="bi bi-check2 pe-2"></i>지원하기</button>
+                                                    </div>
+                                                    <div class="col" th:if="${#maps.containsKey(recruitmentData, 'applyCount') and recruitmentData.applyCount > 0}">
+                                                        <button class="btn btn-secondary rounded-0 px-5 letter-spacing-1 fw-bold py-2 scaleX-0-9-7 font-1-3"><i class="bi bi-check2 pe-2"></i>지원완료</button>
+                                                    </div>
+                                                </div>
+                                                <div class="row my-3">
+                                                    <div class="col font-0-9">
+                                                        <div class="row pb-2">
+                                                            <div class="col font-color-636363">
+                                                                <span>모집인원 : <span th:text="${recruitmentData.recruit_count + '명'}"></span></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row pb-2">
+                                                            <div class="col font-color-636363">
+                                                                <span>인사 담당자 : <span th:text="${companyInfoData.manager_name}"></span></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row pb-2">
+                                                            <div class="col font-color-636363">
+                                                                <span>인사 이메일 : <span th:text="${companyInfoData.manager_email}"></span></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col font-0-9">
+                                                        <div class="row pb-2">
+                                                            <div class="col font-color-636363">
+                                                                <span>홈페이지 : <a class=" font-color-636363" th:href="${companyInfoData.hompage_link}" style="text-decoration: none; " th:text="${companyInfoData.hompage_link}"></a></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col font-color-636363">
+                                                                <span>본사 위치 : <span th:text="${companyInfoData.address}"></span></span>
+                                                            </div>
+                                                        </div>
+
+
+                                                        <!-- <span th:text="${companyInfoData}"></span> -->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col">
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+
+
+                        <div class="row">
+                            <div class="col ps-1">
+                                <span class="font-color-8f8f8f font-0-8"><i class="bi bi-info-circle pe-1"></i>마감일은 기업의 사정으로 인해 조기 마감 또는 변경될 수 있습니다.</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -914,6 +1130,29 @@
     </div>
 
 
+    <!-- 템플릿 -->
+    <!-- 기타사항 항목 -->
+    <div id="etcInfoTemplate" class="d-none">
+        <div class="row etcInfoTopWrapper px-5 mb-5">
+            <div class="col">
+                <div class="row d-flex align-items-center justify-content-center">
+                    <div class="col-auto mb-2 pe-0">
+                        <i class="bi bi-record-circle-fill color-custom font-1-2 fw-bold"></i>
+                    </div>
+                    <div class="col mb-2 ps-3">
+                        <span class="font-1-8">기타사항</span>
+                    </div>
+                </div>
+
+                <div class="row ps-4">
+                    <div class="col">
+                        <span class="etcInfoSpan"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
 
 
 

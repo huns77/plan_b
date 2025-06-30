@@ -10,10 +10,25 @@
     <script src="/residence/manage/js/common.js"></script>
     <title>adminRentalMainPage</title>
     <style>
+         /* 모달 전체를 직각으로 */
+        #approveReturnModal .modal-dialog,
+        #approveReturnModal .modal-content,
+        #approveReturnModal .modal-header,
+        #approveReturnModal .modal-body,
+        #approveReturnModal .modal-footer {
+            border-radius: 0 !important;
+        }
+        .custom-confirm-btn {
+        background-color: #244568 !important; /* 원하는 색상 (부트스트랩 기본 파랑) */
+        color: white !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 6px 20px;
+        }
         .pagination-btn {
             border: none;
             background: none;
-            color: black;
+            color: #244568;
             padding: 6px 12px;
             margin: 0 2px;
             font-weight: bold;
@@ -22,7 +37,7 @@
         }
 
         .pagination-btn.active {
-            background-color: black;
+            background-color: #244568;
             color: white;
         }
 
@@ -35,7 +50,7 @@
         }
         #categoryTabs .nav-link.active {
             /*border-bottom: 2px solid #000000;*/
-            color: #000000;
+            color: #244568;
             font-weight: 900;
             background-color: transparent;
         }
@@ -48,8 +63,6 @@
                 overflow: hidden;           /* 넘치는 콘텐츠는 숨김 */
                 text-overflow: ellipsis;   /* 넘칠 경우 ... 표시 */
                 white-space: nowrap;       /* 줄 바꿈 방지 */
-                height: 60px;              /* 고정 높이 */
-                min-height: 60px;
             }
 
             /* 버튼이나 내부 요소들도 크기 고정 */
@@ -76,16 +89,58 @@
         .btn-square {
             border-radius: 0 !important;
         }
+        /* 상세 테이블 헤더 색상 덮어씌우기 */
+        .detailRow table thead th {
+            background-color: #f0f0f0 !important;
+            color: rgb(0, 0, 0) !important;
+            font-weight: normal !important; /* bold 빼기 */
+        }
+
 
     </style>
     <script>
         let selectedCategory = "전체";
-        let onlyAvailable = false;
         let currentPage = 1;
+        let currentItemId = null; // 전역 변수
+        let pendingApproveApplyId = null;
 
         window.addEventListener("DOMContentLoaded", () => {
             loadCategoryTabs();
             renderItemTable(); // 이 자체가 page=1부터 불러옴
+
+            // 상태 선택 라디오 변경 시 상세입력창 toggle
+            document.querySelectorAll('input[name="returnStatus"]').forEach(el => {
+                el.addEventListener("change", () => {
+                    const detailGroup = document.getElementById("damageDetailContainer");
+                    const checkedValue = document.querySelector('input[name="returnStatus"]:checked').value;
+                    detailGroup.style.display = (checkedValue === "파손") ? "block" : "none";
+                    // 여기에서 요소 참조
+                    const imageUpload = document.getElementById("damageImage");
+                    imageUpload.style.display = (checkedValue === "파손") ? "block" : "none";
+                });
+            });
+            // 승인 버튼 클릭 시 approveReturn 실행
+            document.getElementById("confirmApproveReturnBtn").addEventListener("click", () => {
+                // 먼저 현재 상태 읽기
+                const status = document.querySelector('input[name="returnStatus"]:checked')?.value;
+
+                if (!status) {
+                    alert('반납 상태를 선택해주세요.');
+                    return;
+                }
+
+                const statusText = (status === "파손") ? "수리 중" : "대여 가능";
+                const confirmMessage = `'${statusText}' 상태로 처리하시겠습니까?`;
+
+                if (confirm(confirmMessage)) {
+                    approveReturn(pendingApproveApplyId);  // 이 시점에서 approveReturn 내부에서 상태 처리
+                }
+            });
+
+            const approveBtn = document.getElementById("confirmApproveRepairBtn");
+            if (approveBtn) {
+                approveBtn.addEventListener("click", handleRepairApproval);
+            }
         });
 
         // 카테고리 탭 동적 생성
@@ -153,24 +208,14 @@
             // 렌더링
             renderItemTable({
                 categoryId: categoryId !== "전체" ? categoryId : null,
-                onlyAvailable
             });
         }
 
-        function handleRequestFilter(checkbox) {
-            onlyAvailable = checkbox.checked;
-
-            renderItemTable({
-                onlyAvailable,
-                categoryId: selectedCategory !== "전체" ? selectedCategory : null
-            });
-        }
-
-        function renderItemTable({onlyAvailable = false, categoryId = null, page = 1  } = {}){
+        function renderItemTable({categoryId = null, page = 1  } = {}){
             let url = `/api/residence/rental/renderItemListInAdminMain`;
+            currentPage = page;
 
             const params = new URLSearchParams();
-            if (onlyAvailable) params.append("onlyAvailable", "true");
             if (categoryId !== null) params.append("categoryId", categoryId);
             
             params.append("page", page);  // 페이지 추가
@@ -181,37 +226,31 @@
             fetch(url)
                 .then(response => response.json())
                 .then(json =>{ 
+                    const items = json.items || [];
+                    const totalCount = json.totalCount || 0;
                     const itemListBox = document.getElementById("itemListBox");
-                    itemListBox.innerHTML = "";
 
-                    const { items, totalCount } = json;
+                    // 기존 자식 요소 모두 제거
+                    while (itemListBox.firstChild) {
+                        itemListBox.removeChild(itemListBox.firstChild);
+                    }
 
-                    if (json.length === 0) {
-                        itemListBox.innerHTML = `
-                            <tr>
-                                <td colspan="9" class="text-center">등록된 물품이 없습니다.</td>
-                            </tr>
-                        `;
+                    if (items.length === 0) {
+                        const tr = document.createElement("tr");
+                        const td = document.createElement("td");
+                        td.colSpan = 9;
+                        td.className = "text-center text-muted";
+                        td.textContent = "등록된 물품이 없습니다.";
+                        tr.appendChild(td);
+                        itemListBox.appendChild(tr);
                         return;
                     }
 
-                    json.forEach((item, index) => {
+                    items.forEach((item, index) => {
                         const template = document.getElementById("itemTemplete");
                         const clone = template.content.firstElementChild.cloneNode(true);
                         clone.classList.remove("d-none");
                         clone.removeAttribute("id");
-
-                        // 아이템 ID 저장
-                        clone.setAttribute("data-id", item.itemDto.id);
-
-                        // 클릭 시 상세 페이지 이동
-                        clone.addEventListener("click", (e) => {
-                            // 버튼 클릭했을 경우는 무시
-                            if (e.target.closest("button")) return;
-
-                            const itemId = clone.getAttribute("data-id");
-                            window.location.href = `/residence/student/rental/detailedItemPage?itemId=${itemId}`;
-                        });
 
                         // 각 셀 요소들을 한 번씩만 찾기
                         const numberCell     = clone.querySelector(".number");
@@ -224,7 +263,7 @@
                         const createdAtCell  = clone.querySelector(".createdAt");
 
                         // 값 채우기
-                        numberCell.textContent     = index + 1;
+                        numberCell.textContent = (page - 1) * 10 + index + 1;
                         nameCell.textContent       = item.itemDto.name;
                         detailCateCell.textContent = item.detailCate;
                         bigCateCell.textContent    = item.bigCate;
@@ -247,15 +286,97 @@
                         
                         itemListBox.appendChild(clone);
                     });
-                    // ✅ 페이지 버튼 생성
+                    // 페이지 버튼 생성
                     renderPagination(totalCount, 10, page, (newPage) => {
                         renderItemTable({
-                            onlyAvailable,
                             categoryId,
                             page: newPage
                         });
                     });
                 })
+        }
+
+        function approveReturn(applyId) {
+            const status = document.querySelector('input[name="returnStatus"]:checked')?.value || "양호";
+            const damageDetail = document.getElementById("damageDetail")?.value || "";
+            const damageImage = document.getElementById("damageImage")?.files[0];  // 이미지 한 장만
+
+            if (status === "파손") {
+                if (damageDetail === "") {
+                    alert("파손된 물품의 상세 내용을 입력해주세요.");
+                    return; // 제출 중단
+                }
+                const formData = new FormData();
+                formData.append("applyId", applyId);
+                formData.append("status", status);
+                formData.append("damageDetail", damageDetail);
+                if (damageImage) {
+                    formData.append("damageImage", damageImage);
+                }
+
+                fetch("/api/residence/rental/approveDamaged", {
+                    method: "POST",
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(json => {
+                    if (json.result === "success") {
+                        alert("물품 수리가 정상적으로 접수되었습니다.");
+                        const modalEl = document.getElementById('approveReturnModal');
+                        const modal = bootstrap.Modal.getInstance(modalEl);
+                        modal.hide();
+                        renderItemTable({
+                            categoryId: selectedCategory !== "전체" ? selectedCategory : null,
+                            page: currentPage
+                        });
+                        window.location.href = "/residence/rental/adminItemIssuesPage";
+                    } else {
+                        alert("알 수 없는 오류가 발생하였습니다.");
+                        const modalEl = document.getElementById('approveReturnModal');
+                        const modal = bootstrap.Modal.getInstance(modalEl);
+                        modal.hide();
+                        renderItemTable({
+                            categoryId: selectedCategory !== "전체" ? selectedCategory : null,
+                            page: currentPage
+                        });
+                    }
+                })
+
+            } else {
+                // status === "양호"인 경우: application/x-www-form-urlencoded 방식
+                const params = new URLSearchParams();
+                params.append("applyId", applyId);
+
+                fetch("/api/residence/rental/returnItemAndSetStatusToAvailable", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: params
+                })
+                .then(response => response.json())
+                .then(json => {
+                    if (json.result === "success") {
+                        alert("반납이 정상 처리되었습니다.");
+                        const modalEl = document.getElementById('approveReturnModal');
+                        const modal = bootstrap.Modal.getInstance(modalEl);
+                        if (modal) modal.hide();
+                        renderItemTable({
+                            categoryId: selectedCategory !== "전체" ? selectedCategory : null,
+                            page: currentPage
+                        });
+                    } else {
+                        alert("알 수 없는 오류가 발생하였습니다.");
+                        const modalEl = document.getElementById('approveReturnModal');
+                        const modal = bootstrap.Modal.getInstance(modalEl);
+                        if (modal) modal.hide();
+                        renderItemTable({
+                            categoryId: selectedCategory !== "전체" ? selectedCategory : null,
+                            page: currentPage
+                        });
+                    }
+                })
+            }
         }
 
         function renderPagination(totalItems, itemsPerPage, currentPage, onPageClick) {
@@ -270,8 +391,8 @@
                 btn.style.margin = "0 3px";
                 btn.style.padding = "6px 12px";
                 btn.style.border = "none";
-                btn.style.backgroundColor = i === currentPage ? "black" : "transparent";
-                btn.style.color = i === currentPage ? "white" : "black";
+                btn.style.backgroundColor = i === currentPage ? "#244568" : "transparent";
+                btn.style.color = i === currentPage ? "white" : "#244568";
                 btn.style.cursor = "pointer";
 
                 btn.addEventListener("click", () => onPageClick(i));
@@ -292,6 +413,8 @@
                     slideDown(nextRow);
                     btn.textContent = "접기";
                     btn.style.backgroundColor = "#ddd";  // 연한 회색 예시
+                    btn.style.display = "inline-block";
+                    btn.style.setProperty("width", "69.53px", "important");
                 } else {
                     slideUp(nextRow);
                     btn.textContent = "상세보기";
@@ -309,41 +432,49 @@
                     insertDetailRow(tr, json);
                     btn.textContent = "접기";
                     btn.style.backgroundColor = "#ddd";
+                    btn.style.display = "inline-block";
+                    btn.style.setProperty("width", "69.53px", "important");
                 });
         }
 
         function deleteItem(itemId){
-            const confirmDelete = confirm("정말 해당 물품을 삭제하시겠습니까?");
-            if (!confirmDelete) return;  // 취소 시 종료
-            fetch(`/api/residence/rental/deleteItem?itemId=${itemId}`) 
-                .then(response => response.json())
-                .then(json => {
-                    if(json.result==="success"){
+            const confirmed = confirm("정말 해당 물품을 삭제하시겠습니까?");
+                if (confirmed) {
+                    fetch(`/api/residence/rental/deleteItem?itemId=${itemId}`) 
+                    .then(response => response.json())
+                    .then(json => {
+                        if (json.result === "success") {
                         alert("해당 물품이 정상적으로 삭제되었습니다.");
-                    }else{
+                    } else {
                         alert("알 수 없는 오류가 발생되었습니다.");
                     }
                     loadCategoryTabs();  // 카테고리 탭 로드
-                    renderItemTable();
-                });
-        }
-        function approveRental(applyId) {
-            if (!confirm("대여 신청을 승인하시겠습니까?")) return;
-
-            fetch(`/api/residence/rental/approveRental?applyId=${applyId}`)
-                .then(response => response.json())
-                .then(json => { 
-                    if(json.result === "success"){
-                        alert("대여 승인 처리가 완료되었습니다.");
-                        location.reload();
-                    } else {
-                        alert("알 수 없는 오류가 발생하였습니다.");
-                    }
+                    renderItemTable({
+                        categoryId: selectedCategory !== "전체" ? selectedCategory : null,
+                        page: currentPage
+                    });
                 })
-                .catch(err => {
-                    console.error(err);
-                    alert("서버와의 통신 중 오류가 발생했습니다.");
-                });
+            }
+        }
+        function approveRental(itemId) {
+            const confirmed = confirm("대여 신청을 승인하시겠습니까?");
+            if (confirmed) {
+                fetch(`/api/residence/rental/approveRental?itemId=${itemId}`)
+                    .then(response => response.json())
+                    .then(json => {
+                        if (json.result === "success") {
+                            alert("대여 승인 처리가 완료되었습니다.");
+                            renderItemTable({
+                                categoryId: selectedCategory !== "전체" ? selectedCategory : null,
+                                page: currentPage
+                            });
+                        } else {
+                            alert("알 수 없는 오류가 발생하였습니다.");
+                        }
+                    })
+            } else {
+                return; // 취소 시 처리 중단
+            }
         }
 
         function slideDown(element) {
@@ -419,12 +550,14 @@
                     // 물품명
                     const tdName = document.createElement('td');
                     tdName.textContent = subItem.itemDto.name;
+                    tdName.style.color = 'gray';
                     trRow.appendChild(tdName);
 
                     // 상태
                     const tdStatus = document.createElement('td');
                     tdStatus.textContent = subItem.itemDto.status;
                     trRow.appendChild(tdStatus);
+                    tdStatus.style.color = 'gray';
 
                     // 이용 시간
                     const limitHours = subItem.itemDto.usageLimitHours;
@@ -455,11 +588,8 @@
                             const min = String(date.getMinutes()).padStart(2, '0');
 
                             if(subItem.itemDto.status === '대여 신청'){
-                                tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`;
-                                tdRecord.style.color = '#3b6ea5';  // 파랑
-                                tdRecord.style.fontWeight = 'bold';
+                                tdRecord.textContent = `신청 일시 ${mm}-${dd} ${hh}:${min}`;
                                 tdStatus.style.color = '#3b6ea5';  // 파랑
-                                tdStatus.style.fontWeight = 'bold';
                             }else if(subItem.itemDto.status === '대여 중'){
                                 // 현재 시간과 대여 시작 시간 비교
                                 const now = new Date();
@@ -478,43 +608,40 @@
                                     const overMins = totalOverMinutes % 60;
 
                                     if (overDays > 0) {
-                                        infoStr = ` (+${overDays}일 ${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')})`;
+                                        infoStr = ` (${overDays}일 ${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')}) 초과`;
                                     } else {
-                                        infoStr = ` (+${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')})`;
+                                        infoStr = ` (${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')} 초과)`;
                                     }
-                                    tdRecord.style.color = '#d94a4a';
+                                    // tdRecord.style.color = '#d94a4a';
                                     tdStatus.style.color = '#d94a4a';
-                                    tdStatus.style.fontWeight = 'bold';
+                                    // tdStatus.style.fontWeight = 'bold';
                                     tdStatus.innerText = '연체';
                                 } else {
                                     // 남은 시간 계산
                                     const remainHours = Math.floor(diffMs / (1000 * 60 * 60));
                                     const remainMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
 
-                                    infoStr = ` (-${String(remainHours).padStart(2, '0')}:${String(remainMins).padStart(2, '0')})`;
-                                    tdRecord.style.color = '#244568'; // 남색
+                                    infoStr = ` (${String(remainHours).padStart(2, '0')}:${String(remainMins).padStart(2, '0')} 남음)`;
                                     tdStatus.style.color = '#244568'; // 남색
-                                    tdStatus.style.fontWeight = 'bold'; // 남색
                                 }
 
                                 tdRecord.textContent = baseTimeStr + ' ~' + infoStr;
-                                tdRecord.style.fontWeight = 'bold';
                             }
                         }else if(subItem.itemDto.status === '대여 가능'){
                             const rentalDate = new Date(subItem.rentalRecord);
                             const returnDate = new Date(subItem.returnRecord);
-                            // 날짜 포맷 함수
-                            function formatDate(date) {
-                                const mm = String(date.getMonth() + 1).padStart(2, '0');
-                                const dd = String(date.getDate()).padStart(2, '0');
-                                const hh = String(date.getHours()).padStart(2, '0');
-                                const min = String(date.getMinutes()).padStart(2, '0');
-                                return `${mm}-${dd} ${hh}:${min}`;
-                            }
+                            // // 날짜 포맷 함수
+                            // function formatDate(date) {
+                            //     const mm = String(date.getMonth() + 1).padStart(2, '0');
+                            //     const dd = String(date.getDate()).padStart(2, '0');
+                            //     const hh = String(date.getHours()).padStart(2, '0');
+                            //     const min = String(date.getMinutes()).padStart(2, '0');
+                            //     return `${mm}-${dd} ${hh}:${min}`;
+                            // }
 
                             // 텍스트 설정
-                            tdRecord.textContent = `${formatDate(rentalDate)} ~ ${formatDate(returnDate)}`;
-                            tdRecord.style.color = 'gray';
+                            tdRecord.textContent = `최근 대여 ${formatDate(rentalDate)}`;
+                            // tdRecord.style.color = 'gray';
                         }else if(subItem.itemDto.status === '수리 중'){
                                 const date = new Date(subItem.damageRecord);
                                 const yyyy = date.getFullYear();
@@ -523,19 +650,18 @@
                                 const hh = String(date.getHours()).padStart(2, '0');
                                 const min = String(date.getMinutes()).padStart(2, '0');
                                 tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`+'~';
-                                tdRecord.style.color = '#3ca57b';
-                                tdRecord.style.fontWeight = 'bold';  // 초록
+                                //tdRecord.style.color = '#3ca57b';
+                                // tdRecord.style.fontWeight = 'bold';  // 초록
                                 tdStatus.style.color = '#3ca57b';
-                                tdStatus.style.fontWeight = 'bold';  // 초록
                         }else if(subItem.itemDto.status === '분실'){
                                 const date = new Date(subItem.lostRecord);
                                 const yyyy = date.getFullYear();
                                 const mm = String(date.getMonth() + 1).padStart(2, '0');
                                 const dd = String(date.getDate()).padStart(2, '0');
-                                const hh = String(date.getHours()).padStart(2, '0');
-                                const min = String(date.getMinutes()).padStart(2, '0');
-                                tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`;
-                                tdRecord.style.color = '#d94a4a';
+                                // const hh = String(date.getHours()).padStart(2, '0');
+                                // const min = String(date.getMinutes()).padStart(2, '0');
+                                tdRecord.textContent = `분실 날짜 ${yyyy}-${mm}-${dd}`;
+                                //tdRecord.style.color = '#d94a4a';
                                 tdStatus.style.color = '#d94a4a';
                         }
                     }
@@ -543,21 +669,54 @@
 
                     // 관리
                     const tdAction = document.createElement('td');
-                    if (subItem.itemDto.status === "대여 가능" || subItem.itemDto.status === "분실") {
+                    if (subItem.itemDto.status === "대여 가능") {
                         const btn = document.createElement('button');
                         btn.className = 'btn btn-sm';
-                        btn.style.backgroundColor = '#d94a4a';
-                        btn.style.color = '#ffffff';
+                        btn.style.backgroundColor = '#ffffff';
+                        btn.style.color = '#d94a4a';
+                        btn.style.border = '1.5PX solid #d94a4a';
                         btn.textContent = '삭제하기';
                         btn.classList.add('btn-square');
                         btn.addEventListener('click', () => deleteItem(subItem.itemDto.id));
+                        tdAction.appendChild(btn);
+                    } else if (subItem.itemDto.status === "분실") {
+                        const btn = document.createElement('button');
+                        btn.className = 'btn btn-sm';
+                        btn.style.backgroundColor = 'ffffff';
+                        btn.style.color = 'gray';
+                        btn.style.border = '1.5PX solid gray';
+                        btn.textContent = '물품회수';
+                        btn.classList.add('btn-square');
+                        btn.addEventListener('click', () => {
+                            const confirmed = confirm("물품을 대여 가능한 상태로 바꾸시겠습니까?");
+                                if (confirmed) {
+                                    fetch(`/api/residence/rental/findLostItem?itemId=${subItem.itemDto.id}`)
+                                    .then(response => response.json())
+                                    .then(json => {
+                                        if (json.result === "success") {
+                                            alert("물품 회수 처리가 완료되었습니다.");
+                                            renderItemTable({
+                                                categoryId: selectedCategory !== "전체" ? selectedCategory : null,
+                                                page: currentPage
+                                            });
+                                        } else {
+                                            alert("물품 회수 처리 중 오류가 발생했습니다.");
+                                            renderItemTable({
+                                                categoryId: selectedCategory !== "전체" ? selectedCategory : null,
+                                                page: currentPage
+                                            });
+                                        }
+                                    })
+                                }
+                        });
                         tdAction.appendChild(btn);
                     } else if (subItem.itemDto.status === "대여 신청") {
                         const btn = document.createElement('button');
                         btn.className = 'btn btn-sm';
                         btn.textContent = '대여승인';
-                        btn.style.backgroundColor = '#3b6ea5';
-                        btn.style.color = '#ffffff';
+                        btn.style.backgroundColor = '#ffffff';
+                        btn.style.color = '#5b8fc2';
+                        btn.style.border = '1.5PX solid #5b8fc2';
                         btn.classList.add('btn-square');
                         btn.addEventListener('click', () => approveRental(subItem.itemDto.id));
                         tdAction.appendChild(btn);
@@ -565,19 +724,27 @@
                         const btn = document.createElement('button');
                         btn.className = 'btn btn-sm';
                         btn.textContent = '반납처리';
-                        btn.style.backgroundColor = '#244568'; //남색
-                        btn.style.color = '#ffffff';
+                        btn.style.backgroundColor = '#ffffff';
+                        btn.style.color = '#3b6ea5';
+                        btn.style.border = '1.5PX solid #3b6ea5';
                         btn.classList.add('btn-square');
-                        btn.addEventListener('click', () => returnItem(subItem.itemDto.id));
+                        btn.addEventListener('click', () => {
+                            // 모달 열기 전에 itemId 저장
+                            pendingApproveApplyId = subItem.applyId;
+
+                            const modal = new bootstrap.Modal(document.getElementById('approveReturnModal'));
+                            modal.show();
+                        })
                         tdAction.appendChild(btn);
                     } else if (subItem.itemDto.status === "수리 중") {
                         const btn = document.createElement('button');
                         btn.className = 'btn btn-sm';
                         btn.textContent = '수리 완료';
-                        btn.style.backgroundColor = '#3ca57b';
-                        btn.style.color = '#ffffff';
+                        btn.style.backgroundColor = '#ffffff';
+                        btn.style.color = '#3ca57b';
+                        btn.style.border = '1.5PX solid #3ca57b';
                         btn.classList.add('btn-square');
-                        btn.addEventListener('click', () => repairDone(subItem.itemDto.id));
+                        btn.addEventListener('click', () => {pendingApproveApplyId = subItem.itemDto.id; showModal(subItem.itemDto.id)});
                         tdAction.appendChild(btn);
                     }
                     trRow.appendChild(tdAction);
@@ -601,6 +768,78 @@
             slideDown(detailClone);
         }
 
+        function showModal(itemId) {
+            fetch(`/api/residence/rental/detailRepairInfo?itemId=${itemId}`)
+                .then(response => response.json())
+                .then(json => {
+                    currentItemId = itemId; // 저장
+                    const showModal = document.getElementById("showModal");
+
+                    const imgTag = showModal.querySelector(".damagedImg");
+                    const damagedMemoDiv = showModal.querySelector(".damagedMemo");
+                    const createdAtDiv = showModal.querySelector(".createdAt");
+
+                    // 날짜 포맷 함수
+                    function formatDateTime(isoString) {
+                        const date = new Date(isoString);
+                        const year = date.getFullYear();
+                        const month = String(date.getMonth() + 1).padStart(2, "0");
+                        const day = String(date.getDate()).padStart(2, "0");
+                        const hours = String(date.getHours()).padStart(2, "0");
+                        const minutes = String(date.getMinutes()).padStart(2, "0");
+                        return `${year}-${month}-${day} ${hours}:${minutes}`;
+                    }
+
+
+                    if (json.imgLink) {
+                        imgTag.src = json.imgLink.startsWith("/uploadFiles/")
+                            ? json.imgLink
+                            : `/uploadFiles/${json.imgLink}`;
+                        imgTag.alt = json.imgLink || "상품 이미지";
+                    } else {
+                        imgTag.src = "https://via.placeholder.com/300x200.png?text=이미지+없음";
+                        imgTag.alt = "사진 없음";
+                    }
+
+                    damagedMemoDiv.textContent = json.damagedMemo || "내용 없음";
+                    createdAtDiv.textContent = json.createdAt ? formatDateTime(json.createdAt) : "날짜 정보 없음";
+
+                    const modal = new bootstrap.Modal(showModal);
+                    modal.show();
+                });
+        }
+
+        // 함수로 따로 분리
+        function handleRepairApproval() {
+            const repairCost = document.getElementById("repairCost").value.trim();
+            const repairDetail = document.getElementById("repairDetail").value.trim();
+
+            if (!repairDetail || repairCost === "") {
+                alert("수리 내용과 비용을 모두 입력해주세요.");
+                return;
+            }
+
+            const url = `/api/residence/rental/approveRepair?itemId=${currentItemId}&repairCost=${encodeURIComponent(repairCost)}&repairDetail=${encodeURIComponent(repairDetail)}`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(json => {
+                    if (json.result === "success") {
+                        alert("수리 완료! 이제 해당 물품의 대여가 가능합니다.");
+
+                        const modalEl = document.getElementById('showModal');
+                        const modal = bootstrap.Modal.getInstance(modalEl);
+                        if (modal) modal.hide();
+
+                        renderItemTable({
+                            categoryId: selectedCategory !== "전체" ? selectedCategory : null,
+                            page: currentPage
+                        });
+                    } else {
+                        alert("알 수 없는 오류가 발생하였습니다.");
+                    }
+                })
+        }
     </script>
 
 </head>
@@ -610,7 +849,6 @@
     <tr class="detailRow d-none">
         <td colspan="100%">
             <div class="detailContent">
-                <strong class="d-block text-start" style="margin-bottom: 8px;">개별 물품 관리</strong>
                 <table class="table table-bordered text-center align-middle custom-table-width">
                     <thead class="table-light">
                         <tr>
@@ -631,96 +869,89 @@
 </template>
 
 <!-- 전체 레이아웃 -->
-<div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
+<div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+<div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px;">
     <!-- 헤더 -->
     <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
 
     <!-- 사이드바 + 본문 레이아웃을 row로 묶기 -->
     <div class="row">
         <!-- 사이드바 -->
-        <div class="col-auto p-0 bg-light border-end" id="sidebarMenu" style="width: 250px;">
-            <div class="d-flex flex-column p-3 h-100">
-                <div class="mb-4">
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminRegisterItemPage" style="color: black;" class="nav-link ps-3">물품 등록</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminAllItemPage" style="color: black;" class="nav-link ps-3">물품 목록</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminApproveRequestPage" style="color: black;" class="nav-link ps-3">승인 요청 관리</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminRentalStatus" style="color: black;" class="nav-link ps-3">대여 현황</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminItemIssuesPage" style="color: black;" class="nav-link ps-3">수리·분실 물품</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
+        <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
+
         <div class="col custom-container">
-            <div class="row px-3 py-2 align-items-center justify-content-between border-bottom">
-                <div class="col-auto">
+            <div class="row mt-3 mb-4">
+                <div class="col">
+
+                    <div class="row">
+                        <div class="col">
+                            <span class="fs-5 fw-bold border-start border-2 ps-2">전체 물품 목록</span>
+                        </div>
+                    </div>
+
+                    <hr>
+                
+
+                <div class="row mt-3">
                     <div class="col-auto">
                         <ul class="nav nav-pills" id="categoryTabs"></ul>
                     </div>
                 </div>
                 <div class="col-auto">
-                    <div class="mt-3 text-center" id="paginationContainer">
-                    <!-- JS에서 페이지 버튼 생성됨 -->
+                    <div class="row mt-3">
+                        <div class="col">
+                            <table class="table table-bordered align-middle text-center mb-0" style="table-layout: fixed; width: 100%;">
+                                <thead class="table-light">
+                                <tr>
+                                    <th style="width: 5%;">No</th>
+                                    <th style="width: 28%;">물품명</th>
+                                    <th style="width: 10%;">중분류</th>
+                                    <th style="width: 10%;">대분류</th>
+                                    <th style="width: 8%;">이용 제한</th>
+                                    <th style="width: 8%;">포인트</th>
+                                    <th style="width: 8%;">재고</th>
+                                    <th style="width: 13%;">등록일</th>
+                                    <th style="width: 10%;">관리</th>
+                                </tr>
+                                </thead>
+                                <tbody id="itemListBox">
+                                    <!-- 여기 아이템들이 렌더링됩니다 -->
+                                </tbody>
+                                <template id="itemTemplete">
+                                    <tr class="itemListWrapper">
+                                        <td class="number text-muted"></td>
+                                        <td class="name"></td>
+                                        <td class="detailCate text-muted"></td>
+                                        <td class="bigCate text-muted"></td>
+                                        <td class="limitHours text-muted"></td>
+                                        <td class="point text-muted"></td>
+                                        <td class="quantity"></td>
+                                        <td class="createdAt text-muted"></td>
+                                        <td>
+                                            <button class="btn btn-sm" style="border-radius: 0%; background-color: #eef6ff;">
+                                                상세보기
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </template>
+                                <template id="detailTemplate"> <!--상세보기 -->
+                                    <tr class="detailRow" style="display:none;">
+                                        <td colspan="9" class="text-start">
+                                            <!-- 상세 내용 영역 (임시) -->
+                                            <div class="detailContent p-3 bg-light border rounded">
+                                                상세 정보가 여기에 표시됩니다.
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </table>
+                        </div>
                     </div>
-                </div>
-            </div>
-            <div class="table-responsive py-2">
-                <div class="table-responsive rounded shadow-sm bg-white p-3">
-                        <table class="table table-bordered table-hover table-striped align-middle text-center mb-0" style="table-layout: fixed; width: 100%;">
-                            <thead class="table-light">
-                            <tr>
-                                <th style="width: 5%;">No</th>
-                                <th style="width: 28%;">물품명</th>
-                                <th style="width: 10%;">중분류</th>
-                                <th style="width: 10%;">대분류</th>
-                                <th style="width: 8%;">이용 제한</th>
-                                <th style="width: 8%;">포인트</th>
-                                <th style="width: 8%;">재고</th>
-                                <th style="width: 13%;">등록일</th>
-                                <th style="width: 10%;">관리</th>
-                            </tr>
-                        </thead>
-                        <tbody id="itemListBox">
-                            <!-- 여기 아이템들이 렌더링됩니다 -->
-                        </tbody>
-                        <template id="itemTemplete">
-                            <tr class="itemListWrapper" data-id="">
-                                <td class="number"></td>
-                                <td class="name"></td>
-                                <td class="detailCate"></td>
-                                <td class="bigCate"></td>
-                                <td class="limitHours"></td>
-                                <td class="point"></td>
-                                <td class="quantity"></td>
-                                <td class="createdAt"></td>
-                                <td>
-                                    <button class="btn btn-sm" style="border-radius: 0%; background-color: #eef6ff;">
-                                        상세보기
-                                    </button>
-                                </td>
-                            </tr>
-                        </template>
-                        <template id="detailTemplate"> <!--상세보기 -->
-                            <tr class="detailRow" style="display:none;">
-                                <td colspan="9" class="text-start">
-                                    <!-- 상세 내용 영역 (임시) -->
-                                    <div class="detailContent p-3 bg-light border rounded">
-                                        상세 정보가 여기에 표시됩니다.
-                                    </div>
-                                </td>
-                            </tr>
-                        </template>
-                    </table>
+                    <div class="row mt-3">
+                        <div class="mt-3 text-center" id="paginationContainer">
+                        <!-- JS에서 페이지 버튼 생성됨 -->
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -729,7 +960,96 @@
 </div>
 
 </div>
+<!--모달-->
+<!-- 반납 승인 모달 -->
+<div class="modal fade" id="approveReturnModal" tabindex="-1" aria-labelledby="approveReturnModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"> <!-- 가운데 정렬 -->
+        <div class="modal-content shadow border-0 no-radius" style="border-radius: 0;">
+            <div class="modal-header text-white" style="background-color: #3b6ea5; border-radius: 0;">
+                <h5 class="modal-title" id="approveReturnModalLabel">반납 승인 확인</h5>
+            </div>
+            <div class="modal-body p-4">
+                <div>
+                    <label class="form-label fw-semibold">반납 상태</label><br>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="returnStatus" id="statusGood" value="양호" checked>
+                    <label class="form-check-label" for="statusGood">양호</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="returnStatus" id="statusDamaged" value="파손">
+                    <label class="form-check-label" for="statusDamaged">파손</label>
+                </div>
 
+                <div class="mt-3" id="damageDetailContainer" style="display: none;">
+                    <label for="damageDetail" class="form-label fw-semibold">파손 상세 내용</label>
+                    <textarea class="form-control" id="damageDetail" rows="3" placeholder="물품의 상태를 자세히 입력해주세요."></textarea>
+
+                    <label for="damageImage" class="form-label fw-semibold mt-3">파손 사진 업로드</label>
+                    <input class="form-control" type="file" id="damageImage" accept="image/*">
+                </div>
+            </div>
+
+            <div class="modal-footer px-4">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">취소</button>
+                <button type="button" class="btn btn-primary" id="confirmApproveReturnBtn">승인</button>
+            </div>
+        </div>
+    </div>
+</div>
+    <!-- 수리 완료 모달 -->
+    <div class="modal fade" id="showModal" tabindex="-1" aria-labelledby="approveRepairModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 0;">
+                <div class="modal-header" style="background-color: #244568; color: white; border-radius: 0;">
+                    <h5 class="modal-title" id="approveRepairModalLabel">수리 완료 확인서</h5>
+                </div>
+                <div class="modal-body py-3 p-4">
+                    <div class="row align-items-stretch">
+                        <div class="col"> 
+                            <div id="damagedInfoSection" class="row h-100 p-3 bg-light">
+                                <div class="fw-normal mb-2" style="font-size: 20px;">파손 정보</div>
+                                <div class="col-auto">
+                                    <div class="mb-3">
+                                        <img class="damagedImg img-fluid" id="damagedImg" alt="파손 사진" src=""/>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="row mb-3">
+                                        <div class="damagedMemo" id="damagedMemo"></div>
+                                    </div>
+                                    <div class="row mb-1 text-muted">
+                                        <div class="col"></div>
+                                        <div class="col-auto px-0 createdAt" id="createdAt"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div id="repairInfoSection" class="row row-gap-2  p-3">
+                                <div class="fw-normal" style="font-size: 20px;">수리 정보 입력</div>
+                                <div class="mb-3">
+                                    <label for="repairCost" class="form-label">수리 비용 (₩)</label>
+                                    <input type="number" class="form-control" id="repairCost" name="repairCost" min="0"
+                                        placeholder="예: 10000">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="repairDetail" class="form-label">수리 내용</label>
+                                    <textarea class="form-control" id="repairDetail" name="repairDetail" rows="5"
+                                        placeholder="수리 내역을 입력하세요."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="button" class="btn btn-primary" id="confirmApproveRepairBtn">수리완료</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"

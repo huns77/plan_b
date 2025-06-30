@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <!-- 글자 -->
@@ -17,7 +17,6 @@
 
     <style>
         html, body {
-            height: 100%;
             font-family: 'Noto Sans KR', sans-serif;
         }
 
@@ -120,11 +119,11 @@
             phoneNumber = phoneNumber.replace(/\D/g, "");
 
             // 010-1234-5678 (휴대폰)
-            if (phoneNumber.length === 11 && phoneNumber.startsWith("01")) {
+            if (phoneNumber.length === 11 && phoneNumber.startsWith("01") || phoneNumber.startsWith("07")) {
                 return phoneNumber.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3");
             }
 
-            // 서울 02 지역번호
+            // 02로 시작하는 서울번호
             if (phoneNumber.startsWith("02")) {
                 if (phoneNumber.length === 9) {
                     return phoneNumber.replace(/(\d{2})(\d{3})(\d{4})/, "$1-$2-$3");
@@ -134,10 +133,19 @@
                 }
             }
 
+            // 1600, 1800, 1522 등의 대표번호: 총 8자리
+            if (/^1[5689]00/.test(phoneNumber) && phoneNumber.length === 8) {
+                return phoneNumber.replace(/(\d{4})(\d{4})/, "$1-$2");
+            }
+
+            // 1588, 1544, 1566 등 고객센터 대표번호: 4-4 형태
+            if (/^1\d{3}$/.test(phoneNumber.slice(0, 4)) && phoneNumber.length === 8) {
+                return phoneNumber.replace(/(\d{4})(\d{4})/, "$1-$2");
+            }
+
             // 그 외 지역번호 (031, 061 등): 총 10자리
             if (/^0\d{2}/.test(phoneNumber)) {
                 if (phoneNumber.length === 10) {
-                    // 중간번호가 3자리인지 4자리인지 판별 불가능하므로, 3자리라고 가정
                     return phoneNumber.replace(/(\d{3})(\d{3})(\d{4})/, "$1-$2-$3");
                 }
             }
@@ -204,17 +212,18 @@
 
 
 </head>
+
+<!-- 상단리모콘 -->
+<div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
 <body class="min-vh-100 d-flex flex-column" id="top">
+<!-- 상단 네비게이션 -->
+<div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
 <main class="flex-grow-1 wrapper">
     <div class="container-fluid flex-grow-1 p-0">
-        <!-- 상단 네비게이션 -->
-
-        <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
-        <div id="borderBottom" style="position: fixed; top: 10vh; width: 100vw; border-bottom: 1px solid #e0e0e0; z-index: 999;"></div>
 
         <div class="row" style="width: 1440px;">
             <!-- 사이드바 -->
-            <div class="col-2  p-0 d-flex flex-column sideNavi" style="position: sticky; top: 10vh; background-color: #002453;">
+            <div class="col-2  p-0 d-flex flex-column sideNavi" style="position: sticky; top: 5em; background-color: #002453;">
                 <div th:replace="~{internship/common/exRelationSideNavi2(page='internshipRegister')}"></div>
             </div>
             <div class="col content m-4">
@@ -225,136 +234,124 @@
                         <!-- <hr> -->
                     </div>
                 </div>
-                <!-- 내용 하나하나 -->
-                <form action="/internship/isp/exrelation/internshipRegisterProcess" method="post" onsubmit="return beforeSubmit()">
-                    <!-- 첫번째 줄 -->
-                    <div class="row mb-4">
-                        <div class="col-2 text-end" style="padding-right: 5em;">
-                            <span>과정명</span>
-                        </div>
-                        <div class="col-3">
-                            <input type="text" class="form-control w-100" name="title">
+                <!-- 가운데 정렬을 위함 -->
+                <div class="d-flex justify-content-center">
+
+                    <!-- 내용 하나하나 -->
+                    <form action="/internship/isp/exrelation/internshipRegisterProcess" method="post" onsubmit="return beforeSubmit()" style="width: 1000px">
+                        <!-- 첫번째 줄 -->
+                        <div class="row mb-4">
+                            <div class="col-2 text-end" style="padding-right: 5em;">
+                                <span>과정명</span>
+                            </div>
+                            <div class="col-3">
+                                <input type="text" class="form-control w-100" name="title">
+                            </div>
+
+                            <div class="col-2 text-end" style="padding-right: 4.8em; margin-left: 5.2em;">
+                                <span>담당자명</span>
+                            </div>
+                            <div class="col-3">
+                                <input type="text" class="form-control w-100" name="managerName">
+                            </div>
                         </div>
 
-                        <!-- 여백 -->
-                        <div class="col-1"></div>
+                        <!-- 두번째 -->
+                        <div class="row mb-4">
+                            <div class="col-2 text-end" style="padding-right: 2em;">
+                                <span>담당자 연락처</span>
+                            </div>
+                            <div class="col-3">
+                                <input type="text" class="form-control w-100" name="managerPhone"
+                                placeholder="'-'는 빼고 입력해주세요." id="phoneInput">
+                            </div>
 
-                        <div class="col-2 text-end" style="padding-right: 4.8em;">
-                            <span>담당자명</span>
-                        </div>
-                        <div class="col-3">
-                            <input type="text" class="form-control w-100" name="managerName">
-                        </div>
-                    </div>
-
-                    <!-- 두번째 -->
-                    <div class="row mb-4">
-                        <div class="col-2 text-end" style="padding-right: 2em;">
-                            <span>담당자 연락처</span>
-                        </div>
-                        <div class="col-3">
-                            <input type="text" class="form-control w-100" name="managerPhone"
-                            placeholder="'-'는 빼고 입력해주세요." id="phoneInput">
+                            <div class="col-2 text-end" style="padding-right: 2.75em; margin-left: 5.2em;">
+                                <span>담당자 이메일</span>
+                            </div>
+                            <div class="col-3">
+                                <input type="text" class="form-control w-100" name="managerEmail">
+                            </div>
                         </div>
 
-                        <!-- 여백 -->
-                        <div class="col-1"></div>
+                        <!-- 세번째 -->
+                        <div class="row mb-4">
+                            <div class="col-2 text-end" style="padding-right: 4em;">
+                                <span>모집전공</span>
+                            </div>
+                            <div class="col-3">
+                                <input type="text" class="form-control w-100" name="major">
+                            </div>
 
-                        <div class="col-2 text-end" style="padding-right: 2.75em;">
-                            <span>담당자 이메일</span>
-                        </div>
-                        <div class="col-3">
-                            <input type="text" class="form-control w-100" name="managerEmail">
-                        </div>
-                    </div>
-
-                    <!-- 세번째 -->
-                    <div class="row mb-4">
-                        <div class="col-2 text-end" style="padding-right: 4em;">
-                            <span>모집전공</span>
-                        </div>
-                        <div class="col-3">
-                            <input type="text" class="form-control w-100" name="major">
+                            <div class="col-2 text-end" style="padding-right: 2.75em; margin-left: 5.2em;">
+                                <span>모집학생 인원</span>
+                            </div>
+                            <div class="col-3">
+                                <input type="text" class="form-control w-100" name="recruitCount" placeholder="숫자만 입력하세요.">
+                            </div>
                         </div>
 
-                        <!-- 여백 -->
-                        <div class="col-1"></div>
+                        <!-- 네번째 -->
+                        <div class="row mb-4">
+                            <div class="col-2 text-end" style="padding-right: 2.9em;">
+                                <span>실습 시작일</span>
+                            </div>
+                            <div class="col-3">
+                                <input type="date" class="form-control w-100" name="startDate">
+                            </div>
 
-                        <div class="col-2 text-end" style="padding-right: 2.75em;">
-                            <span>모집학생 인원</span>
-                        </div>
-                        <div class="col-3">
-                            <input type="text" class="form-control w-100" name="recruitCount" placeholder="숫자만 입력하세요.">
-                        </div>
-                    </div>
-
-                    <!-- 네번째 -->
-                    <div class="row mb-4">
-                        <div class="col-2 text-end" style="padding-right: 2.9em;">
-                            <span>실습 시작일</span>
-                        </div>
-                        <div class="col-3">
-                            <input type="date" class="form-control w-100" name="startDate">
+                            <div class="col-2 text-end" style="padding-right: 3.7em; margin-left: 5.2em;">
+                                <span>실습 종료일</span>
+                            </div>
+                            <div class="col-3">
+                                <input type="date" class="form-control w-100" name="endDate">
+                            </div>
                         </div>
 
-                        <!-- 여백 -->
-                        <div class="col-1"></div>
+                        <!-- 다섯번째 -->
+                        <div class="row mb-4">
+                            <div class="col-2 text-end" style="padding-right: 3.78em;">
+                                <span>시작 시간</span>
+                            </div>
+                            <div class="col-3">
+                                <input type="time" class="form-control w-100" name="startTime">
+                            </div>
 
-                        <div class="col-2 text-end" style="padding-right: 3.7em;">
-                            <span>실습 종료일</span>
-                        </div>
-                        <div class="col-3">
-                            <input type="date" class="form-control w-100" name="endDate">
-                        </div>
-                    </div>
-
-                    <!-- 다섯번째 -->
-                    <div class="row mb-4">
-                        <div class="col-2 text-end" style="padding-right: 3.78em;">
-                            <span>시작 시간</span>
-                        </div>
-                        <div class="col-3">
-                            <input type="time" class="form-control w-100" name="startTime">
+                            <div class="col-2 text-end" style="padding-right: 4.55em; margin-left: 5.2em;">
+                                <span>종료 시간</span>
+                            </div>
+                            <div class="col-3">
+                                <input type="time" class="form-control w-100" name="endTime">
+                            </div>
                         </div>
 
-                        <!-- 여백 -->
-                        <div class="col-1"></div>
-
-                        <div class="col-2 text-end" style="padding-right: 4.55em;">
-                            <span>종료 시간</span>
+                        <!-- 여섯번째 -->
+                        <div class="row mb-4">
+                            <div class="col-2 text-end" style="padding-right: 2.2em;">
+                                <span>상세모집요강</span>
+                            </div>
+                            <div class="col-9">
+                                <!-- <textarea class="form-control w-100" name="description"></textarea>
+                            </div>
+                            <div class="col-1"></div> -->
+                            <div id="editor"></div>
+                            <textarea name="description" id="descriptionHidden" hidden></textarea>
+                            </div>
                         </div>
-                        <div class="col-3">
-                            <input type="time" class="form-control w-100" name="endTime">
-                        </div>
-                    </div>
 
-                    <!-- 여섯번째 -->
-                    <div class="row mb-4">
-                        <div class="col-2 text-end" style="padding-right: 2.2em;">
-                            <span>상세모집요강</span>
-                        </div>
-                        <div class="col-9">
-                            <!-- <textarea class="form-control w-100" name="description"></textarea>
-                        </div>
-                        <div class="col-1"></div> -->
-                        <div id="editor"></div>
-                        <textarea name="description" id="descriptionHidden" hidden></textarea>
-                    </div>
 
-                    
-
-                    <!-- 저장버튼 -->
-                    <div class="row my-5">
-                        <div class="col text-center">
-                            <button class="btn" style="background-color: #002453; width: 13%; border-radius: 0;">
-                                <span style="color: white;">저장</span>
-                            </button>
+                        <!-- 저장버튼 -->
+                        <div class="row my-5">
+                            <div class="col text-center">
+                                <button class="btn" style="background-color: #002453; width: 13%; border-radius: 0;">
+                                    <span style="color: white;">저장</span>
+                                </button>
+                            </div>
+                            <div class="col-1"></div>
                         </div>
-                        <div class="col-1"></div>
-                    </div>
-                    <input type="hidden" name="exRelationId" th:value="${exRelationLoginInfo.id}">
-                </form>
-
+                        <input type="hidden" name="exRelationId" th:value="${exRelationLoginInfo.id}">
+                    </form>
+                </div>
 
 
 

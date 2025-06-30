@@ -201,9 +201,10 @@ public class JobCareerCompanyServiceImpl {
         jobCareerCompanyMapper.updateRecruitment(recruitmentPostingDto);
     }
 
-    public List<Map<String,Object>> findAllApplicationByCompanyId(int externalCompanyId) {
-        List<Map<String,Object>> applicationList = jobCareerCompanyMapper.findAllApplicationByCompanyId(externalCompanyId);
-        System.out.println(applicationList);
+    public List<Map<String,Object>> findAllApplicationByCompanyId(String searchOption, int externalCompanyId) {
+        System.out.println(searchOption);
+        List<Map<String,Object>> applicationList = jobCareerCompanyMapper.findAllApplicationByCompanyId(searchOption, externalCompanyId);
+        System.out.println(externalCompanyId);
         return applicationList;
     }
 
@@ -265,6 +266,44 @@ public class JobCareerCompanyServiceImpl {
         // return originalAddress.trim();
         return map;
     }
+
+    // 기업 정보 가져오기
+    public Map<String,Object> findCompanyInfoById(int companyId) {
+        Map<String, Object> map = jobCareerCompanyMapper.findCompanyInfoById(companyId);
+
+        String originalAddress = (String) map.get("address");
+        if (originalAddress == null || originalAddress.trim().isEmpty()) {
+            map.put("address", "");
+        } else {
+            if (originalAddress.contains("detailAddrIdentifier")) {
+                map.put("address", originalAddress.split("detailAddrIdentifier")[0].trim());
+                map.put("detailAddress", originalAddress.split("detailAddrIdentifier")[1].trim());
+            } else {
+                map.put("address", originalAddress);
+                map.put("detailAddress", "");
+            }
+        }
+        return map;
+    }
+
+    // 기업 목록 불러오기
+    public List<Map<String,Object>> findAllCompany(String CompanyName) {
+        List<Map<String, Object>> companyList = jobCareerCompanyMapper.findAllCompany(CompanyName);
+        for (Map<String, Object> company : companyList) {
+            String isDeleted = (String) company.get("is_deleted");
+            if ("N".equals(isDeleted)) {
+                company.put("deleted_status_label", "존재");
+            } else {
+                company.put("deleted_status_label", "삭제");
+            }
+        }
+        System.out.println(companyList);
+        return companyList;
+    }
+
+
+    // 기업 측에서 기업 정보 조회할 때
+
 
     // 채용 공고 사진 업로드
     public Map<String,Object> saveImage(byte[] buffer, String originalImagename) {

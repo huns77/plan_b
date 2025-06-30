@@ -7,7 +7,10 @@
             integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+    <link rel="stylesheet" th:href="@{/job/career/css/jobCareer.css}" />
+    <link rel="stylesheet" th:href="@{/job/common/css/font.css}" />
 
     <title>기업 목록 관리</title>
 
@@ -19,6 +22,7 @@
 
         body {
             overflow-x: hidden;
+            font-family: 'Noto Sans KR', sans-serif;
         }
 
         .font-0-7 {
@@ -42,29 +46,162 @@
         }
 
 
+        .section-divider {
+            margin-top: 1rem;
+            font-weight: bold;
+            list-style: none;
+            color: #212529;
+        }
+
+        .scrollable-container {
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .scrollable-row {
+            display: inline-block;
+        }
+
+        .text-overflow {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow : ellipsis;
+            display: block;
+            width: 100%;
+        }
+
+        .table-content-wrapper .col {
+            /* col 너비 제한 (원하는 크기로 조정) */
+            min-width: 100px;
+            /* 넘치는 내용 숨김 처리 */
+            overflow: hidden;
+        }
+
+        .table-header-width .col {
+            min-width: 100px;
+        }
+
+        .table-header-color {
+            color: #464646;
+        }
+
 
     </style>
 </head>
 <body>
 
-    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
-        <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div>
+    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+        <!-- <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div> -->
+        <div th:replace="~{job/reserve/test/adminToptest::hhh}"></div>
 
-        <div class="row mx-auto" style="width: 1440px;">
-            <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>
-            <div class="col">
+        <div class="row">
+            <!-- <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div> -->
 
-                <div class="row mb-4">
+            <div class="col-2 sideBar px-0">
+                <!-- 외부 기업 관리자 사이드바 들어가야 함 -->
+                <div th:replace="~{job/reserve/test/adminTestSideBar::ttt}"></div>
+            </div>
+            <div class="col-10 p-4">
+                 <div class="row">
                     <div class="col">
-                        <span class="fw-bold font-2">기업 목록 관리</span>
+                        <h3 class="fw-bold mb-0" style="color: #1B1B1B;">
+                            <span style="color: #d1d1d1fb;" class="fw-bold">|</span> 기업 목록 관리
+                        </h3>
+                        <hr class="mb-3" style="opacity: 0.1;">
+                        <p class="text-muted">등록된 기업 목록을 관리할 수 있습니다.</p>
                     </div>
                 </div>
-                <div class="row">
+
+                <div class="row mt-3">
                     <div class="col">
-                        제작중<br>
+
+                        <div class="row  min-width-table scrollable-container">
+                            <!-- <div class="row"> -->
+                            <div class="col">
+
+                                <div class="row  gx-0 border-bottom table-header-width title-box" style="border-top: 2px solid #a3a3a3;">
+                                    <div class="col">
+                                        <div class="row w-100">
+                                            <div class="col ms-3 py-2 text-center px-0 title-box " style="">
+                                                <span class="fw-bold font-0-9-5">번호</span>
+                                            </div>
+                                            <div class="col py-2 title-box text-center">
+                                                <span class="fw-bold font-0-9-5">기업명</span>
+                                            </div>
+                                            <div class="col py-2 title-box text-center">
+                                                <span class="fw-bold font-0-9-5">산업분류</span>
+                                            </div>
+                                            <div class="col py-2 title-box text-center" style="min-width: 200px;">
+                                                <span class="fw-bold font-0-9-5">담당자 성명</span>
+                                            </div>
+                                            <div class="col py-2 title-box text-center">
+                                                <span class="fw-bold font-0-9-5">담당자 연락처</span>
+                                            </div>
+                                            <div class="col py-2 title-box text-center">
+                                                <span class="fw-bold font-0-9-5">담당자 연락처</span>
+                                            </div>
+                                            <div class="col py-2 title-box text-center" style="max-width: 50px;">
+                                                <span class="fw-bold font-0-9-5">조회</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
 
 
-                        외부기업 링크<a href="/portal/exRelationLoginPage"> /portal/exRelationLoginPage</a>
+                                <div class="scrollable-row applicationTableDiv" th:if="${companyList != null and !#lists.isEmpty(companyList)}">
+                                    <div class="row gx-0 py-2 align-items-center border-bottom table-content-wrapper" th:each="data : ${companyList}"  th:onclick="'moveApplicationDetailPage(' + ${data.id} + ')'">
+                                        <div class="col-1 text-center px-0" style="max-width: 80px;">
+                                            <span class="text-overflow font-0-9-5" th:text="${data.id}"></span>
+                                        </div>
+                                        <div class="col text-center px-2">
+                                            <span class="text-overflow font-0-9-5 px-1" th:text="${data.person_name}"></span>
+                                        </div>
+                                        <div class="col text-center px-2" style="min-width: 200px;">
+                                            <span class="text-overflow font-0-9-5" th:text="${data.recruitment_title}"></span>
+                                        </div>
+                                        <div class="col text-center px-2">
+                                            <span class="text-overflow font-0-9-5" th:text="${data.birth}"></span>
+                                        </div>
+                                        <div class="col text-center px-2">
+                                            <span class="text-overflow font-0-9-5" th:text="${data.created_at}"></span>
+                                        </div>
+                                        <div class="col text-center px-2">
+                                            <span class="text-overflow font-0-9-5" th:text="${data.salary_info}"></span>
+                                        </div>
+                                        <div class="col text-center px-2">
+                                            <span class="text-overflow font-0-9-5" th:text="${data.middle_cate_name}"></span>
+                                        </div>
+                                        <div class="col text-center px-2">
+                                            <span class="text-overflow font-0-9-5" th:if="${data.isRead == 'Y'}" th:text="열람"></span>
+                                            <span class="text-overflow font-0-9-5 text-danger" th:if="${data.isRead == 'N'}" th:text="미열람"></span>
+                                        </div>
+                                        <div class="col text-center px-2">
+                                            <span class="text-overflow font-0-9-5" th:text="${data.apply_result_status}"></span>
+                                        </div>
+                                        <div class="col text-center px-2" style="max-width: 50px;">
+                                            <span class="btn comp-navy-bg-btn rounded-0 font-0-9-5" th:onclick="'moveApplicationDetailPage(' + ${data.id} + ')'">조회</span>
+                                        </div>
+                                    </div>
+                                    <!-- 반복될 부분 추가 가능 -->
+                                </div>
+
+                                <div class="scrollable-row border border-top-0 w-100" th:if="${dataList == null or #lists.isEmpty(dataList)}">
+                                    <div class="row gx-0 py-2 align-items-center table-content-wrapper w-100">
+                                        <div class="col text-center p-5">
+                                            <span>아직 등록된 기업이 없습니다.</span><br>
+                                            <span>기업과 연결하여 학생들의 취업률을 높여보세요.</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+
+
+
                     </div>
                 </div>
 

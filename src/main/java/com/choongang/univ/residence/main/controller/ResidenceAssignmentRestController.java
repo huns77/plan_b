@@ -26,8 +26,8 @@ public class ResidenceAssignmentRestController {
             @ModelAttribute ResidenceRoomAssignmentSearchDto request,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
         List<ResidenceRoomAssignmentSearchDto> assignments = assignmentService.getRoomAssignments(request, page);
-        int totalPages = assignmentService.countRoomAssignments();
-
+        int totalPages = assignmentService.countRoomAssignments(request);
+        
         return Map.of("result", Map.of(
                 "items", assignments,
                 "totalPages", (int) Math.ceil(totalPages / (double) ResidenceAssignmentServiceImpl.PAGE_COUNT)

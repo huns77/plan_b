@@ -71,11 +71,18 @@ public class GroupController {
         GroupDto groupDto = (GroupDto)recruitArticleData.get("groupDto");
 
         String content = groupDto.getContent();
+        String plan = groupDto.getPlan();
         int leaderStudentId = groupDto.getStudentId();
         String leaderStudentName = groupService.getStudentNameById(leaderStudentId);
+        int categoryId = groupDto.getPracticeCategoryId();
+        String categoryType = practiceCategoryService.getCategoryTypeById(categoryId);
+        recruitArticleData.put("categoryType", categoryType);
         content = HtmlUtils.htmlEscape(content);
-        content = content.replaceAll("\n", "<br>");
+        plan = HtmlUtils.htmlEscape(plan);
+        content = content.replaceAll("\n", "<br>"); // br로 대체쓰
+        plan = plan.replaceAll("\n", "<br>");
         groupDto.setContent(content);
+        groupDto.setPlan(plan);
 
         // 로그인 정보 가져오기
         StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
@@ -89,8 +96,12 @@ public class GroupController {
             boolean isOverLimit = false;   // 3개 이상 가입 불가
             boolean isNotLoggedIn = false;
             boolean isAdmin = false; // 관리자일 경우
+            int currentMemberCount = 0;
                      
+            currentMemberCount = groupMemberServiceImpl.countMemberInGroup(groupDto.getId());
+
             // 가입 조건
+                    
         if (loginUser == null) {
             isNotLoggedIn = true;
         } else {
@@ -99,7 +110,6 @@ public class GroupController {
             isWriter = (groupDto.getStudentId() == loginStudentId);
            
             isAlreadyMember = groupMemberServiceImpl.isGroupMember(groupDto.getId(), loginStudentId);
-            int currentMemberCount = groupMemberServiceImpl.countMemberInGroup(groupDto.getId());
             
             isFull = (currentMemberCount >= groupDto.getMaxMember());
             int myGroupCount = groupMemberServiceImpl.countGroupByStudentId(loginStudentId);
@@ -118,6 +128,8 @@ public class GroupController {
         recruitArticleData.put("isOverLimit", isOverLimit);
         recruitArticleData.put("isNotLoggedIn", isNotLoggedIn);
         recruitArticleData.put("isAdmin", isAdmin);
+        recruitArticleData.put("currentMemberCount", currentMemberCount);
+        recruitArticleData.put("maxMember", groupDto.getMaxMember());
 
         boolean isCanLeave = false;
 

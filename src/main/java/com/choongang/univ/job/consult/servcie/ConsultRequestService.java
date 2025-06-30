@@ -3,6 +3,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -114,6 +115,7 @@ public class ConsultRequestService {
         //페이징
         int total = fullList.size();
         int totalPages = (int) Math.ceil((double) total / size);
+        if(page < 1) page = 1; //음수 보정
         int fromIndex = Math.min((page - 1) * size, total);
         int toIndex = Math.min(fromIndex + size, total);
         List<Map<String, Object>> pageList = fullList.subList(fromIndex, toIndex);
@@ -124,4 +126,15 @@ public class ConsultRequestService {
 
         return result;
     }
+
+    //상담사 메인홈
+    public List<JobCounselorDto> getAllCounselors(){
+        return jobConsultSqlMapper.selectAllCounselors();
+    }
+
+    //상담사 상세조회
+    public JobCounselorDto findByCounselorId(int id){
+        return jobConsultSqlMapper.selectCounselorId(id);
+    }
+
 }

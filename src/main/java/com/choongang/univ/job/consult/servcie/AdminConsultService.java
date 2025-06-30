@@ -1,22 +1,39 @@
 package com.choongang.univ.job.consult.servcie;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
+import com.choongang.univ.job.consult.dto.AvailableTimeDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselJournalListDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.dto.CounselTypeDto;
+import com.choongang.univ.job.consult.dto.JobCounselorDto;
+import com.choongang.univ.job.consult.dto.JobCounselorProfileImageDto;
 import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
 import com.choongang.univ.job.consult.mapper.AdminConsultMapper;
+import com.choongang.univ.portal.dto.AdministrationDto;
+
+import net.coobird.thumbnailator.Thumbnails;
 
 @Service
 public class AdminConsultService {
+
+    @Autowired
+    @Qualifier("fileRootPath")
+    private String fileRootPath; //준형님이 만든 파일경로
 
     @Autowired
     AdminConsultMapper adminConsultMapper;
@@ -155,5 +172,57 @@ public class AdminConsultService {
     String startDate, String endDate, String keyword, List<String> status) {
     // 기존처럼 전체 조회는 페이징 없이 다 불러오면 됨
     return adminConsultMapper.searchConsultList(startDate, endDate, keyword, status, 999999, 0);
-}
+    }
+
+    //이미지 민지최고!!!!!!!!!!!!!!!1
+    
+    public JobCounselorProfileImageDto saveImageService(byte[] buffer, String originalFilename){
+        //저장경로
+        String save = fileRootPath + "consultImage/"; //저장루트
+        String uuid = UUID.randomUUID().toString(); //랜덤이름.. 파일이름
+        long currentTime = System.currentTimeMillis(); //지금만드는시간 부여해서
+
+        String filename = uuid + "_" + currentTime; //이름만듦
+        String ext = originalFilename.substring(originalFilename.lastIndexOf(".")); //파일저장했을때 png인지 jpg인지 몰라서 .을 기준으로 자르겠다
+        filename += ext; //파일이름에붙이기 파일이름.jpg 이런식
+
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyy/MM/dd/"); //저장루트에 저장파일 만드는거 이름임 ㅇㅇ<-
+        String todayPath = simpleDateFormat.format(new Date()); //얘도이름임
+
+        File fileTodatPath = new File(save + todayPath); //여기에서 파일이름을 합친거임
+
+        if(!fileTodatPath.exists()){fileTodatPath.mkdirs();} //이파일업으면 여기에서 파일만들겟다 이런느낌 mkdirs이게 파일만드는거임..
+            ByteArrayInputStream inputStream = new ByteArrayInputStream(buffer);
+        try{
+            Thumbnails.of(inputStream) //이미지
+            .scale(1.0)
+            .toFile(save + todayPath + filename);
+        }catch(Exception e){
+            e.printStackTrace();
+        }
+        JobCounselorProfileImageDto jobCounselorProfileImageDto = new JobCounselorProfileImageDto();
+        jobCounselorProfileImageDto.setProfileImageLink(todayPath+filename);
+        return jobCounselorProfileImageDto;
+    }
+    
+    public int counselorRegister(JobCounselorDto dto) {
+        return adminConsultMapper.saveCounselor(dto);
+    }
+
+    public void registerImages(JobCounselorProfileImageDto dto){
+        adminConsultMapper.saveImages(dto);
+    }
+
+    //상담사등록폼 자동조회
+    public AdministrationDto getAdminInfoByCounselor(int administrationId){
+        return adminConsultMapper.findAdminInfoByCounselor(administrationId);
+    }
+
+    public List<AvailableTimeDto> getAllAvailableTimes(){
+        return adminConsultMapper.selectAllAvailableTimes();
+    }
+
+    public List<CounselTypeDto> getAllCounselTypes(){
+        return adminConsultMapper.selectAllCounselTypes();
+    }
 }

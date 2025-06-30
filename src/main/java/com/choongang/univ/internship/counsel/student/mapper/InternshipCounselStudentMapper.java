@@ -11,6 +11,7 @@ import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselReviewDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.portal.dto.AdministrationDto;
+import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.portal.dto.StudentEnrollSemester;
 
@@ -30,4 +31,8 @@ public interface InternshipCounselStudentMapper {
  public InternshipCounselReviewDto findCounselReviewByCounselId(int counselId);
  public InternshipCounselDto selectCounsel(int counselId);
  public List<InternshipCounselDto> searchCounselByStudentId(@Param("studentId") int studentId,@Param("counselCategory") String counselCategory,@Param("process")String process,@Param("startTime")LocalDateTime startTime,@Param("endTime")LocalDateTime endTime);
+
+ public DepartmentDto findpartmentByMajorId(int major);
+
+ 
 }

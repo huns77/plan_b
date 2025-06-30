@@ -1,6 +1,7 @@
 package com.choongang.univ.lifeedu.funding.controller;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -24,7 +25,6 @@ import com.choongang.univ.lifeedu.funding.service.LeFundingNewsService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingParticipantService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingQnaService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingService;
-import com.choongang.univ.portal.dto.ExRelationDto;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -45,9 +45,9 @@ public class LeFundingController {
     @Autowired
     private LeFundingMyPageService leFundingMyPageService;
 
-    // 0. 메인 페이지 - 최근, 인기, 오픈예정 모두 포함 (경로: /funding/fundingMain)
+    // 메인 페이지 - 최근, 인기, 오픈예정 모두 포함 (경로: /funding/fundingMain)
     @RequestMapping("/funding/fundingMain")
-    public String showFundingMain(Model model, HttpSession session) {
+    public String showFundingMain(Model model) {
 
         List<Map<String, Object>> recentList = leFundingService.getRecentFundingList();
         List<Map<String, Object>> popularList = leFundingService.getTop3PopularFunding();
@@ -103,16 +103,20 @@ public class LeFundingController {
         List<Map<String, Object>> qnaList = leFundingQnaService.getQnaListByFundingId(fundingId);
 
         // 펀딩 참여 여부 확인
-        ExRelationDto loginInfo = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
-        if (loginInfo != null) {
-            LeStudentDto studentInfo = leFundingMyPageService.getStudentByRelationId(loginInfo.getId());
+        LeStudentDto sessionLeStudentDto = (LeStudentDto) session.getAttribute("leStudentLoginInfo");
+
+        if (sessionLeStudentDto != null) {
+            int relationId = sessionLeStudentDto.getRelationId();
+            LeStudentDto studentInfo = leFundingMyPageService.getStudentByRelationId(relationId);
             model.addAttribute("sessionLeStudentDto", studentInfo);
+
+            boolean alreadyParticipated = leFundingParticipantService.isStudentParticipated(fundingId,
+                    sessionLeStudentDto.getId());
+            model.addAttribute("alreadyParticipated", alreadyParticipated);
+        } else {
+            model.addAttribute("alreadyParticipated", false);
         }
-        boolean alreadyParticipated = false;
-        if (loginInfo != null) {
-            alreadyParticipated = leFundingParticipantService.isStudentParticipated(fundingId, loginInfo.getId());
-        }
-        model.addAttribute("alreadyParticipated", alreadyParticipated);
+
         model.addAttribute("images", images);
         model.addAttribute("funding", funding);
         model.addAttribute("participantCount", participantCount);
@@ -122,40 +126,69 @@ public class LeFundingController {
         model.addAttribute("participantsList", participantList);
         model.addAttribute("commentList", commentList);
         model.addAttribute("qnaList", qnaList);
+        // 현재 날짜를 모델에 추가 (for openDate check)
+        model.addAttribute("now", java.time.LocalDate.now());
 
         return "lifeedu/funding/fundingDetail";
     }
 
-    // 키워드 검색
+    // 키워드 검색 (필터 + 정렬 포함)
     @RequestMapping(value = "/funding/fundingSearch")
-    public String searchFunding(@RequestParam(value = "keyword", required = false) String keyword, Model model) {
-        List<Map<String, Object>> fundingList = List.of();
+    public String searchFunding(
+            @RequestParam(value = "keyword", required = false) String keyword,
+            @RequestParam(value = "category", required = false) String category,
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "sort", required = false) String sort,
+            Model model) {
+        // null 방지 처리
+        keyword = (keyword == null) ? "" : keyword;
+        category = (category == null) ? "" : category;
+        status = (status == null) ? "" : status;
+        sort = (sort == null) ? "recent" : sort;
 
-        if (keyword != null && !keyword.trim().isEmpty()) {
-            fundingList = leFundingService.getFundingListByKeyword(keyword);
-        }
-
-        List<Map<String, Object>> searchList = leFundingService.getFundingListByKeyword(keyword);
+        // 무조건 검색 실행
+        List<Map<String, Object>> fundingList = leFundingService.getFundingListByKeyword(keyword, category, status,
+                sort);
 
         model.addAttribute("fundingList", fundingList);
-        model.addAttribute("keyword", searchList);
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("category", category);
+        model.addAttribute("status", status);
+        model.addAttribute("sort", sort);
+
         return "lifeedu/funding/fundingSearch";
     }
 
-    // 펀딩 제안 폼 보여주기
+    // 펀딩 작성 페이지
     @GetMapping("/funding/fundingProposalForm")
     public String showFundingProposalForm(HttpSession session, Model model) {
         LeStudentDto sessionLeStudentDto = (LeStudentDto) session.getAttribute("leStudentLoginInfo");
+
+        // ✅ 세션에 로그인 정보가 들어있는지 확인
+        System.out.println("[DEBUG] session.getAttribute(\"leStudentLoginInfo\") = " + sessionLeStudentDto);
+
         if (sessionLeStudentDto == null) {
+            System.out.println("[DEBUG] 세션에 로그인 정보 없음. 로그인 페이지로 리다이렉트.");
             return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/funding/fundingProposalForm";
         }
 
         int studentId = sessionLeStudentDto.getId();
+        System.out.println("[DEBUG] 로그인된 studentId = " + studentId);
+        int relationId = sessionLeStudentDto.getRelationId();
+
         LeFundingDto dto = new LeFundingDto();
         dto.setStudentId(studentId);
 
-        LeStudentDto studentDto = leFundingMyPageService.getStudentByRelationId(studentId);
+        LeStudentDto studentDto = leFundingMyPageService.getStudentByRelationId(relationId);
+        System.out.println("[DEBUG] leFundingMyPageService.getStudentByRelationId() 반환값 = " + studentDto);
+
+        if (studentDto == null) {
+            System.out.println("[DEBUG] studentDto가 null입니다. 다시 로그인 필요.");
+            return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/funding/fundingProposalForm";
+        }
+
         String studentName = studentDto.getName();
+        System.out.println("[DEBUG] studentDto.getName() = " + studentName);
 
         model.addAttribute("studentName", studentName);
         model.addAttribute("leFundingDto", dto);
@@ -189,12 +222,13 @@ public class LeFundingController {
     // 펀딩 참여 처리
     @PostMapping("/funding/toggleParticipation")
     public String toggleFundingParticipation(@RequestParam("fundingId") int fundingId, HttpSession session) {
-        ExRelationDto loginInfo = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
-        if (loginInfo == null) {
-            return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/funding/detail/" + fundingId;
+        LeStudentDto sessionLeStudentDto = (LeStudentDto) session.getAttribute("leStudentLoginInfo");
+        if (sessionLeStudentDto == null) {
+            return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/funding/detail/"
+                    + fundingId;
         }
 
-        int studentId = loginInfo.getId();
+        int studentId = sessionLeStudentDto.getId();
         boolean alreadyParticipated = leFundingParticipantService.isStudentParticipated(fundingId, studentId);
 
         if (alreadyParticipated) {

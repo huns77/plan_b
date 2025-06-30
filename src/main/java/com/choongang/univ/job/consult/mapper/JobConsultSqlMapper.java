@@ -6,7 +6,6 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.CounselTypeDto;
@@ -23,8 +22,6 @@ public interface JobConsultSqlMapper {
     public List<Map<String, Object>> selectStudentConsultList(int studentId);
     //학생피드백
     public void studentFeedbackSubmit(StudentFeedbackDto studentFeedbackDto);
-    //상담사
-    public List<JobCounselorDto> selectAllCounselors();
 
     //피드백중복
     public int countFeedbackByRequestId(int requestId);
@@ -35,4 +32,10 @@ public interface JobConsultSqlMapper {
 
     //시간 완료
     public void updateCounselStateToComplete(@Param("id") int id);
+
+    //메인홈 상담사 띠ㅡ우기..
+    public List<JobCounselorDto> selectAllCounselors();
+
+    public JobCounselorDto selectCounselorId(int id);
+
 }

@@ -30,7 +30,7 @@ public interface JobCareerCompanyMapper {
     public JobCareerMiddleWorkCategoryDto findWorkMiddleCategoryById(int middleCategoryId);
     public JobCareerMajorWorkCategoryDto findWorkMajorCategoryById(int majorCategoryId);
     public List<JobCareerMiddleWorkCategoryDto> findWorkMiddleCategoryByMajorCategoryId(int majorCategoryId);
-
+    public List<Map<String,Object>> findAllCompany(String CompanyName);
 
     public void registerRecruitment(JobCareerRecruitmentPostingDto recruitmentPostingDto);
 
@@ -61,7 +61,7 @@ public interface JobCareerCompanyMapper {
     public void updateRecruitmentIsEndById(int recruitmentId);
 
     // 특정 기업에 지원한 모든 지원자 내역 가져오기
-    public List<Map<String,Object>> findAllApplicationByCompanyId(int externalCompanyId);
+    public List<Map<String,Object>> findAllApplicationByCompanyId(@Param("searchOption") String searchOption, @Param("externalCompanyId") int externalCompanyId);
     // 지원한 사람이 어느 공고에 지원했는지 정보 불러오기
     public JobCareerRecruitmentPostingDto findRecruitmentByApplicationId(int applicationId);
     // 지원이력 불러오기
@@ -77,6 +77,10 @@ public interface JobCareerCompanyMapper {
     // 회사 주소 받아오기(페이지 자체 만들기 전에 지도 먼저 만들어서 따로 만드는 거)
     public String findCompanyAddress(int companyId);
     public String findCompanyAddressByRelationId(int companyId);
+    // 기업 정보 페이지 데이터 가져오기
+    public Map<String,Object> findCompanyInfoById(int companyId);
+    // 기업 정보 페이지 데이터 가져오기
+    public Map<String,Object> findCompanyDataById(int companyId);
 
 
 }

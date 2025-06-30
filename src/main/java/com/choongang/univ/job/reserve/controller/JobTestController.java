@@ -22,4 +22,10 @@ public class JobTestController {
 
         return  "job/copy/jobStudentCopyReal";
     }
+
+
+    @RequestMapping("kkk")
+    public String kkk(){
+        return "job/reserve/test/adminTest";
+    }
 }

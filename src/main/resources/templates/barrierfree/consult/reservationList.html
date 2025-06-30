@@ -2,12 +2,19 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <meta charset="UTF-8">
-    <title>예약관리 (페이징 포함)</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <meta charset="UTF-8" />
+    <title>장애학생 관리자 | 상담사 예약 관리</title>
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7"
+        crossorigin="anonymous"
+    />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet" />
     <style>
         .side-menu {
             width: 100%;
@@ -51,13 +58,86 @@
         }
 
         body {
-            font-family: 'Noto Sans KR', sans-serif;
+            font-family: "Noto Sans KR", sans-serif;
             overflow-x: hidden;
+        }
+
+        #reservationList td {
+            color: #6c757d !important;
+            /* Bootstrap의 text-muted 색상 */
+        }
+
+        #reservationList td.reservationName {
+            color: #3c2f2f !important;
+            /* 고동색 */
+            font-weight: 500;
+        }
+
+        /* 페이지네이션 텍스트 형태 */
+        .custom-page-link {
+            background: none !important;
+            border: none !important;
+            padding: 0 10px;
+            margin: 0 2px;
+            color: #6c757d;
+            font-size: 18px;
+            text-decoration: none;
+            outline: none !important;
+            box-shadow: none !important;
+            cursor: pointer;
+        }
+
+        .custom-page-link:hover {
+            text-decoration: underline;
+            color: #343a40;
+        }
+
+        .active-page {
+            font-weight: bold;
+            color: #6ba9df !important;
+        }
+
+        .pagination {
+            margin-top: 20px;
+        }
+
+        .content-card {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.03);
+            border: 1px solid #dee2e6;
+            margin-top: 20px;
+        }
+
+        td.position-relative {
+            position: relative;
+        }
+
+        .statusDropdownContainer {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            z-index: 1000;
+            width: max-content;
+            margin-top: 0px;
+            white-space: normal;
+        }
+
+        /* ‘-’ 텍스트 표시용 클래스 */
+        .statusDropdownContainer.inline-text {
+            position: static !important;
+            display: inline-block !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            line-height: 1 !important;
+            white-space: nowrap !important;
         }
     </style>
 </head>
 
 <body>
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
     <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
         <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
@@ -71,40 +151,44 @@
 
             <!-- Main content -->
             <div class="col-10 p-4">
-                <h3 class="fw-bold mb-1">예약 관리</h3>
-                <p class="text-muted">상담사의 예약 현황을 확인하고, 신청 상태를 변경할 수 있습니다.</p>
+                <h4 class="fw-bold mb-0">
+                    <span style="color: #3495ac;" class="fw-bold">|</span> 예약 관리
+                </h4>
+                <hr class="mb-3" style="opacity: 0.1" />
+                <p class="text-muted">
+                    상담사의 예약 현황을 확인하고, 신청 상태를 변경할 수 있습니다.
+                </p>
+                <div class="content-card">
+                    <!-- 상담사 필터 -->
+                    <div class="mb-3 d-flex align-items-center">
+                        <label for="counselorSelect" class="fw-semibold me-2">상담사:</label>
+                        <select id="counselorSelect" class="form-select" style="max-width: 250px">
+                            <option value="">전체 상담사</option>
+                        </select>
+                    </div>
 
-                <!-- 상담사 필터 -->
-                <div class="mb-3 d-flex align-items-center">
-                    <label for="counselorSelect" class="fw-semibold me-2">상담사:</label>
-                    <select id="counselorSelect" class="form-select" style="max-width:250px;">
-                        <option value="">전체 상담사</option>
-                    </select>
+                    <!-- 예약 테이블 -->
+                    <div class="table-responsive">
+                        <table class="table align-middle text-center">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>학번</th>
+                                    <th>학생이름</th>
+                                    <th>상담사</th>
+                                    <th>전문분야</th>
+                                    <th>날짜</th>
+                                    <th>시간</th>
+                                    <th>신청현황</th>
+                                    <th>변경</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reservationList"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- 페이지네이션 -->
+                    <div id="pagination" class="mt-4 d-flex justify-content-center"></div>
                 </div>
-
-                <!-- 예약 테이블 -->
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle text-center">
-                        <thead class="table-light">
-                            <tr>
-                                <th>학번</th>
-                                <th>학생이름</th>
-                                <th>상담사</th>
-                                <th>전문분야</th>
-                                <th>날짜</th>
-                                <th>시간</th>
-                                <th>신청현황</th>
-                                <th>변경</th>
-                            </tr>
-                        </thead>
-                        <tbody id="reservationList"></tbody>
-                    </table>
-                </div>
-
-                <!-- 페이지네이션 -->
-                <nav>
-                    <ul id="pagination" class="pagination"></ul>
-                </nav>
             </div>
         </div>
 
@@ -119,13 +203,17 @@
                     <td class="reservationDate"></td>
                     <td class="reservationTime"></td>
                     <td>
-                        <div class="d-flex align-items-center justify-content-center gap-2">
-                            <span class="reservationStatus badge bg-secondary"></span>
-                            <select class="form-select form-select-sm w-auto reservationStatusSelect"></select>
-                        </div>
+                        <span class="reservationStatus"></span>
                     </td>
                     <td>
-                        <button type="button" class="btn btn-outline-primary btn-sm reservationUpdate">변경</button>
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary btn-sm reservationUpdate"
+                        >
+                            변경
+                        </button>
+                        <!-- 드롭다운이 여기 나타날 예정 -->
+                        <div class="statusDropdownContainer mt-2" style="display: none"></div>
                     </td>
                 </tr>
             </tbody>
@@ -134,27 +222,30 @@
 
     <script>
         const pageSize = 10;
-        let currentPage = 1, allData = [], statusOptions = [];
+        let currentPage = 1,
+            allData = [],
+            statusOptions = [];
 
         function loadStatusOptions() {
             return fetch("/api/counselor/getReservationStatusList")
-                .then(r => r.json()).then(data => statusOptions = data);
+                .then((r) => r.json())
+                .then((data) => (statusOptions = data));
         }
 
         function loadCounselors() {
             return fetch("/api/counselor/getCounselorName")
-                .then(r => r.json())
-                .then(list => {
+                .then((r) => r.json())
+                .then((list) => {
                     const sel = document.getElementById("counselorSelect");
-                    list.forEach(c => sel.add(new Option(c.name, c.id)));
+                    list.forEach((c) => sel.add(new Option(c.name, c.id)));
                 });
         }
 
         function fetchReservations(counselorId = "") {
-            const url = counselorId ?
-                `/api/counselor/getReservationByCounselor?counselorId=${counselorId}` :
-                "/api/counselor/getReservationAllList";
-            return fetch(url).then(r => r.json());
+            const url = counselorId
+                ? `/api/counselor/getReservationByCounselor?counselorId=${counselorId}`
+                : "/api/counselor/getReservationAllList";
+            return fetch(url).then((r) => r.json());
         }
 
         function renderPage(page) {
@@ -166,98 +257,195 @@
             tbody.innerHTML = "";
             if (!view.length) {
                 const tr = document.createElement("tr");
-                tr.innerHTML = "<td colspan='8' class='text-center text-muted py-4'>" +
+                tr.innerHTML =
+                    "<td colspan='8' class='text-center text-muted py-4'>" +
                     "<i class='bi bi-exclamation-circle me-2'></i>예약 내역 없음</td>";
                 tbody.append(tr);
             } else {
-                view.forEach(item => {
-                    const clone = document.querySelector("#template .reservationWrapper").cloneNode(true);
+                view.forEach((item) => {
+                    const clone = document
+                        .querySelector("#template .reservationWrapper")
+                        .cloneNode(true);
                     clone.querySelector(".reservationNo").innerText = item.student_no;
                     clone.querySelector(".reservationName").innerText = item.student_name;
-                    clone.querySelector(".reservationCounselor").innerText = item.counselor_name;
-                    clone.querySelector(".reservationType").innerText = item.counselor_type || "-";
+                    clone.querySelector(".reservationCounselor").innerText =
+                        item.counselor_name;
+                    clone.querySelector(".reservationType").innerText =
+                        item.counselor_type || "-";
                     clone.querySelector(".reservationDate").innerText = item.schedule_date;
                     clone.querySelector(".reservationTime").innerText = item.start_time;
-                    clone.querySelector(".reservationStatus").innerText = item.reservation_status;
+                    clone.querySelector(".reservationStatus").innerText =
+                        item.reservation_status;
 
-                    const sel = clone.querySelector(".reservationStatusSelect");
-                    statusOptions.forEach(opt => sel.add(new Option(opt.name, opt.name)));
-                    sel.value = item.reservation_status;
+                    // 뱃지 대신 텍스트, 배경색 없애고 글자색만 적용
+                    const statusSpan = clone.querySelector(".reservationStatus");
+                    statusSpan.className = "reservationStatus"; // 기존 badge 클래스 제거
+                    statusSpan.style.backgroundColor = "transparent"; // 배경 없애기
+                    statusSpan.style.color = ""; // 기본값으로 초기화
+                    statusSpan.style.padding = "0"; // 패딩 제거
+                    statusSpan.style.borderRadius = "0";
+                    statusSpan.style.display = "inline"; // 기본 inline 텍스트로
 
-                    const btn = clone.querySelector(".reservationUpdate");
-                    btn.addEventListener("click", () => {
-                        btn.disabled = true;
-                        btn.innerText = "변경 중...";
-                        fetch("/api/counselor/updateReservationStatus", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                            body: `reservationId=${item.reservation_id}&reservationStatus=${encodeURIComponent(sel.value)}`
-                        }).then(r => r.json()).then(resp => {
-                            if (resp.status === "success") {
-                                clone.querySelector(".reservationStatus").innerText = sel.value;
-                                alert("변경 완료");
-                            } else {
-                                alert("변경 실패: " + resp.message);
+                    statusSpan.innerText = item.reservation_status;
+
+                    if (item.reservation_status === "예약확정") {
+                        statusSpan.style.color = "#3399cc";
+                    } else if (item.reservation_status === "노쇼") {
+                        statusSpan.style.color = "#e64942";
+                    } else {
+                        statusSpan.style.color = "#83878b"; // badge-default 색상
+                    }
+
+                    // 변경 버튼과 드롭다운 컨테이너 가져오기
+                    const updateBtn = clone.querySelector(".reservationUpdate");
+                    const dropdownContainer = clone.querySelector(".statusDropdownContainer");
+                    clone.querySelector("td:last-child").classList.add("position-relative");
+
+                    // 상담완료 또는 취소일 때 ‘-’ 텍스트 표시 처리
+                    if (["상담완료", "취소", "노쇼"].includes(item.reservation_status)) {
+                        if (updateBtn) updateBtn.remove();
+                        dropdownContainer.classList.add("inline-text");
+                        dropdownContainer.innerHTML = "-";
+                        dropdownContainer.style.display = "inline-block";
+                    } else {
+                        dropdownContainer.classList.remove("inline-text");
+                        dropdownContainer.innerHTML = "";
+                        dropdownContainer.style.display = "none";
+
+                        let dropdownOpen = false;
+
+                        updateBtn.addEventListener("click", () => {
+                            if (dropdownOpen) {
+                                dropdownContainer.innerHTML = "";
+                                dropdownContainer.style.display = "none";
+                                dropdownOpen = false;
+                                return;
                             }
-                        }).catch(() => alert("서버 오류")).finally(() => {
-                            btn.disabled = false;
-                            btn.innerText = "변경";
+
+                            dropdownContainer.innerHTML = "";
+                            dropdownContainer.style.display = "block";
+                            dropdownOpen = true;
+
+                            const ul = document.createElement("ul");
+                            ul.className = "dropdown-menu show";
+                            ul.style.position = "static";
+                            ul.style.marginTop = "0.5rem";
+                            ul.style.boxShadow = "0 0.5rem 1rem rgba(0,0,0,0.1)";
+                            ul.style.display = "block";
+                            ul.style.border = "1px solid #dee2e6";
+
+                            statusOptions.forEach((opt) => {
+                                const li = document.createElement("li");
+                                const a = document.createElement("a");
+                                a.className = "dropdown-item";
+                                a.href = "#";
+                                a.textContent = opt.name;
+                                a.addEventListener("click", (e) => {
+                                    e.preventDefault();
+
+                                    fetch("/api/counselor/updateReservationStatus", {
+                                        method: "POST",
+                                        headers: {
+                                            "Content-Type":
+                                                "application/x-www-form-urlencoded",
+                                        },
+                                        body: `reservationId=${item.reservation_id}&reservationStatus=${encodeURIComponent(
+                                            opt.name
+                                        )}`,
+                                    })
+                                        .then((r) => r.json())
+                                        .then((resp) => {
+                                            if (resp.status === "success") {
+                                                item.reservation_status = opt.name;
+                                                statusSpan.innerText = opt.name;
+
+                                                if (opt.name === "예약확정") {
+                                                    statusSpan.style.color = "#3399cc";
+                                                } else if (opt.name === "노쇼") {
+                                                    statusSpan.style.color = "#e64942";
+                                                } else {
+                                                    statusSpan.style.color = "#83878b";
+                                                }
+
+                                                alert("상태가 변경되었습니다.");
+                                            } else {
+                                                alert("변경 실패: " + resp.message);
+                                            }
+                                        })
+                                        .catch(() => alert("서버 오류가 발생했습니다."));
+
+                                    dropdownContainer.innerHTML = "";
+                                    dropdownContainer.style.display = "none";
+                                    dropdownOpen = false;
+                                });
+                                li.appendChild(a);
+                                ul.appendChild(li);
+                            });
+
+                            dropdownContainer.appendChild(ul);
                         });
-                    });
-                    tbody.append(clone);
+                    }
+
+                    tbody.appendChild(clone);
                 });
             }
+
             renderPagination();
         }
 
         function renderPagination() {
-            const total = Math.ceil(allData.length / pageSize);
-            const ul = document.getElementById("pagination");
-            ul.innerHTML = "";
+            const totalPage = Math.ceil(allData.length / pageSize);
+            const pagination = document.getElementById("pagination");
+            pagination.innerHTML = "";
 
-            const makeItem = (label, page, disabled, active) => {
-                const li = document.createElement("li");
-                li.className = `page-item ${disabled ? "disabled" : ""} ${active ? "active" : ""}`;
-                const a = document.createElement("a");
-                a.className = "page-link";
-                a.href = "#";
-                a.innerText = label;
-                a.onclick = ev => {
-                    ev.preventDefault();
-                    if (!disabled) renderPage(page);
-                };
-                li.append(a);
-                return li;
-            };
+            if (totalPage <= 1) return;
 
-            ul.append(makeItem("« 이전", currentPage - 1, currentPage === 1));
-            for (let i = 1; i <= total; i++) {
-                ul.append(makeItem(i, i, false, currentPage === i));
+            // 이전 버튼
+            const prev = document.createElement("button");
+            prev.className = "custom-page-link";
+            prev.textContent = "<";
+            prev.disabled = currentPage === 1;
+            prev.addEventListener("click", () => renderPage(currentPage - 1));
+            pagination.appendChild(prev);
+
+            // 페이지 번호
+            for (let i = 1; i <= totalPage; i++) {
+                const btn = document.createElement("button");
+                btn.className = "custom-page-link";
+                btn.textContent = i;
+                if (i === currentPage) btn.classList.add("active-page");
+                btn.addEventListener("click", () => renderPage(i));
+                pagination.appendChild(btn);
             }
-            ul.append(makeItem("다음 »", currentPage + 1, currentPage === total));
+
+            // 다음 버튼
+            const next = document.createElement("button");
+            next.className = "custom-page-link";
+            next.textContent = ">";
+            next.disabled = currentPage === totalPage;
+            next.addEventListener("click", () => renderPage(currentPage + 1));
+            pagination.appendChild(next);
         }
 
-        document.addEventListener("DOMContentLoaded", () => {
-            Promise.all([loadStatusOptions(), loadCounselors()]).then(() => {
-                const sel = document.getElementById("counselorSelect");
-                sel.addEventListener("change", () => {
-                    fetchReservations(sel.value).then(data => {
-                        allData = data;
-                        renderPage(1);
-                    });
-                });
-                // 초기 전체 데이터 표시
-                fetchReservations().then(data => {
+        // 상담사 필터 변경 시 데이터 재로드
+        document
+            .getElementById("counselorSelect")
+            .addEventListener("change", (e) => {
+                const id = e.target.value;
+                fetchReservations(id).then((data) => {
                     allData = data;
                     renderPage(1);
                 });
             });
-        });
-    </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous"></script>
+        // 초기 로드
+        Promise.all([loadStatusOptions(), loadCounselors()])
+            .then(() => fetchReservations())
+            .then((data) => {
+                allData = data;
+                renderPage(1);
+            });
+    </script>
 </body>
 
 </html>

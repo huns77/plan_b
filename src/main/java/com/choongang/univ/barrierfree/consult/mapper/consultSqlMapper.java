@@ -15,7 +15,6 @@ import com.choongang.univ.barrierfree.consult.dto.ExperienceDto;
 import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
 import com.choongang.univ.barrierfree.consult.dto.RepeatScheduleDto;
 import com.choongang.univ.barrierfree.consult.dto.ReservationDto;
-import com.choongang.univ.barrierfree.consult.dto.ReservationStatusDto;
 import com.choongang.univ.barrierfree.consult.dto.ReviewDto;
 
 @Mapper
@@ -62,6 +61,10 @@ public interface consultSqlMapper {
         @Param("counselorId")int counselorId, @Param("date")LocalDate date);
 
 
+    //일정 삭제 및 여부
+    public int deleteSchedule(int scheduleId);
+    public int isScheduleReserved(int scheduleId);
+
     //예약 등록
     public void reservationRegisterById(ReservationDto reservationDto);
     //예약 리스트 학생
@@ -72,6 +75,10 @@ public interface consultSqlMapper {
     public List<Map<String, Object>> getReservationStatusList();
     public int updateReservationStatus(@Param("reservationId") int reservationId, @Param("reservationStatus") String reservationStatus); // ✅ 이렇게!
 
+    //예약 취소
+    public  int cancelReservation(@Param("reservationId") int reservationId);
+
+
     //리뷰관련
     public void createReivew(ReviewDto reviewDto);
     public List<Map<String, Object>> findAllReviews();
@@ -81,4 +88,8 @@ public interface consultSqlMapper {
     //리뷰삭제
     public int deleteReview(@Param("id")int id);
 
+
+    //대시보드
+    public List<Map<String, Object>> countDisabilityByCounselor(@Param("counselorId") int counselorId);
+    public List<Map<String, Object>> countMonthlyCounselingByCounselor(@Param("counselorId") int counselorId);
 }   

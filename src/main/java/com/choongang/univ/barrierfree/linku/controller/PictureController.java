@@ -18,10 +18,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.choongang.univ.barrierfree.linku.dto.LinkuFileArticleDto;
 import com.choongang.univ.barrierfree.linku.service.LinkuServiceImpl;
-
-import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class PictureController {
@@ -66,7 +63,7 @@ public class PictureController {
         @RequestParam(value = "sort", required = false) String sort,
         @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
 
-        int pageSize = 10;
+        int pageSize = 9;
         int offset = (page - 1) * pageSize;
 
         List<Map<String, Object>> pictureListWithMeta = linkuService.getLinkuPictureListWithMeta(page, pageSize, sort);

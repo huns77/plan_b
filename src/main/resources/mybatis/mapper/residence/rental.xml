@@ -183,6 +183,7 @@
         WHERE rri.name = (
             SELECT name FROM residence_rental_item WHERE id = #{id}
         ) AND status = '대여 가능'
+        order BY rri.id asc
         LIMIT 1
         FOR UPDATE;
     </select>
@@ -295,8 +296,13 @@
             ) AS img_link
         FROM residence_rental_apply rra
         INNER JOIN residence_rental_item rri ON rri.id = rra.item_id
-        WHERE rra.residence_student_id = #{residenceStudentId}
-        AND rri.status != '대여 가능'
+        INNER JOIN (
+            SELECT item_id, MAX(created_at) AS max_created_at
+            FROM residence_rental_apply
+            GROUP BY item_id
+        ) latest_apply ON rra.item_id = latest_apply.item_id AND rra.created_at = latest_apply.max_created_at
+        WHERE rra.residence_student_id = 1
+        AND rri.status = '대여 중' or rri.status = '대여 신청'
         ORDER BY rra.created_at DESC;
     </select>
 
@@ -316,26 +322,31 @@
 
 <!--승인 요청 테이블-->
     <select id="findRequestRentalItemList" resultType="map">
-        select 
-        rra.created_at as applied_at, 
-        rri.id as item_id,
-        rri.name as item_name,
-        s.name as student_name,
-        s.student_no as student_number,
-        rb.name as building_name,
-        rr.number as room_number,
-        s.phone as student_phone,
-        rra.id as apply_id
-        from residence_rental_apply rra
-        inner join residence_student rs on rra.residence_student_id = rs.id
-        inner join residence_rental_item rri on rri.id = rra.item_id
-        inner join residence_room_assignment rra2 on rra2.id = rs.room_assignment_id
-        inner join residence_room rr on rr.id = rra2.room_id
-        inner join residence_building rb on rb.id = rr.building_id
-        inner join residence_application ra on ra.id = rra2.application_id
-        inner join student s on s.id = rs.student_id
-        where rri.status = '대여 신청'
-        order BY rra.created_at ASC
+        SELECT 
+            rra.created_at AS applied_at, 
+            rri.id AS item_id,
+            rri.name AS item_name,
+            s.name AS student_name,
+            s.student_no AS student_number,
+            rb.name AS building_name,
+            rr.number AS room_number,
+            s.phone AS student_phone,
+            rra.id AS apply_id
+        FROM residence_rental_apply rra
+        INNER JOIN residence_student rs ON rra.residence_student_id = rs.id
+        INNER JOIN residence_rental_item rri ON rri.id = rra.item_id
+        INNER JOIN residence_room_assignment rra2 ON rra2.id = rs.room_assignment_id
+        INNER JOIN residence_room rr ON rr.id = rra2.room_id
+        INNER JOIN residence_building rb ON rb.id = rr.building_id
+        INNER JOIN residence_application ra ON ra.id = rra2.application_id
+        INNER JOIN student s ON s.id = rs.student_id
+        INNER JOIN (
+            SELECT item_id, MAX(created_at) AS max_created_at
+            FROM residence_rental_apply
+            GROUP BY item_id
+        ) latest_apply ON rra.item_id = latest_apply.item_id AND rra.created_at = latest_apply.max_created_at
+        WHERE rri.status = '대여 신청'
+        ORDER BY rra.id ASC;
     </select>
 <!--반납 요청 테이블-->
     <select id="findRequestReturnItemList" resultType="map">
@@ -358,6 +369,11 @@
         inner join residence_building rb on rb.id = rr.building_id
         inner join residence_application ra on ra.id = rra2.application_id
         inner join student s on s.id = rs.student_id
+        INNER JOIN (
+            SELECT item_id, MAX(created_at) AS max_created_at
+            FROM residence_rental_apply
+            GROUP BY item_id
+        ) latest_apply ON rra.item_id = latest_apply.item_id AND rra.created_at = latest_apply.max_created_at
         where rri.status = '대여 중'
         order BY rra.created_at ASC
     </select>
@@ -383,6 +399,11 @@
         inner join residence_building rb on rb.id = rr.building_id
         inner join residence_application ra on ra.id = rra2.application_id
         inner join student s on s.id = rs.student_id
+        INNER JOIN (
+            SELECT item_id, MAX(created_at) AS max_created_at
+            FROM residence_rental_apply
+            GROUP BY item_id
+        ) latest_apply ON rra.item_id = latest_apply.item_id AND rra.created_at = latest_apply.max_created_at
         inner join residence_damaged_item rdi on rdi.apply_id = rra.id
         where rri.status = '수리 중'
         order BY rra.created_at ASC
@@ -410,6 +431,11 @@
         inner join residence_application ra on ra.id = rra2.application_id
         inner join student s on s.id = rs.student_id
         inner join residence_rental_lost_item rli on rli.rental_id = rra.id
+        INNER JOIN (
+            SELECT item_id, MAX(created_at) AS max_created_at
+            FROM residence_rental_apply
+            GROUP BY item_id
+        ) latest_apply ON rra.item_id = latest_apply.item_id AND rra.created_at = latest_apply.max_created_at
         where rri.status = '분실'
         order BY rra.created_at DESC
     </select>
@@ -526,6 +552,16 @@
     <select id="findItemDtoByItemId">
         select * from residence_rental_item where id = #{id}
     </select>
+<!--applyId로 itemDto-->
+    <select id="findItemDtoByApplyId">
+        select rri.* from residence_rental_item rri
+        inner join residence_rental_apply rra on rra.item_id = rri.id
+        where rra.id = #{id}
+    </select>
+    <select id="findResiStuIdByApplyId">
+        select residence_student_id from residence_rental_apply
+        where id = #{id}
+    </select>
 
 <!--대여 승인-->
     <update id="updateStatusToRentalByItemId">
@@ -570,8 +606,67 @@
         where rra.id = #{id}
     </update>
 
+    <!--수리중 applyId 찾기-->
+    <select id="findApplyIdByDamagedItemId">
+        select rdi.apply_id from residence_damaged_item rdi
+        inner join residence_rental_apply rra on rdi.apply_id = rra.id
+        inner join residence_rental_item rri on rri.id = rra.item_id
+        where item_id = #{itemId}
+        order by apply_id DESC 
+        limit 1
+    </select>
+
+    <update id="updateStatusToAvailableByItemId">
+        update residence_rental_item 
+        set status = '대여 가능'
+        where id = #{id}
+    </update>
+
 <!--물품 회수-->
     <insert id="createFindItem">
         insert into residence_find_lost_item(lost_id) values(#{lostId})
     </insert>
+
+<!--반납 임박 대여-->
+    <select id="findHaveToQuickReturnItemByResiStuId">
+        select 
+        rri.name as item_name,
+        rri.id as item_id,
+        rri.usage_limit_hours as item_limit_hours,
+        rra.created_at as applied_at
+        from residence_rental_item rri 
+        inner join residence_rental_apply rra on rra.item_id = rri.id
+        inner join residence_student rs on rra.residence_student_id = rs.id
+        where rs.student_id = #{studentId} and rri.status ='대여 중'
+    </select>
+
+<!--포인트 관련-->
+    <insert id="createRentalPointLog">
+        insert into residence_point_log(residence_student_id, amount, reason) values(#{residenceStudentId},#{amount},#{reason})
+    </insert>
+
+    <select id="findResiStudentPointLogDto">
+        select * from residence_point_log 
+        where residence_student_id = #{residenceStudentId}
+        ORDER by created_at desc
+    </select>
+
+    <select id="findPointSumByResiStuId">
+        select sum(amount) from residence_point_log
+        where residence_student_id = #{residenceStudentId}
+    </select>
+
+    <select id="findResiStuIdByLostItemId">
+        select rra.residence_student_id from residence_rental_apply rra 
+        inner join residence_rental_item rri on rri.id = rra.item_id
+        where rra.item_id =#{itemId} and rri.status = '분실'
+        order by rra.created_at desc
+        limit 1
+    </select>
+
+    <!--언제 빌렸는지-->
+    <select id="findRentalCreatedTimeByApplyId">
+        select created_at from residence_rental_apply
+        where id = #{id}
+    </select>
 </mapper>

@@ -6,7 +6,7 @@
     <select id="findAllSeminar" resultType="Map">
         select s.*, c.category_name as categoryName from isp_seminar s 
         join isp_seminar_category c on s.category_id = c.id
-        where s.status IN ('접수중', '접수마감', '진행중','종료됨')
+        where s.status IN ('접수중', '접수마감', '진행중','종료됨','접수대기')
         order by start_date desc;
     </select> 
     <!-- 카테고리 필터 적용 세미나 목록 -->
@@ -15,7 +15,7 @@
         FROM isp_seminar s
         JOIN isp_seminar_category c ON c.id = s.category_id
         <trim prefix="WHERE" prefixOverrides="AND |OR ">
-            s.status IN ('접수중','접수마감', '진행중','종료됨')
+            s.status IN ('접수중','접수마감', '진행중','종료됨','접수대기')
             <if test="status != null and status != '' and status != '전체'">
                 AND s.status = #{status}
             </if>
@@ -35,7 +35,7 @@
         FROM isp_seminar s
         JOIN isp_seminar_category c ON s.category_id = c.id
         <trim prefix="WHERE" prefixOverrides="AND |OR ">
-            s.status IN ('접수중','접수마감', '진행중','종료됨')
+            s.status IN ('접수중','접수마감', '진행중','종료됨','접수대기')
             <if test="status != null and status != '' and status != '전체'">
                 AND s.status = #{status}
             </if>
@@ -58,10 +58,11 @@
         select * from isp_seminar;
     </select> 
 
-    <select id="findSeminarByid">
-        select s.*, c.category_name as categoryName, r.room_name as roomName from isp_seminar s
+    <select id="findSeminarByid" resultType="com.choongang.univ.internship.seminar.dto.InternshipSeminarDetailDto">
+        select s.*, c.category_name as categoryName, r.room_name as roomName, e.ex_relation_name as exRelationName,e.phone, e.email, e.ceo_name as ceoName from isp_seminar s
             join isp_seminar_category c on c.id = s.category_id
             join isp_seminar_room r on r.id = s.seminar_room_id
+            join isp_ex_relation e on s.agency_id = e.ex_relation_id
             where s.id = #{id}
     </select>
     <select id="getApplicationCountBySeminarId">

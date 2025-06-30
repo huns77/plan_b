@@ -1,549 +1,442 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-            integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">    
-    <link rel="stylesheet" href="/job/common/css/std.css">
-    <title>취창업센터</title>
 
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/job/common/css/std.css">
+  <link rel="stylesheet" th:href="@{/job/common/css/color.css}" />
+  <title>취창업센터</title>
   <style>
+    .payment-option.selected {
+      background-color: #ffd105;
+      /* 카카오페이 느낌의 노란색 */
+      border-color: #d4b300;
+    }
+
+    .payment-option {
+      border: 0.0625rem solid #ddd;
+      /* 1px → 0.0625rem */
+      border-radius: 0.5rem;
+      /* 그대로 유지 */
+      padding: 0.2rem 1rem;
+      /* 그대로 유지 */
+      background-color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 3.75rem;
+      /* 60px → 3.75rem */
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+
+    .payment-logo {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .payment-option span {
+      line-height: 3.75rem;
+      /* 텍스트 수직 가운데 정렬 */
+    }
+  </style>
+  <style>
+    .custom-modal {
+      max-width: 448px;
+      width: 100%;
+    }
+
+    .custom-radius {
+      border-radius: 0.178rem;
+    }
+
+    .qty-btn {
+      background-color: #f9f9f9;
+      border: 0.0625rem solid #ced4da;
+      color: #495057;
+      font-weight: bold;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.25rem;
+      transition: background-color 0.2s ease;
+    }
+
+    .qty-btn:hover {
+      background-color: #f1f3f5;
+    }
+
+    .custom-dark {
+      color: #111827;
+    }
+
+    .aaa {
+      border: 0.0625rem solid #dee2e6;
+    }
+
+    .ttt {
+      border: 0.0625rem solid #dee2e6;
+      background-color: #f5f5f5;
+    }
+
+    .circle-icon {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+
+      width: 1.5rem;
+      /* 24px → 1.5rem */
+      height: 1.5rem;
+      /* 24px → 1.5rem */
+
+      border-radius: 50%;
+      background-color: #e9ecef;
+      /* 배경색 (연회색) */
+      color: #0d6efd;
+      /* 아이콘 색상 (부트스트랩 기본 파랑) */
+      font-size: 0.875rem;
+      /* 14px → 0.875rem */
+    }
+
+    .kkk {
+      background-color: #002b88;
+      border: 0.0625rem solid #002b88;
+    }
+
+    .kkk:hover {
+      color: #ffffff;
+      background-color: #011f60;
+      border: 0.0625rem solid #011f60;
+      text-decoration: none;
+    }
+
     /* .container-fluid > * {
   max-width: 100%;
   overflow-x: hidden;
 }    */
     body {
-  overflow-x: hidden;
-  font-family: 'Noto Sans KR', sans-serif;  
-}
-.sticky-box {
-  position: sticky;
-  top: 6.25rem; /* 100px */
-}
+      overflow-x: hidden;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
 
-.main-img {
-  width: 100%;
-  height: 18.75rem; /* 300px */
-  object-fit: cover;
-}
+    .sticky-box {
+      /* position: sticky; */
+      /* top: 6.25rem; */
+      /* 100px */
+    }
 
-.section-title {
-  font-weight: bold;
-  font-size: 1.2rem;
-  margin-top: 2rem;
-  border-bottom: 0.125rem solid #ccc;
-  padding-bottom: 0.5rem;
-}
+    .main-img {
+      width: 100%;
+      height: 18.75rem;
+      /* 300px */
+      object-fit: cover;
+    }
 
-/* 시간 */
-.time-slot.selected {
-  background-color: #007bff;
-  color: white ;
-  border-color: #007bff;
-}
-
-.time-slot.reserved {
-  background-color: #ccc;
-  color: #666;
-  cursor: not-allowed;
-}
-
-/* 시간 영역 */
-.time-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem; /* 2vw → 대략 1rem 가정 */
-}
-
-.time-slot {
-  flex: 1 1 calc(50% - 1rem); /* 2vw → 대략 1rem */
-  border: 0.0625rem solid #000; /* 1px */
-  padding: 1rem 2rem; /* 2vh 4vw → 대략 1rem 2rem */
-  text-align: center;
-  border-radius: 0.3125rem; /* 0.5vw */
-  cursor: pointer;
-  box-sizing: border-box;
-}
-
-/* 달력 */
-.calendar {
-  max-width: 56.25rem; /* 90vw → 대략 1440px 기준에서 1296px */
-  width: 100%;
-  margin: 1.25rem auto; /* 2vh */
-  padding: 0 1.25rem; /* 2vw */
-  box-sizing: border-box;
-}
-
-.calendar-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.625rem; /* 1vh */
-}
-
-.calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 1rem; /* 1vw → 대략 1rem */
-}
-
-.day {
-  text-align: center;
-  padding: 0.9375rem 0; /* 1.5vh */
-  /* border: 0.125rem solid #ccc; 0.2vh → 약 3.2px */
-  cursor: pointer;
-  font-size: 1.125rem; /* 1.8vw → 적정값 보정 */
-  border-radius: 0.3125rem; /* 0.5vw */
-}
-
-.day.today {
-  font-weight: bold;
-}
-
-.day.selected {
-  background-color: #4066cd;
-  font-weight: bold;
-  color: #FFFFFF;
-}
-
-.nav-button {
-  background: none;                 /* 배경 제거 */
-  border: none;                     /* 테두리 제거 */
-  color: #000;     
-  cursor: pointer;   
-  padding: 0.0625rem 0.125rem; /* 0.1rem 0.2rem */
-  margin: 0 1rem; /* 1vw */
-  font-size: 1.125rem; /* 1.8vw → 보정 */
-}
-
-.weekday {
-  font-weight: bold;
-  /* background-color: #eee; */
-  text-align: center;
-  padding: 0.9375rem 0; /* 1vh */
-  font-size: 1rem; /* 1.6vw → 보정 */
-}
-
-.prev-month,
-.next-month {
-  color: #aaa !important;
-  /* background-color: !important; */
-}
-
-/* 🔥 요일 색상 지정: 일요일 빨간색, 토요일 파란색 */
-#calendarDates .day:nth-child(7n+1) {
-  color: red;
-}
-#calendarDates .day:nth-child(7n) {
-  color: blue;
-}
-
-.day.disabled {
-  color: #aaa !important;
-  cursor: not-allowed;
-}
-#monthYear{
+    .section-title {
       font-weight: bold;
-}
-/* 우선순위 추가 */
-#calendarDates .day.selected {
-  color: #fff !important;
-  background-color: #4066cd !important;
-  font-weight: bold;
-}
+      font-size: 1.2rem;
+      margin-top: 2rem;
+      border-bottom: 0.125rem solid #ccc;
+      padding-bottom: 0.5rem;
+    }
 
+    /* 시간 */
+    .time-slot.selected {
+      background-color: #0066fffb;
+      /* border: 0.0625rem solid #0066fffb; */
+      border: 0.0625rem solid #434343;
+      color: #ffffff;
+      /* color:#000; */
+
+    }
+
+    .time-slot.reserved {
+      background-color: #ccc;
+      color: #666;
+      cursor: not-allowed;
+    }
+
+    .no-radius {
+      border-radius: 0 !important;
+    }
+
+    .s2-radius {
+      border-radius: 0.73rem;
+    }
+
+    /* 시간 영역 */
+    .time-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      /* 2vw → 대략 1rem 가정 */
+    }
+
+    .time-slot {
+      /* flex: 1 1 calc(50% - 1rem); */
+      flex: 1 1 calc(33.333% - 1rem);
+      /* 2vw → 대략 1rem */
+      /* border: 0.0625rem solid rgb(41, 41, 41); */
+      border: 0.0625rem solid #999999;
+      /* 1px */
+      color: rgb(41, 41, 41);
+      padding: 0.47rem 1.8rem;
+      /* 2vh 4vw → 대략 1rem 2rem */
+      text-align: center;
+      border-radius: 0.25rem;
+      /* 0.5vw */
+      cursor: pointer;
+      box-sizing: border-box;
+    }
+
+    .time-section-label {
+      font-weight: bold;
+      margin-top: 1rem;
+      color: #333;
+    }
+
+    /* 달력 */
+    .calendar {
+      max-width: 56.25rem;
+      /* 90vw → 대략 1440px 기준에서 1296px */
+      width: 100%;
+      /* margin: 1.25rem auto; */
+      margin: 1.25rem auto 0.75rem auto;
+      /* ← margin 순서: top right bottom left */
+      /* 2vh */
+      padding: 0 1.25rem;
+      /* 2vw */
+      box-sizing: border-box;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.625rem;
+      /* 1vh */
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 1rem;
+      /* 1vw → 대략 1rem */
+    }
+
+    .day {
+      text-align: center;
+      padding: 0.4375rem 0;
+      /* 1.5vh */
+      /* border: 0.125rem solid #ccc; 0.2vh → 약 3.2px */
+      cursor: pointer;
+      font-size: 1.125rem;
+      /* 1.8vw → 적정값 보정 */
+      border-radius: 0.3125rem;
+      /* 0.5vw */
+    }
+
+    .day.today {
+      font-weight: bold;
+    }
+
+    .day.selected {
+      background-color: #74C365;
+      font-weight: bold;
+      color: #FFFFFF;
+    }
+
+    .nav-button {
+      background: none;
+      /* 배경 제거 */
+      border: none;
+      /* 테두리 제거 */
+      color: #000;
+      cursor: pointer;
+      padding: 0.0625rem 0.125rem;
+      /* 0.1rem 0.2rem */
+      margin: 0 1rem;
+      /* 1vw */
+      font-size: 1.125rem;
+      /* 1.8vw → 보정 */
+    }
+
+    .weekday {
+      font-weight: bold;
+      /* background-color: #eee; */
+      text-align: center;
+      padding: 0.9375rem 0;
+      /* 1vh */
+      font-size: 1rem;
+      /* 1.6vw → 보정 */
+    }
+
+    .prev-month,
+    .next-month {
+      color: #aaa !important;
+      /* background-color: !important; */
+    }
+
+    /* 🔥 요일 색상 지정: 일요일 빨간색, 토요일 파란색 */
+    #calendarDates .day:nth-child(7n+1) {
+      color: red;
+    }
+
+    #calendarDates .day:nth-child(7n) {
+      color: blue;
+    }
+
+    .day.disabled {
+      color: #aaa !important;
+      cursor: not-allowed;
+    }
+
+    #monthYear {
+      font-weight: bold;
+    }
+
+    /* 우선순위 추가 */
+    #calendarDates .day.selected {
+      color: #fff !important;
+      background-color: #002b88 !important;
+      font-weight: bold;
+      border-radius: 100%;
+    }
   </style>
-<script>
+  <script>
 
-// function checkUserReservation(date, roomId) {
-//   fetch("/api/job/reserve/student/hasReservation", {
-//     method: "POST",
-//     headers: {
-//       "Content-Type": "application/json"
-//     },
-//     body: JSON.stringify({ date, roomId })
-//   })
-//   .then(res => res.json())
-//   .then(result => {
-//     if (result.exists) {
-//       alert("❗ 이미 해당 날짜에 예약이 존재합니다.");
-//       // 필요시 여기서 예약 버튼 비활성화 등 처리
-//     }
-//   })
-//   .catch(error => {
-//     console.error("중복 예약 확인 실패:", error);
-//   });
-// }
-// function checkUserReservation(date, roomId) {
-//   return fetch("/api/job/reserve/student/hasReservation", {
-//     method: "POST",
-//     headers: {
-//       "Content-Type": "application/json"
-//     },
-//     body: JSON.stringify({ date, roomId })
-//   })
-//   .then(res => res.json())
-//   .then(result => {
-//     return result.exists;
-//   })
-//   .catch(error => {
-//     console.error("중복 예약 확인 실패:", error);
-//     return false; // 실패 시 그냥 통과시켜버리는 기본값
-//   });
-// }
-function checkUserReservation(date, roomId) {
-  return fetch("/api/job/reserve/student/hasReservation", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ date, roomId })
-  })
-  .then(res => res.json())               // 🔥 이거 추가해야 JSON 파싱됨
-  .then(result => result.exists);        // 🔥 Boolean만 반환
-}
-
-  function renderMap(latitude, longitude) {
-  const container = document.getElementById('map'); // 지도를 표시할 div
-  const options = {
-    center: new kakao.maps.LatLng(latitude, longitude),
-    level: 3
-  };
-
-  const map = new kakao.maps.Map(container, options);
-
-  // 마커 추가
-  const marker = new kakao.maps.Marker({
-    position: new kakao.maps.LatLng(latitude, longitude),
-    map: map
-  });
-}
-
-function kakao() {
-  console.log("📍 kakao() 함수 실행됨");
-
-  const address = document.getElementById("buildingAddress")?.value;
-  if (!address) {
-    console.error("❌ buildingAddress가 비어 있거나 없음");
-    return;
-  }
-
-  console.log("🔍 주소:", address);
-
-  fetch(`https://dapi.kakao.com/v2/local/search/address.json?query=${encodeURIComponent(address)}`, {
-    headers: {
-      Authorization: "KakaoAK 8cd0971a32103003f16cea9c8890de77"
+    // function checkUserReservation(date, roomId) {
+    //   fetch("/api/job/reserve/student/hasReservation", {
+    //     method: "POST",
+    //     headers: {
+    //       "Content-Type": "application/json"
+    //     },
+    //     body: JSON.stringify({ date, roomId })
+    //   })
+    //   .then(res => res.json())
+    //   .then(result => {
+    //     if (result.exists) {
+    //       alert("❗ 이미 해당 날짜에 예약이 존재합니다.");
+    //       // 필요시 여기서 예약 버튼 비활성화 등 처리
+    //     }
+    //   })
+    //   .catch(error => {
+    //     console.error("중복 예약 확인 실패:", error);
+    //   });
+    // }
+    // function checkUserReservation(date, roomId) {
+    //   return fetch("/api/job/reserve/student/hasReservation", {
+    //     method: "POST",
+    //     headers: {
+    //       "Content-Type": "application/json"
+    //     },
+    //     body: JSON.stringify({ date, roomId })
+    //   })
+    //   .then(res => res.json())
+    //   .then(result => {
+    //     return result.exists;
+    //   })
+    //   .catch(error => {
+    //     console.error("중복 예약 확인 실패:", error);
+    //     return false; // 실패 시 그냥 통과시켜버리는 기본값
+    //   });
+    // }
+    function showPreparingAlert() {
+      alert("준비중인 결제 기능입니다.");
     }
-  })
-  .then(res => res.json())
-  .then(data => {
-    console.log("✅ fetch 응답 도착:", data);
-    if (data.documents && data.documents.length > 0) {
-      const first = data.documents[0];
-      const latitude = first.y;
-      const longitude = first.x;
-      console.log("📌 위도:", latitude, "경도:", longitude);
-      renderMap(latitude, longitude);
-    } else {
-      alert("주소를 찾을 수 없습니다.");
-    }
-  })
-  .catch(error => {
-    console.error("📛 fetch 에러:", error);
-  });
-}
-
-
-// function showReservationModal() {
-//   if (!selectedDateStr) {
-//     alert("날짜를 선택해주세요.");
-//     return;
-//   }
-
-//   const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
-//     .map(slot => slot.dataset.time);
-
-//   if (selectedTimes.length === 0) {
-//     alert("시간을 선택해주세요.");
-//     return;
-//   }
-// checkUserReservation(selectedDateStr, roomId).then(exists => {
-//   if (exists) {
-//     alert("이미 예약이 존재합니다.");
-//     return;
-//   }
-// });
-  
-//     // ✅ 여기서 수량을 반영해야 함!!!
-//   const qtyInput = document.querySelector(".qty-input");
-//   if (qtyInput) {
-//     validateQty(qtyInput);  // 🔥 이거 빠져서 반영이 안 됨
-//   }
-
-//   // 모달에 날짜/시간 정보 삽입
-//   document.getElementById("modalDate").textContent = selectedDateStr;
-
-//   const modalTimesList = document.getElementById("modalTimes");
-//   modalTimesList.innerHTML = "";  // 초기화
-//   selectedTimes.forEach(time => {
-//     const li = document.createElement("li");
-//     li.textContent = time;
-//     modalTimesList.appendChild(li);
-//   });
-
-//   // 부트스트랩 모달 띄우기
-//   const modal = new bootstrap.Modal(document.getElementById("confirmModal"));
-//   modal.show();
-// }
-function showReservationModal() {
-  if (!selectedDateStr) {
-    alert("날짜를 선택해주세요.");
-    return;
-  }
-
-  const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
-    .map(slot => slot.dataset.time);
-
-  if (selectedTimes.length === 0) {
-    alert("시간을 선택해주세요.");
-    return;
-  }
-
-  checkUserReservation(selectedDateStr, roomId).then(exists => {
-    if (exists) {
-      alert("해당 날짜에 대해 예약이 존재합니다.");
-      return;
+    function checkUserReservation(date, roomId) {
+      return fetch("/api/job/reserve/student/hasReservation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ date, roomId })
+      })
+        .then(res => res.json())               // 🔥 이거 추가해야 JSON 파싱됨
+        .then(result => result.exists);        // 🔥 Boolean만 반환
     }
 
-    // 🔽 여기에 모달 관련 로직을 전부 넣는다
+    function renderMap(latitude, longitude) {
+      const container = document.getElementById('map'); // 지도를 표시할 div
+      const options = {
+        center: new kakao.maps.LatLng(latitude, longitude),
+        level: 3
+      };
 
-    // ✅ 수량 반영
-    const qtyInput = document.querySelector(".qty-input");
-    if (qtyInput) {
-      validateQty(qtyInput);
+      const map = new kakao.maps.Map(container, options);
+
+      // 마커 추가
+      const marker = new kakao.maps.Marker({
+        position: new kakao.maps.LatLng(latitude, longitude),
+        map: map
+      });
     }
 
-    // 날짜, 시간 렌더링
-    document.getElementById("modalDate").textContent = selectedDateStr;
+    function kakao() {
+      console.log("📍 kakao() 함수 실행됨");
 
-    const modalTimesList = document.getElementById("modalTimes");
-    modalTimesList.innerHTML = "";
-    selectedTimes.forEach(time => {
-      const li = document.createElement("li");
-      li.textContent = time;
-      modalTimesList.appendChild(li);
-    });
-
-    // 🔥 모달은 여기서만 실행돼야 함
-    const modal = new bootstrap.Modal(document.getElementById("confirmModal"));
-    modal.show();
-  })
-  .catch(err => {
-    console.error("예약 확인 중 오류:", err);
-    alert("예약 정보를 확인하는 중 오류가 발생했습니다.");
-  });
-}
-
-// 오늘이 아니면 무시 - 오늘 지난시각 처리
-// function disablePastTimeSlotsIfToday() {
-//   if (!selectedDateStr) return;
-
-//   const now = new Date();
-//   const selectedDate = new Date(selectedDateStr);
-
-//   // 오늘이 아니면 종료 (포맷 상관없이 비교)
-//   if (
-//     selectedDate.getFullYear() !== now.getFullYear() ||
-//     selectedDate.getMonth() !== now.getMonth() ||
-//     selectedDate.getDate() !== now.getDate()
-//   ) {
-//     return;
-//   }
-
-//   const currentHour = now.getHours();
-//   const currentMinute = now.getMinutes();
-
-//   document.querySelectorAll(".time-slot").forEach(slot => {
-//     const slotTime = slot.dataset.time; // 예: "14:30"
-//     const [hour, minute] = slotTime.split(":").map(Number);
-
-//     const isPast = hour < currentHour || (hour === currentHour && minute <= currentMinute);
-//     if (isPast) {
-//       slot.classList.add("disabled");
-//       slot.classList.remove("selected");
-//       slot.style.pointerEvents = "none";
-//       slot.style.opacity = "0.5";
-//     } else {
-//       slot.classList.remove("disabled");
-//       slot.style.pointerEvents = "auto";
-//       slot.style.opacity = "1";
-//     }
-//   });
-// }
-
-
-  // 원본
-      let selectedDateStr = null;  // 전역 선택 날짜 상태
-    // 🔥 비교용 today 객체 생성
-    const today = new Date(); 
-    const now = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    let currentYear = today.getFullYear();
-    let currentMonth = today.getMonth();
-
-    function renderCalendar(year, month, monthYearEl, calendarDatesEl) {
-        // 🔥 선택 상태 초기화
-        selectedDateStr = null;
-        document.querySelectorAll(".day.selected").forEach(el => el.classList.remove("selected"));
-
-      monthYearEl.textContent = `${year}년 ${month + 1}월`;
-      calendarDatesEl.innerHTML = "";
-
-      const firstDay = new Date(year, month, 1).getDay();
-      const lastDate = new Date(year, month + 1, 0).getDate();
-      const prevLastDate = new Date(year, month, 0).getDate();
-
-        // 🔹 요일 보정: 첫 날짜 전까지 빈 셀 추가
-for (let i = 0; i < firstDay; i++) {
-  const emptyCell = document.createElement("div");
-  emptyCell.classList.add("day");
-  emptyCell.style.visibility = "hidden";  // 보이지 않지만 자리 차지
-  calendarDatesEl.appendChild(emptyCell);
-}
-
-
-          // 현재 달 날짜
-    for (let date = 1; date <= lastDate; date++) {
-      const dateCell = document.createElement("div");
-      dateCell.textContent = date;
-      dateCell.classList.add("day");
-
-      if (year === today.getFullYear() && month === today.getMonth() && date === today.getDate()) {
-        dateCell.classList.add("today");
+      const address = document.getElementById("buildingAddress")?.value;
+      if (!address) {
+        console.error("❌ buildingAddress가 비어 있거나 없음");
+        return;
       }
 
-      const cellDate = new Date(year, month, date);
+      console.log("🔍 주소:", address);
 
-      if (cellDate < now) {
-        dateCell.classList.add("disabled");
-        dateCell.style.color = "#aaa";
-        dateCell.style.cursor = "not-allowed";
-        // 클릭 이벤트 안 달아줌!
-      } else {
-        attachDateClickEvent(dateCell, monthYearEl, calendarDatesEl);
-      }
-
-      calendarDatesEl.appendChild(dateCell);
-    }
-            
-    const prevButton = document.getElementById("prevMonth");
-    if (year === today.getFullYear() && month === today.getMonth()) {
-        prevButton.style.visibility = "hidden";
-        prevButton.style.pointerEvents = "none";
-    } else {
-        prevButton.style.visibility = "visible";
-        prevButton.style.pointerEvents = "auto";
-    }    
+      fetch(`https://dapi.kakao.com/v2/local/search/address.json?query=${encodeURIComponent(address)}`, {
+        headers: {
+          Authorization: "KakaoAK 8cd0971a32103003f16cea9c8890de77"
         }
-
-      function attachDateClickEvent(dateCell, monthYearEl, calendarDatesEl) {
-        dateCell.addEventListener("click", () => {
-          const prevSelected = document.querySelector(".day.selected");
-          if (prevSelected) {
-            prevSelected.classList.remove("selected");
+      })
+        .then(res => res.json())
+        .then(data => {
+          console.log("✅ fetch 응답 도착:", data);
+          if (data.documents && data.documents.length > 0) {
+            const first = data.documents[0];
+            const latitude = first.y;
+            const longitude = first.x;
+            console.log("📌 위도:", latitude, "경도:", longitude);
+            renderMap(latitude, longitude);
+          } else {
+            alert("주소를 찾을 수 없습니다.");
           }
+        })
+        .catch(error => {
+          console.error("📛 fetch 에러:", error);
+        });
+    }
+    function toggleKakaoSelection() {
+      const option = document.getElementById("kakaoOption");
+      option.classList.toggle("selected");
+    }
+    document.addEventListener("DOMContentLoaded", function () {
 
-            dateCell.classList.add("selected");
-            // 선택한 날짜를 Date 객체로 변환
-            const selectedDate = new Date(currentYear, currentMonth, parseInt(dateCell.textContent));
+      const masterCheckbox = document.getElementById("agree0");
+      const checkboxes = [
+        document.getElementById("agree1"),
+        document.getElementById("agree2"),
+        document.getElementById("agree3"),
+        document.getElementById("agree4")
+      ];
 
-            // 오프셋 보정  , 안하면 UTC 기준 
-            selectedDate.setMinutes(selectedDate.getMinutes() - selectedDate.getTimezoneOffset());
+      masterCheckbox.addEventListener("change", function () {
+        const checked = masterCheckbox.checked;
+        checkboxes.forEach(cb => cb.checked = checked);
+      });
 
-            //  최신추가
-            selectedDateStr = selectedDate.toISOString().split("T")[0];  // 전역 저장
-
-            //  시간 선택 섹션 보이기
-            document.getElementById("timeSelectionSection").classList.remove("d-none");
-
-            // fetch로 서버 전송
-            fetch("/api/job/reserve/student/clickedDate", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json"
-              },
-              body: JSON.stringify({
-                date: selectedDate.toISOString().split("T")[0],
-                roomId: roomId 
-              })
-            })
-            .then(response => response.json())
-            .then(data => {
-              console.log("서버 응답:", data);
-              renderReservedTimes(data); // 받은 시간으로 화면 반영
-              checkUserReservation(selectedDateStr, roomId);
-              // disablePastTimeSlotsIfToday();
-            })
-            .catch(error => {
-              console.error("에러 발생:", error);
-            });
-          })
+      const areaStr = document.getElementById("area").value;
+      const area = parseFloat(areaStr);
+      if (!isNaN(area)) {
+        const approx = Math.round(area * 0.3); // 소수점 없이 정수로 반올림
+        document.getElementById("approxAreaText").textContent = approx + " 평";
       }
-      
-      const urlParam = new URL(window.location.href).searchParams;
-      const roomId = urlParam.get("roomId");
-                  // 시간 렌더링
-        function renderReservedTimes(reservedTimes) {
-          const allSlots = document.querySelectorAll(".time-slot");
-
-          allSlots.forEach(slot => {
-            const time = slot.dataset.time;
-            slot.classList.remove("reserved", "selected", "available");
-            
-            // 모든 슬롯을 기본 상태로 되돌리고
-            slot.classList.add("available");
-
-            // 클릭 이벤트 초기화 (중복 방지용)
-            slot.replaceWith(slot.cloneNode(true));  // 이벤트 제거용
-
-            const newSlot = document.querySelector(`.time-slot[data-time="${time}"]`);
-
-            if (reservedTimes.includes(time)) {
-              // 예약된 시간인 경우 reserved로 표시하고 클릭 이벤트 연결
-              newSlot.classList.remove("available");
-              newSlot.classList.add("reserved");
-              
-              newSlot.addEventListener("click", () => {
-                alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
-              });
-            } else {
-
-                newSlot.addEventListener("click", () => {
-                  if (newSlot.classList.contains("reserved")) {
-                    alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
-                    return;
-                  }
-
-                  const selectedCount = document.querySelectorAll(".time-slot.selected").length;
-
-                  // 새로 선택하려고 할 때, 이미 3개 선택되어 있으면 막기
-                  if (!newSlot.classList.contains("selected") && selectedCount >= 3) {
-                    alert("최대 3개까지만 선택할 수 있습니다.");
-                    return;
-                  }
-
-                  newSlot.classList.toggle("selected");
-                  console.log("선택한 시간:", time);
-                  updateTotalFeeDisplay();
-                });              
-            }
-          });
-        }     
-        
-    //   //  예약 정보 전달
-    // function submitReservation() {
+    });
+    // function showReservationModal() {
     //   if (!selectedDateStr) {
     //     alert("날짜를 선택해주세요.");
     //     return;
@@ -554,564 +447,918 @@ for (let i = 0; i < firstDay; i++) {
 
     //   if (selectedTimes.length === 0) {
     //     alert("시간을 선택해주세요.");
-        
+    //     return;
     //   }
-    //   const qty = parseInt(document.querySelector(".qty-input")?.value || "1");
-    //   const payload = {
-    //     date: selectedDateStr,
-    //     times: selectedTimes,
-    //     roomId : roomId,
-    //     qty: qty  
-    //   };
-          
+    // checkUserReservation(selectedDateStr, roomId).then(exists => {
+    //   if (exists) {
+    //     alert("이미 예약이 존재합니다.");
+    //     return;
+    //   }
+    // });
 
-    //   fetch("/api/job/reserve/student/submit", {
-    //     method: "POST",
-    //     headers: { "Content-Type": "application/json" },
-    //     // body: JSON.stringify({
-    //     //   date: selectedDateStr,
-    //     //   times: selectedTimes,
-    //     //   roomId: roomId
-    //     // })
-    //     body: JSON.stringify(payload)
-    //   })
-    //   .then(res => res.json())
-    //   .then(data => {
-    //     // alert("예약 완료!");
-    //     console.log("예약 응답:", data);            
-    //   })
-    //   .catch(error => {
-    //     console.error("예약 실패:", error);
-    //     alert("예약 중 오류가 발생했습니다.");
+    //     // ✅ 여기서 수량을 반영해야 함!!!
+    //   const qtyInput = document.querySelector(".qty-input");
+    //   if (qtyInput) {
+    //     validateQty(qtyInput);  // 🔥 이거 빠져서 반영이 안 됨
+    //   }
+
+    //   // 모달에 날짜/시간 정보 삽입
+    //   document.getElementById("modalDate").textContent = selectedDateStr;
+
+    //   const modalTimesList = document.getElementById("modalTimes");
+    //   modalTimesList.innerHTML = "";  // 초기화
+    //   selectedTimes.forEach(time => {
+    //     const li = document.createElement("li");
+    //     li.textContent = time;
+    //     modalTimesList.appendChild(li);
     //   });
-    // }              
-function submitReservation() {
-  if (!selectedDateStr) {
-    alert("날짜를 선택해주세요.");
-    return;
-  }
 
-  const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
-    .map(slot => slot.dataset.time);
-
-  if (selectedTimes.length === 0) {
-    alert("시간을 선택해주세요.");
-    return;
-  }
-
-  const qty = parseInt(document.querySelector(".qty-input")?.value || "1");
-  const payload = {
-    date: selectedDateStr,
-    times: selectedTimes,
-    roomId: roomId,
-    qty: qty
-  };
-
-  // ✅ 예약 중복 확인 먼저
-  checkUserReservation(payload.date, payload.roomId)
-    .then(exists => {
-      if (exists) {
-        alert("❗ 이미 해당 날짜에 예약이 존재합니다.");
+    //   // 부트스트랩 모달 띄우기
+    //   const modal = new bootstrap.Modal(document.getElementById("confirmModal"));
+    //   modal.show();
+    // }
+    function showReservationModal() {
+      if (!selectedDateStr) {
+        alert("날짜를 선택해주세요.");
         return;
       }
 
-      // ✅ 예약이 없을 때만 서버로 전송
-      return fetch("/api/job/reserve/student/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+      const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
+        .map(slot => slot.dataset.time);
+
+      if (selectedTimes.length === 0) {
+        alert("시간을 선택해주세요.");
+        return;
+      }
+
+      checkUserReservation(selectedDateStr, roomId).then(exists => {
+        if (exists) {
+          alert("해당 날짜에 대해 예약이 존재합니다.");
+          return;
+        }
+
+        // 🔽 여기에 모달 관련 로직을 전부 넣는다
+
+        // ✅ 수량 반영
+        const qtyInput = document.querySelector(".qty-input");
+        if (qtyInput) {
+          validateQty(qtyInput);
+        }
+
+        // 날짜, 시간 렌더링
+        document.getElementById("modalDate").textContent = selectedDateStr;
+
+        // const modalTimesList = document.getElementById("modalTimes");
+        // modalTimesList.innerHTML = "";
+        // selectedTimes.forEach(time => {
+        //   const li = document.createElement("li");
+        //   li.textContent = time;
+        //   modalTimesList.appendChild(li);          
+        // });
+        const modalTimesSpan = document.getElementById("modalTimes");
+        modalTimesSpan.textContent = selectedTimes.join(" ");
+        // 🔥 모달은 여기서만 실행돼야 함
+        const modal = new bootstrap.Modal(document.getElementById("confirmModal"));
+        modal.show();
+      })
+        .catch(err => {
+          console.error("예약 확인 중 오류:", err);
+          alert("예약 정보를 확인하는 중 오류가 발생했습니다.");
+        });
+    }
+    function closeConfirmModal() {
+      const modalEl = document.querySelector("#confirmModal");
+      const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+      modalInstance.hide();
+    }
+    // 원본
+    let selectedDateStr = null;  // 전역 선택 날짜 상태
+    // 🔥 비교용 today 객체 생성
+    const today = new Date();
+    const now = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    let currentYear = today.getFullYear();
+    let currentMonth = today.getMonth();
+
+    function renderCalendar(year, month, monthYearEl, calendarDatesEl) {
+      // 🔥 선택 상태 초기화
+      selectedDateStr = null;
+      document.querySelectorAll(".day.selected").forEach(el => el.classList.remove("selected"));
+
+      monthYearEl.textContent = `${year}년 ${month + 1}월`;
+      calendarDatesEl.innerHTML = "";
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const lastDate = new Date(year, month + 1, 0).getDate();
+      const prevLastDate = new Date(year, month, 0).getDate();
+
+      // 🔹 요일 보정: 첫 날짜 전까지 빈 셀 추가
+      for (let i = 0; i < firstDay; i++) {
+        const emptyCell = document.createElement("div");
+        emptyCell.classList.add("day");
+        emptyCell.style.visibility = "hidden";  // 보이지 않지만 자리 차지
+        calendarDatesEl.appendChild(emptyCell);
+      }
+
+
+      // 현재 달 날짜
+      for (let date = 1; date <= lastDate; date++) {
+        const dateCell = document.createElement("div");
+        dateCell.textContent = date;
+        dateCell.classList.add("day");
+
+        if (year === today.getFullYear() && month === today.getMonth() && date === today.getDate()) {
+          dateCell.classList.add("today");
+        }
+
+        const cellDate = new Date(year, month, date);
+
+        if (cellDate < now) {
+          dateCell.classList.add("disabled");
+          dateCell.style.color = "#aaa";
+          dateCell.style.cursor = "not-allowed";
+          // 클릭 이벤트 안 달아줌!
+        } else {
+          attachDateClickEvent(dateCell, monthYearEl, calendarDatesEl);
+        }
+
+        calendarDatesEl.appendChild(dateCell);
+      }
+
+      const prevButton = document.getElementById("prevMonth");
+      if (year === today.getFullYear() && month === today.getMonth()) {
+        prevButton.style.visibility = "hidden";
+        prevButton.style.pointerEvents = "none";
+      } else {
+        prevButton.style.visibility = "visible";
+        prevButton.style.pointerEvents = "auto";
+      }
+    }
+
+    function attachDateClickEvent(dateCell, monthYearEl, calendarDatesEl) {
+      dateCell.addEventListener("click", () => {
+        const prevSelected = document.querySelector(".day.selected");
+        if (prevSelected) {
+          prevSelected.classList.remove("selected");
+        }
+
+        dateCell.classList.add("selected");
+        // 선택한 날짜를 Date 객체로 변환
+        const selectedDate = new Date(currentYear, currentMonth, parseInt(dateCell.textContent));
+
+        // 오프셋 보정  , 안하면 UTC 기준 
+        selectedDate.setMinutes(selectedDate.getMinutes() - selectedDate.getTimezoneOffset());
+
+        //  최신추가
+        selectedDateStr = selectedDate.toISOString().split("T")[0];  // 전역 저장
+
+        //  시간 선택 섹션 보이기
+        document.getElementById("timeSelectionSection").classList.remove("d-none");
+
+        // fetch로 서버 전송
+        fetch("/api/job/reserve/student/clickedDate", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            date: selectedDate.toISOString().split("T")[0],
+            roomId: roomId
+          })
+        })
+          .then(response => response.json())
+          .then(data => {
+            console.log("서버 응답:", data);
+            renderReservedTimes(data); // 받은 시간으로 화면 반영
+            checkUserReservation(selectedDateStr, roomId);
+            // disablePastTimeSlotsIfToday();
+          })
+          .catch(error => {
+            console.error("에러 발생:", error);
+          });
+      })
+    }
+
+    const urlParam = new URL(window.location.href).searchParams;
+    const roomId = urlParam.get("roomId");
+    // 시간 렌더링
+    function renderReservedTimes(reservedTimes) {
+      const allSlots = document.querySelectorAll(".time-slot");
+
+      allSlots.forEach(slot => {
+        const time = slot.dataset.time;
+        slot.classList.remove("reserved", "selected", "available");
+
+        // 모든 슬롯을 기본 상태로 되돌리고
+        slot.classList.add("available");
+
+        // 클릭 이벤트 초기화 (중복 방지용)
+        slot.replaceWith(slot.cloneNode(true));  // 이벤트 제거용
+
+        const newSlot = document.querySelector(`.time-slot[data-time="${time}"]`);
+
+        if (reservedTimes.includes(time)) {
+          // 예약된 시간인 경우 reserved로 표시하고 클릭 이벤트 연결
+          newSlot.classList.remove("available");
+          newSlot.classList.add("reserved");
+
+          newSlot.addEventListener("click", () => {
+            alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
+          });
+        } else {
+
+          newSlot.addEventListener("click", () => {
+            if (newSlot.classList.contains("reserved")) {
+              alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
+              return;
+            }
+
+            const selectedCount = document.querySelectorAll(".time-slot.selected").length;
+
+            // 새로 선택하려고 할 때, 이미 3개 선택되어 있으면 막기
+            if (!newSlot.classList.contains("selected") && selectedCount >= 3) {
+              alert("최대 3개까지만 선택할 수 있습니다.");
+              return;
+            }
+
+            newSlot.classList.toggle("selected");
+            console.log("선택한 시간:", time);
+            updateTotalFeeDisplay();
+          });
+        }
       });
-    })
-    .then(res => {
-      // ✅ 위에서 예약 중복이면 null 이라서 처리 필요
-      if (!res) return;
-      return res.json();
-    })
-    .then(data => {
-      if (!data) return; // 중복이면 아무것도 안함
-      console.log("예약 응답:", data);
-    // ✅ 예약 성공 후 결제 완료 페이지로 이동
-    const params = new URLSearchParams({
-      roomId: roomId,
-      date: selectedDateStr,
-      times: selectedTimes.join(",")
-    });
-    window.location.href = "/job/reserve/student/paymentCompletePage?" + params.toString();      
-      // 예약 성공 시 모달2 띄우거나 알림 등 추가
-    })
-    .catch(error => {
-      console.error("예약 실패:", error);
-      alert("예약 중 오류가 발생했습니다.");
-    });
-}
+    }
 
-  window.addEventListener("DOMContentLoaded", () => {
-          const qtyInput = document.querySelector(".qty-input");
-  if (qtyInput) {
-    validateQty(qtyInput); // 💡 모달 열기 전에 수량 텍스트 반영
-  }
-    
-         kakao(); // 실제로 호출되도록!
-        const monthYearEl = document.getElementById("monthYear");
-        const calendarDatesEl = document.getElementById("calendarDates");
+    function submitReservation() {
+      if (!selectedDateStr) {
+        alert("날짜를 선택해주세요.");
+        return;
+      }
 
+      const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
+        .map(slot => slot.dataset.time);
+
+      if (selectedTimes.length === 0) {
+        alert("시간을 선택해주세요.");
+        return;
+      }
+
+      const qty = parseInt(document.querySelector(".qty-input")?.value || "1");
+      const payload = {
+        date: selectedDateStr,
+        times: selectedTimes,
+        roomId: roomId,
+        qty: qty
+      };
+
+      // ✅ 예약 중복 확인 먼저
+      checkUserReservation(payload.date, payload.roomId)
+        .then(exists => {
+          if (exists) {
+            alert("❗ 이미 해당 날짜에 예약이 존재합니다.");
+            return;
+          }
+
+          // ✅ 예약이 없을 때만 서버로 전송
+          return fetch("/api/job/reserve/student/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        })
+        .then(res => {
+          // ✅ 위에서 예약 중복이면 null 이라서 처리 필요
+          if (!res) return;
+          return res.json();
+        })
+        .then(data => {
+          if (!data) return; // 중복이면 아무것도 안함
+          console.log("예약 응답:", data);
+          // ✅ 예약 성공 후 결제 완료 페이지로 이동
+          const params = new URLSearchParams({
+            roomId: roomId,
+            date: selectedDateStr,
+            times: selectedTimes.join(",")
+          });
+          window.location.href = "/job/reserve/student/paymentCompletePage?" + params.toString();
+          // 예약 성공 시 모달2 띄우거나 알림 등 추가
+        })
+        .catch(error => {
+          console.error("예약 실패:", error);
+          alert("예약 중 오류가 발생했습니다.");
+        });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const qtyInput = document.querySelector(".qty-input");
+      if (qtyInput) {
+        validateQty(qtyInput); // 💡 모달 열기 전에 수량 텍스트 반영
+      }
+
+      kakao(); // 실제로 호출되도록!
+      const monthYearEl = document.getElementById("monthYear");
+      const calendarDatesEl = document.getElementById("calendarDates");
+
+      renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
+
+      document.getElementById("prevMonth").addEventListener("click", () => {
+        currentMonth--;
+        if (currentMonth < 0) {
+          currentMonth = 11;
+          currentYear--;
+        }
         renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
-
-        document.getElementById("prevMonth").addEventListener("click", () => {
-          currentMonth--;
-          if (currentMonth < 0) {
-            currentMonth = 11;
-            currentYear--;
-          }
-          renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
-        });
-
-        document.getElementById("nextMonth").addEventListener("click", () => {
-          currentMonth++;
-          if (currentMonth > 11) {
-            currentMonth = 0;
-            currentYear++;
-          }
-          renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
-        });
-
-// 예약 정보 전달
-// 외부 버튼은 모달만 띄우고
-document.getElementById("submitReservation").addEventListener("click", showReservationModal);
-
-// 모달 내부 버튼이 진짜 예약 처리
-document.getElementById("confirmReservation").addEventListener("click", () => {
-  // 1. DB에 요청은 날림
-  submitReservation();  // return 없이 그냥 호출
-
-  // 2. 모달1 닫고
-  const confirmModal = bootstrap.Modal.getInstance(document.getElementById("confirmModal"));
-  confirmModal.hide();
-
-  // 3. 모달2 바로 띄움 (성공 여부 상관없이)
-  // const resultModal = new bootstrap.Modal(document.getElementById("resultModal"));
-  // resultModal.show();
-});
-
-  // 달력 토글버튼 주석.. ㅠㅠ
-  // const toggleRow = document.getElementById("calendarToggleRow");
-  // toggleRow.addEventListener("click", toggleCalendarVisibility);
-
-
-  document.getElementById("submitReservation").addEventListener("click", showReservationModal);
-
-  // 예약 확인버튼 클릭시 
-//   document.getElementById("goToReservationPage").addEventListener("click", () => {
-//   window.location.href = "/job/reserve/student/myPage";
-// });
- 
-function validateQty(input) {
-  let value = parseInt(input.value);
-  const maxQty = parseInt(document.getElementById("maxQty")?.value || "1");
-
-  if (isNaN(value) || value < 1) {
-    alert("최소 신청인원은 1명입니다.");
-    value = 1;
-  } else if (value > maxQty) {
-    alert(`최대 신청인원은 ${maxQty}명입니다.`);
-    value = maxQty;
-  }
-
-  input.value = value;
-
-  // ✅ 모달에 있는 모든 modalQty에 값 반영
-  document.querySelectorAll(".modalQty").forEach(el => {
-    el.textContent = value;
-  });
-}
-
-  window.validateQty = validateQty; // ⬅️ 바깥에서도 인식되도록
-
-  function changeQty(button, delta) {
-    const input = button.closest(".quantity-selector").querySelector(".qty-input");
-    let value = parseInt(input.value);
-  
-    const pickWrapper = button.closest(".pickWrapper");
-    const maxQty = parseInt(document.getElementById("maxQty").value) || Infinity;
-    const priceElement = pickWrapper ? pickWrapper.querySelector(".pickPrice") : null;
-    const unitPrice = priceElement ? parseInt(priceElement.dataset.unitPrice) : 0;
-
-    if (isNaN(value)) value = 1;
-    value += delta;
-
-    if (value < 1) {
-      alert("예약 신청인원은 1명부터 입니다.");
-      value = 1;
-    } else if (value > maxQty) {
-      alert("최대 신청인원은 " + maxQty + " 명입니다.");
-      value = maxQty;
-    }
-
-    input.value = value;
-
-    if (priceElement) {
-      priceElement.innerText = `${unitPrice * value}원`;
-    }
-
-    if (typeof updateSummaryUI === "function") {
-      updateSummaryUI();
-    }
-  }
-
-  window.changeQty = changeQty; // ⬅️ 버튼 onclick에서도 접근 가능하게
-
       });
-// 전역 변수 선언
-let timeCount = 0;
 
-function updateTotalFeeDisplay() {
-  const unitFee = parseInt(document.getElementById("facilityFee").dataset.fee);
-  const selectedTimes = [...document.querySelectorAll(".time-slot.selected")];
-    timeCount = selectedTimes.length;
-document.querySelector("#timeCount").textContent = timeCount+"시간";
-  const total = unitFee * timeCount;
+      document.getElementById("nextMonth").addEventListener("click", () => {
+        currentMonth++;
+        if (currentMonth > 11) {
+          currentMonth = 0;
+          currentYear++;
+        }
+        renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
+      });
 
-  const formatted = total.toLocaleString("ko-KR");  // 쉼표 포함 포맷
-  // document.getElementById("totalFee").textContent = `${formatted}원`;
-  document.querySelectorAll(".totalFee").forEach(span => {
-  span.textContent = `${formatted}원`;
-});
-}
-</script>
+      // 예약 정보 전달
+      // 외부 버튼은 모달만 띄우고
+      document.getElementById("submitReservation").addEventListener("click", showReservationModal);
+
+      // 모달 내부 버튼이 진짜 예약 처리
+      document.getElementById("confirmReservation").addEventListener("click", () => {
+        // 1. DB에 요청은 날림
+        submitReservation();  // return 없이 그냥 호출
+
+        // 2. 모달1 닫고
+        const confirmModal = bootstrap.Modal.getOrCreateInstance(document.getElementById("confirmModal"));
+        confirmModal.hide();
+
+        // 3. 모달2 바로 띄움 (성공 여부 상관없이)
+        // const resultModal = new bootstrap.Modal(document.getElementById("resultModal"));
+        // resultModal.show();
+      });
+
+      // 달력 토글버튼 주석.. ㅠㅠ
+      // const toggleRow = document.getElementById("calendarToggleRow");
+      // toggleRow.addEventListener("click", toggleCalendarVisibility);
+
+
+      document.getElementById("submitReservation").addEventListener("click", showReservationModal);
+
+      // 예약 확인버튼 클릭시 
+      //   document.getElementById("goToReservationPage").addEventListener("click", () => {
+      //   window.location.href = "/job/reserve/student/myPage";
+      // });
+
+      function validateQty(input) {
+        let value = parseInt(input.value);
+        const maxQty = parseInt(document.getElementById("maxQty")?.value || "1");
+
+        if (isNaN(value) || value < 1) {
+          alert("최소 신청인원은 1명입니다.");
+          value = 1;
+        } else if (value > maxQty) {
+          alert(`최대 신청인원은 ${maxQty}명입니다.`);
+          value = maxQty;
+        }
+
+        input.value = value;
+
+        // ✅ 모달에 있는 모든 modalQty에 값 반영
+        document.querySelectorAll(".modalQty").forEach(el => {
+          el.textContent = value;
+        });
+      }
+
+      window.validateQty = validateQty; // ⬅️ 바깥에서도 인식되도록
+
+      function changeQty(button, delta) {
+        const input = button.closest(".quantity-selector").querySelector(".qty-input");
+        let value = parseInt(input.value);
+
+        const pickWrapper = button.closest(".pickWrapper");
+        const maxQty = parseInt(document.getElementById("maxQty").value) || Infinity;
+        const priceElement = pickWrapper ? pickWrapper.querySelector(".pickPrice") : null;
+        const unitPrice = priceElement ? parseInt(priceElement.dataset.unitPrice) : 0;
+
+        if (isNaN(value)) value = 1;
+        value += delta;
+
+        if (value < 1) {
+          alert("예약 신청인원은 1명부터 입니다.");
+          value = 1;
+        } else if (value > maxQty) {
+          alert("최대 신청인원은 " + maxQty + " 명입니다.");
+          value = maxQty;
+        }
+
+        input.value = value;
+
+        if (priceElement) {
+          priceElement.innerText = `${unitPrice * value}원`;
+        }
+
+        if (typeof updateSummaryUI === "function") {
+          updateSummaryUI();
+        }
+      }
+
+      window.changeQty = changeQty; // ⬅️ 버튼 onclick에서도 접근 가능하게
+
+    });
+    // 전역 변수 선언
+    let timeCount = 0;
+
+    function updateTotalFeeDisplay() {
+      const unitFee = parseInt(document.getElementById("facilityFee").dataset.fee);
+      const selectedTimes = [...document.querySelectorAll(".time-slot.selected")];
+      timeCount = selectedTimes.length;
+      document.querySelector("#timeCount").textContent = timeCount + "시간";
+      const total = unitFee * timeCount;
+
+      const formatted = total.toLocaleString("ko-KR");  // 쉼표 포함 포맷
+      // document.getElementById("totalFee").textContent = `${formatted}원`;
+      document.querySelectorAll(".totalFee").forEach(span => {
+        span.textContent = `${formatted}원`;
+      });
+    }
+  </script>
 
 </head>
+
 <body>
-    <div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
-        <!-- Topbar -->
-        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-				
-        <img src="/common/img/visual.png" />
+  <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+  <!-- student common start -->
+  <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+  <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
+    <!-- studentTopbar & sideNavi -->
+    <img src="/common/img/visual.png" />
+    <div class="row">
+      <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+        <div class="sideNavi" th:replace="~{job/common/jobImpliSide::kkk}" style="color: #3495ac; position: sticky;">
+        </div>
+      </div>
+
+      <!-- current page path -->
+      <div class="col ms-1 mt-4">
+        <div class="row mx-auto mb-2">
+          <div class="col">
+            <span class="font-0-8 page-category-gray d-flex justify-content-end align-items-center gap-2">
+              <a href="/job/center/jobStudentCenterIntro">
+                <span>취업 창업 센터</span>
+              </a>
+              <span>&gt;</span>
+              <span>취업 지원 프로그램</span>
+              <span>&gt;</span>
+              <span>프로그램 신청 내역</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- main title & description -->
+        <div class="row mx-auto mb-4">
+          <div class="col mt-4">
+
+            <div class="d-flex align-items-center gap-2">
+              <div style="width: 4px; height: 1.7rem; background-color: #d1d1d1fb;"></div>
+              <span class="fw-bold main-title">강의실 예약 신청</span>
+            </div>
+            <p class="description mt-2 mb-0 text-muted" style="font-size: 0.9rem;">
+              원하는 날짜를 선택하고 신청 정보를 입력해 주세요.
+            </p>
+          </div>
+        </div>
+
+        <!-- student common end -->
+
+        <!-- 이미지 -->
+        <div class="row mx-auto mt-3">
+          <div class="col px-1">
+            <img th:src="@{|/uploadFiles/${jobRoomDto.imgLink}|}" alt="대표 이미지" class="img-fluid rounded">
+          </div>
+          <div class="col px-1">
+            <div class="row row-cols-2 g-2">
+              <div class="col" th:each="imgDto : ${imgList}">
+                <img th:src="@{|/uploadFiles/${imgDto}|}" class="img-fluid rounded" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- 상단 정보 -->
+        <div class="row mx-auto mt-3">
+          <div class="col-7 ">
+
+            <!-- <h2><span th:text="${jobRoomDto.name}"></span> <span th:text="|${roomInfo.roomFloor}층 |"></span><span th:text="${roomInfo.status}"></span></h2> -->
+            <div style="font-size: 2rem;"><span th:text="${jobRoomDto.name}"></span><span
+                th:text="|${roomInfo.roomFloor}층 |"></span><span th:text="${roomInfo.status}"></span></div>
+            <div style="font-size: 1.2rem; color: #3f3f3f; margin-bottom: 0.25;"><span th:text="|${roomInfo.collegeName}-|"></span><span style="font-size: 1.2rem;" th:text="${roomInfo.buildingName}"></span></div>                
+            <p class="text-muted"><i class="bi bi-geo-alt-fill"></i><span
+                th:text="${roomInfo.buildingAddress}"></span>서울 동대문구</p>
+
+            <div class="alert alert-light border d-flex align-items-start" style="background-color: #f9f9f9;">
+              <i class="bi bi-exclamation-circle-fill text-danger me-2" style="font-size: 1.2rem;"></i>
+              <div>
+                <strong class="text-danger">예약 유의사항 안내</strong><br>
+                무단 예약 또는 예약 후 미사용 시 향후 예약이 제한될 수 있습니다.<br>
+                강의실은 등록된 사용자 본인만 사용 가능하며, 타인에게 양도할 수 없습니다.
+              </div>
+            </div>
+
+            <!--  -->
+            <!-- 공간 정보 -->
+            <div class="section-title">공간 정보</div>
+            <p>책과 대화 공간을 벗어나면 멋진 관경 연출이 가능합니다...</p>
+
+            <!-- 시설 정보 -->
+            <div class="section-title">시설 정보</div>
+            <table class="table table-bordered mt-2">
+              <tbody>
+                
+                <tr>
+                  <th class="table-light">면적</th>
+                  <!-- <td>100평 = 약 330.5㎡</td> -->
+                  <td><span th:text="|${roomInfo.area}㎡ = 약 |"></span><span id="approxAreaText">20 <span>평</span></td>
+                  <input type="hidden" id="area" th:value="${roomInfo.area}" />
+                </tr>
+                <tr>
+                  <th class="table-light">가로</th>
+                  <!-- <td>100m</td> -->
+                  <td th:text="|${roomInfo.hori}m|">100m</td>
+                </tr>
+                <tr>
+                  <th class="table-light">세로</th>
+                  <!-- <td>100m</td> -->
+                  <td th:text="|${roomInfo.vert}m|">100m</td>
+                </tr>
+                <tr>
+                  <th class="table-light">층고</th>
+                  <!-- <td>100m</td> -->
+                  <td th:text="|${roomInfo.height}m|">100m</td>
+                </tr>
+                <tr>
+                  <th class="table-light">최대인원</th>
+                  <td th:text="|${roomInfo.capacity}명|">100명</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- 주의사항 -->
+            <div class="section-title">주의사항</div>
+            <ul>
+              <li>해당 시설은 정식 사전 협의 없이는 대관이 불가합니다.</li>
+              <li>기물 파손 시 손해 배상 책임이 있습니다.</li>
+            </ul>
+
+            <!-- 환불규정 -->
+            <div class="section-title">환불규정</div>
+            <!-- <ul>
+              <li>예약일 기준 7일 이전 취소 시 100% 환불</li>
+              <li>3일 전 취소 시 50% 환불</li>
+              <li>천재지변 등 불가항력적 사유로 인한 취소 시 : 100% 환불</li>
+              <li>쉐어잇 및 호스트의 사유로 인한 취소 시 : 100% 환불</li>
+              <li>결제 후, 3시간 이내 취소 시, 100% 환불됩니다. <br>
+                (단, 이용시작 시간 12시간 이내에 취소 시에는 환불 불가입니다.)
+              </li>
+              <li>견적상품은 예약접수 이후 대관계약서를 통해 환불 규정을 확인하실 수 있습니다.</li>
+              <li>이용일 기준 30일 전까지 취소 시 : 환불 불가</li>
+            </ul> -->
+            <ul>
+              <li>이용일 기준 <strong>7일 전</strong>까지 취소: <strong>전액 환불</strong></li>
+              <li>이용일 기준 <strong>3일 전</strong>까지 취소: <strong>50% 환불</strong></li>
+              <li>천재지변 등 <strong>불가항력적 사유</strong> 발생 시: <strong>전액 환불</strong></li>
+              <li><strong>시스템 오류</strong> 또는 <strong>학교 측 사정</strong>으로 인한 예약 취소: <strong>전액 환불</strong></li>
+              <li><strong>결제 후 3시간 이내</strong> 취소: <strong>전액 환불</strong><br>
+                ※ 단, <strong>이용 시작 12시간 이내</strong>에는 환불이 불가합니다.
+              </li>
+              <li><strong>학생회·교직원 등 내부 예약</strong>의 경우, 별도 공지된 규정을 따릅니다.</li>
+              <li><strong>이용일 기준 30일 이전</strong>에 취소하더라도, 일정에 따라 <strong>환불이 제한</strong>될 수 있습니다.</li>
+            </ul>
+            <div class="row mx-auto mb-4">
+              <div class="col">
+                <!-- 지도 -->
+                <div class="section-title">위치</div>
+                <div id="map" style=" width: 100%; height: 300px;"></div>
+
+                <input type="hidden" id="buildingAddress" th:value="${jobBuildingDto.address}" />
+
+              </div>
+            </div>
 
 
-            <div class="row">
-                        <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
-                            <!-- 사이드바 위치 -->
-                            <div class="sideNavi" th:replace="~{job/common/jobImpliSide::kkk}"style="color: #3495ac; position: sticky;"></div>
-                        </div>                   
-				                <div class="col mt-2">    
-                <!-- 내부에 코드 작성 -->
-
-                        <div class="row mx-auto mb-2">
-                            <div class="col fw-bold fs-2 border-bottom pb-2 mb-3">&nbsp;<span class="vr me-2" style="width: 0.27rem;"></span><span style="font-size: larger;color: #253453;">강의실 예약</span></div>
-                        </div>                    
-                        <!-- 이미지 -->
-                        <div class="row mx-auto mt-3">
-                            <div class="col px-1">
-                                <img th:src="@{|/uploadFiles/${jobRoomDto.imgLink}|}" alt="대표 이미지" class="img-fluid rounded">
-                            </div>
-                            <div class="col px-1">
-                                    <div class="row row-cols-2 g-2">
-                                        <div class="col" th:each="imgDto : ${imgList}">
-                                            <img th:src="@{|/uploadFiles/${imgDto}|}"
-                                                class="img-fluid rounded"/>
-                                        </div>
-                                    </div>
-                            </div>
+            <!--  -->
+          </div>
+          <div class="col-5">
+            <!-- 예약 박스 -->
+            <div class="card sticky-box shadow-sm  rounded-0">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col ">
+                    <div class="calendar" id="calendarContainer">
+                      <!-- 헤더더 -->
+                      <div class="calendar-header justify-content-center mb-2">
+                        <button class="nav-button" id="prevMonth">&lt;</button>
+                        <span id="monthYear"></span>
+                        <button class="nav-button" id="nextMonth">&gt;</button>
+                      </div>
+                      <!-- 요일 -->
+                      <div class="calendar-grid" id="calendarWeekdays">
+                        <div class="weekday">일</div>
+                        <div class="weekday">월</div>
+                        <div class="weekday">화</div>
+                        <div class="weekday">수</div>
+                        <div class="weekday">목</div>
+                        <div class="weekday">금</div>
+                        <div class="weekday">토</div>
+                      </div>
+                      <!-- 날짜 -->
+                      <div class="calendar-grid" id="calendarDates"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col">
+                    <div id="timeSelectionSection" class="d-none">
+                      <div class="time-grid-section mb-4">
+                        <div class="time-section-label mb-1 custom-dark">오전</div>
+                        <div class="time-grid">
+                          <div class="time-slot" data-time="09:00">09:00</div>
+                          <div class="time-slot" data-time="10:00">10:00</div>
+                          <div class="time-slot" data-time="11:00">11:00</div>
                         </div>
-                        <!-- 상단 정보 -->
-                        <div class="row mx-auto mt-3">
-                            <div class="col-7">
-                                
-                                <h2>한국외대 도서관 1층 로비</h2>
-                                <p class="text-muted"><i class="bi bi-geo-alt-fill"></i>서울 동대문구</p>
 
-                                            <div class="alert alert-light border d-flex align-items-start" style="background-color: #f9f9f9;">
-                                              <i class="bi bi-exclamation-circle-fill text-danger me-2" style="font-size: 1.2rem;"></i>
-                                              <div>
-                                                <strong class="text-danger">예약 유의사항 안내</strong><br>
-                                                무단 예약 또는 예약 후 미사용 시 향후 예약이 제한될 수 있습니다.<br>
-                                                강의실은 등록된 사용자 본인만 사용 가능하며, 타인에게 양도할 수 없습니다.
-                                              </div>
-                                            </div>                                
-
-                                <!--  -->
-                                        <!-- 공간 정보 -->
-                                        <div class="section-title">공간 정보</div>
-                                        <p>책과 대화 공간을 벗어나면 멋진 관경 연출이 가능합니다...</p>
-
-                                        <!-- 시설 정보 -->
-                                        <div class="section-title">시설 정보</div>
-                                        <table class="table table-bordered">
-                                            <tbody>
-                                            <tr><th>면적</th><td>100평 = 약 302.5㎡</td></tr>
-                                            <tr><th>가로</th><td>100m</td></tr>
-                                            <tr><th>세로</th><td>100m</td></tr>
-                                            <tr><th>최대인원</th><td>100명</td></tr>
-                                            </tbody>
-                                        </table>
-
-                                        <!-- 주의사항 -->
-                                        <div class="section-title">주의사항</div>
-                                        <ul>
-                                            <li>해당 시설은 정식 사전 협의 없이는 대관이 불가합니다.</li>
-                                            <li>기물 파손 시 손해 배상 책임이 있습니다.</li>
-                                        </ul>
-
-                                        <!-- 환불규정 -->
-                                        <div class="section-title">환불규정</div>
-                                        <ul>
-                                            <li>예약일 기준 7일 이전 취소 시 100% 환불</li>
-                                            <li>3일 전 취소 시 50% 환불</li>
-                                            <li>천재지변 등 불가항력적 사유로 인한 취소 시 : 100% 환불</li>
-                                            <li>쉐어잇 및 호스트의 사유로 인한 취소 시 : 100% 환불</li>
-                                            <li>결제 후, 3시간 이내 취소 시, 100% 환불됩니다. <br>
-                                             (단, 이용시작 시간 12시간 이내에 취소 시에는 환불 불가입니다.)
-                                            </li>
-                                            <li>견적상품은 예약접수 이후 대관계약서를 통해 환불 규정을 확인하실 수 있습니다.</li>
-                                            <li>이용일 기준 30일 전까지 취소 시 : 환불 불가</li>
-                                            
-
-                                        </ul>
-
-                        <div class="row mx-auto">
-                          <div class="col">
-                          <!-- 지도 -->
-                            <div class="section-title">위치</div>
-                            <div id="map" style=" width: 100%; height: 300px;"></div>
-
-                            <input type="hidden" id="buildingAddress" th:value="${jobBuildingDto.address}" />
-
-                          </div>                
-                        </div>                                        
-
-
-                                <!--  -->
-                            </div>
-                            <div class="col-5">
-                                <!-- 예약 박스 -->
-                                <div class="card sticky-box shadow-sm">
-                                    <div class="card-body">
-                                        <div class="row">
-                                            <div class="col ">                                                                                               
-                                                    <div class="calendar" id="calendarContainer">
-                                                            <!-- 헤더더 -->
-                                                            <div class="calendar-header justify-content-center mb-2">                                                                                                                            
-                                                                <button class="nav-button" id="prevMonth">&lt;</button>
-                                                                <span id="monthYear"></span>
-                                                                <button class="nav-button" id="nextMonth">&gt;</button>
-                                                            </div>     
-                                                            <!-- 요일 -->
-                                                            <div class="calendar-grid" id="calendarWeekdays">
-                                                                <div class="weekday">일</div>
-                                                                <div class="weekday">월</div>
-                                                                <div class="weekday">화</div>
-                                                                <div class="weekday">수</div>
-                                                                <div class="weekday">목</div>
-                                                                <div class="weekday">금</div>
-                                                                <div class="weekday">토</div>
-                                                            </div>
-                                                            <!-- 날짜 -->
-                                                            <div class="calendar-grid" id="calendarDates"></div>
-                                                    </div>                                                
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col">
-                                              <div id="timeSelectionSection" class="d-none">
-                                                <div class="time-grid">
-                                                <div class="time-slot" data-time="09:00">09:00-10:00</div>
-                                                <div class="time-slot" data-time="10:00">10:00-11:00</div>
-                                                <div class="time-slot" data-time="11:00">11:00-12:00</div>
-                                                <div class="time-slot" data-time="12:00">12:00-13:00</div>
-                                                <div class="time-slot" data-time="13:00">13:00-14:00</div>
-                                                <div class="time-slot" data-time="14:00">14:00-15:00</div>
-                                                <div class="time-slot" data-time="15:00">15:00-16:00</div>
-                                                <div class="time-slot" data-time="16:00">16:00-17:00</div>
-                                                <div class="time-slot" data-time="17:00">17:00-18:00</div>                            
-                                                <div class="time-slot" data-time="18:00">18:00-19:00</div>   
-                                                </div>                                                
-                                              </div>
-                                            </div>                                                                                         
-                                        </div>   
-                                        <div class="row">
-                                          <div class="col">
-                                            <span class="fs-6" style="color:#999999">일 최대 3시간까지 예약이 가능합니다</span>
-                                          </div>
-                                        </div>                                                                          
-                                        <!-- <div class="row">
+                        <div class="time-section-label mt-3 mb-1 custom-dark">오후</div>
+                        <div class="time-grid">
+                          <div class="time-slot" data-time="12:00">12:00</div>
+                          <div class="time-slot" data-time="13:00">13:00</div>
+                          <div class="time-slot" data-time="14:00">14:00</div>
+                          <div class="time-slot" data-time="15:00">15:00</div>
+                          <div class="time-slot" data-time="16:00">16:00</div>
+                          <div class="time-slot" data-time="17:00">17:00</div>
+                          <!-- <div class="time-slot" data-time="18:00">18:00</div>
+    <div class="time-slot" data-time="19:00">19:00</div>
+    <div class="time-slot" data-time="20:00">20:00</div> -->
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col mb-2">
+                    <span class="fs-6 " style="color:#999999"><i class="bi bi-info-circle-fill me-2 "></i>일 최대 3시간까지 예약이
+                      가능합니다</span>
+                  </div>
+                </div>
+                <!-- <div class="row">
                                           <div class="col">
                                             <span  class="fs-6" style="color:#999999">기타 문의사항은 창업지원단로 유선 연락바랍니다.</span>
                                           </div>
                                         </div>     -->
-                                        
 
-                                        <div class="row">
-                                            <div class="col">
-                                                
-                                                <div class="row pb-2" style="border-bottom: solid 0.07em; border-color: #ccc; margin-bottom: 0.5em;">
-                                                  <div class="col-3">
-                                                    신청인원
-                                                  </div>
-                                                  <!-- 수량조절버튼 -->
-                                                  <div class="col-4">
-                                                    <div class="row">
-                                                      <div class="col">
-                                                          <div class="input-group quantity-selector" style="width: 6em;">
-                                                              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="changeQty(this, -1)">−</button>
-                                                              <input type="text" class="form-control form-control-sm text-center qty-input" value="1" oninput="validateQty(this)">
-                                                              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="changeQty(this, 1)">+</button>
-                                                          </div>
-                                                      </div>
-                                                    </div>
-                                                  </div>                                                          
-                                                  <div class="card-title">
-                                                    <div class="row">
-                                                      <div class="col-3">
-                                                        대여료
-                                                      </div>
-                                                      <div class="col">
-                                                        <span th:text="${#numbers.formatInteger(jobRoomDto.facilityFee, 3, 'COMMA')} + '원'"></span>                                                                                                    
-                                                      </div>
-                                                    </div>
-                                                    <div class="row">
-                                                      <div class="col-3">
-                                                        결제금액
-                                                      </div>
-                                                      <div class="col">
-                                                        <!-- <span id="facilityFee" data-fee="10000" style="display:none;"></span> -->
-                                                         <span id="facilityFee" th:attr="data-fee=${jobRoomDto.facilityFee}" style="display:none;"></span>                                                        
-                                                          <span class="totalFee"th:text="${#numbers.formatInteger(jobRoomDto.facilityFee, 3, 'COMMA')} + '원'">0원</span>
-                                                      </div>
-                                                    </div>
-                                                  </div>
-                                                </div>               
-                                                 
-                                                </div>
-                                        <!-- 모달 띄우고 거기서 정보를 보내야함 -->
-                                        <button class="btn btn-primary w-100" id="submitReservation">예약하기</button>
-                                    </div>
-                                </div>
+
+                <div class="row">
+                  <div class="col">
+
+                    <div class="row pb-2"
+                      style="border-bottom: solid 0.07em; border-color: #ccc; margin-bottom: 0.5em;">
+                      <div class="col-3">
+                        신청인원
+                      </div>
+                      <!-- 수량조절버튼 -->
+                      <div class="col-4">
+                        <div class="row">
+                          <div class="col custom-dark ">
+                            <div class="input-group quantity-selector " style="width: 6rem;">
+                              <button type="button" class="btn btn-outline-secondary btn-sm qty-btn"
+                                onclick="changeQty(this, -1)">−</button>
+                              <input type="text" class="form-control form-control-sm text-center qty-input" value="1"
+                                oninput="validateQty(this)">
+                              <button type="button" class="btn btn-outline-secondary btn-sm qty-btn"
+                                onclick="changeQty(this, 1)">+</button>
                             </div>
+                          </div>
                         </div>
-
-
-
-
+                      </div>
+                      <div class="card-title">
+                        <div class="row">
+                          <div class="col-3">
+                            대여료
+                          </div>
+                          <div class="col">
+                            <span th:text="${#numbers.formatInteger(jobRoomDto.facilityFee, 3, 'COMMA')} + '원'"></span>
+                          </div>
                         </div>
+                        <div class="row">
+                          <div class="col-3">
+                            결제금액
+                          </div>
+                          <div class="col">
+                            <!-- <span id="facilityFee" data-fee="10000" style="display:none;"></span> -->
+                            <span id="facilityFee" th:attr="data-fee=${jobRoomDto.facilityFee}"
+                              style="display:none;"></span>
+                            <span class="totalFee"
+                              th:text="${#numbers.formatInteger(jobRoomDto.facilityFee, 3, 'COMMA')} + '원'">0원</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                  <!-- 모달 띄우고 거기서 정보를 보내야함 -->
+                  <button class="btn btn-primary w-100 kkk custom-radius" id="submitReservation">예약하기</button>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+
+
 
         </div>
 
-        <!-- 모달 -->
-<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content border-0 shadow rounded-3">
-
-      <!-- Header -->
-      <div class="modal-header bg-white border-bottom">
-        <h5 class="modal-title fw-bold" id="confirmModalLabel">예약 확인 및 결제</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
       </div>
+      <div th:replace="~{common/studentFooter::studentFooter}"></div>
+      <!-- 모달 -->
+      <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal custom-modal">
+          <div class="modal-content border-0 shadow rounded-0">
 
-      <!-- Body -->
-      <div class="modal-body">
+            <!-- Header -->
+            <div class="modal-header bg-white border-bottom">
+              <h5 class="modal-title fw-bold" id="confirmModalLabel">예약 확인 및 결제</h5>
+              <button type="button" class="btn-close" aria-label="닫기" onclick="closeConfirmModal()"></button>
+            </div>
 
-        <!-- 날짜 및 시간 -->
-        <div class="mb-3">
-          <h6 class="fw-bold mb-2">강의실 예약 정보</h6>
-          <p class="mb-1"><strong>선택한 날짜:</strong> <span id="modalDate"></span></p>
-          <p class="mb-1"><strong>선택한 시간:</strong> <span id="modalTimes" class="ms-2"></span></p>
-          <p class="mb-1"><strong>강의실:</strong> <span th:text="${jobRoomDto.name}"></span></p>
-          <p><strong>예약 인원:</strong> <span class="modalQty">1</span>명</p>
+            <!-- Body -->
+            <div class="modal-body ttt px-0 py-0">
+
+              <!-- 날짜 및 시간 -->
+              <div class="pt-1 mb-2 mt-1" style="background-color:#f9f9f9; font-size: 0.875rem;">
+                <h6 class="fw-bold mb-2 ms-3">강의실 예약 정보</h6>
+                <p class="my-0"><span class="text-secondary ms-4">선택한 날짜:</span> <span id="modalDate"></span></p>
+                <p class="my-0"><span class="text-secondary ms-4">선택한 시간:</span> <span id="modalTimes"
+                    class="ms-2"></span></p>
+                <p class="my-0"><span class="text-secondary ms-4">강의실:</span> <span th:text="${jobRoomDto.name}"></span>
+                </p>
+                <p class="my-0"><span class="text-secondary ms-4">예약 인원:</span> <span class="modalQty">1</span>명</p>
+              </div>
+
+              <div class="mb-2 pt-1" style="background-color: #f9f9f9; font-size: 0.875rem;">
+                <h6 class="fw-bold mb-2 ms-3">예약자 정보</h6>
+
+                <div>
+                  <span class="text-secondary ms-4">이름:</span>
+                  <span th:text="${session.studentLoginInfo.name}">홍길동</span>
+                </div>
+
+                <div>
+                  <span class="text-secondary ms-4">전화 번호:</span>
+                  <span th:text="${session.studentLoginInfo.phone}">010-1234-5678</span>
+                </div>
+
+                <div>
+                  <span class="text-secondary ms-4">학과:</span>
+                  <span th:text="${departName}">컴퓨터공학과</span>
+                </div>
+              </div>
+
+              <!-- 3. 결제 수단 -->
+              <!-- <div class="payWrapper" style="background-color:#f9f9f9;">
+                <div class="row mb-2 ">
+                  <div class="col fw-bold ms-3">결제 수단</div>
+                </div>
+                <div class="row mb-3">
+                  <div class="col"><button class="btn btn-warning w-100">카카오페이</button></div>
+                  <div class="col"><button class="btn btn-primary w-100">토스페이</button></div>
+                  <div class="col"><button class="btn btn-outline-secondary w-100">신용/체크 카드</button></div>
+                </div>
+                <div class="row">
+                  <div class="col"><button class="btn btn-outline-danger w-100">PAYCO</button></div>
+                  <div class="col"><button class="btn btn-outline-dark  w-100">휴대폰 결제</button></div>
+                  <div class="col"><button class="btn btn-outline-dark w-100">N페이</button></div>
+                </div>                
+              </div> -->
+
+
+              <div class="payWrapper" style="background-color:#f9f9f9;">
+                <div class="row mb-2 ">
+                  <div class="col fw-bold ms-3">결제 수단</div>
+                </div>
+                <div class="row g-2 px-2">
+                  <!-- 카카오페이 -->
+                  <div class="col-4">
+                    <div class="payment-option" id="kakaoOption" onclick="toggleKakaoSelection()">
+                      <img src="/job/reserve/logo/kakao2.png" alt="카카오페이" class="payment-logo img-fluid">
+                    </div>
+                  </div>
+
+                  <!-- 토스페이 -->
+                  <div class="col-4">
+                    <div class="payment-option" onclick="showPreparingAlert()">
+                      <img src="/job/reserve/logo/toss2.png" alt="토스페이" class="payment-logo img-fluid">
+                    </div>
+                  </div>
+
+                  <!-- 신용카드 -->
+                  <div class="col-4">
+                    <div class="payment-option" onclick="showPreparingAlert()">
+                      <span class="fw-semibold small">신용·체크 카드</span>
+                    </div>
+                  </div>
+
+                  <!-- PAYCO -->
+                  <div class="col-4">
+                    <div class="payment-option" onclick="showPreparingAlert()">
+                      <img src="/job/reserve/logo/payco.png" alt="PAYCO" class="payment-logo img-fluid">
+                    </div>
+                  </div>
+
+                  <!-- 휴대폰 결제 -->
+                  <div class="col-4">
+                    <div class="payment-option" onclick="showPreparingAlert()">
+                      <span class="fw-semibold small">휴대폰 결제</span>
+                    </div>
+                  </div>
+
+                  <!-- N페이 -->
+                  <div class="col-4">
+                    <div class="payment-option" onclick="showPreparingAlert()">
+                      <img src="/job/reserve/logo/npay2.png" alt="N페이" class="payment-logo img-fluid">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+              <div class="mb-3 mt-2" style="background-color:#f9f9f9;">
+
+                <!-- 기본 대여료, 숨김 (JS 연산용) -->
+                <strong id="modalPrice" th:attr="data-unit-price=${jobRoomDto.facilityFee}"
+                  th:text="|${jobRoomDto.facilityFee}원|" style="display: none;">
+                  10000원
+                </strong>
+
+                <!-- 4. 할인 및 결제 정보 -->
+                <div class="row mb-2">
+                  <div class="col-4 fw-bold ms-3">할인 및 결제 정보</div>
+                  <div class="col text-end me-3">
+                    <span id="computedFee"
+                      th:text="${#numbers.formatInteger(jobRoomDto.facilityFee, 3, 'COMMA')} + '원'">1000000원</span>
+                    <span>×</span>
+                    <span id="timeCount">3시간</span>
+                    <span>=</span>
+                    <span class="totalFee fw-bold text-danger">3,000,000원</span>
+                  </div>
+                </div>
+                <div class="row mb-1">
+                  <div class="col d-flex justify-content-between ms-4"><span>할인 금액</span><span class="me-3">0원</span>
+                  </div>
+                </div>
+                <div class="row mb-1">
+                  <div class="col d-flex justify-content-between ms-4"><span>쿠폰</span><span class="me-3">0원</span></div>
+                </div>
+
+                <hr class="my-2">
+
+                <!-- 총 결제 금액 -->
+                <div class="d-flex justify-content-between fw-bold pb-2" style="background-color:#f9f9f9;">
+                  <span class="ms-3">총 결제 금액</span>
+                  <span class="totalFee me-3" th:text="|${jobRoomDto.facilityFee}원|">0원</span>
+                </div>
+              </div>
+              <!-- 6. 약관 동의 -->
+              <div class="row mt-2 ms-2">
+                <div class="col">
+                  <div class="form-check small fw-bold" style="margin-top: 0.052rem;"><input class="form-check-input "
+                      type="checkbox" id="agree0"><label class="form-check-label" for="agree0">약관 전체 동의</label></div>
+                  <div class="form-check small"><input class="form-check-input" type="checkbox" id="agree1"><label
+                      class="form-check-label" for="agree1">이용 규칙 및 환불 규정 동의 (필수)</label></div>
+                  <div class="form-check small"><input class="form-check-input" type="checkbox" id="agree2"><label
+                      class="form-check-label" for="agree2">개인정보 수집 및 이용 동의 (필수)</label></div>
+                  <div class="form-check small"><input class="form-check-input" type="checkbox" id="agree3"><label
+                      class="form-check-label" for="agree3">개인정보 제3자 제공 동의 (필수)</label></div>
+                  <div class="form-check small"><input class="form-check-input" type="checkbox" id="agree4"><label
+                      class="form-check-label" for="agree4">만 14세 이상 확인 (필수)</label></div>
+                </div>
+              </div>
+
+              <!-- Footer -->
+              <div class="modal-footer justify-content-between bg-white">
+                <button type="button" class="btn btn-outline-secondary no-radius"
+                  onclick="closeConfirmModal()">취소</button>
+                <button type="button" class="btn btn-primary no-radius kkk" id="confirmReservation"
+                  style="background-color: #0066fffb;border:  0.0625rem  solid #0066fffb;">결제 하기</button>
+              </div>
+
+            </div>
+          </div>
         </div>
 
-<div class="mb-3">
-  <h6 class="fw-bold mb-2">예약자 정보</h6>
-
-  <div class="mb-1">
-    <span class="fw-semibold me-2">이름</span>
-    <span th:text="${session.studentLoginInfo.name}">홍길동</span>
-  </div>
-
-  <div class="mb-1">
-    <span class="fw-semibold me-2">전화 번호</span>
-    <span th:text="${session.studentLoginInfo.phone}">010-1234-5678</span>
-  </div>
-
-  <div>
-    <span class="fw-semibold me-2">학과</span>
-    <span th:text="${departName}">컴퓨터공학과</span>
-  </div>
-</div>
-
-<!-- 3. 결제 수단 -->
-<div class="row mt-4 mb-2">
-  <div class="col fw-bold">결제 수단</div>
-</div>
-<div class="row row-cols-5 g-2 mb-3">
-  <div class="col"><button class="btn btn-warning w-100">카카오페이</button></div>
-  <div class="col"><button class="btn btn-primary w-100">토스페이</button></div>
-  <div class="col"><button class="btn btn-outline-secondary w-100">신용/체크 카드</button></div>
-  <div class="col"><button class="btn btn-outline-danger w-100">PAYCO</button></div>
-  <div class="col"><button class="btn btn-outline-dark w-100">N페이</button></div>
-</div>
-
-<div class="mb-3">
-
-  <!-- 기본 대여료, 숨김 (JS 연산용) -->
-  <strong id="modalPrice"
-          th:attr="data-unit-price=${jobRoomDto.facilityFee}"
-          th:text="|${jobRoomDto.facilityFee}원|"
-          style="display: none;">
-    10000원
-  </strong>
-
-<!-- 4. 할인 및 결제 정보 -->
-<div class="row mb-2">
-  <div class="col-3 fw-bold">할인 및 결제 정보</div>
-  <div class="col text-end">
-    <span id="computedFee" th:text="${#numbers.formatInteger(jobRoomDto.facilityFee, 3, 'COMMA')} + '원'">1000000원</span>
-    <span>×</span>
-    <span id="timeCount">3시간</span>
-    <span>=</span>
-    <span class="totalFee fw-bold text-danger">3,000,000원</span>
-  </div>
-</div>
-<div class="row mb-1">
-  <div class="col d-flex justify-content-between"><span>할인 금액</span><span>0원</span></div>
-</div>
-<div class="row mb-1">
-  <div class="col d-flex justify-content-between"><span>쿠폰</span><span>0원</span></div>
-</div>
-
-  <hr class="my-2">
-
-  <!-- 총 결제 금액 -->
-  <div class="d-flex justify-content-between fw-bold">
-    <span>총 결제 금액</span>
-    <span class="totalFee" th:text="|${jobRoomDto.facilityFee}원|">0원</span>
-  </div>
-</div>
-<!-- 6. 약관 동의 -->
-<div class="row mt-4">
-  <div class="col">
-    <div class="form-check small"><input class="form-check-input" type="checkbox" id="agree1"><label class="form-check-label" for="agree1">이용 규칙 및 환불 규정 동의 (필수)</label></div>
-    <div class="form-check small"><input class="form-check-input" type="checkbox" id="agree2"><label class="form-check-label" for="agree2">개인정보 수집 및 이용 동의 (필수)</label></div>
-    <div class="form-check small"><input class="form-check-input" type="checkbox" id="agree3"><label class="form-check-label" for="agree3">개인정보 제3자 제공 동의 (필수)</label></div>
-    <div class="form-check small"><input class="form-check-input" type="checkbox" id="agree4"><label class="form-check-label" for="agree4">만 14세 이상 확인 (필수)</label></div>
-  </div>
-</div>
-
-      <!-- Footer -->
-      <div class="modal-footer justify-content-between">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">취소</button>
-        <button type="button" class="btn btn-primary" id="confirmReservation">예약 확정</button>
-      </div>
-
-    </div>
-  </div>
-</div>
 
 
 
-
-<!-- #2 모달 -->
- <!-- 예약 완료 결과 모달 -->
-<!-- <div class="modal fade" id="resultModal" tabindex="-1" aria-labelledby="resultModalLabel" aria-hidden="true">
+        <!-- #2 모달 -->
+        <!-- 예약 완료 결과 모달 -->
+        <!-- <div class="modal fade" id="resultModal" tabindex="-1" aria-labelledby="resultModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -1127,16 +1374,17 @@ document.querySelector("#timeCount").textContent = timeCount+"시간";
     </div>
   </div>
 </div> -->
-<input type="hidden" id="maxQty" th:value="${jobRoomDto.capacity}">
+        <input type="hidden" id="maxQty" th:value="${jobRoomDto.capacity}">
 
         <!-- Footer -->
-        <div th:replace="~{common/studentFooter::studentFooter}"></div>
-    </div>
+
+      </div>
 
 
-    <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=f068db46b7449bfe324a6b08406c77b3"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-            crossorigin="anonymous"></script>
+      <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=f068db46b7449bfe324a6b08406c77b3"></script>
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
 </body>
+
 </html>

@@ -39,4 +39,29 @@ public interface HospExRelSqlMapper {
     List<HospDiseaseDto> selectDiseaseList();
     List<HospMedicineDto> selectMedicineList();
 
+    void insertPtByReservation(HospPtRequestDto hospPtRequestDto);
+
+    void insertChart(HospChartRequestDto hospChartRequestDto);
+
+    void insertRx(HospRxDto hospRxDto);
+    void insertReceipt(HospReceiptDto hospReceiptDto);
+
+    void insertDxDis(HospDxDisDto hospDxDisDto);
+
+    void insertRxMe(HospRxMeDto hospRxMeDto);
+
+    void insertImg(HospDxImgDto hospDxImgDto);
+
+    void insertReservationDateTime(HospResTimeDto hospResTimeDto);
+    void deleteReservationTime(HospResTimeDto hospResTimeDto);
+
+    boolean checkReservationExists(HospResTimeDto hospResTimeDto);
+
+    List<HospResTimeDto> selectReservationDateTime(String date);
+
+
+    void deleteReservationById(int id);
+
+    void insertPayment(HospPaymentDto paymentDto);
+
 }

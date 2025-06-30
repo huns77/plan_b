@@ -2,6 +2,7 @@ package com.choongang.univ.internship.counsel.administrator.controller;
 
 import java.io.File;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -28,6 +30,7 @@ import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 import com.choongang.univ.internship.counsel.student.service.InternshipCounselStudentService;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
 import com.choongang.univ.portal.dto.AdministrationDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -293,10 +296,62 @@ public Map<String, Object> registerChoicePlaceProcess(@RequestParam("counselId")
     
     
     @RequestMapping("allReportProcess")
-    public  List<InternshipCounselReportDto> allReportProcess() {
-       List<InternshipCounselReportDto> dataList = administratorService.allReportService();
+    public  List<Map<String,Object>> allReportProcess() {
+       List<Map<String,Object>> dataList = administratorService.allReportService();
         return dataList;
     }
+    
+    @RequestMapping("searchProcess")
+    public List<Map<String,Object>> searchProcess(HttpSession session, @RequestParam("findCategory") String findCategory, @RequestParam("findProcess") String findProcess,
+    @RequestParam("findStartTime")LocalDateTime findStartTime,@RequestParam("findEndTime") LocalDateTime findEndTime) {
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        int adminId = administrationDto.getId();
+        List<Map<String,Object>> datalList = administratorService.searchService(findCategory,findProcess,findStartTime,findEndTime,adminId);
+        return datalList;
+    }
+    
+     @RequestMapping("login")
+    public Map<String,Object> login(HttpSession session) {
+        Map<String,Object> map = new HashMap<>();
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        if(administrationDto == null){
+            map.put("loginFail", "loginFail");
+        }else{map.put("adminId", administrationDto.getId());}
+
+        return map;
+    }
+
+    @RequestMapping("updateReportProcess")
+    public Map<String,Object> updateReportProcess(@RequestBody InternshipCounselReportDto dto) {
+        administratorService.updateReportService(dto);
+        Map<String,Object> map = new HashMap<>();
+        map.put("result", "sucess");
+        return map;
+    }
+
+    @RequestMapping("deleteReportProcess")
+    public Map<String,Object> deleteReportProcess(@RequestParam("reportId") int reportId) {
+        administratorService.deleteReportService(reportId);
+         Map<String,Object> map = new HashMap<>();
+        map.put("result", "sucess");
+        return map;
+    }
+
+    @RequestMapping("countProcess")
+    public Map<String,Object> countProcess(HttpSession session) {
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        Map<String,Object> map = administratorService.countService(administrationDto.getId());
+        return map;
+    }
+
+    @RequestMapping("chartProcess")
+    public Map<String,Object> chartProcess(HttpSession session) {
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+       Map<String,Object> map = administratorService.chartService(administrationDto.getId());
+        return map;
+    }
+    
+    
     
     
     

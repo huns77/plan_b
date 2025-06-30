@@ -43,26 +43,56 @@ public class SeminarAdminRestController {
     SeminarAdminRestController(SeminarRoomImageServiceImpl seminarRoomImageServiceImpl, AdminController adminController) {
         this.seminarRoomImageServiceImpl = seminarRoomImageServiceImpl;
     }
-    //승인대기 목록 리스트
     @GetMapping("/approvalList")
-    public List<InternshipSeminarDto> getSeminarList(HttpSession session){
+    public Map<String, Object> getApprovalList(
+            @RequestParam(value="page", defaultValue = "1") int page,
+            @RequestParam(value="size",defaultValue = "10") int size,
+            @RequestParam(value="statusList",required = false) List<String> statusList,
+            @RequestParam(value="field",required = false) String field,
+            @RequestParam(value="keyword",required = false) String keyword,
+            HttpSession session) {
+
         AdministrationDto admin = (AdministrationDto) session.getAttribute("adminLoginInfo");
-        if(admin == null){
-            return List.of();
-        }
-        List<InternshipSeminarDto> list = seminarAdminServiceImpl.findSeminarByStatus("승인대기");
-        return list;
+        if (admin == null) return Map.of("content", List.of(), "currentPage", 1, "totalPages", 1);
+
+        int offset = (page - 1) * size;
+        List<InternshipSeminarDto> content = seminarAdminServiceImpl.findSeminarByStatusListPaged(statusList, field, keyword, offset, size);
+        int totalCount = seminarAdminServiceImpl.countSeminarByStatusList(statusList, field, keyword);
+
+        int totalPages = (int) Math.ceil((double) totalCount / size);
+
+        return Map.of(
+                "content", content,
+                "currentPage", page,
+                "totalPages", totalPages
+        );
     }
-    //승인대기 이외 목록 리스트
+
     @GetMapping("/approvedList")
-    public List<InternshipSeminarDto> getSeminarList2(HttpSession session){
+    public Map<String, Object> getApprovedList(
+            @RequestParam(value="page", defaultValue = "1") int page,
+            @RequestParam(value="size",defaultValue = "10") int size,
+            @RequestParam(value="statusList",required = false) List<String> statusList,
+            @RequestParam(value="field",required = false) String field,
+            @RequestParam(value="keyword",required = false) String keyword,
+            HttpSession session) {
+
         AdministrationDto admin = (AdministrationDto) session.getAttribute("adminLoginInfo");
-        if(admin == null){
-            return List.of();
-        }
-        List<InternshipSeminarDto> statusList = seminarAdminServiceImpl.findSeminarByStatusList(List.of("승인", "승인거절", "접수중", "접수마감", "진행중", "종료됨","삭제"));
-        return statusList;
+        if (admin == null) return Map.of("content", List.of(), "currentPage", 1, "totalPages", 1);
+
+        int offset = (page - 1) * size;
+        List<InternshipSeminarDto> content = seminarAdminServiceImpl.findSeminarByStatusListPaged(statusList, field, keyword, offset, size);
+        int totalCount = seminarAdminServiceImpl.countSeminarByStatusList(statusList, field, keyword);
+
+        int totalPages = (int) Math.ceil((double) totalCount / size);
+
+        return Map.of(
+                "content", content,
+                "currentPage", page,
+                "totalPages", totalPages
+        );
     }
+
     //상태 업데이트 처리
     @PostMapping("/updateSeminarStatus")
     public Map<String,Object> updateSeminarStatus(HttpSession session, @RequestBody Map<String,String> request){
@@ -151,7 +181,6 @@ public class SeminarAdminRestController {
     public Map<String,Object> attendedManagerList(@RequestParam(value = "seminarId",required = false)Integer seminarId){
         Map<String,Object> map = new HashMap<>();
         List<Map<String,Object>> list = seminarAdminServiceImpl.attendedManagerList(seminarId);
-        System.out.println(list);
         map.put("attendList", list);
         return map;
     }
@@ -176,7 +205,6 @@ public class SeminarAdminRestController {
     public Map<String,Object> attendSeminarList(){
         Map<String,Object> map = new HashMap<>();
         List<InternshipSeminarDto> list = seminarAdminServiceImpl.findSeminarLists();
-        System.out.println(list);
         map.put("seminarLists", list);
         return map;
     }

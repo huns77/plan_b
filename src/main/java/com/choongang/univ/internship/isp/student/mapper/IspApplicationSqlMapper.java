@@ -68,4 +68,18 @@ public interface IspApplicationSqlMapper {
 
 
 
+
+
+    // 실습신청 취소
+    public void deleteApplicationByApplicationId(@Param("applicationId") int applicationId);
+
+
+
+
+
+
+    // 모집요강 요약
+    public String getDescriptionByRecruitId(@Param("recruitId") int recruitId);
+
+
 }

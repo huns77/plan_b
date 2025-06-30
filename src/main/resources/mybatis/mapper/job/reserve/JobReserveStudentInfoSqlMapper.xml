@@ -52,22 +52,28 @@
             s.email AS email,
             s.phone AS phone,
             s.id_photo_loc AS idPhotoLoc,
-            s.entrance_year AS entranceYear,
-            s.status AS status,
+            s.entrance_year AS entranceYear,                    
             s.grade AS grade,
-        r.human_count ,
-        r.cancel_request_date AS cancelRequestDate,            
+            r.human_count ,
+            r.cancel_request_date AS cancelRequestDate,            
             rm.img_link AS imgLink,
             r.room_id AS roomId,
             rm.name AS roomName,
             rm.building_id AS buildingId,
+            rm.facility_fee AS facilityFee,
             b.name AS buildingName,
             b.college_id AS collegeId,
             c.name AS collegeName,
             r.reserve_date AS reserveDate,
             r.reserve_time AS reserveTime,
             r.is_cancel AS isCancel,
-            r.cancel_date AS cancelDate
+            r.cancel_date AS cancelDate,
+            CASE rm.status
+                WHEN 1 THEN '일반강의실'
+                WHEN 2 THEN '세미나실'
+                WHEN 3 THEN '실습실'
+                ELSE '기타'
+            END AS status               
         FROM job_lecture_reserve r
         JOIN student s ON r.student_id = s.id
         JOIN job_room rm ON r.room_id = rm.id
@@ -163,8 +169,11 @@
         JOIN job_building b ON rm.building_id = b.id
         JOIN job_college c ON b.college_id = c.id
         WHERE r.is_cancel = 'N'
-        AND r.reserve_date > CURDATE()
         AND r.student_id = #{studentId}
+        AND (
+                r.reserve_date > CURDATE()
+                OR (r.reserve_date = CURDATE() AND r.reserve_time > CURTIME())
+            )
         ORDER BY r.reserve_date ASC, r.reserve_time ASC
         LIMIT 1
     </select>
@@ -246,4 +255,43 @@
     WHERE r.id = #{id}         
     ORDER BY r.reserve_date ASC    
     </select>
+    <select id="selectByUserAndDateRange">
+    SELECT
+        r.id AS id,
+        r.student_id AS studentId,
+        s.name AS studentName,
+        s.major AS major,
+        s.student_no AS studentNo,
+        s.birth AS birth,
+        s.email AS email,
+        s.phone AS phone,
+        s.id_photo_loc AS idPhotoLoc,
+        s.entrance_year AS entranceYear,
+        s.status AS status,
+        s.grade AS grade,
+        r.human_count,
+        r.cancel_request_date AS cancelRequestDate,
+        r.cancel_date AS cancelDate,
+        r.room_id AS roomId,
+        r.register_date AS registerDate,
+        rm.name AS roomName,
+        rm.building_id AS buildingId,
+        rm.img_link AS imgLink,
+        rm.facility_fee AS facilityFee,
+        b.name AS buildingName,
+        b.college_id AS collegeId,
+        c.name AS collegeName,
+        r.reserve_date AS reserveDate,
+        r.reserve_time AS reserveTime
+    FROM job_lecture_reserve r
+    JOIN student s ON r.student_id = s.id
+    JOIN job_room rm ON r.room_id = rm.id
+    JOIN job_building b ON rm.building_id = b.id
+    JOIN job_college c ON b.college_id = c.id
+    WHERE r.is_cancel = 'N'
+        AND r.student_id = #{studentId}
+        AND r.reserve_date BETWEEN #{startDate} AND #{endDate}
+    ORDER BY r.reserve_date ASC
+    LIMIT 7
+    </select>       
 </mapper>

@@ -19,16 +19,22 @@ public class HospExRelController {
 
     @RequestMapping("treat")
     public String treatPage() {
-        return "/hospital/exrelation/exRelationTreat";
+        return "hospital/exrelation/exRelationTreat";
     }
 
     @RequestMapping("reservation")
     public String reservationPage() {
-        return "/hospital/exrelation/exRelationReservation";
+        return "hospital/exrelation/exRelationReservation";
     }
 
     @RequestMapping("billing")
     public String billingPage() {
-        return "/hospital/exrelation/exRelationBilling";
+        return "hospital/exrelation/exRelationBilling";
     }
+
+    @RequestMapping("reservationCheck")
+    public String reservationCheck() {
+        return "hospital/exrelation/exRelationReservationCheck";
+    }
+
 }

@@ -65,6 +65,10 @@ public interface LinkuSqlMapper {
     // 댓글 등록
     public void insertComment(LinkuCommentDto linkuCommentDto);
 
+    // 좋아요 삭제 (토글용)
+    public void deleteArticleLike(@Param("linkuStudentId") int linkuStudentId, @Param("articleId") int articleId);
+
+
     // 댓글 목록
     public List<LinkuCommentDto> findCommentByArticleId(int linkuArticleId);
 
@@ -76,6 +80,12 @@ public interface LinkuSqlMapper {
 
     // 댓글 삭제
     public void deleteCommentById(int id);
+
+    // 댓글 수정
+    public void updateComment(LinkuCommentDto linkuCommentDto);
+
+    // 특정 댓글 조회
+    public LinkuCommentDto findCommentById(int id);
 
     //댓글 수 가져오기
     public int getCommentCountByArticleId(int articleId);
@@ -115,6 +125,11 @@ public interface LinkuSqlMapper {
 
     // 공지사항 조회수 증가
     public void increaseNoticeReadCount(int id);
+
+    // 공지사항 삭제
+    public void deleteNoticeById(int id);
+
+    public void updateNoticeById(LinkuNoticeDto linkuNoticeDto);
     
     //카테고리 가져오기
     public List<LinkuArticleDto> findArticlesByCategoryPaging(@Param("categoryId") int categoryId, @Param("offset") int offset, @Param("limit") int limit, @Param("sort") String sort);
@@ -145,5 +160,14 @@ public interface LinkuSqlMapper {
     public List<LinkuArticleDto> findLikedArticlesByStudentIdPaging(@Param("studentId") int studentId, @Param("offset") int offset, @Param("pageSize") int pageSize, @Param("sort") String sort);
 
     public int getTotalLikedArticlesCountByStudentId(int studentId);
+
+    // 특정 학생이 작성한 글 수 반환
+    public int getMyArticleCount(int studentId);
+
+    // 특정 학생이 작성한 댓글 수 반환
+    public int getMyCommentCount(int studentId);
+
+    // 특정 학생이 찜한 글 수 반환
+    public int getMyFavoriteCount(int studentId);
 
 }

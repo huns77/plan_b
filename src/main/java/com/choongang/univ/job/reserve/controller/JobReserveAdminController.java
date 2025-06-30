@@ -29,6 +29,7 @@ public class JobReserveAdminController {
     @RequestMapping("reserveList")
     public String reserveList(HttpSession session,Model model){
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        model.addAttribute("currentMenu", "reserveList");
         if(administrationDto != null){
         List<JobCollegeDto>collegeList = jobReserveAdminService.getAllColleges();
         model.addAttribute("collegeList", collegeList);
@@ -38,11 +39,20 @@ public class JobReserveAdminController {
         return "redirect:/portal/adminLoginPage";
     }
 
-    
+    @RequestMapping("refund")
+    public String refund(HttpSession session,Model model){
+        model.addAttribute("currentMenu", "refund");
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if(administrationDto != null){            
+        return "job/reserve/admin/refund";
+        }
+        return "redirect:/portal/adminLoginPage";
+    }
 
     @RequestMapping("roomList")
     public String roomList(Model model,HttpSession session){
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        model.addAttribute("currentMenu", "roomList");
         if(administrationDto != null){
         List<JobCollegeDto>collegeList = jobReserveAdminService.getAllColleges();
         model.addAttribute("collegeList", collegeList);
@@ -55,6 +65,7 @@ public class JobReserveAdminController {
     // 강의실 등록 
     @RequestMapping("registerPage")
     public String resgisterPage(Model model,HttpSession session){
+        model.addAttribute("currentMenu", "roomList");
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if(administrationDto != null){
         List<JobCollegeDto>collegeList = jobReserveAdminService.getAllColleges();    
@@ -101,7 +112,7 @@ public class JobReserveAdminController {
 
     @RequestMapping("updatePage")
     public String updatePage(Model model,@RequestParam("roomId") int id ,HttpSession session){ // roomId
-
+        model.addAttribute("currentMenu", "roomList");
         // 강의실 Dto 가져오기
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if(administrationDto != null){
@@ -130,6 +141,11 @@ public class JobReserveAdminController {
 
     @RequestMapping("statistics")
     public String statistics(HttpSession session, Model model){
+        model.addAttribute("currentMenu", "statistics");
+        int totalReserveCount = jobReserveAdminService.countReserveService();
+        int sum = jobReserveAdminService.countSumReserve();
+        model.addAttribute("totalReserveCount", totalReserveCount);
+        model.addAttribute("sum", sum);
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if(administrationDto != null){
             // 모델에 통계 기본적으로 뭐 가져올지 고려

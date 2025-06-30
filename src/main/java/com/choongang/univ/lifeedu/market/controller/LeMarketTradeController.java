@@ -1,9 +1,13 @@
 package com.choongang.univ.lifeedu.market.controller;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import com.choongang.univ.internship.group.dto.CommentDto;
+import com.choongang.univ.lifeedu.market.dto.LeMarketCommentDto;
+import com.choongang.univ.lifeedu.market.dto.LeMarketTradeImageDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -28,8 +32,7 @@ public class LeMarketTradeController {
 
     @Autowired
     private LeMarketTradeArticleService articleService;
-    @Autowired
-    private LeMarketTradeArticleService leMarketTradeArticleService;
+
 
     // 판매게시글 목록
     @RequestMapping("")
@@ -51,8 +54,8 @@ public class LeMarketTradeController {
 
         // 상세페이지
     @RequestMapping("readTradeArticlePage")
-    public String readTradeArticlePage(HttpSession session, Model model, @RequestParam("id") int id){ 
-        Map<String, Object> articleData = articleService.getArticle(id);
+    public String readTradeArticlePage(HttpSession session, Model model, @RequestParam("id") int id){
+        Map<String, Object> articleData = articleService.findAllArticleImages(id);
 
         model.addAttribute("articleData", articleData);
 
@@ -60,6 +63,9 @@ public class LeMarketTradeController {
         if(sessionLeStudentDto != null){
             model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
         }
+
+        List<Map<String, Object>> commentList = articleService.getLeMarketCommentList(id);
+        model.addAttribute("commentList", commentList);
 
         return "lifeedu/market/readTradePage";
 
@@ -72,27 +78,41 @@ public class LeMarketTradeController {
     }
 
     @RequestMapping("writeTradeArticleProcess")
-    public String writeTradeArticleProcess(HttpSession session, Model model, @ModelAttribute LeMarketTradeArticleDto params
-//                                         @RequestParam("uploadFiles") List<MultipartFile> uploadFiles
-    ){
+    public String writeTradeArticleProcess(HttpSession session, Model model,
+                                           @ModelAttribute LeMarketTradeArticleDto params,
+                                           @RequestParam("uploadFiles") List<MultipartFile> uploadFiles){
 
-//이 위는 파일첨부
+        List<LeMarketTradeImageDto> leMarketTradeImageDtoList = new ArrayList<>();
 
-//        try{
-//            for(MultipartFile multipartFile : uploadFiles){
-//                multipartFile.transferTo(new File("C:/SW_study/uploadFiles/aaa.png"));
-//            }
-//        }catch(Exception e){
-//            e.printStackTrace();
-//        }
+        try{
+            if(uploadFiles != null){
+                for(MultipartFile multipartFile : uploadFiles){
+                    if(multipartFile.isEmpty()){
+                        continue;
+                    }
+
+                    LeMarketTradeImageDto imageDto = articleService.saveImage(
+                            multipartFile.getBytes(),
+                            multipartFile.getOriginalFilename()
+                    );
+
+
+                    leMarketTradeImageDtoList.add(imageDto);
+                }
+            }
+        } catch (Exception e){
+            e.printStackTrace();
+        }
+
         LeStudentDto leStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+
         if(leStudentDto!=null){
             model.addAttribute("sessionLeStudentDto", leStudentDto);
         }
         params.setStudentId(leStudentDto.getId());
 
-        leMarketTradeArticleService.createArticle(params);
-//        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
+        articleService.createArticle(params, leMarketTradeImageDtoList);
+//      model.addAttribute("sessionLeStudentDto", sessionLeStudentDto); ??????????
 
         return "redirect:/exRelation/lifeEduStudent/market/trade";
     }
@@ -100,7 +120,7 @@ public class LeMarketTradeController {
     // 판매/구매 게시글 수정,삭제
     @RequestMapping("updateTradePage")
     public String updateArticlePage(Model model, @RequestParam("id") int id){
-        Map<String, Object> articleData = articleService.getArticle(id);
+        Map<String, Object> articleData = articleService.findAllArticleImages(id);
         model.addAttribute("articleData", articleData);
 
         return "lifeedu/market/updateTradePage";
@@ -109,7 +129,7 @@ public class LeMarketTradeController {
     @RequestMapping("updateTradeProcess")
     public String updateTradeProcess(@ModelAttribute LeMarketTradeArticleDto params){
         articleService.updateArticle(params);
-        return "redirect:/lifeedu/market/readTradePage?id="+params.getId();
+        return "redirect:/exRelation/lifeEduStudent/market/trade/readTradeArticlePage?id="+params.getId();
     }
 
     @RequestMapping("deleteArticleProcess")
@@ -119,6 +139,46 @@ public class LeMarketTradeController {
     }
 
 
+    // 댓글
+    @RequestMapping("writeCommentProcess")
+    public String writeCommentProcess(HttpSession session, @ModelAttribute LeMarketCommentDto params){
+        LeStudentDto leStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+
+        params.setStudentId(leStudentDto.getId());
+
+        articleService.writeComment(params);
+        return "redirect:/exRelation/lifeEduStudent/market/trade/readTradeArticlePage?id="+params.getArticleId();
+    }
+
+    @RequestMapping("deleteCommentProcess")
+    public String deleteComment(@RequestParam("id") int id){
+        LeMarketCommentDto leMarketCommentDto = articleService.getCommentById(id);
+
+        articleService.deleteCommentById(id);
+
+        return "redirect:/exRelation/lifeEduStudent/market/trade/readTradeArticlePage?id="+ leMarketCommentDto.getArticleId();
+    }
+
+
+    @RequestMapping("updateCommentPage")
+    public String updateCommentPage(HttpSession session, Model model, @RequestParam("id") int id){
+        Map<String, Object> commentData = articleService.getComment(id); // 댓글번호
+        model.addAttribute("commentData", commentData); // 댓글 번호 넘겨줌
+
+        return "lifeedu/market/updateCommentPage";
+    }
+
+    @RequestMapping("updateCommentProcess")
+    public String updateCommentProcess(Model model, @ModelAttribute LeMarketCommentDto params){
+        Map<String, Object> commentData = articleService.getComment(params.getId());// 댓글번호
+        articleService.updateCommentById(params);
+
+        model.addAttribute("updateId", params.getId());
+
+        model.addAttribute("commentData", commentData);
+
+        return "redirect:/exRelation/lifeEduStudent/market/trade/readTradeArticlePage?id="+params.getId();
+    }
 
         // 최신순
         // 가격 높은순

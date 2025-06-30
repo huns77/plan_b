@@ -37,26 +37,42 @@ public class JobReserveStudentRestController {
 
     @Autowired
     private JobReserveStdServiceImpl jobReserveStdService;
-    
 
     @PostMapping("clickedDate")
     public List<String> getReservedTimesByDate(@RequestBody Map<String, String> payload) {
         String dateString = payload.get("date");
-        int roomId = Integer.parseInt(payload.get("roomId"));  // 🔸 여기에 roomId 담겨 있음        
-        LocalDate date = LocalDate.parse(dateString); 
+        int roomId = Integer.parseInt(payload.get("roomId")); // 🔸 여기에 roomId 담겨 있음
+        LocalDate date = LocalDate.parse(dateString);
         return jobReserveService.searchDate(roomId, date);
     }
 
     @PostMapping("clickedDateAndStd")
-    public List<JobReservationViewDto> clickedDateAndStd(@RequestBody Map<String, String> payload,HttpSession session){
+    public List<JobReservationViewDto> clickedDateAndStd(@RequestBody Map<String, String> payload,
+            HttpSession session) {
         String dateString = payload.get("date");
-        LocalDate date = LocalDate.parse(dateString); 
+        LocalDate date = LocalDate.parse(dateString);
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
         int a = student.getId();
         List<JobReservationViewDto> list = jobReserveStdService.getReservationInfoByDateServoce(a, date);
         return list;
     }
 
+    // 0630
+    @GetMapping("byMonth")
+    public ResponseEntity<List<JobReservationViewDto>> getUserReservationsByMonth(
+            @RequestParam("startDate") String startDate,
+            @RequestParam("endDate") String endDate,
+            HttpSession session) {
+
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        if (student == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        int userId = student.getId();
+        List<JobReservationViewDto> list = jobReserveStdService.getByMonthAndUser(userId, startDate, endDate);
+        return ResponseEntity.ok(list);
+    }
 
     // 예약일 , 방번호 , 학생id 기반 예약정보가 있는지만 확인
     @PostMapping("hasReservation")
@@ -66,15 +82,15 @@ public class JobReserveStudentRestController {
 
         boolean exists = jobReserveService.hasUserReservation(dto);
         return Map.of("exists", exists);
-    }    
+    }
 
-    @PostMapping("/submit")
+    @PostMapping("submit")
     public ResponseEntity<?> reserve(@RequestBody Map<String, Object> request, HttpSession session) {
         String dateStr = (String) request.get("date");
         int roomId = Integer.parseInt(request.get("roomId").toString());
         StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
-        int studentId = dto.getId();  
-        int qty = Integer.parseInt(request.get("qty").toString());      
+        int studentId = dto.getId();
+        int qty = Integer.parseInt(request.get("qty").toString());
         List<String> times = (List<String>) request.get("times");
 
         List<JobLectureReserveDto> reservationList = new ArrayList<>();
@@ -98,16 +114,16 @@ public class JobReserveStudentRestController {
     public Map<String, Object> sessionCheck(HttpSession session) {
         StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
         return (dto != null)
-            ? Map.of("login", true)
-            : Map.of("login", false);
+                ? Map.of("login", true)
+                : Map.of("login", false);
     }
 
     @RequestMapping("myReservation")
-    public List<JobReservationViewDto> myReservation(HttpSession session){
+    public List<JobReservationViewDto> myReservation(HttpSession session) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-        return  jobReserveStdService.getStudentViewInfo(studentDto.getId());
+        return jobReserveStdService.getStudentViewInfo(studentDto.getId());
     }
- 
+
     @GetMapping("nearest")
     public ResponseEntity<JobReservationViewDto> getNearestReservation(HttpSession session) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
@@ -118,29 +134,28 @@ public class JobReserveStudentRestController {
         }
 
         return ResponseEntity.ok(dto); // 200 OK + JSON
-    }   
+    }
 
     @GetMapping("getDateList")
-    public List<LocalDate> getReservedDates(HttpSession session){
+    public List<LocalDate> getReservedDates(HttpSession session) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         return jobReserveStdService.getReservedDatesForStudentService(studentDto.getId());
     }
 
     @GetMapping("studentDetail")
-    public Map<String, Object> studentDetail(@RequestParam("reserveId") int reserveId){
-
+    public Map<String, Object> studentDetail(@RequestParam("reserveId") int reserveId) {
 
         JobReservationViewDto reservation = jobReserveStdService.getReservation(reserveId);
         if (reservation == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "예약 정보를 찾을 수 없습니다.");
-        }        
-        JobStudentInfoDto studentDto =  jobReserveStdService.getStudentInfoService(reservation.getStudentId());
+        }
+        JobStudentInfoDto studentDto = jobReserveStdService.getStudentInfoService(reservation.getStudentId());
 
-        Map<String,Object> map = new HashMap<>();
+        Map<String, Object> map = new HashMap<>();
         System.out.println(studentDto);
         System.out.println(reservation);
         map.put("studentDto", studentDto);
-        map.put("reservation",reservation);
+        map.put("reservation", reservation);
         return map;
     }
 

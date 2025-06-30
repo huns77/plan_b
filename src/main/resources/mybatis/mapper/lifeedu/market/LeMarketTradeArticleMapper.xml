@@ -2,8 +2,9 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.choongang.univ.lifeedu.market.mapper.LeMarketTradeArticleSqlMapper">
-<!-- 판매게시글 -->
-    <insert id="createTradeArticle">
+
+    <!-- 판매게시글 -->
+    <insert id="createTradeArticle" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO le_market_trade_article
             (student_id, category, price, title, content, image_address)
         VALUES
@@ -29,7 +30,18 @@
 
 <!-- 판매 게시글 상세페이지 -->
     <select id="findTradeArticleById" resultType="com.choongang.univ.lifeedu.market.dto.LeMarketTradeArticleDto">
-        SELECT * FROM le_market_trade_article
+        SELECT
+            id,
+            student_id AS studentId,
+            category,
+            price,
+            title,
+            content,
+            image_address AS imageAddress,
+            created_at AS createdAt,
+            read_count AS readCount,
+            status
+        FROM le_market_trade_article
         WHERE id = #{id}
     </select>
 
@@ -78,12 +90,54 @@
     </delete>
 
 
-
-
-
-
-
 <!-- 판매 사진첨부 -->
+    <insert id="createArticleImage">
+        INSERT INTO le_market_trade_image(article_id, location, original_filename)
+        VALUES (#{articleId}, #{location}, #{originalFilename})
+    </insert>
+
+<!--글번호로 이미지 찾아오는 쿼리-->
+    <select id="findArticleImageByArticleId" resultType="com.choongang.univ.lifeedu.market.dto.LeMarketTradeImageDto">
+        SELECT * FROM le_market_trade_image
+        WHERE le_market_trade_image.article_id = #{articleId}
+        ORDER BY le_market_trade_image.id ASC
+    </select>
+
+<!--댓글-->
+    <select id="findCommentByArticleId" resultType="com.choongang.univ.lifeedu.market.dto.LeMarketCommentDto">
+        SELECT * FROM le_market_comment
+        WHERE article_id = #{articleId}
+        ORDER BY created_at ASC
+    </select>
+
+    <insert id="writeComment">
+        INSERT INTO univ.le_market_comment(
+            student_id,
+            article_id,
+            content)
+        VALUES(#{studentId}, #{articleId}, #{content})
+    </insert>
+
+    <select id="findCommentById" resultType="com.choongang.univ.lifeedu.market.dto.LeMarketCommentDto">
+        SELECT * FROM univ.le_market_comment WHERE id = #{id}
+    </select>
+
+    <delete id="deleteCommentById">
+        DELETE FROM univ.le_market_comment WHERE id = #{id}
+    </delete>
+
+    <update id="updateCommentById">
+        UPDATE univ.le_market_comment
+        SET content = #{content}
+        WHERE le_market_comment.id= #{id}
+    </update>
+
+<!--사진저장-->
+    <select id="findAllArticleImages" resultType="com.choongang.univ.lifeedu.market.dto.LeMarketTradeImageDto">
+        SELECT *
+        FROM univ.le_market_trade_image
+        WHERE article_id = #{id}
+    </select>
 
 <!-- 찜 -->
 

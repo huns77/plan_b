@@ -18,11 +18,14 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
@@ -42,6 +45,10 @@ public class RestEduAdminController {
 
     @Autowired
     private LeEduAdminServiceImpl leEduAdminServiceImpl;
+
+    @Autowired
+    @Qualifier("fileRootPath")
+    private String rootPath;
 
 
     @GetMapping("getAllStudentList")
@@ -72,37 +79,97 @@ public class RestEduAdminController {
     }
     
     @PostMapping(
-    value = "registerLectureProcess",
-    consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+        value = "registerLectureProcess",
+        consumes = MediaType.MULTIPART_FORM_DATA_VALUE
     )
     public ResponseEntity<LeLectureDto> registerLectureProcess(
         @ModelAttribute LeLectureDto dto,
         @RequestPart(value = "syllabusFile", required = false) MultipartFile syllabusFile
     ) throws IOException {
+
         if (syllabusFile != null && !syllabusFile.isEmpty()) {
 
-            String uploadDir = "C:/Users/user/lifeedu/uploads/syllabus/";
-            String filename = UUID.randomUUID() + "_" + syllabusFile.getOriginalFilename();
-            Path uploadPath = Paths.get(uploadDir);
+            String uploadRootPath = rootPath + "lifeedu/edu/";
 
-            // 경로 없으면 생성
-            if (!Files.exists(uploadPath)) {
-                Files.createDirectories(uploadPath);
+            String originalFilename = syllabusFile.getOriginalFilename();
+            
+            // 확장자 유효성 검사
+            if (originalFilename == null || !originalFilename.toLowerCase().endsWith(".pdf")) {
+                return ResponseEntity.badRequest().build();
             }
 
-            Path filePath = uploadPath.resolve(filename);
+            // 안전한 파일명 생성
+            String uuid = UUID.randomUUID().toString();
+            long timestamp = System.currentTimeMillis();
+            String filename = uuid + "_" + timestamp + ".pdf";
+
+            // 날짜별 경로 생성
+            String todayPath = new SimpleDateFormat("yyyy/MM/dd/").format(new Date());
+            Path uploadDirPath = Paths.get(uploadRootPath, todayPath);
+
+            if (!Files.exists(uploadDirPath)) {
+                Files.createDirectories(uploadDirPath);
+            }
+
+            // 최종 저장 경로
+            Path filePath = uploadDirPath.resolve(filename);
             syllabusFile.transferTo(filePath.toFile());
 
-            // 저장된 파일 경로를 DTO에 세팅
-            dto.setSyllabusAddress(filePath.toString());
+            // 상대 경로 저장
+            dto.setSyllabusAddress("/lifeedu/edu/" + todayPath + filename);
         }
 
         LeLectureDto savedLecture = leEduAdminServiceImpl.registerLecture(dto);
         return ResponseEntity.ok(savedLecture);
     }
 
+    @PostMapping(
+        value = "updateLecture",
+        consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ResponseEntity<Void> updateLecture(
+        @ModelAttribute LeLectureDto dto,
+        @RequestPart(value = "syllabusFile", required = false) MultipartFile syllabusFile
+    ) throws IOException {
+
+        if (syllabusFile != null && !syllabusFile.isEmpty()) {
+
+            String uploadRootPath = rootPath + "lifeedu/edu/";
+
+            String originalFilename = syllabusFile.getOriginalFilename();
+            
+            // 확장자 유효성 검사
+            if (originalFilename == null || !originalFilename.toLowerCase().endsWith(".pdf")) {
+                return ResponseEntity.badRequest().build();
+            }
+
+            // 안전한 파일명 생성
+            String uuid = UUID.randomUUID().toString();
+            long timestamp = System.currentTimeMillis();
+            String filename = uuid + "_" + timestamp + ".pdf";
+
+            // 날짜별 경로 생성
+            String todayPath = new SimpleDateFormat("yyyy/MM/dd/").format(new Date());
+            Path uploadDirPath = Paths.get(uploadRootPath, todayPath);
+
+            if (!Files.exists(uploadDirPath)) {
+                Files.createDirectories(uploadDirPath);
+            }
+
+            // 최종 저장 경로
+            Path filePath = uploadDirPath.resolve(filename);
+            syllabusFile.transferTo(filePath.toFile());
+
+            // 상대 경로 저장
+            dto.setSyllabusAddress("/lifeedu/edu/" + todayPath + filename);
+        }
+
+        leEduAdminServiceImpl.updateLecture(dto);
+        return ResponseEntity.ok().build();
+    }
+
     @GetMapping("getAllLectureSectionListByLectureId")
-    public List<LeLectureSectionDto> getAllLectureSectionListByLectureId(int lectureId) {
+    public List<LeLectureSectionDto> getAllLectureSectionListByLectureId(@RequestParam("lectureId") int lectureId) {
         return leEduAdminServiceImpl.getAllLectureSectionListByLectureId(lectureId);
     }
 
@@ -116,7 +183,7 @@ public class RestEduAdminController {
 
     @GetMapping("getLectureTimeListBySectionId")
     public List<LeLectureTimeDto> getLeLectureTimeListBySectionId(
-            @RequestParam int sectionId
+            @RequestParam("sectionId") int sectionId
         ) {
         return leEduAdminServiceImpl.getLectureTimeListBySectionId(sectionId);
     }
@@ -142,7 +209,7 @@ public class RestEduAdminController {
     }
 
     @GetMapping("getStudentById")
-    public ResponseEntity<LeStudentDto> getStudentById(@RequestParam int id) {
+    public ResponseEntity<LeStudentDto> getStudentById(@RequestParam("id") int id) {
         LeStudentDto student = leEduAdminServiceImpl.getStudentById(id);
         return ResponseEntity.ok(student);
     }
@@ -160,7 +227,7 @@ public class RestEduAdminController {
     }
 
     @GetMapping("getLecturerById")
-    public ResponseEntity<LeLecturerDto> getLecturerById(@RequestParam int id) {
+    public ResponseEntity<LeLecturerDto> getLecturerById(@RequestParam("id") int id) {
         LeLecturerDto lecturer = leEduAdminServiceImpl.getLecturerById(id);
         return ResponseEntity.ok(lecturer);
     }
@@ -176,57 +243,32 @@ public class RestEduAdminController {
     }
 
     @DeleteMapping("deleteLectureEvaluationQuestion")
-    public void deleteLectureEvaluationQuestion(@RequestParam int id) {
+    public void deleteLectureEvaluationQuestion(@RequestParam("id") int id) {
         leEduAdminServiceImpl.deleteLectureEvaluationQuestion(id);
     }
 
     @GetMapping("getLectureEvaluationQuestionById")
-    public LeLectureEvaluationQuestionDto getLectureEvaluationQuestionById(@RequestParam int id) {
+    public LeLectureEvaluationQuestionDto getLectureEvaluationQuestionById(@RequestParam("id") int id) {
         return leEduAdminServiceImpl.getLectureEvaluationQuestionById(id);
     }
 
     @GetMapping("getLectureEvaluationQuestionList")
-    public List<LeLectureEvaluationQuestionDto> getLectureEvaluationQuestionList(@RequestParam int lectureId) {
+    public List<LeLectureEvaluationQuestionDto> getLectureEvaluationQuestionList(@RequestParam("lectureId") int lectureId) {
         return leEduAdminServiceImpl.getLectureEvaluationQuestionList(lectureId);
     }
 
     @GetMapping("getLectureById")
-    public LeLectureDto getLectureById(@RequestParam int id) {
+    public LeLectureDto getLectureById(@RequestParam("id") int id) {
         return leEduAdminServiceImpl.getLectureById(id);
     }
 
-    @PostMapping(
-        value = "updateLecture",
-        consumes = MediaType.MULTIPART_FORM_DATA_VALUE
-    )
-    public ResponseEntity<Void> updateLecture(
-        @ModelAttribute LeLectureDto leLectureDto,
-        @RequestPart(value = "syllabusFile", required = false) MultipartFile syllabusFile
-    ) throws IOException {
-        if (syllabusFile != null && !syllabusFile.isEmpty()) {
-            String uploadDir = "C:/Users/user/lifeedu/uploads/syllabus/";
-            String filename = UUID.randomUUID() + "_" + syllabusFile.getOriginalFilename();
-            Path uploadPath = Paths.get(uploadDir);
-            if (!Files.exists(uploadPath)) {
-                Files.createDirectories(uploadPath);
-            }
-            Path filePath = uploadPath.resolve(filename);
-            syllabusFile.transferTo(filePath.toFile());
-
-            leLectureDto.setSyllabusAddress(filePath.toString());
-        }
-
-        leEduAdminServiceImpl.updateLecture(leLectureDto);
-        return ResponseEntity.ok().build();
-    }
-
     @DeleteMapping("deleteLecture")
-    public void deleteLecture(@RequestParam int id) {
+    public void deleteLecture(@RequestParam("id") int id) {
         leEduAdminServiceImpl.deleteLecture(id);
     }
 
     @GetMapping("getLectureSectionById")
-    public LeLectureSectionDto getLectureSectionById(@RequestParam int id) {
+    public LeLectureSectionDto getLectureSectionById(@RequestParam("id") int id) {
         return leEduAdminServiceImpl.getLectureSectionById(id);
     }
 
@@ -236,12 +278,12 @@ public class RestEduAdminController {
     }
 
     @DeleteMapping("deleteLectureSection")
-    public void deleteLectureSection(@RequestParam int id) {
+    public void deleteLectureSection(@RequestParam("id") int id) {
         leEduAdminServiceImpl.deleteLectureSection(id);
     }
 
     @GetMapping("getLectureTimeById")
-    public LeLectureTimeDto getLectureTimeById(@RequestParam int id) {
+    public LeLectureTimeDto getLectureTimeById(@RequestParam("id") int id) {
         return leEduAdminServiceImpl.getLectureTimeById(id);
     }
 
@@ -251,7 +293,7 @@ public class RestEduAdminController {
     }
 
     @DeleteMapping("deleteLectureTime")
-    public void deleteLectureTime(@RequestParam int id) {
+    public void deleteLectureTime(@RequestParam("id") int id) {
         leEduAdminServiceImpl.deleteLectureTime(id);
     }
 
@@ -261,12 +303,12 @@ public class RestEduAdminController {
     }
 
     @GetMapping("getUnpaidDetailsByStudentId")
-    public List<Map<String, Object>> getUnpaidDetailsByStudentId(int studentId) {
+    public List<Map<String, Object>> getUnpaidDetailsByStudentId(@RequestParam("studentId") int studentId) {
         return leEduAdminServiceImpl.getUnpaidDetailsByStudentId(studentId);
     }
 
     @PutMapping("updatePayment")
-    public void updatePayment(@RequestParam int paymentId) {
+    public void updatePayment(@RequestParam("paymentId") int paymentId) {
         leEduAdminServiceImpl.updatePayment(paymentId);
     }
 
@@ -276,13 +318,20 @@ public class RestEduAdminController {
     }
 
     @PutMapping("updateRefund")
-    public void updateRefund(int refundId) {
+    public void updateRefund(@RequestParam("refundId") int refundId) {
         leEduAdminServiceImpl.updateRefund(refundId);
     }
 
     @GetMapping("viewFile")
-    public ResponseEntity<Resource> viewFile(@RequestParam String path) throws IOException {
-        Path filePath = Paths.get(path);
+    public ResponseEntity<Resource> viewFile(@RequestParam("path") String path) throws IOException {
+
+        if (path.startsWith("/")) {
+            path = path.substring(1);  // 맨 앞 슬래시 제거
+        }
+
+        Path root = Paths.get(rootPath);
+        Path filePath = root.resolve(path).normalize();
+
         if (!Files.exists(filePath)) {
             return ResponseEntity.notFound().build();
         }

@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.job.program.dto.JobProgramApplicationDto;
 import com.choongang.univ.job.program.dto.JobProgramApplyDto;
+import com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramReviewDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
@@ -31,7 +32,9 @@ public interface JobProgramStudentMapper {
 
 
     // 1. [학생] 전체 프로그램 목록 조회 (접수 + 카테고리 필터 + 신청인원 진행바 추가?)
-    public List<Map<String, Object>> findProgramListByFilter(@Param("applyStatus") List<String> applyStatus,
+    public List<Map<String, Object>> findProgramListByFilter(
+                                                    @Param("filter") Map<String, Object> filter,
+                                                    @Param("applyStatus") List<String> applyStatus,
                                                     @Param("category") String category,
                                                     @Param("studentId") Integer studentId);
 
@@ -117,5 +120,16 @@ public interface JobProgramStudentMapper {
     // 조회수
     public void increaseProgramViewCount(@Param("programId") int programId);
 
+
+
+
+    // 세부회차정보
+    public List<JobProgramDailyLecturePlanDto> findLecturePlanListByProgramId(@Param("programId") int programId);
+
+
+
+
+    // 달력형 보기
+    public List<JobProgramDto> findProgramListForCalendar();
 
 }

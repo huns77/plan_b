@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto;
@@ -25,12 +26,23 @@ import com.choongang.univ.lifeedu.edu.dto.LeQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentGradeDto;
 import com.choongang.univ.lifeedu.edu.mapper.LeEduInstructorSqlMapper;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.openai.client.OpenAIClient;
+import com.openai.client.okhttp.OpenAIOkHttpClient;
+
+import com.openai.models.ChatModel;
+import com.openai.models.chat.completions.ChatCompletion;
+import com.openai.models.chat.completions.ChatCompletionCreateParams;
 
 @Service
 public class LeEduInstructorServiceImpl {
 
     @Autowired
     private LeEduInstructorSqlMapper leEduInstructorSqlMapper;
+
+    @Value("${OPENAI_API_KEY_KOOKYOMIN:DEFAULT_KEY}")
+    private String openaiApiKey;
 
     public List<LeLectureSectionDto> getAllLectureSectionList (int lecturerId) {
         return leEduInstructorSqlMapper.getAllLectureSectionList(lecturerId);
@@ -201,12 +213,22 @@ public class LeEduInstructorServiceImpl {
             // --- 3-2. 과제 점수 계산 ---
             Map<Integer, Integer> assignmentScores = new HashMap<>();
             double assignmentTotal = 0;
+
             for (LeAssignmentDto a : assignmentList) {
                 LeAssignmentSubmissionDto submission = leEduInstructorSqlMapper.selectAssignmentSubmissionByStudentIdAndAssignmentId(student.getId(), a.getId());
+
+                Integer totalScoreObj = a.getScore(); // 과제 총점
+                int totalScore = (totalScoreObj != null) ? totalScoreObj : 0;
+
                 int score = (submission != null && submission.getReceivedScore() != null) ? submission.getReceivedScore() : 0;
-                assignmentScores.put(a.getId(), score);
-                assignmentTotal += score;
+
+                // 정규화 점수 계산
+                double normalizedScore = (totalScore > 0) ? ((double) score / totalScore) * 100 : 0;
+
+                assignmentScores.put(a.getId(), score);  // 원점수 저장
+                assignmentTotal += normalizedScore;
             }
+
             double assignmentAvg = assignmentList.size() > 0 ? assignmentTotal / assignmentList.size() : 0;
             grade.setAssignmentScores(assignmentScores);
 
@@ -228,7 +250,7 @@ public class LeEduInstructorServiceImpl {
             grade.setExamScores(examScores);
 
             // --- 3-4. 총점 계산 ---
-            double totalScore = 
+            double totalScore =
                 grade.getAttendenceScore()
                 + assignmentAvg * (lecture.getAssignmentRatio() / 100.0)
                 + examAvg * (lecture.getExamRatio() / 100.0);
@@ -275,5 +297,72 @@ public class LeEduInstructorServiceImpl {
 
     public List<LeLectureArticleDto> getAllArticleList(int lectureSectionId) {
         return leEduInstructorSqlMapper.getAllArticleList(lectureSectionId);
+    }
+
+    public Map<String, Object> scoreByGpt(int assignmentId, int assignmentSubmissionId) {
+
+        LeAssignmentDto leAssignmentDto = leEduInstructorSqlMapper.getAssignmentById(assignmentId);
+        LeAssignmentSubmissionDto leAssignmentSubmissionDto = leEduInstructorSqlMapper.getAssignmentSubmissionById(assignmentSubmissionId);
+
+        Map<String, Object> map = new HashMap<>();
+
+        System.out.println(openaiApiKey);
+
+        if (openaiApiKey.equals("DEFAULT_KEY")) {
+            map.put("point", 0);
+            map.put("reason", "API KEY 없음");
+            return map;
+        }
+
+        String question = leAssignmentDto.getDescription();
+        String answer = leAssignmentDto.getAnswer();
+        int score = leAssignmentDto.getScore(); // 배점
+        String submission = leAssignmentSubmissionDto.getAnswer();
+
+        String prompt = """
+        다음은 과제 채점입니다.
+        문제: %s
+        배점: %d
+        정답: %s
+        제출된 답안: %s
+
+        위 제출된 답안이 정답에 얼마나 부합하는지 0점~배점으로 평가해줘.
+        과제 의도에 따라 부분점수 챙겨주고
+
+        다음 형식으로만 응답해줘:
+        {
+          "point": 숫자,1
+          "reason": "설명"
+        }
+        """.formatted(question, score, answer, submission);
+
+        // OpenAIClient aaa = OpenAIOkHttpClient.fromEnv();
+        OpenAIClient client = OpenAIOkHttpClient.builder()
+                                .apiKey(openaiApiKey)
+                                .build();
+
+
+        ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
+                                                .addUserMessage(prompt)
+                                                .model(ChatModel.O3_MINI)
+                                                .build()
+                                                ;
+
+        ChatCompletion aaa =  client.chat().completions().create(params);
+
+        String gptAnswer = aaa.choices().get(0).message().content().orElseThrow();
+
+        ObjectMapper objectMapper = new ObjectMapper();
+
+        try {
+            map = objectMapper.readValue(
+                gptAnswer,
+                new TypeReference<Map<String, Object>>() {}
+            );
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return map;
     }
 }

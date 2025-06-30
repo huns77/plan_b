@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
 
@@ -12,8 +12,17 @@
 
     <title>lifeEduInstructorPage</title>
 
+    <style>
+        #addExamForm input.form-control,
+        #addExamForm button.btn {
+            border: 1px solid #212529 !important;
+        }
+    </style>
+
 </head>
 <body th:data-lecture-id="${section.id}">
+
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
 
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
 
@@ -112,6 +121,8 @@
         function fetchQuestions(examId) {
             $.get(`/api/exRelation/lifeEduStudent/instructor/getQuestionByExamId?examId=${examId}`, function(questions) {
                 const list = $(`#question-list-${examId}`).empty();
+                questions.sort((a, b) => a.questionNumber - b.questionNumber);
+
                 questions.forEach(q => {
                     list.append(`
                         <li class="list-group-item d-flex justify-content-between align-items-start">

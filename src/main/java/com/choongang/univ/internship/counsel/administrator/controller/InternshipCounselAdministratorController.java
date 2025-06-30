@@ -89,6 +89,9 @@ public class InternshipCounselAdministratorController{
 
             startDate = now.plusMonths(2).withDayOfMonth(1);
             endDate = now.plusMonths(2).with(TemporalAdjusters.lastDayOfMonth());
+
+            // startDate = now.plusMonths(1).withDayOfMonth(1);
+            // endDate = now.plusMonths(1).with(TemporalAdjusters.lastDayOfMonth());
             
             
             List<InternshipCounselScheduleDto> counselScheduleList = administratorService.findAdministratorScheduleByAdministratorIdAndStartDateService(administrationDto.getId(),startDate);
@@ -173,13 +176,15 @@ public class InternshipCounselAdministratorController{
     public String readReportPage() {
         return "internship/counsel/administrator/readReportPage";
     }
-    
-    
-    
-    
-    
 
-   
+     @RequestMapping("updateReportPage")
+    public String updateReportPage() {
+        return "internship/counsel/administrator/updateReportPage";
+    }
+
+    
+  
     
     
+ 
 }

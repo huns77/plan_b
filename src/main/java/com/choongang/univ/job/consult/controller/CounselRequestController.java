@@ -9,9 +9,15 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.choongang.univ.barrierfree.linku.controller.AdminController;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
@@ -42,6 +48,9 @@ public class CounselRequestController {
     @RequestMapping("consultRequest")
     public String consultRequest(Model model){
         model.addAttribute("currentMenu", "consultRequest");
+        List<JobCounselorDto> counselors = consultRequestService.getAllCounselors();
+        model.addAttribute("counselors", counselors);
+        System.out.println("counselors.size() = " + counselors.size());
         return "job/consult/consultRequest";
     }
 
@@ -49,16 +58,15 @@ public class CounselRequestController {
     public String consultRequestForm(HttpSession session, Model model){
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         System.out.println(studentDto);
-
+        model.addAttribute("currentMenu", "consultRequestForm");
         if(studentDto == null){
             return "redirect:/portal/studentLoginPage";
         }
 
         model.addAttribute("student", studentDto); //이름학번용
-
         List<JobCounselorDto> counselorList = consultRequestService.gettAllCounselors();
         model.addAttribute("counselorList", counselorList);
-
+        System.out.println(counselorList);
         return "job/consult/consultRequestForm";
     }
 
@@ -73,7 +81,7 @@ public class CounselRequestController {
         if(studentDto == null){
             return "redirect:/portal/studentLoginPage";
         }
-
+        model.addAttribute("currentMenu", "consultProcess");
         model.addAttribute("student", studentDto); //이름학번용
 
         //상담사 선택 필수
@@ -115,7 +123,7 @@ public class CounselRequestController {
                                         @RequestParam(value = "size", required = false, defaultValue = "10") int size,
                                         HttpSession session,
                                         Model model){
-
+        model.addAttribute("currentMenu", "consultReservationList");
         //로그인..
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
         if(student == null){
@@ -150,6 +158,7 @@ public class CounselRequestController {
     public String studentFeedbackForm(@RequestParam("counselRequestId") int requestId, 
                                         Model model){
         model.addAttribute("counselRequestId", requestId);
+        model.addAttribute("currentMenu", "studentFeedbackForm");
         return "job/consult/studentFeedbackForm";
     }
     
@@ -171,21 +180,32 @@ public class CounselRequestController {
         return "job/consult/studentCounselorList";
     }
 
-    @RequestMapping("selfTest")
-    public String selfTest(){
-        return "job/consult/selfTest";
-    }
-
-    @RequestMapping("mindPostIt")
-    public String mindPostIt(){
-        return "job/consult/mindPostIt";
-    }
-
-
     //ui 확인용..
     @RequestMapping("ex")
     public String ex(){
         return "job/consult/ex";
     }
     
+
+    //다시갈아엎는 나의..
+    @RequestMapping("counselorDetail")
+    public String counselorDetail(Model model, @RequestParam("id") int id){
+        JobCounselorDto counselor = consultRequestService.findByCounselorId(id);
+        if (counselor.getCareerDetail() != null) {
+            counselor.setCareerDetail(
+                counselor.getCareerDetail().replace("\n", "<br>")
+            );
+        }
+    model.addAttribute("counselor", counselor);
+    model.addAttribute("currentMenu", "counselorDetail");
+        System.out.println("상담자 : " + counselor);
+        return "job/consult/counselorDetail";
+    }
+
+    @RequestMapping("counselRequestPage")
+    public String counselRequestPage(Model model){
+        model.addAttribute("currentMenu", "counselRequestPage");
+        return "job/consult/counselRequestPage";
+    }
+
 }

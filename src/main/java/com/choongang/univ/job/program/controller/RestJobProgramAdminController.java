@@ -29,6 +29,7 @@ public class RestJobProgramAdminController {
 
         Map<String, Object> response = new HashMap<>();
         response.put("success", success);
+        response.put("isVisible", isVisible);
         return ResponseEntity.ok(response);
     }
 }

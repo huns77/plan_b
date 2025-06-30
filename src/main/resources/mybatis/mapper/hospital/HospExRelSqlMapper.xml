@@ -862,8 +862,8 @@
 
     <update id="updateRxPrint">
         update hosp_rx
-        set is_print = !is_print
-        where id = #{id};
+        set is_print = 1
+        where dx_id = #{dxId};
     </update>
 
     <select id="selectDiseaseList">
@@ -876,5 +876,84 @@
         from hosp_medicine;
     </select>
 
+    <insert id="insertPtByReservation">
+        insert into hosp_pt (std_id, doc_id, comment, temp, is_er)
+        values (#{stdId}, #{docId}, #{comment},#{temp}, #{isEr});
+    </insert>
 
+    <insert id="insertChart">
+        <selectKey resultType="int" keyProperty="id" order="AFTER">
+            select max(id) from hosp_dx;
+        </selectKey>
+        insert into hosp_dx (pt_id, symptom, history, medication, temp, exam, treat_ex, judge, dx, follow_plan, guide, comment)
+        values (#{ptId}, #{symptom}, #{history}, #{medication}, #{temp}, #{exam}, #{treatEx}, #{judge}, #{dx}, #{followPlan}, #{guide}, #{comment});
+    </insert>
+
+    <insert id="insertRx">
+        <selectKey resultType="int" keyProperty="id" order="AFTER">
+            select max(id) from hosp_rx;
+        </selectKey>
+        insert into hosp_rx (dx_id, expiry)
+        values (#{dxId}, #{expiry});
+    </insert>
+
+    <insert id="insertReceipt">
+        insert into hosp_receipt (dx_id, amount)
+        values (#{dxId}, #{amount});
+    </insert>
+
+    <insert id="insertDxDis">
+        insert into hosp_dx_dis (dx_id, dis_id)
+        values (#{dxId}, #{disId});
+    </insert>
+
+    <insert id="insertRxMe">
+        insert into hosp_rx_me (rx_id, med_id, duration, frequency, count)
+        values (#{rxId}, #{medId}, #{duration}, #{frequency}, #{count});
+    </insert>
+
+    <insert id="insertImg">
+        insert into hosp_dx_img (dx_id, path, name)
+        values (#{dxId}, #{path}, #{name});
+    </insert>
+
+    <!-- 중복 확인 -->
+    <select id="checkReservationExists" resultType="boolean">
+        select exists (
+            select 1
+            from hosp_res_time
+            where doc_id = #{docId}
+              and date = #{date}
+              and time = #{time}
+        )
+    </select>
+
+    <!-- 등록 -->
+    <insert id="insertReservationDateTime">
+        insert into hosp_res_time (doc_id, date, time)
+        values (#{docId}, #{date}, #{time});
+    </insert>
+
+    <select id="selectReservationDateTime">
+        select *
+        from hosp_res_time
+        where date = #{date, jdbcType=DATE};
+    </select>
+
+    <delete id="deleteReservationById">
+        DELETE FROM hosp_res WHERE id = #{id}
+    </delete>
+
+
+    <delete id="deleteReservationTime">
+        DELETE FROM hosp_res_time
+        WHERE date = #{date}
+          AND time = #{time}
+    </delete>
+
+
+    <insert id="insertPayment" parameterType="com.choongang.univ.hospital.dto.HospPaymentDto">
+        INSERT INTO hosp_payment (receipt_id, method)
+        VALUES (#{receiptId}, #{method})
+    </insert>
 </mapper>

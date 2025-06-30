@@ -1,15 +1,12 @@
 package com.choongang.univ.lifeedu.funding.controller;
 
-import java.util.List;
-import java.util.Map;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.lifeedu.funding.dto.LeFundingNewsDto;
 import com.choongang.univ.lifeedu.funding.service.LeFundingNewsService;
@@ -27,8 +24,15 @@ public class LeFundingNewsController {
         return "redirect:/exRelation/lifeEduStudent/funding/detail/" + leFundingNewsDto.getFundingId();
     }
 
-    @RequestMapping("funding/news")
-    public void deleteNewsById(int id){
+    @PostMapping("/funding/news/update")
+    public String updateNews(@ModelAttribute LeFundingNewsDto dto) {
+        leFundingNewsService.updateNews(dto);
+        return "redirect:/exRelation/lifeEduStudent/funding/detail/" + dto.getFundingId();
+    }
+
+    @PostMapping("/funding/news/delete")
+    public String deleteNews(@RequestParam("id") int id, @RequestParam("fundingId") int fundingId) {
         leFundingNewsService.deleteNewsById(id);
+        return "redirect:/exRelation/lifeEduStudent/funding/detail/" + fundingId;
     }
 }

@@ -28,29 +28,34 @@
             color: #343a40;
         }
 
+        /* 
         table thead {
             background-color: #0d6efd;
             color: #fff;
-        }
+        } */
 
-        table tbody tr:hover {
+        /* table tbody tr:hover {
             background-color: #f1f3f5;
+        } */
+
+        .table td,
+        .table th {
+            word-break: break-word;
+            white-space: normal;
+            vertical-align: middle;
+            font-size: 14px;
         }
 
-        .rating {
-            font-size: 16px;
-            color: #ffc107;
+        /* 긴 텍스트 자동 줄바꿈 */
+        .table td {
+            overflow-wrap: break-word;
+            word-break: break-word;
         }
 
         .form-select {
             width: 220px;
         }
 
-        .table td,
-        .table th {
-            vertical-align: middle;
-            font-size: 14px;
-        }
 
         .btn-danger.btn-sm {
             padding: 2px 8px;
@@ -59,6 +64,33 @@
 
         .text-muted {
             font-size: 14px;
+        }
+
+        /* 페이지네이션 텍스트 형태 */
+        .custom-page-link {
+            background: none !important;
+            border: none !important;
+            padding: 0 10px;
+            margin: 0 2px;
+            color: #6c757d;
+            font-size: 18px;
+            text-decoration: none;
+            outline: none !important;
+            box-shadow: none !important;
+        }
+
+        .custom-page-link:hover {
+            text-decoration: underline;
+            color: #343a40;
+        }
+
+        .active-page {
+            font-weight: bold;
+            color: #6ba9df !important;
+        }
+
+        .pagination {
+            margin-top: 20px;
         }
 
         /* 사이드 메뉴 스타일 */
@@ -97,6 +129,7 @@
 </head>
 
 <body>
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
     <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
         <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
@@ -112,23 +145,50 @@
             <div class="col-10 p-4">
                 <div class="row">
                     <div class="col">
-                        <h3 class="mb-3 fw-bold">리뷰 관리</h3>
+                        <h4 class="fw-bold mb-0">
+                            <span style="color: #3495ac;" class="fw-bold">|</span> 리뷰 관리
+                        </h4>
+                        <hr class="mb-3" style="opacity: 0.1;">
+                        <p class="text-muted">리뷰 관리에서는 사용자들이 남긴 후기를 확인하고, 필요한 경우 삭제 할 수 있습니다.</p>
                     </div>
                 </div>
 
                 <div class="content-card">
                     <div class="d-flex justify-content-between align-items-center mb-3">
+                        <!-- 왼쪽 상담사 선택 -->
                         <div class="d-flex align-items-center">
                             <label for="counselorSelect" class="me-2 fw-bold">상담사</label>
-                            <select id="counselorSelect" class="form-select">
+                            <select id="counselorSelect" class="form-select" style="min-width: 150px;">
                                 <option value="">전체 상담사</option>
+                                <!-- 옵션 추가 가능 -->
                             </select>
                         </div>
+
+                        <!-- 오른쪽 작성일 필터 및 정렬 -->
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="d-flex align-items-center">
+                                <label for="dateFilter" class="me-2 fw-bold">작성일</label>
+                                <input type="date" id="dateFilter" class="form-control" style="width: 160px;" />
+                            </div>
+
+                            <div class="dropdown">
+                                <button class="btn btn-outline-secondary dropdown-toggle d-flex align-items-center"
+                                    type="button" id="sortDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-funnel-fill me-2"></i> 정렬
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="sortDropdown">
+                                    <li><a class="dropdown-item" href="#" data-sort="desc">최신순</a></li>
+                                    <li><a class="dropdown-item" href="#" data-sort="asc">오래된순</a></li>
+                                </ul>
+                            </div>
+                        </div>
                     </div>
+
 
                     <div id="reviewList">
                         <!-- 리뷰 리스트 렌더링 -->
                     </div>
+                    <div id="pagination" class="mt-4 d-flex justify-content-center"></div>
                 </div>
             </div>
         </div>
@@ -175,49 +235,113 @@
                 .then(res => res.json())
                 .then(data => {
                     const container = document.getElementById("reviewList");
+                    const pagination = document.getElementById("pagination");
+
                     container.innerHTML = "";
+                    pagination.innerHTML = "";
 
                     if (!data || data.length === 0) {
                         container.innerHTML = "<p class='text-muted text-center py-4'>리뷰가 없습니다.</p>";
                         return;
                     }
 
-                    const table = document.createElement("table");
-                    table.className = "table table-bordered table-hover";
+                    const reviewsPerPage = 4;
+                    let currentPage = 1;
 
-                    const thead = document.createElement("thead");
-                    thead.innerHTML = `
-                        <tr class="text-center">
-                            <th>상담사</th>
-                            <th>학생 이름</th>
-                            <th>별점</th>
-                            <th>내용</th>
-                            <th>작성일</th>
-                            <th>삭제</th>
-                        </tr>
+                    const renderPage = (page) => {
+                        currentPage = page;
+                        const start = (page - 1) * reviewsPerPage;
+                        const end = start + reviewsPerPage;
+                        const pageData = data.slice(start, end);
+
+                        container.innerHTML = "";
+
+                        const table = document.createElement("table");
+                        table.className = "table table-hover";
+
+                        const thead = document.createElement("thead");
+                        thead.innerHTML = `
+                    <tr class="text-center text-muted table-light">
+                        <th style="width: 8%;">상담사</th>
+                        <th style="width: 14%;">학생 이름</th>
+                        <th style="width: 12%;">별점</th>
+                        <th style="width: 44%;">내용</th>
+                        <th style="width: 16%;">작성일</th>
+                        <th style="width: 6%;">삭제</th>
+                    </tr>
+                `;
+                        table.appendChild(thead);
+
+                        const tbody = document.createElement("tbody");
+                        pageData.forEach(r => {
+                            const tr = document.createElement("tr");
+                            tr.innerHTML = `
+                        <td class="text-center text-muted">${r.counselor_name || "정보없음"}</td>
+                        <td class="text-center text-muted">${r.student_name || "이름없음"}</td>
+                        <td class="text-center rating" style="color:#ffc107;">${renderStars(r.counselor_rating)}</td>
+                        <td>${r.content || r.review_content || "내용 없음"}</td>
+                        <td class="text-center text-muted">${formatDate(r.created_at || r.createdAt)}</td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-danger" onclick="deleteReview(${r.review_id})">삭제</button>
+                        </td>
                     `;
-                    table.appendChild(thead);
+                            tbody.appendChild(tr);
+                        });
 
-                    const tbody = document.createElement("tbody");
-                    data.forEach(r => {
-                        const tr = document.createElement("tr");
-                        tr.innerHTML = `
-                            <td class="text-center">${r.counselor_name || "정보없음"}</td>
-                            <td class="text-center">${r.student_name || "이름없음"}</td>
-                            <td class="text-center rating">${renderStars(r.counselor_rating)}</td>
-                            <td>${r.content || r.review_content || "내용 없음"}</td>
-                            <td class="text-center">${formatDate(r.created_at || r.createdAt)}</td>
-                            <td class="text-center">
-                                <button class="btn btn-sm btn-danger" onclick="deleteReview(${r.review_id})">삭제</button>
-                            </td>
-                        `;
-                        tbody.appendChild(tr);
-                    });
+                        table.appendChild(tbody);
+                        container.appendChild(table);
+                    };
 
-                    table.appendChild(tbody);
-                    container.appendChild(table);
+                    const renderPagination = () => {
+                        const pageCount = Math.ceil(data.length / reviewsPerPage);
+                        pagination.innerHTML = "";
+
+                        const nav = document.createElement("nav");
+                        const ul = document.createElement("ul");
+                        ul.className = "pagination justify-content-center";
+
+                        const createPageItem = (text, page, disabled = false, active = false) => {
+                            const li = document.createElement("li");
+                            li.className = `page-item ${disabled ? 'disabled' : ''}`;
+
+                            const a = document.createElement("a");
+                            a.className = `page-link custom-page-link ${active ? 'active-page' : ''}`;
+                            a.href = "#";
+                            a.textContent = text;
+                            a.addEventListener("click", (e) => {
+                                e.preventDefault();
+                                if (!disabled && currentPage !== page) {
+                                    renderPage(page);
+                                    renderPagination();
+                                }
+                            });
+
+                            li.appendChild(a);
+                            return li;
+                        };
+
+                        // Prev
+                        ul.appendChild(createPageItem("<", currentPage - 1, currentPage === 1));
+
+                        for (let i = 1; i <= pageCount; i++) {
+                            ul.appendChild(createPageItem(i, i, false, i === currentPage));
+                        }
+
+                        // Next
+                        ul.appendChild(createPageItem(">", currentPage + 1, currentPage === pageCount));
+
+                        nav.appendChild(ul);
+                        pagination.appendChild(nav);
+                    };
+
+
+
+                    // 초기 렌더링
+                    renderPage(1);
+                    renderPagination();
                 });
         }
+
 
         function renderStars(rating) {
             if (!rating || rating < 1) return "평가없음";

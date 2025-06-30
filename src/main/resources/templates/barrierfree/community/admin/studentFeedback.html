@@ -2,130 +2,310 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <meta charset="UTF-8">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
-    <title>barrierFreeAdminPage</title>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+  <title>barrierFreeAdminPage</title>
 
-    <style>
-        .side-menu {
-            width: 100%;
-            padding-left: 10px;
-            padding-right: 10px;
-        }
+  <style>
+    .side-menu {
+      width: 100%;
+      padding-left: 10px;
+      padding-right: 10px;
+    }
 
-        .side-menu .fw-bold {
-            font-size: 15px;
-            margin-top: 1px;
-            margin-bottom: 4px;
-            text-indent: 6px;
-        }
+    .side-menu .fw-bold {
+      font-size: 15px;
+      margin-top: 1px;
+      margin-bottom: 4px;
+      text-indent: 6px;
+    }
 
-        .side-menu a {
-            font-size: 14px;
-            padding: 4px 8px;
-            display: block;
-            text-decoration: none;
-            color: #212529;
-            border-radius: 4px;
-        }
+    .side-menu a {
+      font-size: 14px;
+      padding: 4px 8px;
+      display: block;
+      text-decoration: none;
+      color: #212529;
+      border-radius: 4px;
+    }
 
-        .side-menu a:hover {
-            background-color: #e9ecef;
-        }
+    .side-menu a:hover {
+      background-color: #e9ecef;
+    }
 
-        .side-menu a.active {
-            background-color: #0d6efd;
-            color: white !important;
-            font-weight: bold;
-        }
+    .side-menu a.active {
+      background-color: #0d6efd;
+      color: white !important;
+      font-weight: bold;
+    }
 
-        body {
-            font-family: 'Noto Sans KR', sans-serif;
-        }
-    </style>
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+
+    .pagination .page-link {
+      border: none;
+    }
+
+
+    .badge-answer {
+      font-size: 0.85rem;
+      font-weight: 400;
+      padding: 4px 8px;
+      display: inline-block;
+      width: 72px;
+      text-align: center;
+      border-radius: 0;
+    }
+
+    .badge-answered {
+      background-color: #5FA7C6;
+      color: white;
+    }
+
+    .badge-unanswered {
+      background-color: #959da3;
+      color: white;
+    }
+
+
+    /* 검색 조건, 검색창 포커스 시 아무 스타일 변화 없음 */
+
+    .form-select {
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-shadow: none;
+      height: 40px;
+      /* 검색창과 높이 통일 */
+      font-size: 14px;
+      background-color: #fff;
+      padding: 6px 10px;
+    }
+
+    /* 포커스 제거 */
+    .form-select:focus {
+      outline: none;
+      box-shadow: none;
+      border: 1px solid #ccc;
+    }
+
+    .search-input:focus {
+      outline: none;
+      box-shadow: none;
+      border: none;
+    }
+
+    .search-wrapper {
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      overflow: hidden;
+      width: 260px;
+      background-color: #fff;
+      height: 40px;
+    }
+
+    .search-input {
+      border: none;
+      outline: none;
+      flex-grow: 1;
+      font-size: 14px;
+      padding: 6px 8px;
+      background-color: transparent;
+    }
+
+    .search-btn {
+      border: none;
+      background: none;
+      color: #002f6c;
+      padding: 6px 10px;
+      font-size: 18px;
+    }
+
+    /* 페이지네이션 활성화 색상 남색 계열로 변경 */
+    .page-item.active .page-link {
+      background-color: #004080;
+      /* 진한 남색 */
+      border-color: #004080;
+      color: #fff;
+      /* 텍스트 흰색 */
+    }
+  </style>
 </head>
 
 <body>
-    <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
-        <!-- Topbar -->
-        <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
+  <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+  <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
+    <!-- Topbar -->
+    <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
 
-        <!-- Body -->
-        <div class="row gx-0" style="background-color: #eef1f9;">
-            <!-- Sidebar -->
-            <div class="col-2">
-                <div th:replace="~{barrierfree/common/new_admin_side::sideNavi}"></div>
-            </div>
+    <!-- Body -->
+    <div class="row gx-0" style="background-color: #eef1f9;">
+      <!-- Sidebar -->
+      <div class="col-2">
+        <div th:replace="~{barrierfree/common/new_admin_side::sideNavi}"></div>
+      </div>
 
-            <!-- Main content -->
-            <div class="col-10 p-4">
-                <div class="row">
-                    <div class="col">
-                        <!-- 여기에 소제목 작성 -->
-                        <h3 class="mb-1 fw-bold">문의 및 건의</h3>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col">
-
-                        <!-- 본문 작성 -->
-                        <!-- 총 게시물 수 -->
-                        <div class="text-muted small my-2">
-                            총 게시물 개수: <span th:text="${totalCount}"></span>건
-                        </div>
-
-                        <!-- 테이블 -->
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th scope="col">글번호</th>
-                                    <th scope="col">구분</th>
-                                    <th scope="col">제목</th>
-                                    <th scope="col">작성일</th>
-                                    <th scope="col">답변 여부</th>
-                                </tr>
-                            </thead>
-                            <tbody class="table-group-divider">
-                                <tr th:each="studentFeedback : ${studentFeedbackList}">
-                                    <td th:text="${studentFeedback.feedbackDto.id}"></td>
-                                    <td>
-                                        <span th:if="${studentFeedback.feedbackDto.categoryId == 1}">문의</span>
-                                        <span th:if="${studentFeedback.feedbackDto.categoryId == 2}">건의</span>
-                                    </td>
-                                    </td>
-                                    <td
-                                        style="max-width: 100px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                        <a th:href="@{|/admin/barrierFree/readFeedback?id=${studentFeedback.feedbackDto.id}|}"
-                                            th:text="${studentFeedback.feedbackDto.title}"
-                                            th:title="${studentFeedback.feedbackDto.title}">
-                                        </a>
-                                    </td>
-
-                                    <td
-                                        th:text="${#temporals.format(studentFeedback.feedbackDto.createdAt, 'yyyy-MM-dd')}">
-                                    </td>
-
-                                    <td th:text="${studentFeedback.isAnswered ? '답변완료' : '미답변'}">
-                                    </td>
-
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+      <!-- Main content -->
+      <div class="col-10 p-4">
+        <div class="row">
+          <div class="col">
+            <!-- 여기에 소제목 작성 -->
+            <h4 class="fw-bold mb-0">
+              <span style="color: #3495ac;" class="fw-bold">|</span>
+              <span th:text="${studentFeedbackList[0].studentName}"></span> 님의 문의 및 건의
+            </h4>
+            <!-- <p class="small mt-3" style="color: #adb5bd; font-size: 0.85rem; margin-bottom: 1rem;">
+              &#8251; 선택한 학생이 제출한 문의 및 건의 글 목록을 확인하고, 답변 여부를 관리할 수 있는 관리자 전용 페이지입니다.
+            </p> -->
+            <hr class="mb-3" style="opacity: 0.1;">
+            <p class="text-muted">선택한 학생이 제출한 문의 및 건의 글 목록을 확인하고, 답변 여부를 관리할 수 있는 관리자 전용 페이지입니다.</p>
+          </div>
         </div>
+
+        <div class="col my-4 border border-2 rounded-0 border-light-subtle shadow-sm" style="background-color: white;">
+          <div class="px-4 pt-4 pb-5">
+
+
+            <!-- 총 게시물 수 + 검색 영역 같은 줄 -->
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <!-- 총 게시물 수 -->
+              <p class="text-muted small mb-0 mt-2">
+                Total <span th:text="${totalCount}">0</span>건
+              </p>
+
+              <!-- 검색 영역 -->
+              <form class="d-flex align-items-center gap-2" th:action="@{/admin/barrierFree/studentFeedback}"
+                method="get">
+
+                <!-- 검색 조건 -->
+                <select class="form-select" name="searchOption" style="width: 100px;">
+                  <option value="title_content" th:selected="${searchOption == 'title_content'}">전체
+                  </option>
+                  <option value="title" th:selected="${searchOption == 'title'}">제목</option>
+                  <option value="content" th:selected="${searchOption == 'content'}">내용</option>
+                </select>
+
+                <!-- 검색창 -->
+                <div class="search-wrapper d-flex align-items-center">
+                  <input th:value="${param.searchWord}" name="searchWord" type="text" class="search-input"
+                    placeholder="검색어를 입력해 주세요.">
+                  <button type="submit" class="btn search-btn">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+
+                <input type="hidden" name="id" th:value="${studentFeedbackList[0].studentId}">
+
+              </form>
+
+
+            </div>
+
+            <!-- 테이블 -->
+            <table class="table table-hover align-middle text-center">
+              <thead class="border-top border-bottom">
+                <tr>
+                  <th class="col-1 text-white" style="background-color: #003458;">번호</th>
+                  <th class="col-1 text-white" style="background-color: #003458;">구분</th>
+                  <th class="text-center text-white" style="background-color: #003458;">제목</th>
+                  <th class="col-2 text-white" style="background-color: #003458;">작성일</th>
+                  <th class="col-1 text-white" style="background-color: #003458;">답변 여부</th>
+                </tr>
+              </thead>
+              <tbody class="table-group-divider">
+                <tr th:each="studentFeedback : ${studentFeedbackList}">
+                  <td th:text="${studentFeedback.feedbackDto.id}"></td>
+                  <td>
+                    <span th:if="${studentFeedback.feedbackDto.categoryId == 1}">문의</span>
+                    <span th:if="${studentFeedback.feedbackDto.categoryId == 2}">건의</span>
+                  </td>
+
+                  <td class="text-start text-truncate" style="max-width: 500px;">
+                    <a th:href="@{|/admin/barrierFree/readFeedback?id=${studentFeedback.feedbackDto.id}&returnUrl=${returnUrl}|}"
+                      th:text="${studentFeedback.feedbackDto.title}" class="text-decoration-none text-dark"></a>
+                  </td>
+
+                  <td th:text="${#temporals.format(studentFeedback.feedbackDto.createdAt, 'yyyy-MM-dd')}">
+                  </td>
+
+                  <td>
+                    <span th:if="${studentFeedback.isAnswered}" class="badge-answer badge-answered">답변완료</span>
+                    <span th:if="${!studentFeedback.isAnswered}" class="badge-answer badge-unanswered">미답변</span>
+                  </td>
+
+                </tr>
+              </tbody>
+
+              <!-- 검색 결과 없음 -->
+              <tr th:if="${#lists.isEmpty(studentFeedbackList)}">
+                <td colspan="6" class="text-center text-muted py-4">
+                  등록된 내용이 없습니다.
+                </td>
+              </tr>
+
+              </tbody>
+            </table>
+
+            <!-- 페이지네이션 -->
+            <div class="d-flex justify-content-center mt-5">
+              <nav aria-label="페이지 네비게이션">
+                <ul class="pagination mb-0">
+
+                  <!-- 이전 버튼 -->
+                  <li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
+                    <a class="page-link" th:if="${currentPage > 1}"
+                      th:href="@{|/admin/barrierFree/studentFeedback?page=${currentPage - 1}${searchOption != null ? '&searchOption=' + searchOption : ''}${(searchWord != null and searchWord != '') ? '&searchWord=' + searchWord : ''}|}">
+                      &lt;
+                    </a>
+                    <span class="page-link" th:if="${currentPage <= 1}">&lt;</span>
+                  </li>
+
+                  <!-- 번호 버튼 -->
+                  <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
+                    th:classappend="${currentPage == i} ? 'active'">
+                    <a class="page-link"
+                      th:href="@{|/admin/barrierFree/studentFeedback?page=${i}${searchOption != null ? '&searchOption=' + searchOption : ''}${(searchWord != null and searchWord != '') ? '&searchWord=' + searchWord : ''}|}"
+                      th:text="${i}"></a>
+                  </li>
+
+                  <!-- 다음 버튼 -->
+                  <li class="page-item" th:classappend="${currentPage >= lastPage} ? 'disabled'">
+                    <a class="page-link" th:if="${currentPage < lastPage}"
+                      th:href="@{|/admin/barrierFree/studentFeedback?page=${currentPage + 1}${searchOption != null ? '&searchOption=' + searchOption : ''}${(searchWord != null and searchWord != '') ? '&searchWord=' + searchWord : ''}|}">
+                      &gt;
+                    </a>
+                    <span class="page-link" th:if="${currentPage >= lastPage}">&gt;</span>
+                  </li>
+
+                </ul>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq" crossorigin="anonymous">
+    </script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const triggerList = document.querySelectorAll('[data-bs-toggle="popover"]');
+      triggerList.forEach(function (el) {
+        new bootstrap.Popover(el, {
+          trigger: 'click',
+          container: 'body',
+          html: true
+        });
+      });
+    });
+  </script>
 
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous"></script>
 </body>
 
 </html>

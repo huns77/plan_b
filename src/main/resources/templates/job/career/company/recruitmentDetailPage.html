@@ -23,11 +23,6 @@
             font-family: 'Noto Sans KR', sans-serif;
         }
 
-        .bg-my-gray {
-            background-color: #cecece;
-        }
-
-
         .font-4-5 {
             font-size: 4.5rem;
         }
@@ -40,8 +35,26 @@
             font-size: 2rem;
         }
 
+        .text-overflow {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow : ellipsis;
+            display: block;
+            width: 100%;
+        }
 
+        .table-header-color {
+            color: #464646;
+        }
 
+        .comp-navy-bg-btn:hover {
+            background-color: #314986 !important;
+            color: #ffffff;
+        }
+
+        .btn-close {
+            filter: invert(100%); /* 색상을 반전시킵니다. */
+        }
 
     </style>
     <script>
@@ -70,7 +83,7 @@
                 .then(json => {
                     console.log(json);
 
-                    document.querySelector(".recruitmentIdSpan").innerText = json.id;
+                    // document.querySelector(".recruitmentIdSpan").innerText = json.id;
                     document.querySelector(".recruitmentTitleSpan").innerText = json.title;
                     document.querySelector(".recruitmentDeadlineSpan").innerText = json.apply_deadline;
                     document.querySelector(".recruitmentJobCategorySpan").innerText = json.jobCategory;
@@ -90,16 +103,16 @@
                     }
 
                     document.querySelector(".recruitmentAddressSpan").innerText = addressText;
-                    document.querySelector(".recruitmentQualificationSpan").innerText = json.qualification?.trim() || "-";
-                    document.querySelector(".recruitmentJobDescriptionSpan").innerText = json.job_description?.trim() || "-";
-                    document.querySelector(".recruitmentPreferenceSpan").innerText = json.preference?.trim() || "-";
+                    // document.querySelector(".recruitmentQualificationSpan").innerText = json.qualification?.trim() || "-";
+                    // document.querySelector(".recruitmentJobDescriptionSpan").innerText = json.job_description?.trim() || "-";
+                    // document.querySelector(".recruitmentPreferenceSpan").innerText = json.preference?.trim() || "-";
                     document.querySelector(".recruitmentEmploymentTypeNameSpan").innerText = json.employment_type_name || "-";
                     document.querySelector(".recruitmentWeeklyWorkDaysSpan").innerText = "주 " + (json.weekly_work_days || 0) + "일";
                     const workStart = formatTimeToAmPm(json.work_start_time);
                     const workEnd = formatTimeToAmPm(json.work_end_time);
                     document.querySelector(".recruitmentWorkTimeSpan").innerText = `${workStart} ~ ${workEnd}`;
                     document.querySelector(".recruitmentSalaryInfoSpan").innerText = json.salaryInfo || "-";
-                    document.querySelector(".recruitmentBenefitSpan").innerText = json.benefit || "-";
+                    // document.querySelector(".recruitmentBenefitSpan").innerText = json.benefit || "-";
 
                     // 이미지 렌더링
                     if (json.link) {
@@ -107,6 +120,11 @@
                         document.querySelector(".recruitmentImg").alt = json.original_filename || "채용 공고 이미지";
                         document.querySelector(".recruitmentImg").style.display = "block"; // 이미지 표시
                         document.querySelector(".noRecruitmentImgSpan").style.display = "none"; // 텍스트 숨김
+                        document.querySelector(".ImgDiv").remove();
+                        document.querySelector(".recruitmentImgDiv").classList.add("d-flex");
+                        document.querySelector(".recruitmentImgDiv").classList.add("justify-content-center");
+
+
                     } else {
                         document.querySelector(".recruitmentImg").style.display = "none"; // 이미지 숨김
                         document.querySelector(".noRecruitmentImgSpan").style.display = "block"; // 텍스트 표시
@@ -169,6 +187,7 @@
 </head>
 <body>
 
+    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
     <!-- 이거는 센터 관리자 액터쪽 기본 코드 -->
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
         <!-- 센터 관리자 액터쪽 상단 네비게이션 -->
@@ -203,135 +222,109 @@
                 <div class="row">
                     <div class="col ps-4">
 
-                        <div class="row">
-                            <div class="col-2 bg-my-gray p-2 border table-border-color border-bottom-0 border-end-0 ps-3 font-0-9-5">
-                                <span class="fw-bold">공고번호</span>
+                        <!-- <div class="row">
+                            <div class="col-2 title-box p-2 border  border-bottom-0 border-end-0 ps-3 font-0-9-5">
+                                <span class="fw-bold table-header-color">공고번호</span>
                             </div>
-                            <div class="col p-2 border table-border-color border-bottom-0 ps-3 font-0-9-5">
-                                <span class="recruitmentIdSpan"></span>
+                            <div class="col p-2 border  border-bottom-0 ps-3 font-0-9-5">
+                                <span class="recruitmentIdSpan table-content-color"></span>
+                            </div>
+                        </div> -->
+
+                        <div class="row">
+                            <div class="col-2 title-box p-2 border  border-bottom-0 border-end-0 ps-3 font-0-9-5">
+                                <span class="fw-bold table-header-color">공고제목</span>
+                            </div>
+                            <div class="col p-2 border  border-bottom-0 ps-3 font-0-9-5">
+                                <span class="recruitmentTitleSpan table-content-color"></span>
                             </div>
                         </div>
 
                         <div class="row">
-                            <div class="col-2 bg-my-gray p-2 border table-border-color border-bottom-0 border-end-0 ps-3 font-0-9-5">
-                                <span class="fw-bold">공고제목</span>
+                            <div class="col-2 title-box p-2 border  border-bottom-0 border-end-0 ps-3 font-0-9-5">
+                                <span class="fw-bold table-header-color">접수마감일</span>
                             </div>
-                            <div class="col p-2 border table-border-color border-bottom-0 ps-3 font-0-9-5">
-                                <span class="recruitmentTitleSpan"></span>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-2 bg-my-gray p-2 border table-border-color border-bottom-0 border-end-0 ps-3 font-0-9-5">
-                                <span class="fw-bold">접수마감일</span>
-                            </div>
-                            <div class="col p-2 border table-border-color border-bottom-0 ps-3 font-0-9-5">
-                                <span class="recruitmentDeadlineSpan"></span>
+                            <div class="col p-2 border  border-bottom-0 ps-3 font-0-9-5">
+                                <span class="recruitmentDeadlineSpan table-content-color"></span>
                             </div>
                         </div>
 
                         <div class="row">
-                            <div class="col-2 bg-my-gray p-2 border table-border-color border-bottom-0 border-end-0 ps-3 font-0-9-5">
-                                <span class="fw-bold">모집직무</span>
+                            <div class="col-2 title-box p-2 border  border-bottom-0 border-end-0 ps-3 font-0-9-5">
+                                <span class="fw-bold table-header-color table-content-color">모집직무</span>
                             </div>
-                            <div class="col p-2 border table-border-color border-bottom-0 ps-3 border-end-0 font-0-9-5">
-                                <span class="recruitmentJobCategorySpan"></span>
+                            <div class="col p-2 border  border-bottom-0 ps-3 border-end-0 font-0-9-5">
+                                <span class="recruitmentJobCategorySpan table-content-color"></span>
                             </div>
-                            <div class="col-2 bg-my-gray p-2 border table-border-color border-bottom-0 border-end-0 ps-3 font-0-9-5">
-                                <span class="fw-bold">모집인원</span>
+                            <div class="col-2 title-box p-2 border  border-bottom-0 border-end-0 ps-3 font-0-9-5">
+                                <span class="fw-bold table-header-color">모집인원</span>
                             </div>
-                            <div class="col p-2 border table-border-color border-bottom-0 ps-3 font-0-9-5">
-                                <span class="recruitmentRecruitCountSpan"></span>
-                            </div>
-                        </div>
-
-                        <div class="row"></div>
-
-                        <div class="row">
-                            <div class="col-2 bg-my-gray p-2 border table-border-color border-bottom-0 border-end-0 ps-3">
-                                <span class="fw-bold">근무지주소</span>
-                            </div>
-                            <div class="col p-2 border table-border-color border-bottom-0 ps-3">
-                                <span class="recruitmentAddressSpan"></span>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-2 bg-my-gray p-2 border table-border-color border-bottom-0 border-end-0 ps-3">
-                                <span class="fw-bold">지원자격</span>
-                            </div>
-                            <div class="col p-2 border table-border-color border-bottom-0 ps-3">
-                                <span class="recruitmentQualificationSpan"></span>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-2 bg-my-gray p-2 border table-border-color border-bottom-0 border-end-0 ps-3">
-                                <span class="fw-bold">주요업무</span>
-                            </div>
-                            <div class="col p-2 border table-border-color border-bottom-0 ps-3">
-                                <span class="recruitmentJobDescriptionSpan"></span>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-2 bg-my-gray p-2 border table-border-color border-bottom-0 border-end-0 ps-3">
-                                <span class="fw-bold">우대사항</span>
-                            </div>
-                            <div class="col p-2 border table-border-color border-bottom-0 ps-3">
-                                <span class="recruitmentPreferenceSpan"></span>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-2 bg-my-gray p-2 border table-border-color border-bottom-0 border-end-0 ps-3">
-                                <span class="fw-bold">근무형태</span>
-                            </div>
-                            <div class="col p-2 border table-border-color border-bottom-0 ps-3">
-                                <span class="recruitmentEmploymentTypeNameSpan"></span>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-2 bg-my-gray p-2 border table-border-color border-bottom-0 border-end-0 ps-3">
-                                <span class="fw-bold">주당 근무일수</span>
-                            </div>
-                            <div class="col p-2 border table-border-color border-bottom-0 ps-3 border-end-0">
-                                <span class="recruitmentWeeklyWorkDaysSpan"></span>
-                            </div>
-                            <div class="col-2 bg-my-gray p-2 border table-border-color border-bottom-0 border-end-0 ps-3">
-                                <span class="fw-bold">근무시간</span>
-                            </div>
-                            <div class="col p-2 border table-border-color border-bottom-0 ps-3">
-                                <span class="recruitmentWorkTimeSpan"></span>
+                            <div class="col p-2 border  border-bottom-0 ps-3 font-0-9-5">
+                                <span class="recruitmentRecruitCountSpan table-content-color"></span>
                             </div>
                         </div>
 
                         <div class="row"></div>
 
                         <div class="row">
-                            <div class="col-2 bg-my-gray p-2 border table-border-color border-bottom-0 border-end-0 ps-3">
-                                <span class="fw-bold">급여조건</span>
+                            <div class="col-2 title-box p-2 border  border-bottom-0 border-end-0 ps-3">
+                                <span class="fw-bold table-header-color">근무지주소</span>
                             </div>
-                            <div class="col p-2 border table-border-color border-bottom-0 ps-3">
-                                <span class="recruitmentSalaryInfoSpan"></span>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-2 bg-my-gray p-2 border table-border-color border-bottom-0 border-end-0 ps-3">
-                                <span class="fw-bold">복리후생</span>
-                            </div>
-                            <div class="col p-2 border table-border-color border-bottom-0 ps-3">
-                                <span class="recruitmentBenefitSpan"></span>
+                            <div class="col p-2 border  border-bottom-0 ps-3">
+                                <span class="recruitmentAddressSpan table-content-color"></span>
                             </div>
                         </div>
 
                         <div class="row">
-                            <div class="col-2 bg-my-gray p-2 border table-border-color border-end-0 ps-3">
-                                <span class="fw-bold">세부 이미지</span>
+                            <div class="col-2 title-box p-2 border  border-bottom-0 border-end-0 ps-3">
+                                <span class="fw-bold table-header-color">모집요강</span>
                             </div>
-                            <div class="col p-2 border table-border-color ps-3">
+                            <div class="col p-2 border  border-bottom-0 ps-3 pt-3">
+                                <span class="recruitmentJobDescriptionSpan  table-content-color" th:utext="${recruitmentDetailData.job_description}"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-2 title-box p-2 border  border-bottom-0 border-end-0 ps-3">
+                                <span class="fw-bold table-header-color">근무형태</span>
+                            </div>
+                            <div class="col p-2 border  border-bottom-0 ps-3">
+                                <span class="recruitmentEmploymentTypeNameSpan table-content-color"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-2 title-box p-2 border  border-bottom-0 border-end-0 ps-3">
+                                <span class="fw-bold table-header-color">주당 근무일수</span>
+                            </div>
+                            <div class="col p-2 border  border-bottom-0 ps-3 border-end-0">
+                                <span class="recruitmentWeeklyWorkDaysSpan table-content-color"></span>
+                            </div>
+                            <div class="col-2 title-box p-2 border  border-bottom-0 border-end-0 ps-3">
+                                <span class="fw-bold table-header-color">근무시간</span>
+                            </div>
+                            <div class="col p-2 border  border-bottom-0 ps-3">
+                                <span class="recruitmentWorkTimeSpan table-content-color"></span>
+                            </div>
+                        </div>
+
+                        <div class="row"></div>
+
+                        <div class="row">
+                            <div class="col-2 title-box p-2 border  border-bottom-0 border-end-0 ps-3">
+                                <span class="fw-bold table-header-color">급여조건</span>
+                            </div>
+                            <div class="col p-2 border border-bottom-0 ps-3 recruitmentSalaryInfoDiv">
+                                <span class="recruitmentSalaryInfoSpan table-content-color"></span>
+                            </div>
+                        </div>
+
+
+                        <div class="row">
+                            <div class="col-2 title-box p-2 border  border-end-0 ps-3 ImgDiv">
+                                <span class="fw-bold table-header-color">세부 이미지</span>
+                            </div>
+                            <div class="col p-2 border recruitmentImgDiv  ps-3">
                                 <img class="recruitmentImg">
                                 <span class="noRecruitmentImgSpan" style="display: none;">-</span>
                             </div>
@@ -345,25 +338,20 @@
                     <div class="col text-start">
                         <a class="btn rounded-0 back-page-btn" onclick="goBack()">이전</a>
                     </div>
-                    <div class="col">
+                    <div class="col d-flex justify-content-end pe-0">
                         <div class="row justify-content-center">
                             <div class="col-auto d-grid pe-0" th:if="${recruitmentDetailData.applicationCount <= 0 && recruitmentDetailData.is_end != 'Y'}">
-                                <!-- <button class="btn btn-outline-secondary updateRecruitmentBtn" th:href="|/job/career/company/recruitmentUpdatePage?recruitmentId=${recruitmentDetailData.id}|" style="border-radius: 0;" th:onclick="|moveRecruitmentUpdatePage(${recruitmentDetailData.id})|">수정</button> -->
-                                <button class="btn btn-outline-secondary updateRecruitmentBtn" style="border-radius: 0;" th:onclick="|openRecruitmentUpdateModal(${recruitmentDetailData.id})|">수정</button>
+                                <button class="btn back-page-btn updateRecruitmentBtn" style="border-radius: 0;" th:onclick="|openRecruitmentUpdateModal(${recruitmentDetailData.id})|">수정</button>
                             </div>
                             <div class="col-auto d-grid ps-1 pe-1" th:if="${recruitmentDetailData.applicationCount <= 0}">
-                                <!-- <a class="btn btn-outline-danger deleteRecruitmentBtn" th:href="|/job/career/company/deleteRecruitmentProcess?recruitmentId=${recruitmentDetailData.id}|" style="border-radius: 0;">삭제</a> -->
-                                <a class="btn btn-outline-danger deleteRecruitmentBtn"  style="border-radius: 0;" th:onclick="|openRecruitmentRemoveModal(${recruitmentDetailData.id})|">삭제</a>
+                                <a class="btn back-page-btn text-danger deleteRecruitmentBtn"  style="border-radius: 0;" th:onclick="|openRecruitmentRemoveModal(${recruitmentDetailData.id})|">삭제</a>
                             </div>
                             <div class="col-auto d-grid ps-0" th:if="${recruitmentDetailData.is_end != 'Y'}">
-                                <!-- <a class="btn btn-dark endRecruitmentBtn" th:href="|/job/career/company/endRecruitmentProcess?recruitmentId=${recruitmentDetailData.id}|" style="border-radius: 0;">마감</a> -->
                                 <a class="btn btn-dark endRecruitmentBtn"  th:onclick="|openRecruitmentEndModal(${recruitmentDetailData.id})|" style="border-radius: 0;">마감</a>
                             </div>
                         </div>
                     </div>
 
-                    <div class="col">
-                    </div>
                 </div>
 
 
@@ -388,7 +376,7 @@
     <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content rounded-0">
-                <div class="modal-header">
+                <div class="modal-header rounded-0 comp-navy-bg">
                     <h1 class="modal-title fs-5" id="staticBackdropLabel">채용 공고 수정</h1>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -400,13 +388,13 @@
                     </div>
                     <div class="row">
                         <div class="col text-center">
-                            <span>채용 공고를 수정하시겠습니까?</span>
+                            <span>채용 공고를 수정하시겠습니까?<br>수정 페이지로 이동합니다.</span>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-0 d-flex justify-content-center mb-3">
-                    <button type="button" class="btn border rounded-0 m-0" data-bs-dismiss="modal">취소</button>
-                    <button type="button" class="btn btn-outline-secondary rounded-0 recruitmentUpdateBtn" th:onclick="|moveRecruitmentUpdatePage(${recruitmentDetailData.id})|">수정</button>
+                    <button type="button" class="btn rounded-0 m-0 fw-bold text-secondary back-page-btn" data-bs-dismiss="modal">취소</button>
+                    <button type="button" class="btn rounded-0 recruitmentUpdateBtn comp-navy-bg comp-navy-bg-btn fw-bold" th:onclick="|moveRecruitmentUpdatePage(${recruitmentDetailData.id})|">수정</button>
                 </div>
             </div>
         </div>
@@ -416,7 +404,7 @@
     <div class="modal fade" id="staticBackdrop2" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel2" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content rounded-0">
-                <div class="modal-header">
+                <div class="modal-header bg-danger text-white fw-bold rounded-0">
                     <h1 class="modal-title fs-5" id="staticBackdropLabel2">채용 공고 삭제</h1>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -428,14 +416,14 @@
                     </div>
                     <div class="row">
                         <div class="col text-center">
-                            <span>삭제를 누르시면 해당 채용 공고가 완전히 삭제되어 목록에서도 사라집니다.<br>
+                            <span>삭제를 누르시면 해당 채용 공고가 <br>완전히 삭제되어 목록에서도 사라집니다.<br>
                             정말로 삭제하시겠습니까?</span>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-0  d-flex justify-content-center mb-3">
-                    <button type="button" class="btn btn-secondary rounded-0 m-0" data-bs-dismiss="modal">취소</button>
-                    <button type="button" class="btn btn-danger recruitmentDeleteBtn rounded-0" th:onclick="|moveRecruitmentDeleteProcess(${recruitmentDetailData.id})|">삭제</button>
+                    <button type="button" class="btn text-secondary rounded-0 m-0 fw-bold back-page-btn" data-bs-dismiss="modal">취소</button>
+                    <button type="button" class="btn back-page-btn text-danger recruitmentDeleteBtn rounded-0 fw-bold" th:onclick="|moveRecruitmentDeleteProcess(${recruitmentDetailData.id})|">삭제</button>
                 </div>
             </div>
         </div>
@@ -446,7 +434,7 @@
     <div class="modal fade" id="staticBackdrop3" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel3" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content rounded-0">
-                <div class="modal-header">
+                <div class="modal-header bg-dark text-white fw-bold rounded-0">
                     <h1 class="modal-title fs-5" id="staticBackdropLabel3">채용 공고 마감</h1>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -466,8 +454,8 @@
                     </div>
                 </div>
                 <div class="modal-footer border-0  d-flex justify-content-center mb-3">
-                    <button type="button" class="btn btn-outline-secondary rounded-0 m-0" data-bs-dismiss="modal">취소</button>
-                    <button type="button" class="btn btn-dark recruitmentEndBtn rounded-0" th:onclick="|moveRecruitmentEndProcess(${recruitmentDetailData.id})|">마감</button>
+                    <button type="button" class="btn rounded-0 m-0 fw-bold back-page-btn" data-bs-dismiss="modal">취소</button>
+                    <button type="button" class="btn btn-dark recruitmentEndBtn rounded-0 fw-bold" th:onclick="|moveRecruitmentEndProcess(${recruitmentDetailData.id})|">마감</button>
                 </div>
             </div>
         </div>

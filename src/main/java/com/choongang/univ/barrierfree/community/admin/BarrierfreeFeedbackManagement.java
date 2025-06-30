@@ -18,6 +18,7 @@ import com.choongang.univ.barrierfree.community.feedback.service.BarrierfreeFeed
 import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
@@ -75,17 +76,28 @@ public class BarrierfreeFeedbackManagement {
     }
 
     @RequestMapping("readFeedback")
-    public String readNotice(Model model,
-            @RequestParam("id") int id) {
+    public String readFeedback(Model model,
+            @RequestParam("id") int id,
+            @RequestParam(value = "returnUrl", required = false) String returnUrl) {
 
         BarrierfreeFeedbackDto feedbackData = feedbackService.getFeedback(id);
         BarrierfreeFeedbackAnswer answerData = feedbackService.getAnswerByFeedbackId(id);
-
         StudentDto student = feedbackService.getStudentById(feedbackData.getStudentId());
 
+        BarrierfreeFeedbackDto nextFeedback = feedbackService.getNextFeedback(id);
+        BarrierfreeFeedbackDto prevFeedback = feedbackService.getPrevFeedback(id);
+
         model.addAttribute("feedbackData", feedbackData);
-        model.addAttribute("answer", answerData); // null일 수도 있다
+        model.addAttribute("answer", answerData);
         model.addAttribute("writerName", student != null ? student.getName() : "알 수 없음");
+        model.addAttribute("nextFeedback", nextFeedback);
+        model.addAttribute("prevFeedback", prevFeedback);
+
+        // ✅ returnUrl이 없으면 일반 목록으로
+        if (returnUrl == null || returnUrl.isBlank()) {
+            returnUrl = "/admin/barrierFree/feedbackManagement";
+        }
+        model.addAttribute("returnUrl", returnUrl);
 
         return "barrierfree/community/admin/readFeedback";
     }
@@ -129,6 +141,7 @@ public class BarrierfreeFeedbackManagement {
     @RequestMapping("studentFeedback")
     public String studentFeedback(Model model,
             HttpSession session,
+            HttpServletRequest request, // ✅ 추가
             @RequestParam("id") int id,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page,
             @RequestParam(value = "searchOption", required = false) String searchOption,
@@ -154,6 +167,14 @@ public class BarrierfreeFeedbackManagement {
         if (searchWord != null)
             searchQuery += "&searchWord=" + URLEncoder.encode(searchWord, StandardCharsets.UTF_8);
 
+        // ✅ returnUrl 조립
+        String uri = request.getRequestURI();
+        String query = request.getQueryString();
+        String returnUrl = uri + (query != null ? "?" + query : "");
+
+        // ✅ 모델에 추가
+        model.addAttribute("returnUrl", returnUrl);
+
         model.addAttribute("studentFeedbackList", feedbackList);
         model.addAttribute("totalCount", totalCount);
         model.addAttribute("currentPage", page);
@@ -166,4 +187,5 @@ public class BarrierfreeFeedbackManagement {
 
         return "barrierfree/community/admin/studentFeedback";
     }
+
 }

@@ -65,6 +65,11 @@
   background-color: #1c2d5a;
   color: white;
 }
+
+table {
+  table-layout: fixed;
+  width: 100%;
+}
     </style>
 
         <!-- <!— session 확인용: 인터셉터 설정전 임시 스니펫 —> -->
@@ -84,6 +89,7 @@
 </head>
 
 <body>
+  <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
     <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
         <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
@@ -96,13 +102,14 @@
             </div>
 
             <!-- Main content -->
- <div class="col-10 p-4">
+ <div class="col-10 p-4" style="background-color: #eef1f9;">
   <!-- 제목 -->
   <div class="mb-4">
-    <h2 class="fw-bold text-dark fs-3 d-flex align-items-center">
-      <i class="bi bi-link-45deg me-2 fs-4" style="color: #20284B;"></i>
-      매칭 상세정보
-    </h2>
+                    <h4 class="fw-bold mb-0">
+                        <span style="color: #3495ac;" class="fw-bold">|</span> 매칭 상세정보
+                    </h4>
+                    <hr class="mb-3" style="opacity: 0.1;">
+                <p class="text-muted">각 매칭에 대해 도우미 활동 경과를 볼 수 있습니다.</p>
   </div>
 
   <!-- 현재 매칭내역 -->
@@ -177,14 +184,20 @@
                 <td>
                   <!-- 아직 기간이 아닐 때 -->
                   <span th:if="${cl['check_id'] == null}">
+                      아직 학생이 입력하지 않았습니다
+                  </span>
+                  <!-- <span th:if="${cl['check_id'] == null}">
                     <span th:if="${today.isBefore(cl['start_date'])}">아직 기간이 아닙니다</span>
                     <span th:if="${!today.isBefore(cl['start_date']) and !today.isAfter(cl['end_date'])}">
-                      학생이 입력하지 않았습니다
+                      아직 학생이 입력하지 않았습니다
                     </span>
-                  </span>
+                    <span th:if="${today.isAfter(cl['end_date'])}">
+                      기간 초과로 이상없음으로 처리
+                    </span>
+                  </span> -->
                   
                   <!-- 완료된 경우 or 기간 지난 경우 -->
-                  <span th:if="${cl['check_id'] != null or today.isAfter(cl['end_date'])}">
+                  <span th:if="${cl['check_id'] != null}">
                     <button type="button"
                             class="btn btn-outline-secondary btn-sm content-input-btn"
                             th:data-matching-id="${matchingId}"
@@ -202,7 +215,7 @@
   </div>
   <div class="row mt-4">
     <div class="col-3">
-      <a href="/barrierFree/register/barrierFreeAdminMatchingDetailPage"
+      <a href="/barrierfree/register/barrierFreeAdminMatchingDetailPage"
         class="btn w-100 text-white"
         style="background-color: #20284B; border: none;">
         <i class="bi bi-arrow-left me-2"></i> 현재 매칭 페이지로
@@ -241,19 +254,18 @@
 <!-- 내용 확인 모달 -->
 <div class="modal fade" id="checkContentModal" tabindex="-1" aria-labelledby="checkContentModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content rounded-0">
-      <div class="modal-header bg-dark text-white">
+    <div class="modal-content">
+      <div class="modal-header">
         <h5 class="modal-title" id="checkContentModalLabel">내용 확인</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <p><strong>장애학생:</strong> <span id="modal-ds-name"></span> / <span id="modal-ds-num"></span></p>
-        <p><strong>도우미학생:</strong> <span id="modal-hs-name"></span> / <span id="modal-hs-num"></span></p>
-        <p><strong>주차:</strong> <span id="modal-week-num"></span></p>
+        <p><strong>장애학생</strong><br><span id="modal-ds-name"></span> / <span id="modal-ds-num"></span></p>
+        <p><strong>도우미학생</strong><br> <span id="modal-hs-name"></span> / <span id="modal-hs-num"></span></p>
+        <p><strong>주차</strong><br><span id="modal-week-num"></span></p>
         <hr>
-        <p><strong>출석 상태:</strong> <span id="modal-present"></span></p>
-        <p><strong>세부사항</strong></p>
-        <p id="modal-status-detail" style="white-space: pre-line;"></p>
+        <p><strong>출석 상태</strong><br><span id="modal-present"></span></p>
+        <p><strong>세부사항</strong><br><span id="modal-status-detail" style="white-space: pre-line;"></span></p>
       </div>
     </div>
   </div>

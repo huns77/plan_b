@@ -31,6 +31,21 @@
         SELECT * FROM job_career_employment_type WHERE id = #{employmentTypeId}
     </select>
 
+    <select id="findAllCompany" resultType="map">
+        SELECT
+            jcec.*,
+            jcims.middle_sector_name,
+            jcct.type_name
+        FROM job_career_external_company jcec
+        INNER JOIN job_career_industry_middle_sector jcims ON jcec.industry_middle_sector_id = jcims.id
+        INNER JOIN job_career_company_type jcct ON jcct.id = jcec.company_type_id
+        WHERE jcec.is_deleted = 'N'
+        <if test="companyName != null">
+            AND jcec.name = #{companyName}
+        </if>
+    </select>
+
+
     <insert id="registerRecruitment">
         <selectKey keyProperty="id" resultType="int" order="AFTER">
             SELECT MAX(jcrp.id) FROM job_career_recruitment_posting jcrp
@@ -44,15 +59,11 @@
             recruit_count,
             job_description,
             address,
-            qualification,
-            preference,
             weekly_work_days,
             work_start_time,
             work_end_time,
             salary_type,
             salary,
-            benefit,
-            etc_info,
             link,
             original_filename,
             is_end
@@ -65,15 +76,11 @@
             #{recruitCount},
             #{jobDescription},
             #{address},
-            #{qualification},
-            #{preference},
             #{weeklyWorkDays},
             #{workStartTime},
             #{workEndTime},
             #{salaryType},
             #{salary},
-            #{benefit},
-            #{etcInfo},
             #{link},
             #{originalFilename},
             'N'
@@ -114,15 +121,11 @@
             recruit_count = #{recruitCount},
             job_description = #{jobDescription},
             address = #{address},
-            qualification = #{qualification},
-            preference = #{preference},
             weekly_work_days = #{weeklyWorkDays},
             work_start_time = #{workStartTime},
             work_end_time = #{workEndTime},
             salary_type = #{salaryType},
             salary = #{salary},
-            benefit = #{benefit},
-            etc_info = #{etcInfo},
 
             <if test="link != null">
                 link = #{link},
@@ -180,7 +183,8 @@
         INNER JOIN job_career_external_company jcec ON jcrp.external_company_id = jcec.id
         INNER JOIN job_career_recruitment_work_category jcrwc ON jcrp.id = jcrwc.recruitment_id
         INNER JOIN job_career_middle_work_category jcmwc ON jcmwc.id = jcrwc.middle_work_category_id
-        WHERE jcrp.external_company_id = #{externalCompanyId} AND jcrp.apply_deadline &gt;= CURDATE()
+        WHERE jcrp.external_company_id = #{externalCompanyId}
+        <!-- WHERE jcrp.external_company_id = #{externalCompanyId} AND jcrp.apply_deadline &gt;= CURDATE() -->
         <!-- <if test="searchOption != null and searchWord != null">
             <choose>
                 <when test="searchOption == 'title'">
@@ -205,7 +209,7 @@
     </select>
 
     <!-- 채용 공고 불러오기 -->
-    <select id="findAllRecruitment">
+    <!-- <select id="findAllRecruitment">
         SELECT fa.* FROM fp_article fa
         <if test="searchOption != null and searchWord != null">
             <choose>
@@ -223,7 +227,7 @@
         </if>
         ORDER BY fa.id DESC
         LIMIT #{index}, 10
-    </select>
+    </select> -->
 
 
     <select id="findRecruitmentPostingById" resultType="map">
@@ -299,7 +303,6 @@
             jcrp.apply_deadline,
             jcrp.salary_type,
             jcrp.salary,
-            jcrp.salary,
             jcr.name AS person_name,
             jcr.birth,
             jcmwc.name AS middle_cate_name,
@@ -312,6 +315,16 @@
         INNER JOIN job_career_middle_work_category jcmwc ON jcrwc.middle_work_category_id = jcmwc.id
         INNER JOIN job_career_major_work_catgory jcmajorwc ON jcmwc.major_category_id = jcmajorwc.id
         WHERE jcrp.external_company_id = #{externalCompanyId} AND (jcrp.is_end = 'N' OR jcrp.apply_deadline &gt;= CURDATE())
+        <if test="searchOption != null">
+            <choose>
+                <when test="searchOption == 'yesRead'">
+                    AND jca.is_read = 'Y'
+                </when>
+                <when test="searchOption == 'notRead'">
+                    AND jca.is_read = 'N'
+                </when>
+            </choose>
+        </if>
         ORDER BY jca.created_at DESC
     </select>
 
@@ -335,6 +348,37 @@
     <select id="findCompanyAddressByRelationId">
         SELECT jcec.address FROM job_career_external_company jcec
         WHERE jcec.relation_id = #{companyId}
+    </select>
+
+    <!-- 학생 채용쪽의 기업 정보 페이지 정보 가져오기 -->
+    <select id="findCompanyInfoById" resultType="map">
+        SELECT
+            jcec.*,
+	        YEAR(jcec.founded_year) AS founded_year_num,
+            jcims.middle_sector_name,
+            jcis.sector_name,
+            jcct.type_name AS company_type_name
+        FROM job_career_external_company jcec
+        INNER JOIN job_career_industry_middle_sector jcims ON jcims.id = jcec.industry_middle_sector_id
+        INNER JOIN job_career_industry_sector jcis ON jcis.id = jcims.sector_id
+        INNER JOIN job_career_company_type jcct ON jcct.id = jcec.company_type_id
+        WHERE jcec.id = #{company_id}
+    </select>
+
+
+    <!-- 기업 관리자 정보 조회 페이지 정보 가져오기 -->
+    <select id="findCompanyDataById" resultType="map">
+        SELECT
+            jcec.*,
+	        YEAR(jcec.founded_year) AS founded_year_num,
+            jcims.middle_sector_name,
+            jcis.sector_name,
+            jcct.type_name AS company_type_name
+        FROM job_career_external_company jcec
+        INNER JOIN job_career_industry_middle_sector jcims ON jcims.id = jcec.industry_middle_sector_id
+        INNER JOIN job_career_industry_sector jcis ON jcis.id = jcims.sector_id
+        INNER JOIN job_career_company_type jcct ON jcct.id = jcec.company_type_id
+        WHERE jcec.id = #{company_id}
     </select>
 
 

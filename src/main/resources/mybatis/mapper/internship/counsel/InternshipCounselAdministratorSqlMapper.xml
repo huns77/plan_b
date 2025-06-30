@@ -44,7 +44,8 @@ WHERE id NOT IN (
     FROM isp_counsel_time ict
     INNER JOIN isp_counsel ic ON ict.id = ic.counsel_time_id
     WHERE ic.process = 'success' or ic.process = 'wait'
-);
+)
+order by counsel_date asc, counsel_time asc
 </select>
 
 <insert id="registerCounsel">
@@ -213,17 +214,110 @@ insert into isp_counsel_report(
     type,
     administrator_id,
     title,
-    content
-)values(#{type},#{administratorId},#{title},#{content})
+    content,
+    is_fixed
+)values(#{type},#{administratorId},#{title},#{content},#{isFixed})
 </select>
 <select id="allReport">
-select *
-from  isp_counsel_report
+SELECT *
+FROM isp_counsel_report
+ORDER BY 
+    is_fixed DESC, -- 'Y'가 먼저 나오도록
+    CASE 
+        WHEN is_fixed = 'Y' THEN id      
+        WHEN is_fixed = 'N' THEN -id    
+    END
+LIMIT 10
 </select>
 <select id="nextMonthSchedule">
 select *
 from isp_counsel_schedule
 where start_day =#{startDay}
 </select>
+
+<select id="findAdminInfo">
+select *
+from administration
+where id = #{adminId}
+</select>
+
+<select id ="findSearchCounsel">
+ SELECT ics.*
+  FROM isp_counsel ics
+  INNER JOIN isp_counsel_time ict ON ics.counsel_time_id = ict.id
+  WHERE ics.counsel_category LIKE CONCAT('%', #{counselCategory}, '%')
+  and ict.administrator_id =#{administratorId}
+  AND ics.process LIKE CONCAT('%', #{process}, '%')
+  AND STR_TO_DATE(CONCAT(ict.counsel_date, ' ', ict.counsel_time), '%Y-%m-%d %H:%i:%s')
+	BETWEEN #{startTime} AND #{endTime}
+  order by ics.id desc
+</select>
+
+<update id="updateReport">
+update isp_counsel_report set is_fixed =#{isFixed},title = #{title}, content= #{content}
+where id = #{id}
+</update>
+<delete id="deleteReport">
+delete from isp_counsel_report
+where id = #{reportId}
+</delete>
+<select id="waitCounselCount">
+select count(*)
+from isp_counsel ic
+inner join isp_counsel_time ict on ict.id = ic.counsel_time_id
+where ict.administrator_id =#{adminId} and ic.process='wait'
+</select>
+
+<select id="successCounselCount">
+select count(*)
+from isp_counsel ic
+inner join isp_counsel_time ict on ict.id = ic.counsel_time_id
+where ict.administrator_id =#{adminId} and ic.process='success'
+</select>
+
+<select id="completeCounselCount">
+select count(*)
+from isp_counsel ic
+inner join isp_counsel_time ict on ict.id = ic.counsel_time_id
+where ict.administrator_id =#{adminId} and ic.process='complete'
+</select>
+<select id="mondayChart">
+SELECT count(*)
+FROM isp_counsel ic
+INNER JOIN isp_counsel_time ict ON ic.counsel_time_id = ict.id
+WHERE ict.counsel_date = DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY) and ict.administrator_id = #{adminId}
+</select>
+<select id="tuesdayChart">
+SELECT count(*)
+FROM isp_counsel ic
+INNER JOIN isp_counsel_time ict ON ic.counsel_time_id = ict.id
+WHERE ict.counsel_date = DATE_ADD(DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY), INTERVAL 1 DAY) and ict.administrator_id = #{adminId}
+and ic.process='success'
+</select>
+
+<select id="wednesday">
+SELECT count(*)
+FROM isp_counsel ic
+INNER JOIN isp_counsel_time ict ON ic.counsel_time_id = ict.id
+WHERE ict.counsel_date = DATE_ADD(DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY), INTERVAL 2 DAY) and ict.administrator_id = #{adminId}
+and ic.process='success'
+</select>
+
+<select id="thursday">
+SELECT count(*)
+FROM isp_counsel ic
+INNER JOIN isp_counsel_time ict ON ic.counsel_time_id = ict.id
+WHERE ict.counsel_date = DATE_ADD(DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY), INTERVAL 3 DAY) and ict.administrator_id = #{adminId}
+and ic.process='success'
+</select>
+
+<select id="fridayChart">
+SELECT count(*)
+FROM isp_counsel ic
+INNER JOIN isp_counsel_time ict ON ic.counsel_time_id = ict.id
+WHERE ict.counsel_date = DATE_ADD(DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY), INTERVAL 4 DAY) and ict.administrator_id = #{adminId}
+and ic.process='success'
+</select>
+
 
 </mapper>

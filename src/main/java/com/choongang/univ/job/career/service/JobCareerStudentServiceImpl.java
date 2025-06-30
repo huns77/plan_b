@@ -35,6 +35,9 @@ public class JobCareerStudentServiceImpl {
     @Qualifier("fileRootPath")
     private String fileRootPath;
 
+    // @Value("${OPEN_AI_SOHEE_KEY:80}")
+    // private String resumeSummary;
+
     public void registerResume(JobCareerResumeDto jobCareerResumeDto) {
         System.out.println(jobCareerResumeDto);
         jobCareerStudentMapper.registerResume(jobCareerResumeDto);
@@ -221,9 +224,10 @@ public class JobCareerStudentServiceImpl {
         jobCareerStudentMapper.updateResume(jobCareerResumeDto);
     }
 
-    public List<Map<String,Object>> findAllRecruitment() {
+    public List<Map<String,Object>> findAllRecruitment(int pageIndex, int selectId, String selectOption) {
         // System.out.println(jobCareerStudentMapper.findAllRecruitment());
-        List<Map<String, Object>> list = jobCareerStudentMapper.findAllRecruitment();
+        int offset = (pageIndex - 1) * 10;
+        List<Map<String, Object>> list = jobCareerStudentMapper.findAllRecruitment(offset, selectId, selectOption);
 
         // 공고 없을 경우 바로 빈 리스트 반환
         if (list != null) {
@@ -277,9 +281,17 @@ public class JobCareerStudentServiceImpl {
         }
         // System.out.println(list);
 
+
+
         return list;
     }
 
+    // 페이지네이션 위한 코드
+    public int countAllRecruitment() {
+        return jobCareerStudentMapper.countAllRecruitment();
+    }
+
+    // 해당 이력서로 뭐라도 지원했는지 확인
     public int findApplyCountByResumeId(int resumeId) {
         return jobCareerStudentMapper.findApplyCountByResumeId(resumeId);
     }
@@ -321,7 +333,29 @@ public class JobCareerStudentServiceImpl {
 
     // 특정 공고 상세 조회
     public Map<String,Object> findRecruitmentDetailInfoById(int recruitmentId) {
-        return jobCareerStudentMapper.findRecruitmentDetailInfoById(recruitmentId);
+        Map<String, Object> map = jobCareerStudentMapper.findRecruitmentDetailInfoById(recruitmentId);
+        // 주소값 처리
+        Object addressObj = map.get("address");
+
+        if (addressObj == null) {
+            map.put("basicAddress", "");
+            map.put("detailAddress", "");
+        } else {
+            String address = addressObj.toString();
+
+            if (address.contains("detailAddrIdentifier")) {
+                int idx = address.indexOf("detailAddrIdentifier");
+                String before = address.substring(0, idx).trim(); // 기본 주소
+                String after = address.substring(idx + "detailAddrIdentifier".length()).trim(); // 상세 주소
+                map.put("basicAddress", before);
+                map.put("detailAddress", after);
+            } else {
+                map.put("basicAddress", address);   // 전체 주소를 기본 주소로
+                map.put("detailAddress", "");       // 상세 주소는 비움
+            }
+        }
+
+        return map;
     }
 
     // 조회수 증가
@@ -395,6 +429,27 @@ public class JobCareerStudentServiceImpl {
 
     }
 
+    public int countApplyByStdIdAndResumeId(int recruitmentId, int studentId) {
+        return jobCareerStudentMapper.countApplyByStdIdAndResumeId(recruitmentId, studentId);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // 증명사진 저장
     public Map<String,Object> saveImage(byte[] buffer, String originalImagename) {
         String uploadRootPath = "c:/uploadFiles/";
@@ -432,9 +487,8 @@ public class JobCareerStudentServiceImpl {
 
 
         return resultMap;
-
-
     }
+
 
 
 

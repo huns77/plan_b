@@ -8,7 +8,8 @@ import lombok.Data;
 public class LeMarketTradeImageDto {
     private int id;
     private int articleId;
-    private String filePath;
-    private String fileType;
+    private String location;
+    private String originalFilename;
     private LocalDateTime uploadedAt;
 }
+

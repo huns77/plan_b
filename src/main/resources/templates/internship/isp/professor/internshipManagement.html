@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <!-- 글자 -->
@@ -36,7 +36,7 @@
 
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
-            color: #D7E3FF !important;
+            color: #f0f8ff !important;
             font-weight: bold;
         }
 
@@ -104,10 +104,17 @@
         }
 
         /* 이 페이지에서만 적용 */
-        .state-finished { background-color: gray; color: white; border-radius: 5px; padding: 0.3rem; size: 0.8rem;}
-        .state-upcoming { background-color: rgb(255, 123, 0); color: white; border-radius: 5px; padding: 0.3rem; size: 0.8rem;}
-        .state-ongoing { background-color: green; color: white; border-radius: 5px; padding: 0.3rem; size: 0.8rem;}
-        .state-waiting { background-color: rgb(255, 255, 255); color: #1A3A87; border-radius: 5px; padding: 0.3rem; size: 0.8rem; border: #1A3A87 1px solid;}
+        .state-finished { color: gray;}
+        .state-upcoming { color: rgb(255, 123, 0);}
+        .state-ongoing {color: green;}
+        .state-waiting {color: rgb(71, 129, 255);}
+
+        /* 이 페이지만. 이미지 크기 조절 */
+        .student-photo {
+            width: 25%;
+            height: auto; /* 비율 유지 */
+            object-fit: cover;
+        }
 
     </style>
 
@@ -173,17 +180,22 @@
     </script>
 </head>
 
+    <!-- 상단리모콘 -->
+    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+
 <body class="min-vh-100 d-flex flex-column" id="top">
 <main class="flex-grow-1 wrapper">
     <div class="container-fluid flex-grow-1 p-0">
+
+
         <!-- 상단 네비게이션 -->
 
         <div th:replace="~{internship/common/professorTopbar::professorTopbar}"></div>
-        <div id="borderBottom" style="position: fixed; top: 10vh; width: 100vw; border-bottom: 1px solid #e0e0e0; z-index: 999;"></div>
+        <!-- <div id="borderBottom" style="position: fixed; top: 7.2rem; width: 100vw; border-bottom: 1px solid #e0e0e0; z-index: 999;"></div> -->
 
         <div class="row" style="width: 1440px;">
             <!-- 사이드바 -->
-            <div class="col-2  p-0 d-flex flex-column sideNavi" style="position: sticky; top: 10vh; background-color: #1A3A87;">
+            <div class="col-2  p-0 d-flex flex-column sideNavi" style="position: sticky; top: 10vh; background-color: #002453;">
                 <div th:replace="~{internship/common/profSideNavi(page='internshipManagement')}"></div>
             </div>
             <!-- 본문 -->
@@ -192,7 +204,7 @@
                     <div class="col">
                         <div class="row">
                             <div class="col mb-4">
-                                <span style="font-size: xx-large; color: #1A3A87;" class="fw-bold">현장실습관리</span>
+                                <span style="font-size: xx-large; color: #002453;" class="fw-bold">현장실습관리</span>
                                 <!-- <hr> -->
                             </div>
                         </div>
@@ -208,39 +220,38 @@
                                 <table class="table table-bordered align-middle text-center">
                                     <thead class="table-light">
                                     <tr>
-                                        <th scope="col" width="5%">No.</th>
-                                        <th scope="col">현장실습명</th>
-                                        <th scope="col" width="25%">기간</th>
-                                        <th scope="col">기관명</th>
-                                        <th scope="col">상태</th>
-                                        <th>진행상태</th>
+                                        <th scope="col" width="4%">No.</th>
+                                        <th scope="col" width="15%">현장실습명</th>
+                                        <th scope="col" width="20%">기간</th>
+                                        <th scope="col" width="13%">기관명</th>
+                                        <th scope="col" width="7%">상태</th>
+                                        <th scope="col" width="13%">진행상태</th>
                                         <th scope="col" width="10%">학생확인</th>
                                     </tr>
                                     </thead>
                                     <tbody>
                                     <tr th:each="recruit : ${recruitList}">
                                         <td th:text="${recruit.get('ispRecruitDto').id}"></td>
-                                        <td th:text="${recruit.get('ispRecruitDto').title}"></td>
+                                        <td th:text="${recruit.get('ispRecruitDto').title}" style="max-width: 15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></td>
                                         <td>
                                             <span th:text="${recruit.get('ispRecruitDto').startDate}"></span>
                                             <span> ~ </span>
                                             <span th:text="${recruit.get('ispRecruitDto').endDate}"></span>
                                         </td>
-                                        <td th:text="${recruit.get('internshipExRelationDto').exRelationName}"></td>
+                                        <td th:text="${recruit.get('internshipExRelationDto').exRelationName}" style="max-width: 15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></td>
                                         <td th:text="${recruit.get('ispRecruitDto').state}"></td>
                                         <td>
-                                            <span th:text="${recruit.get('ispRecruitDto').progress}"
-                                                th:classappend="
-                                                    ${recruit.get('ispRecruitDto').progress} == '실습종료' ? 'state-finished' :
-                                                    (${recruit.get('ispRecruitDto').progress} == '실습예정' ? 'state-upcoming' :
-                                                    (${recruit.get('ispRecruitDto').progress} == '진행중' ? 'state-ongoing' :
-                                                    (${recruit.get('ispRecruitDto').progress} == '승인대기'? 'state-waiting' :
-                                                     '')))">
-                                            </span>
+                                            <i class="bi-circle-fill"
+                                            th:classappend="
+                                                ${recruit.get('ispRecruitDto').progress} == '실습종료' ? ' state-finished' :
+                                                (${recruit.get('ispRecruitDto').progress} == '실습예정' ? ' state-upcoming' :
+                                                (${recruit.get('ispRecruitDto').progress} == '진행중' ? ' state-ongoing' :
+                                                (${recruit.get('ispRecruitDto').progress} == '승인대기'? ' state-waiting' : '')))">
+                                            </i><span th:text="${recruit.get('ispRecruitDto').progress}"></span>
                                         </td>
                                         <td>
                                             <a href="#">
-                                                <button class="btn btn-primary btn-sm" style="border-radius: 0;"
+                                                <button class="btn btn-sm" style="border-radius: 0; background-color: #002453; color: white;"
                                                         th:onclick="'checkStudentList(' + ${recruit.get('ispRecruitDto').id} + ')'">확인</button>
                                             </a>
                                         </td>

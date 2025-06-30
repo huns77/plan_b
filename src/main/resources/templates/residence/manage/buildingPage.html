@@ -10,159 +10,10 @@
 
     <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
     <script src="/residence/manage/js/common.js"></script>
-    <script>
-        const urlParm = new URL(window.location.href).searchParams;
-        let currentPage = parseInt(urlParm.get("page") ?? "1");
-        let totalPages = 1;
-
-        function fetchAndRenderBuildingList() {
-            const params = new URLSearchParams({
-                page: currentPage
-            }).toString();
-
-            fetch(`/api/residence/manage/buildings?${params}`, {
-                method: "get"
-            }).then(response => {
-                if (!response.ok) {
-                    return response.json().then(error => {
-                        throw new Error(error);
-                    });
-                }
-                return response.json();
-            }).then(json => {
-                totalPages = Math.max(1, json.result.totalPages);
-                renderBuildingList(json.result.items);
-                renderPagination();
-            }).catch(error => {
-                console.log(error);
-            });
-        }
-
-        function renderBuildingList(buildingList) {
-            const tbodyBuildingList = document.getElementById("tbodyBuildingList");
-            const templateRow = document.querySelector("#template .trBuilding");
-            tbodyBuildingList.innerHTML = "";
-
-            if (buildingList.length === 0) {
-                const tr = document.querySelector("#template .trNoData").cloneNode(true);
-                const colspan = templateRow.children.length;
-
-                tr.querySelector(".tdText").setAttribute("colspan", colspan);
-                tr.querySelector(".tdText").textContent = "데이터가 없습니다.";
-
-                tbodyBuildingList.appendChild(tr);
-            } else {
-                buildingList.forEach(building => {
-                    const trBuilding = templateRow.cloneNode(true);
-
-                    if (building.images.length > 0) {
-                        trBuilding.querySelector(".imgBuildingImage").src = "/uploadFiles/" + building.images[0].imageLoc;
-                    }
-
-                    trBuilding.querySelector(".tdBuildingName").innerText = building.name;
-                    trBuilding.querySelector(".tdBuildingAddress").innerText = building.address;
-                    trBuilding.querySelector(".tdBuildingGroundFloors").innerText = building.groundFloors;
-                    trBuilding.querySelector(".tdBuildingBasementFloors").innerText = building.basementFloors;
-                    trBuilding.querySelector(".tdBuildingCreatedAt").innerText = building.createdAt ? formatDate(building.createdAt) : "-";
-
-                    tbodyBuildingList.appendChild(trBuilding);
-                });
-            }
-        }
-
-        function renderPagination() {
-            const paginationContainer = document.getElementById("paginationContainer");
-            const paginationTemplateLi = document.querySelector("#paginationTemplate .page-item");
-            const paginationTemplateSpan = document.querySelector("#paginationTemplate .page-link-icon");
-            paginationContainer.innerHTML = "";
-
-            // Previous 버튼
-            const prevLi = paginationTemplateLi.cloneNode(true);
-            const prevLink = prevLi.querySelector(".page-link");
-
-            const prevSpan = paginationTemplateSpan.cloneNode(true);
-            prevSpan.textContent = "<";
-            prevLink.appendChild(prevSpan);
-
-            if (currentPage === 1) {
-                prevLi.classList.add("disabled");
-            } else {
-                prevLi.classList.remove("disabled");
-                prevLink.addEventListener("click", (e) => {
-                    e.preventDefault();
-                    currentPage--;
-                    fetchAndRenderBuildingList();
-                });
-            }
-            paginationContainer.appendChild(prevLi);
-
-            // 페이지 번호 계산 (현재 페이지를 중심으로 최대 5개 표시)
-            const maxPagesToShow = 5; // 표시할 최대 페이지 수
-            let startPage;
-            let endPage;
-
-            // 총 페이지 수가 maxPagesToShow보다 작거나 같으면 모든 페이지를 표시
-            if (totalPages <= maxPagesToShow) {
-                startPage = 1;
-                endPage = totalPages;
-            } else {
-                // 현재 페이지를 중심으로 maxPagesToShow 개수만큼 표시
-                startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
-                endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
-
-                // endPage가 totalPages에 미치지 못하면 startPage 조정 (앞부분이 잘릴 경우)
-                if (endPage - startPage + 1 < maxPagesToShow) {
-                    startPage = Math.max(1, totalPages - maxPagesToShow + 1);
-                }
-            }
-
-            for (let i = startPage; i <= endPage; i++) {
-                const li = paginationTemplateLi.cloneNode(true);
-                const link = li.querySelector(".page-link");
-                link.textContent = i;
-
-                if (i === currentPage) {
-                    li.classList.add("active");
-                    link.setAttribute("aria-current", "page");
-                } else {
-                    li.classList.remove("active");
-                }
-
-                link.addEventListener("click", (e) => {
-                    e.preventDefault();
-                    currentPage = i;
-                    fetchAndRenderBuildingList();
-                });
-                paginationContainer.appendChild(li);
-            }
-
-            // Next 버튼
-            const nextLi = paginationTemplateLi.cloneNode(true);
-            const nextLink = nextLi.querySelector(".page-link");
-
-            const nextSpan = paginationTemplateSpan.cloneNode(true);
-            nextSpan.textContent = ">";
-            nextLink.appendChild(nextSpan);
-
-            if (currentPage === totalPages) {
-                nextLi.classList.add("disabled");
-            } else {
-                nextLi.classList.remove("disabled");
-                nextLink.addEventListener("click", (e) => {
-                    e.preventDefault();
-                    currentPage++;
-                    fetchAndRenderBuildingList();
-                });
-            }
-            paginationContainer.appendChild(nextLi);
-        }
-
-        window.addEventListener("DOMContentLoaded", () => {
-            fetchAndRenderBuildingList();
-        });
-    </script>
+    <script src="/residence/manage/js/building.js"></script>
 </head>
 <body>
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px">
 
         <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
@@ -181,20 +32,30 @@
                             </div>
                         </div>
 
+                        <div class="alert alert-secondary mt-3" role="alert">
+                            <h6 class="fw-bold mb-2">기숙사 목록 안내</h6>
+                            <p class="mb-1">현재 등록된 기숙사 정보가 아래 목록에 표시됩니다.</p>
+                            <ul class="mb-1">
+                                <li>기숙사 사진이 등록되지 않은 경우 기본 이미지가 표시됩니다.</li>
+                                <li>페이지 하단의 페이지네이션을 통해 전체 목록을 확인할 수 있습니다.</li>
+                            </ul>
+                            <p class="small text-danger mb-0">※ 기숙사 수정 또는 삭제 기능은 제공하지 않습니다.</p>
+                        </div>
+
                         <hr>
 
                         <div class="row mt-3">
                             <div class="col">
                                 <div class="table-responsive">
-                                    <table class="table table-bordered align-middle">
+                                    <table class="table table-bordered align-middle text-center">
                                         <thead class="table-light">
                                         <tr>
-                                            <th scope="col" class="text-center" style="width: 4rem">사진</th>
-                                            <th scope="col" style="width: 10rem">기숙사명</th>
-                                            <th scope="col" style="width: 30rem">주소</th>
+                                            <th scope="col" style="width: 12.5rem">사진</th>
+                                            <th scope="col" style="width: 9rem">기숙사명</th>
+                                            <th scope="col" style="width: 25rem">주소</th>
                                             <th scope="col" style="width: 5rem">지상층</th>
                                             <th scope="col" style="width: 5rem">지하층</th>
-                                            <th scope="col" style="width: 10rem">등록일</th>
+                                            <th scope="col" style="width: 9rem">등록일</th>
                                         </tr>
                                         </thead>
                                         <tbody id="tbodyBuildingList">
@@ -222,6 +83,7 @@
             <tr class="trBuilding">
                 <td>
                     <img src="/residence/manage/images/no_image.jpg"
+                         style="object-fit: cover; aspect-ratio: 3/2;"
                          onerror="this.src='/residence/manage/images/no_image.jpg'" class="imgBuildingImage img-fluid">
                 </td>
                 <td class="tdBuildingName"></td>

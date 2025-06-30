@@ -14,6 +14,7 @@
         SELECT * FROM isp_recruit ir
         INNER JOIN professor p ON ir.professor_id = p.id
         WHERE p.id = #{professorId}
+        ORDER BY ir.id DESC;
     </select>
 
 <!--  본인에게 배정된 실습글 dto 하나하나  -->
@@ -37,6 +38,7 @@
         INNER JOIN isp_student_application isa  ON ia.student_application_id = isa.id
         INNER JOIN student s ON s.id = isa.student_id
         WHERE ir.id = #{recruitId}
+        ORDER BY ia.id DESC;
     </select>
 
 <!--  각 모집글에 신청한 학생 하나하나  -->
@@ -57,6 +59,14 @@
     </select>
 
     <!-- /////////////////////////////// 학점 평가 ///////////////////////////// -->
+
+    <!-- 실습종료만... -->
+    <select id="getMyRecruitListToFinishByProfId">
+        SELECT * FROM isp_recruit ir
+        INNER JOIN professor p ON ir.professor_id = p.id
+        WHERE p.id = #{professorId} AND ir.progress = '실습종료'
+        ORDER BY ir.id DESC;
+    </select>
 
     <!-- 해당 실습에 실습생 리스트 -->
     <select id="getInternListByRecruitId">
@@ -98,6 +108,13 @@
         INSERT INTO isp_professor_student_score (internship_student_id, professor_id, grade)
         VALUES (#{internshipStudentId}, #{professorId}, #{grade})
     </insert>
+
+    <!-- 학생점수가져오기 -->
+    <select id="getStudentGradeByInternshipStudentIdAndRecruitId">
+        SELECT ipss.* FROM isp_professor_student_score ipss
+        INNER JOIN isp_internship_student iis ON iis.id = ipss.internship_student_id
+        WHERE ipss.internship_student_id = #{internshipStudentId} AND iis.recruit_id = #{recruitId}
+    </select>
 
 
 </mapper>

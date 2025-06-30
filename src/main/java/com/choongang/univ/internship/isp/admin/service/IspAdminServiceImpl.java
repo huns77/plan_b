@@ -11,6 +11,7 @@ import com.choongang.univ.internship.isp.dto.IspStudentApplicationDto;
 import com.choongang.univ.internship.isp.exrelation.mapper.InternshipSqlMapper;
 import com.choongang.univ.internship.isp.student.mapper.IspStudentSqlMapper;
 import com.choongang.univ.portal.dto.DepartmentDto;
+import com.choongang.univ.portal.dto.ProfessorDto;
 import com.choongang.univ.portal.dto.StudentDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -81,6 +82,25 @@ public class IspAdminServiceImpl {
         ispAdminSqlMapper.selectProfLeader(professorId, recruitId);
     }
 
+
+
+    // 지도교수 전공값 가져오기
+    public List<DepartmentDto> getProfDepartmentDto(){
+        return ispAdminSqlMapper.getProfDepartmentDto();
+    }
+
+    // 전공별 지도교수 리스트
+    public List<ProfessorDto> getProfList(int departmentId){
+        return ispAdminSqlMapper.getProfListByDepartmentId(departmentId);
+    }
+
+
+
+
+
+
+
+
     // 한 실습글에서 신청한 학생정보 다담자
     public List<Map<String, Object>> applyStudentInfo(int recruitId){
         List<Map<String, Object>> list = new ArrayList<>();
@@ -96,7 +116,8 @@ public class IspAdminServiceImpl {
             IspApplicationDto ispApplicationDto = ispAdminSqlMapper.getApplicationDtoByApplicationId(application.getId());
             map.put("ispApplicationDto", ispApplicationDto);
 
-            String major = internshipSqlMapper.getStudentDepartmentByStudentId(studentDto.getId(), recruitId);
+            // String major = internshipSqlMapper.getStudentDepartmentByStudentId(studentDto.getId(), recruitId);
+            String major = ispAdminSqlMapper.getDepartmentNameByStudentId(studentDto.getId());
 
             
 
@@ -112,22 +133,24 @@ public class IspAdminServiceImpl {
         List<Integer> allAppIds = ispAdminSqlMapper.getApplicationIdsByRecruitId(recruitId);
 
         for (int appId : allAppIds) {
+            StudentDto studentDto = ispAdminSqlMapper.getStudentDtoByApplicationId(appId);
             if (applicationId.contains(appId)) {
-                // System.out.println(" 선발완료 처리: " + appId + " → " + updated);
-                ispAdminSqlMapper.updateApplicationStateToComplete(appId);
                 
-                // progress 상태 변경
-                internshipSqlMapper.changeRecruitProgressToCompleted(recruitId);
-                StudentDto studentDto = ispAdminSqlMapper.getStudentDtoByApplicationId(appId);
-                ispAdminSqlMapper.createInternshipStudentByRecruitIdAndStudentId(recruitId, studentDto.getId());
+                // System.out.println(" 선발완료 처리: " + appId + " → " + updated); 
+                ispAdminSqlMapper.updateApplicationStateToComplete(appId);
+
+                // 이미 있는지 확인
+                boolean exists = ispAdminSqlMapper.isInternshipStudentExist(recruitId, studentDto.getId());
+                if(!exists){
+                    ispAdminSqlMapper.createInternshipStudentByRecruitIdAndStudentId(recruitId, studentDto.getId());
+                }
+                
             } else {
                 // System.out.println(" 신청중 처리: " + appId + " → " + updated);
                 ispAdminSqlMapper.updateApplicationStateToWaiting(appId);
 
-                // progress 상태 변경
-                internshipSqlMapper.changeRecruitProgressToWaiting(recruitId);
-                StudentDto studentDto = ispAdminSqlMapper.getStudentDtoByApplicationId(appId);
-                ispAdminSqlMapper.createInternshipStudentByRecruitIdAndStudentId(recruitId, studentDto.getId());
+                // progress 상태 변경 > 실습예정
+                // internshipSqlMapper.changeRecruitProgressToWaiting(recruitId);
                 ispAdminSqlMapper.deleteInternshipStudentByRecruitIdAndStudentId(recruitId, studentDto.getId());
             }
         }

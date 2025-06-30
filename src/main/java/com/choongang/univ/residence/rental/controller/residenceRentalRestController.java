@@ -14,6 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.choongang.univ.residence.rental.dto.rentalApplyDTO;
 import com.choongang.univ.residence.rental.dto.residenceDamagedItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceLostItemDTO;
+import com.choongang.univ.residence.rental.dto.residencePointLogDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
@@ -35,7 +36,6 @@ public class residenceRentalRestController {
     @RequestMapping("bigCategoryList")
     public List<residenceRentalItemCategoryDTO> bigCategoryList(){
         List<residenceRentalItemCategoryDTO> bigCategoryList = residenceRentalService.findAllBigCategoryNames();
-        System.out.println(bigCategoryList);
         return bigCategoryList;
     }
 
@@ -62,11 +62,11 @@ public class residenceRentalRestController {
     // }
 
     @RequestMapping("renderItemListInAdminMain")
-    public List<Map<String, Object>> renderItemListInAdminMain(
+    public Map<String, Object> renderItemListInAdminMain(
         @RequestParam(value = "categoryId", required = false) Integer categoryId,
-        @RequestParam(value = "onlyAvailable", required = false, defaultValue = "false") boolean onlyAvailable
+        @RequestParam(value = "page", defaultValue = "1") int page,
+        @RequestParam(value = "size", defaultValue = "10") int size
     ){
-        List<Map<String, Object>> list = new ArrayList<>();
         List<residenceRentalItemDTO> itemList;
         if (categoryId != null) {
             itemList = residenceRentalService.getRentalItemDtoListByBigCateId(categoryId);
@@ -74,27 +74,40 @@ public class residenceRentalRestController {
             itemList = residenceRentalService.getAllItemList();
         }
 
-        for(residenceRentalItemDTO i : itemList){
-            List<residenceRentalItemDTO> waitApproveDtoList = residenceRentalService.getItemDtoWhereWaitForApproveByItemId(i.getId());
-        
-            if (onlyAvailable && waitApproveDtoList==null){continue;}
-            else if(onlyAvailable && waitApproveDtoList!=null){
-                // @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ 여기부터!!!!!!!!
-            }
+        // 페이징을 위한 start, end index 계산 (1-based page)
+        int start = (page - 1) * size;
+        int end = Math.min(start + size, itemList.size());
 
-            residenceRentalItemCategoryDTO bigCateDto = residenceRentalService.getCategoryByDetailedCateId(i.getDetailedCategoryId());
+        // 요청 페이지에 해당하는 서브리스트
+        List<residenceRentalItemDTO> pagedList = new ArrayList<>();
+        if (start < itemList.size()) {
+            pagedList = itemList.subList(start, end);
+        }
+
+        // 변환 후 결과 리스트
+        List<Map<String, Object>> list = new ArrayList<>();
+
+        for(residenceRentalItemDTO i : pagedList){
+            List<residenceRentalItemDTO> waitApproveDtoList = residenceRentalService.getItemDtoWhereWaitForApproveByItemId(i.getId());
+
+
             Map<String, Object> map = new HashMap<>();
-            map.put("bigCate", bigCateDto.getName());  // 대분류 이름
+            residenceRentalItemCategoryDTO bigCateDto = residenceRentalService.getCategoryByDetailedCateId(i.getDetailedCategoryId());
             residenceRentalItemDetailedCategoryDTO detailCateDto = residenceRentalService.getDetailCateDtoByDetailedCateId(i.getDetailedCategoryId());
+
+            map.put("bigCate", bigCateDto.getName());
             map.put("detailCate", detailCateDto.getName());
-            int itemCount = residenceRentalService.getRegisterCountByItemName(i.getName());
-            map.put("itemCount", itemCount);
+            map.put("itemCount", residenceRentalService.getRegisterCountByItemName(i.getName()));
             map.put("itemDto", i);
             map.put("waitApproveDtoList", waitApproveDtoList);
 
             list.add(map);
         }
-        return list;
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("items", list);
+        result.put("totalCount", itemList.size());  // 전체 아이템 수(페이징 전)
+        return result;
     }
     // 작은표 리스트
     @RequestMapping("renderItemInfo")
@@ -109,6 +122,11 @@ public class residenceRentalRestController {
                 LocalDateTime rentalRecord = rentalApplyDTO.getCreatedAt();
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
                 residenceReturnRentalItemDto returnDto = residenceRentalService.getLastReturnAtByApplyId(rentalApplyDTO.getId());
+
+                Integer applyId = residenceRentalService.getRecentApplyIdByItemId(itemDto.getId());
+                if(applyId != null){
+                    map.put("applyId", applyId);
+                }
 
                 // 마지막 수리 기록
                 residenceDamagedItemDTO damagedItemDTO = residenceRentalService.getLastRepairAtByApplyId(rentalApplyDTO.getId());
@@ -147,32 +165,28 @@ public class residenceRentalRestController {
 
     // 대여 승인
     @RequestMapping("approveRental")
-    public Map<String, Object> approveRental(@RequestParam("applyId")int applyId){
+    public Map<String, Object> approveRental(@RequestParam("itemId")int itemId){
+        int applyId = residenceRentalService.getRecentApplyIdByItemId(itemId);
         residenceRentalService.updateStatusToRentalByItemId(applyId);
         Map<String, Object> map = new HashMap<>();
         map.put("result", "success");
         return map;
     }
     // 반납 승인
-    @RequestMapping("approveReturn")
-    public Map<String, Object> approveReturn(
-            @RequestParam("applyId") int applyId,
-            @RequestParam(value = "status", required = false) String status,
-            @RequestParam(value = "damageDetail", required = false) String damageDetail) {
-        
-        // 일단 로그 찍어보기
-        System.out.println("status: " + status);
-        System.out.println("damageDetail: " + damageDetail);
+    // @RequestMapping("approveReturn")
+    // public Map<String, Object> approveReturn(
+    //         @RequestParam("applyId") int applyId,
+    //         @RequestParam(value = "status", required = false) String status,
+    //         @RequestParam(value = "damageDetail", required = false) String damageDetail) {
 
-        // 대여 가능으로 상태 변경
-        residenceRentalService.updateStatusToAvailableByapplyId(applyId);
-        // 반납 테이블 기록
-        residenceRentalService.addReturnTable(applyId);
-
-        Map<String, Object> map = new HashMap<>();
-        map.put("result", "success");
-        return map;
-    }
+    //     // 대여 가능으로 상태 변경
+    //     residenceRentalService.updateStatusToAvailableByapplyId(applyId);
+    //     // 반납 테이블 기록
+    //     residenceRentalService.addReturnTable(applyId);
+    //     Map<String, Object> map = new HashMap<>();
+    //     map.put("result", "success");
+    //     return map;
+    // }
 
     @RequestMapping("approveDamaged")
     public Map<String, Object> approveDamaged(
@@ -238,6 +252,32 @@ public class residenceRentalRestController {
         return residenceRentalService.findLostItemList();
     }
 
+    // 분실 물품 찾
+    @RequestMapping("findLostItem")
+    public Map<String, Object> findLostItem(@RequestParam("itemId") int itemId){
+        // 포인트 반환
+        residenceRentalItemDTO itemDTO = residenceRentalService.getItemDtoByItemId(itemId);
+        residencePointLogDTO pointLogDTO = new residencePointLogDTO();
+        String itemName = itemDTO.getName();
+        int amount = itemDTO.getRequiredPoint();
+        int resiStuId = residenceRentalService.getResiStuIdByLostItemId(itemId);
+
+        System.out.println("itemId:"+itemId);
+        System.out.println("resiStuId:"+resiStuId);
+
+        pointLogDTO.setAmount(amount*2);
+        pointLogDTO.setReason("(분실물 회수) "+itemName);
+        pointLogDTO.setResidenceStudentId(resiStuId);
+        residenceRentalService.createNewRentalPointLog(pointLogDTO);
+
+        // 대여 가능으로
+        residenceRentalService.updateStatusToAvailableByItemId(itemId);
+
+        Map<String, Object> map = new HashMap<>();
+        map.put("result", "success");
+        return map;
+    }
+
     // 수리 중 테이블
     @RequestMapping("renderRepairItemTable")
     public List<Map<String, Object>> renderRepairItemTable(){
@@ -248,14 +288,16 @@ public class residenceRentalRestController {
     // 수리 완료
     @RequestMapping("approveRepair")
     public Map<String, Object> approveRepair(
-        @RequestParam("applyId") int applyId, @RequestParam("repairCost") Integer repairCost, @RequestParam("repairDetail") String repairDetail
+        @RequestParam("itemId") int itemId, @RequestParam("repairCost") Integer repairCost, @RequestParam("repairDetail") String repairDetail
     ){
-        residenceRentalService.updateStatusToAvailableByapplyId(applyId);
         residenceDamagedItemDTO damagedItemDTO = new residenceDamagedItemDTO();
+        int applyId = residenceRentalService.getApplyIdByDamagedItemId(itemId);
         damagedItemDTO.setApplyId(applyId);
         damagedItemDTO.setRepairPrice(repairCost);
         damagedItemDTO.setRepairMemo(repairDetail);
         residenceRentalService.updateDamagedInfo(damagedItemDTO);
+
+        residenceRentalService.updateStatusToAvailableByItemId(itemId);
 
         Map<String, Object> map = new HashMap<>();
         map.put("result", "success");
@@ -280,7 +322,6 @@ public class residenceRentalRestController {
     // 카테고리 중복 확인
     @RequestMapping("existSameCategory")
     public Map<String, Object> existSameCategory(@RequestParam("middleCategoryInput")String middleCategoryInput){
-        System.out.println(middleCategoryInput);
         Map<String, Object> map = new HashMap<>();
         if(residenceRentalService.existSameMiddleCate(middleCategoryInput)){
             map.put("result", "exist");
