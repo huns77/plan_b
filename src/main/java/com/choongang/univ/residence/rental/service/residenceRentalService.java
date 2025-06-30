@@ -878,6 +878,39 @@ public class residenceRentalService {
         return residenceRentalMapper.findlItemDtoListByItemName(name);
     }
 
+    // 대시 보드
+    public int getAllItemCount(){
+        return residenceRentalMapper.findAllItemCount();
+    }
+    public int getRentalItemCount(){
+        return residenceRentalMapper.findRentalItemCount();
+    }
+    public int getAllRentalCount(){
+        return residenceRentalMapper.findAllRentalCount();
+    }
+
+    public int getOverdueItemsCount(){
+        int overdueCount = 0;
+        int onTimeCount = 0;
+
+        List<residenceRentalItemDTO> itemDTOs = residenceRentalMapper.findRentalItemListDto();
+        for(residenceRentalItemDTO itemDto : itemDTOs){
+            List<LocalDateTime> appliedAtList = residenceRentalMapper.findRentalAppliedAtListByItemId(itemDto.getId());
+            int limitHours = itemDto.getUsageLimitHours();
+            LocalDateTime now = LocalDateTime.now();
+
+            for (LocalDateTime appliedAt : appliedAtList) {
+                LocalDateTime expectedReturnTime = appliedAt.plusHours(limitHours);
+                if (expectedReturnTime.isBefore(now)) {
+                    overdueCount++;
+                } else {
+                    onTimeCount++;
+                }
+            }
+        }
+        return overdueCount;
+    }
+
     // 대여 가능한 물품수
     public int getAvailableCountByItemName(String name){
         return residenceRentalMapper.findAvailableCountByItemName(name);

@@ -29,7 +29,46 @@
             color: #6c757d; /* text-muted 색상 */
         }
     </style>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // 예시 데이터 - 추후 fetch로 교체
+            const categoryLabels = ["청소용품", "전자기기", "기타"];
+            const categoryData = [12, 8, 5];
+
+            const ctx = document.getElementById("applicationStatusChart").getContext("2d");
+
+            if (categoryData.length === 0) {
+                document.querySelector("#applicationStatusChart").style.display = "none";
+                document.querySelector("#applicationStatusChart").nextElementSibling.style.display = "block"; // "데이터 없음"
+            } else {
+                new Chart(ctx, {
+                    type: "bar",
+                    data: {
+                        labels: categoryLabels,
+                        datasets: [{
+                            label: "대여 수",
+                            data: categoryData,
+                            backgroundColor: "#244568"
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { stepSize: 1 }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
 </head>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <body>
     <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px">
@@ -58,7 +97,7 @@
                                             <i class="bi bi-box-arrow-up-right small"></i>
                                         </a>
                                     </h5>
-                                    <p class="card-text fs-3 fw-bold" id="totalItems">0</p>
+                                    <p class="card-text fs-3 fw-bold" th:text="${totalItems}">0</p>
                                 </div>
                             </div>
                             <div class="col-3">
@@ -69,7 +108,7 @@
                                             <i class="bi bi-box-arrow-up-right small"></i>
                                         </a>
                                     </h5>
-                                    <p class="card-text fs-3 fw-bold" id="rentalItems">0</p>
+                                    <p class="card-text fs-3 fw-bold" id="rentalItems"th:text="${rentalItems}">0</p>
                                 </div>
                             </div>
                             <div class="col-3">
@@ -80,7 +119,7 @@
                                             <i class="bi bi-box-arrow-up-right small"></i>
                                         </a>
                                     </h5>
-                                    <p class="card-text fs-3 fw-bold" id="overdueRentalItems">0</p>
+                                    <p class="card-text fs-3 fw-bold" id="overdueRentalItems"th:text="${overdueItemsCount}">0</p>
                                 </div>
                             </div>
                             <div class="col-3">
@@ -91,11 +130,47 @@
                                             <i class="bi bi-box-arrow-up-right small"></i>
                                         </a>
                                     </h5>
-                                    <p class="card-text fs-3 fw-bold" id="totalRentalRecords">0</p>
+                                    <p class="card-text fs-3 fw-bold" id="totalRentalRecords"th:text="${allRentalCount}">0</p>
                                 </div>
                             </div>
                         </div>
 
+                        <div class="row mt-5" id="applicationStats">
+                            <div class="col-12 mb-3">
+                                <span class="fs-5 fw-bold border-start border-2 ps-2">물품 현황
+                                    <a href="/residence/rental/adminRentalStatus" class="ms-2 text-decoration-none"
+                                       title="물품 대여 현황 보기">
+                                        <i class="bi bi-box-arrow-up-right small"></i>
+                                    </a>
+                                </span>
+                            </div>
+                            <div class="col-6">
+                                <div class="card shadow-sm">
+                                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                        카테고리별 물품 현황
+                                    </div>
+                                    <div class="card-body chart-container-wrapper">
+                                        <canvas id="applicationStatusChart"></canvas>
+                                        <div class="no-data-message text-muted" style="display: none;">데이터 없음</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="card shadow-sm">
+                                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                        물품별 상세 현황
+                                        <select class="form-select form-select-sm w-auto common-schedule-filter"
+                                                id="schedulePassedFilter">
+                                            <option value="all">생활용품</option>
+                                        </select>
+                                    </div>
+                                    <div class="card-body chart-container-wrapper">
+                                        <canvas id="applicationPassedChart"></canvas>
+                                        <div class="no-data-message text-muted" style="display: none;">데이터 없음</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                         <div class="row mt-5" id="applicationStats">
                             <div class="col-12 mb-3">
                                 <span class="fs-5 fw-bold border-start border-2 ps-2">대여 현황
