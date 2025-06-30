@@ -76,7 +76,7 @@ public class PictureController {
         model.addAttribute("sort", sort);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPage", totalPages);
-        return "barrierFree/linku/picturePage";
+        return "barrierfree/linku/picturePage";
     }
 
     
