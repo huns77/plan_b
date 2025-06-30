@@ -37,7 +37,7 @@ public class RegistConteroller {
 
         model.addAttribute("dsStudentId", dsStudentId); 
 
-        return "barrierFree/linku/linkuRegistPage";
+        return "barrierfree/linku/linkuRegistPage";
     }
 
     @RequestMapping("linkuRegistProcess")
@@ -50,7 +50,7 @@ public class RegistConteroller {
             // 중복 시 모달 트리거용 플래그 전달
             model.addAttribute("nicknameExists", true);
             model.addAttribute("dsStudentId", dsStudentId); 
-            return "barrierFree/linku/linkuRegistPage"; // 다시 등록 페이지로
+            return "barrierfree/linku/linkuRegistPage"; // 다시 등록 페이지로
         }  
          
         // 2) 닉네임 저장

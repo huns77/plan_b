@@ -69,7 +69,7 @@ public class ArticleController {
         model.addAttribute("totalPage", totalPage);
 
 
-        return "barrierFree/linku/linkuMainBoardPage";
+        return "barrierfree/linku/linkuMainBoardPage";
     }
 
     @RequestMapping("linkuReadArticlePage")
@@ -111,19 +111,19 @@ public class ArticleController {
             session.setAttribute("linkuStudentInfo", null);
         }
 
-        return "barrierFree/linku/linkuReadArticlePage";
+        return "barrierfree/linku/linkuReadArticlePage";
     }
 
-    @RequestMapping("linkuFreeBoarPage")
+    @RequestMapping("linkuFreeBoardPage")
     public String linkuFreeBoardPage() {
 
-        return "barrierFree/linku/linkuFreeBoardPage";
+        return "barrierfree/linku/linkuFreeBoardPage";
     }
 
     @RequestMapping("linkuInformationBoardPage")
     public String linkuInformationBoardPage() {
 
-        return "barrierFree/linku/linkuInformationBoardPage";
+        return "barrierfree/linku/linkuInformationBoardPage";
     }
 
     @RequestMapping("deleteArticleProcess")
@@ -140,7 +140,7 @@ public class ArticleController {
         Map<String, Object> articleData = linkuService.getArticle(id);
         model.addAttribute("articleData", articleData);
 
-        return "barrierFree/linku/linkuUpdateArticlePage";
+        return "barrierfree/linku/linkuUpdateArticlePage";
     }
 
     @RequestMapping("updateArticleProcess")
@@ -254,13 +254,13 @@ public class ArticleController {
         model.addAttribute("categoryId", categoryId);     // 정렬 링크에 categoryId 유지
         model.addAttribute("sort", sort);
 
-        return "barrierFree/linku/categoryPage";
+        return "barrierfree/linku/categoryPage";
     }
 
     @RequestMapping("linkuIntroPage")
     public String linkuIntroPage() {
 
-        return "barrierFree/linku/linkuIntroPage";
+        return "barrierfree/linku/linkuIntroPage";
     }
 
     
