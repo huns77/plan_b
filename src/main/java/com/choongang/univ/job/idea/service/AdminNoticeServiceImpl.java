@@ -37,4 +37,9 @@ public class AdminNoticeServiceImpl {
     public void deleteNotice(int noticeId) {
         adminNoticeMapper.deleteNotice(noticeId);
     }
+
+    //2개만 출력
+    public List<AdminNoticeDto> selectLatestNoticeList() {
+        return adminNoticeMapper.selectLatestNoticeList();
+    }
 }

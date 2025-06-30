@@ -48,7 +48,7 @@ public class NoticeController {
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPage", totalPages);
 
-        return "barrierFree/linku/noticePage";
+        return "barrierfree/linku/noticePage";
     }
 
     @RequestMapping("noticeReadArticlePage")
@@ -58,7 +58,7 @@ public class NoticeController {
     
     LinkuNoticeDto notice = linkuService.getNoticeById(id);
     model.addAttribute("notice", notice);
-    return "barrierFree/linku/noticeReadArticlePage";
+    return "barrierfree/linku/noticeReadArticlePage";
 }
 
 }

@@ -121,7 +121,7 @@ public class MemberRegisterServiceImpl implements MemberRegisterService{
         long currentTime = System.currentTimeMillis();
         String fileNameByUUIDAndTime = uuid + "_" + currentTime;
 
-        String fileName = fileNameByDate + "_" + fileNameByUUIDAndTime;
+        String fileName = actorCate + "/" + id + "/" + fileNameByDate + "_" + fileNameByUUIDAndTime;
         String ext = originalFilename.substring(originalFilename.lastIndexOf("."));
         fileName += ext;
 

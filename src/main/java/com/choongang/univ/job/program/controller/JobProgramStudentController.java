@@ -58,6 +58,7 @@ public String showStudentProgramListPage(
     model.addAttribute("programList", programList);
     model.addAttribute("applyStatusList", applyStatusList);
     model.addAttribute("selectedCategory", category);
+
     model.addAttribute("currentMenu", "showStudentProgramListPage");
 
     return "job/program/student/showStudentProgramListPage";
@@ -127,6 +128,9 @@ public String showStudentProgramDetailPage(
     model.addAttribute("recentReviews", recentReviews);
     model.addAttribute("isScrapped", isScrapped); // 스크랩 여부
     model.addAttribute("lectureList", lectureList); // 세부회차정보
+
+    model.addAttribute("currentMenu", "showStudentProgramDetailPage");
+
 
     System.out.println("프로그램 상세 정보: " + program);
     System.out.println(">>> 받은 programId: " + programId);
@@ -202,6 +206,8 @@ public String showStudentMyApplicationList(HttpSession session, Model model) {
     model.addAttribute("completeCount", completeCount);
     model.addAttribute("currentMenu", "showStudentMyApplicationList");
     model.addAttribute("pendingReviewCount", pendingReviewCount);
+
+    model.addAttribute("currentMenu", "showStudentMyApplicationList");
 
 
     for (JobProgramApplicationDto program : appliedProgramList) {

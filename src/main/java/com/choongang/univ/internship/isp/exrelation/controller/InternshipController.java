@@ -55,6 +55,9 @@ public class InternshipController {
         IspRecruitDto ispRecruitDto = internshipService.getRecruitInfo(recruitId);
         model.addAttribute("ispRecruitDto", ispRecruitDto);
 
+        List<String> departmentNameList = internshipService.departmentNameList();
+        model.addAttribute("departmentNameList", departmentNameList);
+
         return "internship/isp/exrelation/updateInternship";
     }
 
