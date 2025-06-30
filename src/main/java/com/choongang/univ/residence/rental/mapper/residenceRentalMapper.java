@@ -198,4 +198,6 @@ public interface residenceRentalMapper {
     public int findResiStuIdByLostItemId(@Param("itemId")int itemId);
 
     public LocalDateTime findRentalCreatedTimeByApplyId(int id);
+
+    public List<Map<String, Object>> findStudentsPointList();
 }

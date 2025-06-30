@@ -121,13 +121,13 @@ public class BarrierfreeRentalRestController {
 
         try {
             // 1. 결제 승인 처리 (서비스 계층 호출)
-            barrierfreeRentalService.kakaoPayApprove(tid, pgToken); // 이 메서드는 Map을 반환하지 않아도 됩니다.
+            barrierfreeRentalService.kakaoPayApprove(tid, pgToken); // 이 메서드는 Map을 반환하지 않아도 됨
 
             // 2. 학생 & 기기 정보
             BfRegisterDisabilityStudentDto studentDto = (BfRegisterDisabilityStudentDto) session.getAttribute("bfRegisterDisabilityStudentDto");
             Integer equipmentId = (Integer) session.getAttribute("selectedEquipmentId");
 
-            System.out.println("✅ kakaoPaySuccess 진입"); // 이제 이 로그가 찍힐 겁니다.
+            System.out.println("✅ kakaoPaySuccess 진입"); // 
             System.out.println("📦 TID: " + tid);
             System.out.println("📦 EquipmentID: " + equipmentId);
             System.out.println("📦 Student: " + (studentDto != null ? studentDto.getId() : "null"));
@@ -145,7 +145,7 @@ public class BarrierfreeRentalRestController {
 
             // 4. 모든 처리가 성공했으니, 사용자 브라우저를 최종 성공 화면으로 리다이렉트
             System.out.println("✅ 결제 및 대여 신청 완료. 성공 페이지로 리다이렉트합니다.");
-            return "redirect:/barrierFree/paySuccess"; // <<<<<< 이 경로가 실제 성공 화면을 보여주는 URL입니다.
+            return "redirect:/barrierFree/paySuccess"; // <<<<<< 이 경로가 실제 성공 화면을 보여주는 URL
 
         } catch (Exception e) {
             System.err.println("❌ 서버 오류 발생 (kakaoPaySuccess): " + e.getMessage());
