@@ -1,12 +1,12 @@
-// src/main/java/com/choongang/univ/residence/main/mapper/ResidenceStudentMapper.java
-
 package com.choongang.univ.residence.main.mapper;
 
-import com.choongang.univ.residence.main.dto.student.ResidenceApplicationScheduleDto; // 추가
+import com.choongang.univ.residence.main.dto.student.ResidenceApplicationDto; // 추가
+import com.choongang.univ.residence.main.dto.student.ResidenceApplicationFormDto; // 추가
+import com.choongang.univ.residence.main.dto.student.ResidenceApplicationScheduleDto;
 import com.choongang.univ.residence.main.dto.student.ResidenceApplicationScheduleRoomTypeDto;
 import com.choongang.univ.residence.main.dto.student.ResidencePaginationParamsDto;
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param; // @Param 어노테이션 추가
+import org.apache.ibatis.annotations.Param; // 추가
 
 import java.util.List;
 
@@ -16,9 +16,18 @@ public interface ResidenceStudentMapper {
     // 페이지네이션 적용된 모집 일정 목록만 조회
     List<ResidenceApplicationScheduleDto> findAllSchedulesPaginated(ResidencePaginationParamsDto params);
 
-    // 전체 모집 일정 수 조회 (COUNT(DISTINCT) 그대로 사용)
+    // 전체 모집 일정 수 조회
     int countAllSchedules();
 
     // 특정 모집 일정 ID 목록에 해당하는 모든 방 모집 정보 조회
-    List<ResidenceApplicationScheduleRoomTypeDto> findRoomRecruitsByScheduleIds(@Param("scheduleIds") List<Integer> scheduleIds);
+    List<ResidenceApplicationScheduleRoomTypeDto> findRoomRecruitsByScheduleIds(List<Integer> scheduleIds);
+
+    // 특정 roomRecruitId에 해당하는 방 상세 정보 조회
+    ResidenceApplicationScheduleRoomTypeDto findRoomRecruitById(@Param("roomRecruitId") Integer roomRecruitId);
+
+    // 입사 신청 정보 저장
+    void insertApplication(ResidenceApplicationDto application);
+
+    // 특정 학생이 특정 roomRecruitId에 대해 이미 신청했는지 확인
+    int countExistingApplication(@Param("studentId") Integer studentId, @Param("roomRecruitId") Integer roomRecruitId);
 }

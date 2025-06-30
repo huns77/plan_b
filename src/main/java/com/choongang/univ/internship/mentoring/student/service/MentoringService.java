@@ -1,5 +1,6 @@
 package com.choongang.univ.internship.mentoring.student.service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -205,7 +206,32 @@ public class MentoringService {
     }
 
     public List<Map<String, Object>> getOngoingMentoringList(int mentoringInfoId) {
-        return mentoringSqlMapper.getOngoingMentoringList(mentoringInfoId);
+        List<Map<String, Object>> rawList = mentoringSqlMapper.getOngoingMentoringList(mentoringInfoId);
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        LocalDate today = LocalDate.now();
+
+        for (Map<String, Object> item : rawList) {
+            LocalDate startDate = ((java.sql.Date) item.get("start_date")).toLocalDate();
+            LocalDate endDate = ((java.sql.Date) item.get("end_date")).toLocalDate();
+
+            String badgeStatus = "";
+            if (today.isBefore(startDate)) {
+                badgeStatus = "예정";
+            } else if ((today.isEqual(startDate) || today.isAfter(startDate)) && today.isBefore(endDate.plusDays(1))) {
+                badgeStatus = "진행중";
+            } else {
+                badgeStatus = "리뷰쓰기";
+            }
+
+            String idPhotoLoc = (String) item.get("id_photo_loc");
+            item.put("id_photo_loc", idPhotoLoc);
+
+            item.put("badgeStatus", badgeStatus); // ✅ 추가
+            result.add(item);
+        }
+
+        return result;
     }
 
     // 관리자_멘토 구하는 글목록 가져오기
