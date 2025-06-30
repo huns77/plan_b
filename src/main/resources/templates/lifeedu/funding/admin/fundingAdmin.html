@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/lifeedu/edu/css/adminCss.css}" />
+
+    <title>lifeEduAdminPage</title>
+
+</head>
+<body>
+
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+
+        <div class="admin-topbar" th:replace="~{lifeedu/edu/admin/adminTopbar::adminTopbar}"></div>
+
+        <div class="row gx-0 flex-grow-1" style="min-height: 0; flex-grow: 1; display: flex; overflow: hidden;">
+            <!-- Leftbar (sidebar) -->
+            <div class="col-md-2 col-lg-2 d-flex flex-column p-0">
+                <div class="admin-leftbar w-100 h-100" th:replace="~{lifeedu/edu/admin/adminLeftbar::adminLeftbar}"></div>
+            </div>
+
+            <div class="col-md-10 col-lg-10">
+                <!-- main content -->
+                <div class="p-4">
+                    <h2 class="mb-4">펀딩 관리</h2>
+
+                    <div class="mb-4">
+                      <ul class="nav nav-tabs">
+                        <li class="nav-item">
+                          <a class="nav-link [[${param.status} == null ? 'active' : '']]" th:href="@{/lifeedu/admin/funding}">전체</a>
+                        </li>
+                        <li class="nav-item">
+                          <a class="nav-link [[${param.status} == 'SUBMITTED' ? 'active' : '']]" th:href="@{/lifeedu/admin/funding(status='SUBMITTED')}">제출 펀딩</a>
+                        </li>
+                        <li class="nav-item">
+                          <a class="nav-link [[${param.status} == 'APPROVED' ? 'active' : '']]" th:href="@{/lifeedu/admin/funding(status='APPROVED')}">승인 펀딩</a>
+                        </li>
+                        <li class="nav-item">
+                          <a class="nav-link [[${param.status} == 'REJECTED' ? 'active' : '']]" th:href="@{/lifeedu/admin/funding(status='REJECTED')}">반려 펀딩</a>
+                        </li>
+                        <li class="nav-item">
+                          <a class="nav-link [[${param.status} == 'OPENED' ? 'active' : '']]" th:href="@{/lifeedu/admin/funding(status='OPENED')}">오픈 펀딩</a>
+                        </li>
+                        <li class="nav-item">
+                          <a class="nav-link [[${param.status} == 'CLOSED' ? 'active' : '']]" th:href="@{/lifeedu/admin/funding(status='CLOSED')}">마감 펀딩</a>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <form method="get" th:action="@{/lifeedu/admin/funding}" class="mb-4 row g-2 align-items-center">
+                        <div class="col-auto">
+                            <select name="status" class="form-select">
+                                <option value="">전체 상태</option>
+                                <option value="SUBMITTED" th:selected="${param.status == 'SUBMITTED'}">제출됨</option>
+                                <option value="APPROVED" th:selected="${param.status == 'APPROVED'}">승인됨</option>
+                                <option value="REJECTED" th:selected="${param.status == 'REJECTED'}">반려됨</option>
+                                <option value="OPENED" th:selected="${param.status == 'OPENED'}">오픈됨</option>
+                                <option value="CLOSED" th:selected="${param.status == 'CLOSED'}">마감됨</option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <input type="text" name="keyword" class="form-control" placeholder="검색어 입력" th:value="${param.keyword}" />
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-primary">검색</button>
+                        </div>
+                    </form>
+
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>번호</th>
+                                <th>제목</th>
+                                <th>신청자</th>
+                                <th>분류</th>
+                                <th>상태</th>
+                                <th>신청일</th>
+                                <th>관리</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item, iterStat : ${fundingList}">
+                                <td th:text="${iterStat.count}">1</td>
+                                <td th:text="${item.funding.title}">펀딩 제목</td>
+                                <td th:text="${item.studentName}">홍길동</td>
+                                <td th:text="${item.categoryLabel}">분류</td>
+                                <td>
+                                  <form th:action="@{/lifeedu/admin/funding/updateStatus}" method="post" class="d-inline">
+                                      <input type="hidden" name="id" th:value="${item.funding.id}" />
+                                      <select name="status" class="form-select form-select-sm d-inline w-auto" onchange="this.form.submit()">
+                                          <option th:value="SUBMITTED" th:selected="${item.funding.status == 'SUBMITTED'}">제출</option>
+                                          <option th:value="APPROVED" th:selected="${item.funding.status == 'APPROVED'}">승인</option>
+                                          <option th:value="REJECTED" th:selected="${item.funding.status == 'REJECTED'}">반려</option>
+                                          <option th:value="OPENED" th:selected="${item.funding.status == 'OPENED'}">오픈</option>
+                                          <option th:value="CLOSED" th:selected="${item.funding.status == 'CLOSED'}">마감</option>
+                                      </select>
+                                  </form>
+                                </td>
+                                <td th:text="${#temporals.format(item.funding.createdAt, 'yyyy-MM-dd')}">2025-06-30</td>
+                                <td>
+                                    <a th:href="@{/lifeedu/admin/funding/{id}(id=${item.funding.id})}" class="btn btn-sm btn-outline-primary">상세</a>
+                                    <form th:action="@{/lifeedu/admin/funding/delete}" method="post" style="display:inline;">
+                                        <input type="hidden" name="id" th:value="${item.funding.id}" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('삭제하시겠습니까?')">삭제</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(fundingList)}">
+                                <td colspan="7" class="text-center">검색 결과가 없습니다.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+            </div>
+            
+        </div>
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+</body>
+</html>

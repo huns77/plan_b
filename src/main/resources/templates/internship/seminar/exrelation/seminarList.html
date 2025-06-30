@@ -169,9 +169,11 @@
                             <option value="">승인 전체</option>
                             <option value="승인대기">승인대기</option>
                             <option value="접수중">접수중</option>
+                            <option value="종료됨">종료됨</option>
                         </select>
                         <select class="form-select w-auto"style="max-width: 160px;">
-                            <option>장소 전체</option>
+                            <option value="">장소 전체</option>
+                            <option value="제우스홀">제우스홀</option>
                         </select>
                     </div>
                     <div class="row d-flex align-items-center justify-content-between px-4">
@@ -370,12 +372,16 @@
                                 <button class="btn btn-sm btn-outline-secondary" onclick="cancelDelete(${seminar.id})">삭제요청취소</button>
                             `;
                         }
+                        let attendedbutton ="";
+                        if(seminar.status === '반려'){
+                            attendedbutton = `<span>반려신청되었습니다 다시 수정해서 요청해주세요!</span>`
+                        }
 
                         const formattedDateTime = formatSeminarDateTime(seminar.startDate, seminar.endDate);
 
                         // 카드 내부
                         card.innerHTML = `
-                            <div class="d-flex rounded p-3 align-items-center" style="min-height: 150px; max-height:200px">
+                            <div class="d-flex rounded p-3 align-items-center" style="min-height: 150px; max-height:230px">
                                 <!-- 이미지 영역 -->
                                 <div class="me-4" style="width: 150px;; flex-shrink: 0; max-width:120px">
                                     <img src="${seminar.image ?? '/internship/manage/images/defaultImg.png'}"
@@ -387,7 +393,7 @@
                                 <!-- 텍스트 영역 -->
                                 <div class="flex-grow-1">
                                     <!-- 제목 + 상태 + D-Day -->
-                                    <div class="d-flex align-items-center mb-2 text-dark">
+                                    <div class="d-flex align-items-start mb-2 text-dark">
                                         <span class="fw-bold pe-2 fs-5 text-primary"
                                             style="
                                                 cursor:pointer;
@@ -397,12 +403,12 @@
                                                 overflow: hidden;
                                                 text-overflow: ellipsis;
                                                 word-break: break-word;
-                                                max-width: 50%
+                                                max-width: 65%
                                             "
                                             onclick="openSeminarDetailModal(${seminar.id})">
                                             ${seminar.title}
                                         </span>
-                                        <span class="${statusClass}">${seminar.status}</span>
+                                        <span class="${statusClass} mt-1">${seminar.status}</span>
                                         <strong class="ms-auto text-end ${deadlineColor}" id="texts">${deadlineHtml}</strong>
                                     </div>
 
@@ -412,10 +418,21 @@
                                         <strong><span class="my-2">장소 : ${seminar.roomName ?? '미정'}</span></strong><br>
 
                                         <!-- 신청 + 버튼 영역 -->
-                                        <div class="d-flex justify-content-between align-items-center mt-4">
-                                            <span class="my-1">신청 : ${seminar.applicationCount ?? 0} / ${seminar.capacity} 명</span>
-                                            <div class="d-flex gap-2">${buttons}</div>
+                                        <div class="row mt-4 align-items-center">
+                                        <!-- 신청 현황 + 출석버튼 영역 -->
+                                            <div class="col d-flex align-items-center">
+                                                <span class="my-1 me-3">신청 : ${seminar.applicationCount ?? 0} / ${seminar.capacity} 명</span>
+                                                <span class="text-danger    ">${attendedbutton}</span>
+                                            </div>
+
+                                        <!-- 오른쪽 버튼 묶음 -->
+                                            <div class="col-auto">
+                                                <div class="d-flex gap-2 justify-content-end">
+                                                ${buttons}
+                                                </div>
+                                            </div>
                                         </div>
+
                                     </div>
                                 </div>
                             </div>

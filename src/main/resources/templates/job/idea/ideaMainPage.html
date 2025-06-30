@@ -180,6 +180,53 @@
     font-size: 0.8rem;
     line-height: 1.2;
 }
+/* 공지사항 섹션 간격 줄이기 */
+.notice-section {
+        margin-top: 20px;
+        margin-bottom: 10px;
+    }
+
+    .notice-section h3 {
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    /* 테이블 간격 및 글자 조정 */
+    .notice-table th,
+    .notice-table td {
+        padding: 6px 10px;
+        font-size: 0.85rem;
+        vertical-align: middle;
+    }
+
+    /* 제목 말줄임 + 한 줄 고정 */
+    .notice-title {
+        max-width: 240px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* 버튼 사이즈 줄이기 */
+    .notice-detail-btn {
+        font-size: 0.75rem;
+        padding: 4px 10px;
+    }
+     /* 오픈예정, 인기 섹션 전체 간격 줄이기 */
+     .idea-section {
+        margin-bottom: 4px; /* 기존보다 더 작게 설정 */
+    }
+
+    /* 카드들 간의 여백 줄이기 */
+    .idea-card {
+        margin-bottom: 4px;
+    }
+
+    /* 제목 h4 간격 줄이기 */
+    .idea-section-title {
+        margin-bottom: 0.7rem;
+        font-size: 1.1rem;
+    }
 
     
     </style>
@@ -300,8 +347,8 @@
             <!-- 오른쪽 인기/예정/공지 -->
             <div class="col">
               <!-- 인기 아이디어 -->
-              <div class="emoji-title mt-1">인기 아이디어</div>
-              <div class="row row-cols-1 g-2 mt-1">
+            <div class="emoji-title mt-1">인기 아이디어</div>
+              <div class="row row-cols-1 g-1 mt-1">
                 <div class="col" th:each="idea, stat : ${popularIdeaList}" th:if="${stat.index < 2}">
                   <div class="d-flex idea-side-card p-2 align-items-center">
                     <div style="flex: 0 0 40%;">
@@ -336,7 +383,7 @@
   
               <!-- 오픈 예정 아이디어 -->
               <div class="emoji-title mt-1">오픈 예정 아이디어</div>
-              <div class="row row-cols-1 g-2 mt-2">
+              <div class="row row-cols-1 g-1 mt-2">
                 <div class="col" th:each="idea, stat : ${upcommingIdeas}" th:if="${stat.index < 2}">
                   <div class="d-flex idea-side-card p-2 align-items-center">
                     <div style="flex: 0 0 40%;">
@@ -359,25 +406,28 @@
               </div>
   
               <!-- 공지사항 -->
-              <h5 class="fw-bold mt-4 mb-3">공지사항</h5>
-              <table class="table table-hover align-middle">
-                <thead class="table-light">
-                  <tr>
-                    <th style="width: 60%;">제목</th>
-                    <th style="width: 20%;">작성일</th>
-                    <th style="width: 20%;">상세</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr th:each="notice : ${noticeList}">
-                    <td th:text="${notice.title}">공지 제목</td>
-                    <td class="text-muted" style="white-space: nowrap; font-size: 0.875rem;"th:text="${#temporals.format(notice.createdAt, 'yyyy-MM-dd')}">2025-06-24</td>
-                    <td>
-                      <a th:href="@{/job/notice/detail(noticeId=${notice.noticeId})}" class="btn btn-outline-secondary btn-sm px-2 py-1">보기</a>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <div class="notice-section">
+                <h3>
+                  <a th:href="@{/job/idea/admin/noticeList}" class="text-decoration-none text-dark">공지사항</a>
+                </h3>
+                <table class="table table-bordered notice-table">
+                  <thead class="table-light">
+                    <tr>
+                      <th>제목</th>
+                      <th>작성일</th>
+                      <th>상세</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="notice : ${noticeList}">
+                      <td class="notice-title" th:text="${notice.title}">공지 제목</td>
+                      <td th:text="${#temporals.format(notice.createdAt, 'yyyy-MM-dd')}">작성일</td>
+                      <td>
+                        <a th:href="@{/job/idea/admin/noticeDetail(noticeId=${notice.noticeId})}" class="btn btn-outline-secondary notice-detail-btn">보기</a>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div> <!-- /.col (오른쪽) -->
           </div> <!-- /.row (전체 콘텐츠) -->
         </div> <!-- /.col (전체 콘텐츠 박스) -->

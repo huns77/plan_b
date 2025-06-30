@@ -67,7 +67,8 @@ public class IdeaItemController {
         List<CategoryItemDto> categoryList = categoryService.categoryItems();
         model.addAttribute("categoryList", categoryList);
         
-        List<AdminNoticeDto> noticeList = adminNoticeService.selectNoticeList();
+        
+        List<AdminNoticeDto> noticeList = adminNoticeService.selectLatestNoticeList();
         model.addAttribute("noticeList", noticeList);
 
 

@@ -40,14 +40,52 @@
         background-color: #e9ecef;
     }
 
-    .side-menu a.active {
+    /* .side-menu a.active {
         background-color: #0d6efd;
         color: white !important;
         font-weight: bold;
-    }
+    } */
+
+    .side-menu a.active {
+            color: #3495ac !important;
+            font-weight: bold;
+        }
+
     body {
         font-family: 'Noto Sans KR', sans-serif;
+        overflow-x: hidden;
     }
+    body {
+      background-color: #eef1f9;
+      font-family: 'Pretendard', sans-serif;
+    }
+
+    .chart-card {
+      background-color: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.05);
+      height: 100%;
+    }
+
+    .chart-title {
+      font-weight: bold;
+      font-size: 22px;
+      color: #003366;
+      margin-bottom: 1.5rem;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 100% !important;
+      transition: transform 0.3s ease;
+    }
+
+    canvas:hover {
+      transform: scale(1.02);
+    }
+
     </style>
 
 
@@ -96,18 +134,21 @@
 
                 <!-- 테이블 카드 -->
                 <div class="row g-4">
-                    <div class="col-12">
-                    <div class="bg-white border rounded-4 shadow-sm p-3">
-                        <div class="row">
-                            <div class="col-md-6 my-5">
-                                <canvas id="disabilityChart"></canvas>
-                            </div>
-                            <div class="col-md-6 my-5">
-                                <canvas id="majorChart"></canvas>
-                            </div>
-                        </div>
+                  <!-- 장애유형별 바 차트 -->
+                  <div class="col-md-6">
+                    <div class="chart-card" style="height: 400px;">
+                      <div class="chart-title">장애유형별 통계</div>
+                      <canvas id="disabilityChart"></canvas>
                     </div>
+                  </div>
+
+                  <!-- 오른쪽 파이 차트 수정 -->
+                  <div class="col-md-6">
+                    <div class="chart-card" style="height: 400px;">
+                      <div class="chart-title">장애학생 학과별 분포</div>
+                      <canvas id="majorChart"></canvas>
                     </div>
+                  </div>
                 </div>
             </div>
         </div>
@@ -119,9 +160,9 @@
     <!-- Chart.js CDN (필수) -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <!-- 차트 데이터 바인딩 및 렌더링 -->
+ <!-- 차트 데이터 바인딩 및 렌더링 -->
 <script th:inline="javascript">
-  // ✅ 장애유형별 바 차트 데이터 처리
+  // ✅ 장애유형별 바 차트
   let disabilityChartData = /*[[${disabilityChartData}]]*/ [];
 
   let disabilityLabels = [];
@@ -140,27 +181,43 @@
       datasets: [{
         label: '장애유형별 학생 수',
         data: disabilityCounts,
-        backgroundColor: [
-          '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'
-        ],
-        borderWidth: 1
+        backgroundColor: ['#4B77BE', '#5C97BF', '#89C4F4', '#3A539B', '#1E8BC3'],
+        borderRadius: 6,
+        barThickness: 40
       }]
     },
     options: {
       responsive: true,
+      maintainAspectRatio: false,
+      layout: {
+        padding: {
+          bottom: 30  // 여백 조절값 (필요하면 값 변경)
+        }
+      },
       plugins: {
         legend: { display: false },
         title: {
           display: true,
-          text: '장애유형별 통계',
-          font: { size: 24 },
-          padding: { top: 10, bottom: 30 }
+          // text: 제거해서 차트 내 타이틀은 안 보이게 함
+          font: { size: 20, weight: 'bold' },
+          color: '#003366',
+          padding: { top: 10, bottom: 20 }
+        },
+        tooltip: {
+          backgroundColor: '#003366',
+          bodyColor: '#fff'
         }
       },
       scales: {
         y: {
           beginAtZero: true,
-          ticks: { stepSize: 1 }
+          ticks: { stepSize: 1 },
+          grid: {
+            color: 'rgba(0,0,0,0.05)'
+          }
+        },
+        x: {
+          grid: { display: false }
         }
       }
     }
@@ -168,7 +225,7 @@
 </script>
 
 <script th:inline="javascript">
-  // ✅ 학과별 파이 차트 데이터 처리
+  // ✅ 학과별 파이 차트
   let majorChartData = /*[[${majorChartData}]]*/ [];
 
   let majorLabels = [];
@@ -179,7 +236,6 @@
     majorCounts.push(item.count);
   });
 
-  // ✅ 동적으로 색상 생성
   function generateColors(length) {
     const colors = [];
     for (let i = 0; i < length; i++) {
@@ -200,25 +256,61 @@
         data: majorCounts,
         backgroundColor: majorColors,
         borderColor: '#ffffff',
-        borderWidth: 1
+        borderWidth: 2,
+        hoverOffset: 12
       }]
     },
     options: {
       responsive: true,
+      maintainAspectRatio: false,
+      radius: '100%',
+      layout: {
+        padding: {
+          bottom: 30,  // 파이 차트 아래 여백도 조절
+          top: 10,
+          left: 10,
+          right: 10
+        }
+      },
       plugins: {
         legend: {
-          position: 'right'
+          position: 'bottom',
+          labels: {
+            boxWidth: 14,
+            padding: 15, // 범례와 차트 간격 조금 더 벌림
+            font: { size: 13 }
+          }
         },
         title: {
           display: true,
-          text: '장애학생 학과별 분포',
-          font: { size: 24 },
-          padding: { top: 10, bottom: 30 }
+          // text: 제거해서 차트 내 타이틀은 안 보이게 함
+          font: { size: 20, weight: 'bold' },
+          color: '#003366',
+          padding: { top: 10, bottom: 20 }
+        },
+        tooltip: {
+          backgroundColor: '#003366',
+          bodyColor: '#fff'
         }
       }
     }
   });
 </script>
+ <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const currentPath = window.location.pathname;
+            const links = document.querySelectorAll(".side-menu a");
+
+            links.forEach(link => {
+                const href = link.getAttribute("href");
+
+                // 현재 경로가 메뉴의 href와 일치하거나, 서브경로를 포함하면 active 클래스 추가
+                if (currentPath === href || currentPath.startsWith(href + "/")) {
+                    link.classList.add("active");
+                }
+            });
+        });
+    </script>
 </body>
 
 </html>

@@ -180,7 +180,7 @@ const renderRegCheck = function (stdDtoResponse, fileRootPath) {
     // console.log(studentNoResultValue);
 
     const stdCheckPhoto = document.getElementById('stdCheckPhoto');
-    stdCheckPhoto.src = '/uploadFiles/std/' + stdDtoResponse["studentNo"] + '/' + stdDtoResponse['idPhotoLoc'];
+    stdCheckPhoto.src = '/uploadFiles/' + stdDtoResponse['idPhotoLoc'];
     console.log(fileRootPath + stdDtoResponse['idPhotoLoc']);
 
     const stdCheckMajorSelect = document.getElementById('stdCheckMajorSelect');

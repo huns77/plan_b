@@ -10,13 +10,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
+import com.choongang.univ.internship.seminar.dto.CommonParamsDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarApplicationDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDetailDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarReviewDto;
 import com.choongang.univ.internship.seminar.student.mapper.SeminarStudentSqlMapper;
-import com.choongang.univ.portal.dto.ExRelationDto;
 
 @Service
 public class SeminarListStudentService {
@@ -89,9 +88,13 @@ public class SeminarListStudentService {
         return seminarStudentSqlMapper.findCountSeminarCheck(studentId, seminarId);
     }
 
-    public List<Map<String,Object>> seminarHistoryStudent(int studentId){
-        return seminarStudentSqlMapper.seminarHistoryStudent(studentId);
+    public List<Map<String,Object>> seminarHistoryStudent(CommonParamsDto params){
+        return seminarStudentSqlMapper.seminarHistoryStudent(params);
     }
+    public int countSeminarHistoryStudent(CommonParamsDto params) {
+        return seminarStudentSqlMapper.countSeminarHistoryStudent(params);
+    }
+
     public void addReivewStudent(InternshipSeminarReviewDto internshipSeminarReviewDto){
         seminarStudentSqlMapper.addReivewStudent(internshipSeminarReviewDto);
     }
@@ -104,5 +107,11 @@ public class SeminarListStudentService {
 
     public List<Map<String,Object>> findSeminarHistory(int id){
         return seminarStudentSqlMapper.findSeminarHistory(id);
+    }
+    public int seminarTotalCount(){
+        return seminarStudentSqlMapper.seminarTotalCount();
+    }
+    public List<InternshipSeminarDto> selectRecommendSeminarByKeywords(List<String> keyword){
+        return seminarStudentSqlMapper.selectRecommendSeminarByKeywords(keyword);
     }
 }
