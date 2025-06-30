@@ -71,7 +71,7 @@
                             <span style="color: #3495ac;" class="fw-bold">|</span> 상세게시글
                         </h4>
                         <hr class="mb-3" style="opacity: 0.1;">
-                            <p class="text-muted">이 페이지에서는 보조기기 대여 및 제한 기록들을 확인할 수 있습니다.</p>
+                            <p class="text-muted">이 페이지에서는 상세게시글을 확인할 수 있습니다.</p>
 
                         
                     </div>
@@ -85,18 +85,26 @@
                         
                         <!--제목 및 상세글-->
                     <div>
-                        <span th:text="${articleData.linkuArticleDto.title}" style="font-size: 30px;"></span>
+                        <span th:text="${articleData.linkuArticleDto.title}" style="font-size: 22px;"></span>
                     </div>
-                    <div>카테고리: 
-                        <!-- <span th:text="${articleData.linkuArticleDto.title}" style="font-size: 15px;"></span> -->
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <span th:text="${articleData.linkuStudentDto.nickname}" style="font-size: 15px;"></span>
-                    </div>
-                    <div class="border-bottom">
-                        <span class="" th:text="${articleData.linkuArticleDto.createdAt}" style="font-size: 12px; color: gray;"></span>
-                        <span th:text="${articleData.linkuArticleDto.readCount}" style="font-size: 12px; color: gray;"></span>
-                        <a style="font-size: 12px; color: gray;">조회수</a>
+                    <div class="border-bottom d-flex justify-content-between align-items-center py-2">
+                        <!-- 작성자, 날짜 -->
+                        <div class="d-flex align-items-center gap-2 text-muted" style="font-size: 13px;">
+                            <i class="bi bi-person-circle"></i>
+                            <span th:text="${articleData.linkuStudentDto.nickname}">닉네임</span>
+                            <span>|</span>
+                            <i class="bi bi-clock"></i>
+                            <span th:text="${#temporals.format(articleData.linkuArticleDto.createdAt, 'yyyy-MM-dd HH:mm')}">2025-06-14 15:00</span>
+                        </div>
+                    
+                        <!-- 조회, 댓글 -->
+                        <div class="d-flex align-items-center gap-2 text-muted" style="font-size: 13px;">
+                            <i class="bi bi-eye"></i><span>조회</span>
+                            <span th:text="${articleData.linkuArticleDto.readCount}">0</span>
+                            <span>|</span>
+                            <span>댓글</span>
+                            <span th:text="${#lists.size(linkuCommentList)}">0</span>
+                        </div>
                     </div>
                     <!--글 삭제, 수정-->
                     <div class="d-flex justify-content-end">
@@ -127,24 +135,27 @@
                             </form>
                         </div> -->
                         <!--댓글-->
-                        <!-- 댓글 리스트 섹션 -->
                         <div class="container-fluid bg-light p-4">
-                            <h3 class="fw-bold mb-3">댓글</h3>
-                            <div th:each="yyy : ${linkuCommentList}" class="row align-items-start mb-3">
-                                <div class="col-2 d-flex align-items-center" th:if="${articleData.linkuStudentDto != null}">
-                                    <span class="fw-semibold" th:text="${articleData.linkuStudentDto.nickname}">작성자</span>
+                            <h4 class="fw-bold mb-3">댓글</h4>
+                        <!-- 댓글 리스트 섹션 -->
+                        
+                        <div th:each="yyy : ${linkuCommentList}" class="border-bottom pb-2 mb-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex gap-2 text-muted" style="font-size: 13px;">
+                                    <i class="bi bi-person-circle"></i>
+                                    <span th:text="${yyy.linkuStudentDto.nickname}">작성자</span>
+                                    <span>|</span>
+                                    <i class="bi bi-clock"></i>
+                                    <span th:text="${#temporals.format(yyy.linkuCommentDto.createdAt, 'yyyy-MM-dd HH:mm')}">2025-06-14 15:00</span>
                                 </div>
-                                <div class="col-3 d-flex align-items-center">
-                                    <small class="text-muted" th:text="${#temporals.format(yyy.linkuCommentDto.createdAt, 'yyyy-MM-dd HH:mm')}">2025‑06‑14 15:00</small>
+                                <div class="d-flex gap-1">
+                                    <a th:href="@{'/admin/barrierFree/deleteCommentProcessManagement'(articleId=${articleData.linkuArticleDto.id}, id=${yyy.linkuCommentDto.id})}" class="btn btn-outline-danger btn-sm px-2 py-1">삭제</a>
                                 </div>
-                                <div class="col">
-                                    <p class="mb-1" th:text="${yyy.linkuCommentDto.content}">댓글 내용</p>
-                                </div>
-                                <div class="col-auto d-flex gap-1">
-                                    <a href="/barrierFree/linku/deleteCommentProcess" class="btn btn-outline-sm btn-danger btn-sm">삭제</a>
-                                </div>
-                                <div class="col-12"><hr></div>
                             </div>
+                            <div class="mt-1">
+                                <p class="mb-0" th:text="${yyy.linkuCommentDto.content}">댓글 내용</p>
+                            </div>
+                        </div>
                         
                             <!-- 댓글 등록 폼
                             <form th:action="@{/barrierFree/linku/writeArticleComment}" method="post">
