@@ -74,4 +74,8 @@ public class LeFundingAdminService {
     public int deleteFunding(int id) {
         return leFundingAdminMapper.deleteFunding(id);
     }
+
+    public LeStudentDto getStudentById(int id) {
+        return leFundingMapper.findUserById(id);
+    }
 }

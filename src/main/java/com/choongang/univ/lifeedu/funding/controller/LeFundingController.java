@@ -1,7 +1,6 @@
 package com.choongang.univ.lifeedu.funding.controller;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -211,7 +210,7 @@ public class LeFundingController {
         // null이 아니니까 이제 안전하게 getId() 사용 가능
         leFundingDto.setStudentId(sessionLeStudentDto.getId());
 
-        leFundingDto.setStatus("APPROVED");
+        leFundingDto.setStatus("SUBMITTED");
         leFundingDto.setCreatedAt(LocalDateTime.now());
 
         leFundingService.writeFunding(leFundingDto, thumbnailFile, images);
