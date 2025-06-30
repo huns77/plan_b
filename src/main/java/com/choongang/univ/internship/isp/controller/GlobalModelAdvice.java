@@ -2,6 +2,8 @@ package com.choongang.univ.internship.isp.controller;
 
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 
 import com.choongang.univ.portal.dto.AdministrationDto;
@@ -10,7 +12,7 @@ import com.choongang.univ.portal.dto.ProfessorDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
-
+@Controller
 @ControllerAdvice
 public class GlobalModelAdvice {
 
@@ -35,5 +37,11 @@ public class GlobalModelAdvice {
         if (prof != null) {
             model.addAttribute("profLoginInfo", prof);
         }
+    }
+
+    @RequestMapping("/internship2")
+
+    public String internshipStudentPage() {
+        return "internship/internshipStudentPage2";
     }
 }
