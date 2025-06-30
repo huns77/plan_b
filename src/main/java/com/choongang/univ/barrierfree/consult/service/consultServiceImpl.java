@@ -271,7 +271,6 @@ public class consultServiceImpl {
         return consultSqlMapper.isScheduleReserved(scheduleId) > 0;
     }
 
-
     // 관리자 전체 에약 리스트
     public List<Map<String, Object>> getAllReservations() {
         return consultSqlMapper.findReservationAll();
@@ -301,12 +300,32 @@ public class consultServiceImpl {
         return consultSqlMapper.deleteReview(id);
     }
 
-    //대시보드
+    // 대시보드
     public List<Map<String, Object>> countDisabilityTypeByCounselor(int counselorId) {
         return consultSqlMapper.countDisabilityByCounselor(counselorId);
     }
 
     public List<Map<String, Object>> countMonthlyCounselingByCounselor(int counselorId) {
         return consultSqlMapper.countMonthlyCounselingByCounselor(counselorId);
+    }
+
+    public int countTotalConsulting() {
+        return consultSqlMapper.countTotalConsulting();
+    }
+
+    public int countNoShowConsulting() {
+        return consultSqlMapper.countNoShowConsulting();
+    }
+
+    public int countReviews() {
+        return consultSqlMapper.countReviews();
+    }
+
+    public int countCansle(){
+        return consultSqlMapper.countCansleConsulting();
+    }
+
+    public int countSucess(){
+        return consultSqlMapper.countSucessConsulting();
     }
 }
