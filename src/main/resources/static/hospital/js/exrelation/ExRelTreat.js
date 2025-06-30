@@ -38,29 +38,6 @@ const searchMedicine = function () {
     );
 };
 
-// const renderDiagnosis = function (id, name) {
-//     const diagnosisList = document.getElementById('diagnosisList');
-//
-//     const rowEachDiagnosis = document.querySelector('#template .rowEachDiagnosis').cloneNode(true);
-//     rowEachDiagnosis.dataset.id = id;
-//
-//     const inputDiagnosis = rowEachDiagnosis.querySelector('.inputDiagnosis');
-//     inputDiagnosis.value = name;
-//
-//     diagnosisList.appendChild(rowEachDiagnosis);
-// };
-//
-// const renderMedicine = function (id, name) {
-//     const medicineList = document.getElementById('medicineList');
-//
-//     const rowEachMedicine = document.querySelector('#template .rowEachMedicine').cloneNode(true);
-//     rowEachMedicine.dataset.id = id;
-//
-//     const inputMedicine = rowEachMedicine.querySelector('.inputMedicine');
-//     inputMedicine.innerText = name;
-//
-//     medicineList.appendChild(rowEachMedicine);
-// };
 
 const renderDiagnosis = function (id, name) {
     const diagnosisList = document.getElementById('diagnosisList');
@@ -172,9 +149,11 @@ const renderWaitingList = function () {
                         isEnter.innerText = '진료중';
                         renderChart(patient);
                         treatFinAction(patient['id'])
+                        rowEachWaiting.style.backgroundColor = 'rgb(235, 245, 255)'
                         roomEmpty = false;
                     } else {
                         isEnter.innerText = '대기';
+                        rowEachWaiting.style.backgroundColor = 'rgb(255, 255, 255)'
                         if (roomEmpty === undefined) {
                             roomEmpty = true;
                         }

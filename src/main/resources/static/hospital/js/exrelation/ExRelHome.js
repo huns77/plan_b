@@ -151,9 +151,9 @@ const personalSequenceToday = () => {
             const paid = list.filter(i =>
                 i.hospDxDetailDto?.hospReceiptDetailDto?.hospPaymentDto?.id
             );
-            document.getElementById('spanPayedCount').innerText = `(${paid.length}건)`;
+            // document.getElementById('spanPayedCount').innerText = `(${paid.length}건)`;
             const sum = paid.reduce((s,i) => s + i.hospDxDetailDto.hospReceiptDetailDto.amount, 0);
-            document.getElementById('totalPaymentPrice').innerText = sum.toLocaleString('ko-KR') + '원';
+            document.getElementById('totalPaymentPrice').innerText = sum.toLocaleString('ko-KR') + '원 - ' + ` ${paid.length}건`;
         });
 };
 
@@ -162,10 +162,17 @@ const personalSequenceToday = () => {
 // ——————————————————————————————————————————————
 const renderToday = () => {
     const d = new Date();
-    document.getElementById('localDateTime').innerText =
-        `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
-};
+    const text = `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
 
+    // 1) getElementsByClassName 사용 시
+    // const els = document.getElementsByClassName('localDateTime');
+    // for (let i = 0; i < els.length; i++) {
+    //     els[i].innerText = text;
+    // }
+
+    // 또는 2) querySelectorAll + forEach 사용
+    document.querySelectorAll('.localDateTime').forEach(el => el.innerText = text);
+};
 // ——————————————————————————————————————————————
 // ❻ 진료 대기 목록
 // ——————————————————————————————————————————————
