@@ -27,7 +27,66 @@
             background-color: #244568 !important; /* 선택된 버튼 배경: 검정 */
             color: #fff !important;            /* 글자: 흰색 */
         }
+        .pagination-btn {
+            border: none;
+            background: none;
+            color: #244568;
+            padding: 6px 12px;
+            margin: 0 2px;
+            font-weight: bold;
+            border-radius: 0;
+            cursor: pointer;
+        }
+
+        .pagination-btn.active {
+            background-color: #244568;
+            color: white;
+        }
+
     </style>
+    <script>
+        const index = 0;
+        window.addEventListener("DOMContentLoaded", () => {
+            renderStudentPointTable(); // 이 자체가 page=1부터 불러옴
+        });
+
+        function renderStudentPointTable(){
+            fetch('/api/residence/rental/renderStudentPointTable')
+                .then(response => response.json())
+                .then(json => {
+                    
+                    const itemListBox = document.getElementById("pointStudent");
+                    itemListBox.innerHTML = ""; // 기존 내용 초기화
+
+                    json.forEach((point, index) => {
+                        const template = document.getElementById("pointStudentTemplete");
+                        const clone = template.content.firstElementChild.cloneNode(true);
+
+                        const number        = clone.querySelector(".number");
+                        const studentName   = clone.querySelector(".studentName");
+                        const studentNumber = clone.querySelector(".studentNumber");
+                        const studentGrade  = clone.querySelector(".studentGrade");
+                        const studentMajor  = clone.querySelector(".studentMajor");
+                        const phone         = clone.querySelector(".phone");
+                        const buildingName  = clone.querySelector(".buildingName");
+                        const roomNumber    = clone.querySelector(".roomNumber");
+                        const pointStatus   = clone.querySelector(".pointStatus");
+
+                        number.textContent        = index + 1;
+                        studentName.textContent   = point.studentName;
+                        studentNumber.textContent = point.studentNumber;
+                        studentGrade.textContent  = point.studentGrade;
+                        studentMajor.textContent  = point.studentMajor;
+                        phone.textContent         = point.studentPhone;
+                        buildingName.textContent  = point.buildingName;
+                        roomNumber.textContent    = point.roomNumber;
+                        pointStatus.textContent   = point.sumPoint;
+
+                        itemListBox.appendChild(clone);
+                    });
+                })
+        }
+    </script>
 </head>
 
 <body>
@@ -48,7 +107,7 @@
 
                     <div class="row">
                         <div class="col">
-                            <span class="fs-5 fw-bold border-start border-2 ps-2">포인트 미납자 목록</span>
+                            <span class="fs-5 fw-bold border-start border-2 ps-2">학생 포인트 현황</span>
                         </div>
                     </div>
 
@@ -59,14 +118,14 @@
                     <table class="table table-bordered align-middle text-center mb-0" style="table-layout: fixed; width: 100%;">
                         <colgroup>
                             <col style="width:5%">
-                            <col style="width:5%">
-                            <col style="width:19%">
-                            <col style="width:9%">
-                            <col style="width:12%">
-                            <col style="width:12%">
-                            <col style="width:7%">
+                            <col style="width:10%">
                             <col style="width:15%">
-                            <col style="width:11%">
+                            <col style="width:5%">
+                            <col style="width:10%">
+                            <col style="width:15%">
+                            <col style="width:10%">
+                            <col style="width:5%">
+                            <col style="width:10%">
                         </colgroup>
                         <thead class="table-light">
                             <tr>
@@ -81,11 +140,11 @@
                                 <th scope="col">포인트</th>
                             </tr>
                         </thead>
-                        <tbody id="minusPointStudent">
+                        <tbody id="pointStudent">
                             <!-- JavaScript에서 렌더링 -->
                         </tbody>
-                        <template id="minusPointStudentTemplete">
-                            <tr class="minusPointStudentListWrapper bg-light">
+                        <template id="pointStudentTemplete">
+                            <tr class="pointStudentListWrapper bg-light">
                                 <td class="number text-muted"></td>
                                 <!-- 학생 정보 -->
                                 <td class="studentName"></td>
@@ -95,7 +154,7 @@
                                 <td class="phone text-muted"></td>
                                 <td class="buildingName text-muted"></td>
                                 <td class="roomNumber text-muted"></td>
-                                <td class="pointStatus" style="color: #d94a4a;"></td>
+                                <td class="pointStatus" style="color: #244568;"></td>
                             </tr>
                         </template>
                     </table>
