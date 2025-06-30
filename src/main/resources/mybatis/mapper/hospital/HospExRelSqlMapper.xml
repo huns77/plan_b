@@ -862,8 +862,8 @@
 
     <update id="updateRxPrint">
         update hosp_rx
-        set is_print = !is_print
-        where id = #{id};
+        set is_print = 1
+        where dx_id = #{dxId};
     </update>
 
     <select id="selectDiseaseList">
@@ -897,6 +897,11 @@
         values (#{dxId}, #{expiry});
     </insert>
 
+    <insert id="insertReceipt">
+        insert into hosp_receipt (dx_id, amount)
+        values (#{dxId}, #{amount});
+    </insert>
+
     <insert id="insertDxDis">
         insert into hosp_dx_dis (dx_id, dis_id)
         values (#{dxId}, #{disId});
@@ -912,4 +917,43 @@
         values (#{dxId}, #{path}, #{name});
     </insert>
 
+    <!-- 중복 확인 -->
+    <select id="checkReservationExists" resultType="boolean">
+        select exists (
+            select 1
+            from hosp_res_time
+            where doc_id = #{docId}
+              and date = #{date}
+              and time = #{time}
+        )
+    </select>
+
+    <!-- 등록 -->
+    <insert id="insertReservationDateTime">
+        insert into hosp_res_time (doc_id, date, time)
+        values (#{docId}, #{date}, #{time});
+    </insert>
+
+    <select id="selectReservationDateTime">
+        select *
+        from hosp_res_time
+        where date = #{date, jdbcType=DATE};
+    </select>
+
+    <delete id="deleteReservationById">
+        DELETE FROM hosp_res WHERE id = #{id}
+    </delete>
+
+
+    <delete id="deleteReservationTime">
+        DELETE FROM hosp_res_time
+        WHERE date = #{date}
+          AND time = #{time}
+    </delete>
+
+
+    <insert id="insertPayment" parameterType="com.choongang.univ.hospital.dto.HospPaymentDto">
+        INSERT INTO hosp_payment (receipt_id, method)
+        VALUES (#{receiptId}, #{method})
+    </insert>
 </mapper>
