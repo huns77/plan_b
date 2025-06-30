@@ -29,8 +29,8 @@ public class AdminController {
     @Autowired
     private MemberAuthService memberAuthService;
 
-    @RequestMapping("linkuStudentManagement")
-    public String linkuStudentManagement(HttpSession session, Model model, 
+    @RequestMapping("linkuMainBoardtManagement")
+    public String linkuMainBoardtManagement(HttpSession session, Model model, 
     @RequestParam(value = "sort", required = false) String sort,
     @RequestParam(value = "page", required = false, defaultValue = "1") int page,
     @RequestParam(value="searchOption", required=false) String searchOption,
@@ -63,7 +63,7 @@ public class AdminController {
         model.addAttribute("totalPage", totalPage);
 
 
-        return "barrierFree/linku/admin/linkuStudentManagement";
+        return "barrierFree/linku/admin/linkuMainBoardtManagement";
     }
 
     @RequestMapping("linkuReadArticleManagement")
@@ -139,8 +139,8 @@ public class AdminController {
         return "redirect:/admin/barrierFree";
     }
 
-    @RequestMapping("linkuProgramRegistration")
-    public String linkuProgramRegistration(HttpSession session, @RequestParam(name = "sort", defaultValue = "recent") String sort,
+    @RequestMapping("linkuNoticeManagement")
+    public String linkuNoticeManagement(HttpSession session, @RequestParam(name = "sort", defaultValue = "recent") String sort,
     @RequestParam(name = "page", defaultValue = "1") int page,
     @RequestParam(name = "pageSize", defaultValue = "10") int pageSize,
     Model model) {
@@ -176,7 +176,7 @@ public class AdminController {
         model.addAttribute("totalPage", totalPages);
 
 
-        return "barrierfree/linku/admin/linkuProgramRegistration";
+        return "barrierfree/linku/admin/linkuNoticeManagement";
     }
 
     @RequestMapping("linkuReadNoticeManagement")
