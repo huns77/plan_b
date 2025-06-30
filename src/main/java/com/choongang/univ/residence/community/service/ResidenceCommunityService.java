@@ -742,17 +742,68 @@ public class ResidenceCommunityService {
         return residenceCommunitySqlMapper.getCommentDtoOn1stBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
 
     }
+    
+    public Map<String, Object> getInfosAbotCommentOn1stBoardByBoardIdAndArticleIdAndCommentId(int articleId, int commentId) {
+        
+        Map<String, Object> map = new HashMap<>();
+        
+        ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto = 
+        residenceCommunitySqlMapper.getCommentDtoOn1stBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+        
+        ResidenceCommunityUserDto residenceCommunityUserDto = 
+        residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityCommentOf1stBoardDto.getResidenceCommunityUserId());
+        
+        map.put("residenceCommunityCommentOfBoardDto", residenceCommunityCommentOf1stBoardDto);
+        map.put("residenceCommunityUserDto", residenceCommunityUserDto);
+        
+        return map;
+        
+    }
 
     public ResidenceCommunityCommentOf2ndBoardDto getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId(int articleId, int commentId) {
 
         return residenceCommunitySqlMapper.getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
 
     }
+    
+    public Map<String, Object> getInfosAbotCommentOn2ndBoardByBoardIdAndArticleIdAndCommentId(int articleId, int commentId) {
+        
+        Map<String, Object> map = new HashMap<>();
+        
+        ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto = 
+        residenceCommunitySqlMapper.getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+        
+        ResidenceCommunityUserDto residenceCommunityUserDto = 
+        residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityUserId());
+        
+        map.put("residenceCommunityCommentOfBoardDto", residenceCommunityCommentOf2ndBoardDto);
+        map.put("residenceCommunityUserDto", residenceCommunityUserDto);
+        
+        return map;
+        
+    }
 
     public ResidenceCommunityCommentOf3rdBoardDto getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId(int articleId, int commentId) {
 
         return residenceCommunitySqlMapper.getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
 
+    }
+    
+   public Map<String, Object> getInfosAbotCommentOn3rdBoardByBoardIdAndArticleIdAndCommentId(int articleId, int commentId) {
+        
+        Map<String, Object> map = new HashMap<>();
+        
+        ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto = 
+        residenceCommunitySqlMapper.getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+        
+        ResidenceCommunityUserDto residenceCommunityUserDto = 
+        residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityUserId());
+        
+        map.put("residenceCommunityCommentOfBoardDto", residenceCommunityCommentOf3rdBoardDto);
+        map.put("residenceCommunityUserDto", residenceCommunityUserDto);
+        
+        return map;
+        
     }
 
     public void editCommentContentOnArticleByCommentIdOn1stBoard(ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto) {
