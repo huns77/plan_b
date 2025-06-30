@@ -1,7 +1,6 @@
-// student/StudentReservation.js
-
 let selectedBtn      = null;
 let allReservations  = [];
+let availableDates   = [];    // ① 가능한 날짜 리스트
 let lastSelectedDate = null;
 
 // 1) 초기 진입
@@ -12,7 +11,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('modalConfirm')
         .addEventListener('click', onModalConfirm);
 });
-
 
 // 2) 캘린더 + 데이터 로드
 async function initCalendar() {
@@ -28,21 +26,31 @@ async function loadAllReservations() {
     } catch {
         allReservations = [];
     }
+    // ① API 결과에서 “가능한 날짜”만 뽑기 (중복 제거)
+    availableDates = Array.from(new Set(
+        allReservations.map(r => r.hospResTimeDetailDto.date)
+    ));
 }
 
 // 4) Flatpickr 설정
 function setupFlatpickr() {
     flatpickr("#calendar", {
-        inline:    true,
-        locale:    "ko",
-        minDate:   "today",
-        defaultDate: "today",
-        onReady:   (_, dateStr)   => openTimeSection(dateStr),
-        // onChange:  (_, dateStr)   => {
-        //     if (dateStr === lastSelectedDate) hideTimeSection();
-        //     else                                  openTimeSection(dateStr);
-        // }
-        onChange:  (_, dateStr)   => openTimeSection(dateStr)
+        inline:      true,
+        locale:      "ko",
+        minDate:     "today",
+        // ② enable 옵션에 가능한 날짜만
+        enable:      availableDates,
+        defaultDate: availableDates.length ? availableDates[0] : null,
+        onReady:    (_d, dateStr) => {
+            // 첫 로드 시에도 가능 날짜면 열기
+            if (availableDates.includes(dateStr)) openTimeSection(dateStr);
+        },
+        onChange:   (_d, dateStr) => {
+            // 가능한 날짜가 아니면 아무 동작 안 함
+            if (availableDates.includes(dateStr)) {
+                openTimeSection(dateStr);
+            }
+        }
     });
 }
 
@@ -55,38 +63,45 @@ function openTimeSection(dateStr) {
     renderSlotsFor(dateStr);
 }
 
-// 6) 시간 섹션 닫기
-function hideTimeSection() {
-    document.getElementById("timeSection").classList.add("d-none");
-    document.getElementById("reservation").classList.add("d-none");
-    selectedBtn = null;
-}
-
-// 7) 슬롯 렌더
+// 6) 슬롯 렌더
 function renderSlotsFor(dateStr) {
     const morn = document.getElementById("morningSlots");
     const aft  = document.getElementById("afternoonSlots");
     morn.innerHTML = ""; aft.innerHTML = ""; selectedBtn = null;
 
+    // ③ 해당 날짜(allReservations 중)만 필터
     const todayRes = allReservations.filter(r =>
         r.hospResTimeDetailDto.date === dateStr
     );
-    const reserved = new Set(
+    // 이미 예약된 시간(ts)만 뽑아서 Set
+    const reservedSet = new Set(
         todayRes.filter(r => r.stdId !== 0)
             .map(r => r.hospResTimeDetailDto.time.slice(0,5))
     );
 
-    generateSlots("09:00","11:30", morn, reserved);
-    generateSlots("12:00","17:30", aft,  reserved);
+    // ④ 가능한 슬롯만 생성
+    generateSlots("09:00","11:30", morn, reservedSet, todayRes);
+    generateSlots("12:00","17:30", aft,  reservedSet, todayRes);
 }
 
-// 8) 슬롯 버튼 생성
-function generateSlots(from, to, container, reservedSet) {
+// 7) 슬롯 버튼 생성 (수정: 가능한 슬롯 리스트(todayRes)를 함께 받음)
+function generateSlots(from, to, container, reservedSet, todayRes) {
     let [h,m] = from.split(":").map(Number);
     const [h2,m2] = to.split(":").map(Number);
 
     while (h<h2 || (h===h2 && m<=m2)) {
         const ts = `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
+
+        // ⑤ todayRes 중에 이 시간(ts)를 아예 포함하지 않는다면(예: 스케줄 자체가 없으면) 스킵
+        const existsInSchedule = todayRes.some(r =>
+            r.hospResTimeDetailDto.time.slice(0,5) === ts
+        );
+        if (!existsInSchedule) {
+            m += 30;
+            if (m===60){ h++; m=0; }
+            continue;
+        }
+
         const col = document.createElement("div"); col.className="col-2";
         const btn = document.createElement("button");
         btn.type="button"; btn.className="btn w-100"; btn.textContent=ts;

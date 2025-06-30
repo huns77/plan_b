@@ -40,10 +40,10 @@ public class JobProgramStudentController {
 public String showStudentProgramListPage(
         @RequestParam(value = "applyStatus", required = false) List<String> applyStatusList,
         @RequestParam(value = "category", required = false) String category,
-        HttpSession session, // 세션 추가
+        HttpSession session,
         Model model) {
 
-    // 로그인 사용자 정보 동기화
+    // 로그인 사용자 정보
     StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
     if (loginUser != null && session.getAttribute("studentLoginInfo") == null) {
         session.setAttribute("studentLoginInfo", loginUser);
@@ -51,7 +51,10 @@ public String showStudentProgramListPage(
 
     Integer studentId = (loginUser != null) ? loginUser.getId() : null;
 
-    List<Map<String, Object>> programList = jobProgramStudentService.getProgramListByFilter(applyStatusList, category, studentId);
+    // 중요글 먼저 정렬된 프로그램 목록 조회
+    List<Map<String, Object>> programList =
+        jobProgramStudentService.getProgramListByFilter(null, applyStatusList, category, studentId);
+
     model.addAttribute("programList", programList);
     model.addAttribute("applyStatusList", applyStatusList);
     model.addAttribute("selectedCategory", category);
@@ -60,9 +63,12 @@ public String showStudentProgramListPage(
     return "job/program/student/showStudentProgramListPage";
 }
 
+
 // 2. [학생] 프로그램 상세 페이지
 @RequestMapping("showStudentProgramDetailPage")
-public String showStudentProgramDetailPage(@RequestParam("programId") Integer programId, HttpSession session, Model model) {
+public String showStudentProgramDetailPage(
+
+    @RequestParam("programId") Integer programId, HttpSession session, Model model) {
 
     // 로그인 사용자 정보 동기화
     StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");

@@ -41,7 +41,7 @@
 
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
-            color: #3495ac !important;
+                 color: #cba874 !important;
             font-weight: bold;
         }
 
@@ -112,7 +112,92 @@
     </style>
 
     <script>
-        const reportId = urlparam.get("reportId");
+
+        const urlparam = new URLSearchParams(window.location.search);
+       const reportId = parseInt(urlparam.get("reportId"), 10);
+       let adminId = 0;
+
+        function renderReport(){
+           fetch("/api/internship/counsel/admin/allReportProcess")
+            .then(response => response.json())
+            .then(json=>{
+                const current = json.find(d => d.report.id === reportId);
+                if (current) {
+                    document.getElementById("title").innerText = current.report.title;
+                    document.getElementById("name").innerText = current.admin.name;
+                    document.getElementById("createdAt").innerText = current.report.createdAt.slice(0, 10);
+                    document.getElementById("content").innerText = current.report.content;
+                    const adminId1 = document.getElementById("adminId");
+                    adminId1.value = current.admin.id;
+
+                    if (parseInt(adminId1.value, 10) === adminId){
+                        const alterBtn = document.getElementById("alterBtn");
+                        alterBtn.classList.remove("d-none");
+                        const alterButton = document.getElementById("alterButton");
+                        alterButton.href= `/internship/counsel/admin/updateReportPage?reportId=${current.report.id}` ;
+
+
+                    }else{
+                        const alterBtn = document.getElementById("alterBtn");
+                         alterBtn.classList.add("d-none");
+                    }
+                }
+
+                    const next = json
+                    .filter(d => d.report.id > reportId)
+                    .sort((a, b) => a.report.id - b.report.id)[0];
+
+                    if (next) {
+                        // 다음글 처리 예시
+                        document.getElementById("next-title").innerText = next.report.title;
+                        document.getElementById("next-title").href = `/internship/counsel/admin/readReportPage?reportId=${next.report.id}`;
+                    } else {
+                        document.getElementById("next-title").innerText = "다음 글이 없습니다.";
+                        
+                    }
+
+                    const previous = json
+                    .filter(d => d.report.id < reportId)
+                    .sort((a, b) => a.report.id - b.report.id)[0];
+
+                    if (previous) {
+                        // 다음글 처리 예시
+                        document.getElementById("previous-title").innerText = previous.report.title;
+                        document.getElementById("previous-title").href = `/internship/counsel/admin/readReportPage?reportId=${previous.report.id}`;
+                    } else {
+                        document.getElementById("previous-title").innerText = "이전 글이 없습니다.";
+                        
+                    }
+                        
+            });
+        }
+        
+        function deleteReport(){
+           const updateModal = new bootstrap.Modal(document.getElementById("updateModal"));
+            updateModal.hide();
+            fetch(`/api/internship/counsel/admin/deleteReportProcess?reportId=${reportId}`)
+            .then(response => response.json())
+            .then(json => {
+               location.href = "/internship/counsel/admin/counselHome"
+            });
+        }
+
+         function agreeDelete(){
+           const updateModal = new bootstrap.Modal(document.getElementById("updateModal"));
+            updateModal.show();
+        }
+
+          window.addEventListener("DOMContentLoaded", () => {
+            
+            fetch("/api/internship/counsel/admin/login")
+            .then(response => response.json())
+            .then(json => {
+                adminId = json.adminId;
+                renderReport(); 
+            });
+         
+            
+        });
         
     </script>
 
@@ -169,22 +254,92 @@
             <!-- 사이드바 -->
             <div class="col-2 sideNavi p-0 d-flex flex-column">
                 <div style="position: sticky; top: 5rem;">
-                    <div th:replace="~{internship/common/adminSideNavi(page='internshipAdminPage')}"></div>
+                    <div th:replace="~{internship/common/adminSideNavi(page='counselHome')}"></div>
                 </div>
             </div>
 
             <!-- 본문 -->
-            <div class="col content" style="margin-top: 5rem;">
+            <div class="col content " style="margin-top: 0.5rem;">
                 <div class="row">
-                    <div class="col m-4">
+                    <div class="col p-4">
                         <!-- row부터 잡기 사이드바에 page=''이거 본인 페이지명!!!! -->
-                        <div class="row">
-                            <div class="col mb-4">
-                                <span style="font-size: xx-large;">공지</span>
-                                <hr>
+                       <div class="row">
+                            <div class="col fs-3 pt-2 p-0 m-0 g-0">
+                                공지사항 상세보기
+                            </div> 
+                           
+                               
+                        </div>
+                        <hr class="p-0 m-1">
+
+                        <div class="row " >
+                            <div class="col fs-4 py-1 ps-3" id="title" style="background-color: #333; color: white;">
+                               w 
                             </div>
                         </div>
-   
+                        <div class="row border-bottom">
+                            <div class="col ps-3 fs-6 py-2 ">
+                                <i class="bi bi-person-square pe-2" ></i><span id="name"></span>
+                            </div>
+                            <div class="col d-flex justify-content-end fs-6 py-2 pe-3 " id="createdAt">
+                             작성일 : 2025-06-29
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col ps-3 pb-3 pt-3 border-bottom" id="content">
+                                공지내용입니다 공지내용입니다 
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col">
+                                <input type="hidden" id="adminId">
+                            </div>
+                        </div>
+
+                        <div class="row py-2 ">
+                            <div class="col border py-3">
+
+                                <div class="row ">
+                                    <div class="col-auto">
+                                        이전글 :
+                                    </div>
+                                    <div class="col" >
+                                       <a id="previous-title">다음글</a>
+                                    </div>
+                                </div>
+
+                                <div class="row pt-2">
+                                    <div class="col-auto">
+                                        다음글 :
+                                    </div>
+                                    <div class="col" >
+                                       <a id="next-title">다음글</a>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                        </div>
+
+                        <div class="row">
+                             <div class="col  ">
+                                <a href="/internship/counsel/admin/counselHome" class="btn btn-primary" style=" border-radius: 0; border: none; background-color: rgb(143, 143, 143)">목록으로</a>
+                            </div>
+
+                            <div class="col d-flex justify-content-end d-none " id="alterBtn">
+                                <div class="row ">
+                                    <div class="col-auto pe-1 p-0 m-0 g-0" >
+                                        <a class=" btn btn-primary " id="alterButton" style=" border-radius: 0; border: none; background-color: rgb(34, 34, 34)">수정</a>
+                                    </div>  
+                                    <div class="col-auto p-0 m-0 g-0 " >
+                                        <a class=" btn btn-primary " onclick="agreeDelete()" style=" border-radius: 0; border: none; background-color:rgb(34, 34, 34)">삭제</a>
+                                    </div>   
+                                </div>
+                            </div>
+                            
+                           
+                        </div>
+                        
                     </div>
                 </div>
 
@@ -197,6 +352,19 @@
                 <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
                     <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
                 </a>
+            </div>
+        </div>
+        <div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content" style="border-radius: 0;">
+                <div class="modal-body ">
+                    공지를 삭제하시겠습니까?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="deleteReport()" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0);">삭제</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0);">닫기</button>
+                </div>
+                </div>
             </div>
         </div>
     </main>

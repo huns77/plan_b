@@ -333,6 +333,16 @@ public class BarrierfreeRegisterServiceImpl {
         return barrierfreeRegisterSqlMapper.findMatchingIdByStdId(findStdId);
     }
 
+    // 차트용 - 장애유형별 구별
+    public List<Map<String, Object>> forDisabilityNameChart(){
+        return barrierfreeRegisterSqlMapper.countByDisabilityName();
+    };
+
+    // 차트용 - 학과별
+    public List<Map<String, Object>> forMajorChart(){
+        return barrierfreeRegisterSqlMapper.countByMajor();
+    }
+
     // 페이징용 장애학생 전체
     public Map<String, Object> getPagedDisabilityStudents(int page, int size, String keyword) {
         int offset = (page - 1) * size;

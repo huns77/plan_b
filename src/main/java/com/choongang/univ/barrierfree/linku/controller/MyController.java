@@ -43,6 +43,19 @@ public class MyController {
         // ✅ 무조건 model에 넣어야 Thymeleaf에서 사용 가능!
         model.addAttribute("linkuStudentInfo", linkuStudentInfo);
 
+        // 작성글 수, 댓글 수, 찜한 글 수 가져오기
+        if (linkuStudentInfo != null) {
+            int studentId = linkuStudentInfo.getDsStudentId();
+            int myArticleCount = linkuService.getMyArticleCount(studentId);
+            int myCommentCount = linkuService.getMyCommentCount(studentId);
+            int myFavoriteCount = linkuService.getMyFavoriteCount(studentId);
+
+            model.addAttribute("myArticleCount", myArticleCount);
+            model.addAttribute("myCommentCount", myCommentCount);
+            model.addAttribute("myFavoriteCount", myFavoriteCount);
+        }
+
+
         System.out.println("학생세션: " + studentDto);        
         System.out.println("링크유세션: " + linkuStudentInfo);
         // 로그인테이블에 링크유dto세션 넣으면 시작할것.
