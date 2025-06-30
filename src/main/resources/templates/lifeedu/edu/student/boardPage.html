@@ -212,11 +212,11 @@
                             const row = document.createElement("tr");
                             row.innerHTML = `
                                 <td>${article.type}</td>
-                                <td style="cursor:pointer; color:black;" onclick="openArticleModal('${escapeQuotes(article.title)}', '${escapeQuotes(article.content)}')">
+                                <td style="cursor:pointer; color:black;" onclick="openArticleModal(${article.id})">
                                     ${article.title}
                                 </td>
                                 <td>${lecturer.name}</td> <!-- ✅ 강사명 표시 -->
-                                <td>1</td>
+                                <td>${article.readCount}</td>
                                 <td>${formatDate(new Date(article.createdAt))}</td>
                             `;
                             container.appendChild(row);
@@ -235,15 +235,26 @@
             return `${date.getFullYear()}.${(date.getMonth() + 1).toString().padStart(2, "0")}.${date.getDate().toString().padStart(2, "0")}`;
         }
 
-        function openArticleModal(title, content) {
-            const articleTitle = document.getElementById("articleTitle");
-            articleTitle.innerText = title;
+        function openArticleModal(lectureArticleId) {
+            fetch(`/api/exRelation/lifeEduStudent/updateReadCount?lectureArticleId=${lectureArticleId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const article = json.lectureArticleDto;
 
-            const articleContent = document.getElementById("articleContent");
-            articleContent.innerText = content;
+                    const articleTitle = document.getElementById("articleTitle");
+                    articleTitle.innerText = article.title;
 
-            const modal = new bootstrap.Modal(document.getElementById("readDetailArticle"));
-            modal.show();
+                    const articleContent = document.getElementById("articleContent");
+                    articleContent.innerText = article.content;
+
+                    const modal = new bootstrap.Modal(document.getElementById("readDetailArticle"));
+                    modal.show();
+                });
+        }
+
+
+        function returnBoardPage() {
+            location.href=`/exRelation/lifeEduStudent/education/classroom/boardPage?enrollmentId=${enrollmentId}&studentId=${studentId}`;
         }
 
         /* 메뉴 선택 */
@@ -464,7 +475,7 @@
         </div>
       </div>
       <div class="modal-footer border-top-0">
-        <button type="button" class="btn btn-color" data-bs-dismiss="modal">확인</button>
+        <button type="button" class="btn btn-color" onclick="returnBoardPage()">확인</button>
       </div>
     </div>
   </div>
