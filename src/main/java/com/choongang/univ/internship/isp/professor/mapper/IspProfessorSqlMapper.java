@@ -40,6 +40,9 @@ public interface IspProfessorSqlMapper {
 
     // /////////////////////////////////////////// 학점 입력 /////////////////////////////////////////////
 
+    // 실습종료리스트
+    public List<IspRecruitDto> getMyRecruitListToFinishByProfId(@Param("professorId") int professorId);
+
     // 해당 실습에 실습생 리스트
     public List<IspInternshipStudentDto> getInternListByRecruitId(@Param("recruitId") int recruitId);
 
@@ -58,6 +61,11 @@ public interface IspProfessorSqlMapper {
     // 점수입력하기
     public void insertGrade(IspProfessorStudentScoreDto ispProfessorStudentScoreDto);
 
+    // 학생 점수 가져오기
+    public IspProfessorStudentScoreDto getStudentGradeByInternshipStudentIdAndRecruitId(
+        @Param("internshipStudentId") int internshipStudentId,
+        @Param("recruitId") int recruitId
+    );
 
     
 }
