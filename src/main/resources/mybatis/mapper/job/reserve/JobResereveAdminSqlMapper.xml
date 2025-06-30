@@ -256,4 +256,57 @@
         </where>
         ORDER BY jr.id DESC
     </select>    
+    <select id="getRoomFullInfo" resultType="com.choongang.univ.job.reserve.dto.JobRoomFullDto">
+        SELECT 
+            jr.id,
+            jr.name,
+            jr.capacity,
+            jr.img_link AS imgLink,
+            CASE jr.status
+                WHEN 1 THEN '일반강의실'
+                WHEN 2 THEN '세미나실'
+                WHEN 3 THEN '실습실'
+                ELSE '기타'
+            END AS status,
+            jr.facility_fee AS facilityFee,
+            jr.description,
+            jr.room_floor AS roomFloor,            
+            jr.area,
+            jr.hori,
+            jr.vert,
+            jr.height,
+            jr.note,
+            jr.created_at AS createdAt,
+            
+            jb.id AS buildingId,
+            jb.name AS buildingName,
+            jb.address AS buildingAddress,
+
+            jc.id AS collegeId,
+            jc.name AS collegeName
+
+        FROM job_room jr
+        JOIN job_building jb ON jr.building_id = jb.id
+        JOIN job_college jc ON jb.college_id = jc.id
+        WHERE jr.is_deleted = 'N'  
+        AND jr.id = #{id}
+    </select>   
+    <select id="countReserve">
+        SELECT COUNT(*)
+        FROM job_lecture_reserve;    
+    </select> 
+    <select id="sumReserve">
+        SELECT SUM(rm.facility_fee) AS total_payment
+        FROM job_lecture_reserve res
+        JOIN job_room rm ON res.room_id = rm.id
+        WHERE res.is_cancel = 'N';
+    </select>   
+    <select id="getMonthSumReserve">
+    SELECT SUM(rm.facility_fee)
+    FROM job_lecture_reserve res
+    JOIN job_room rm ON res.room_id = rm.id
+    WHERE res.reserve_date BETWEEN #{startDate} AND #{endDate}
+        AND res.is_cancel = 'N'
+    </select>    
+
 </mapper>

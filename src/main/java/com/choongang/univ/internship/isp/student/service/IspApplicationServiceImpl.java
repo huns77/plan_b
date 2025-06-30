@@ -182,7 +182,10 @@ public class IspApplicationServiceImpl {
 
 
 
-
+    // 실습신청취소
+    public void cancelApplication(int applicationId){
+        ispApplicationSqlMapper.deleteApplicationByApplicationId(applicationId);
+    }
 
 
 
@@ -196,6 +199,10 @@ public class IspApplicationServiceImpl {
 
     public String summarizeByRecruitId(int recruitId) {
         String description = ispApplicationSqlMapper.getDescriptionByRecruitId(recruitId);
+    System.out.println("===========================");
+    System.out.println("recruitId = " + recruitId);
+    System.out.println("description = " + description);
+    System.out.println("===========================");
         if (description == null || description.isBlank()) {
             return "모집요강이 존재하지 않습니다.";
         }

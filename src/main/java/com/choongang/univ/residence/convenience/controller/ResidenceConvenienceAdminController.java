@@ -30,28 +30,25 @@ public class ResidenceConvenienceAdminController {
     @Autowired
     ResidenceConvenienceFileService service2;
 
-    @RequestMapping("residenceConvenienceAdminPage")
-    public String residenceConvenienceAdminPage() {
-        return "residence/convenience/residenceConvenienceAdminPage";
+    // 🔹 편의시설 등록 페이지
+    @GetMapping("register")
+    public String showRegisterPage() {
+        return "residence/convenience/residenceConvenienceRegisterFacility";
     }
 
-    @RequestMapping("residenceConvenienceUserPage1")
-    public String residenceConvenienceUserPage1() {
-        return "residence/convenience/residenceConvenienceUserPage1";
-    }
-
-    @RequestMapping("uploadConvenience")
+    // 🔹 편의시설 등록 처리
+    @PostMapping("uploadConvenience")
     public String uploadConvenience(@ModelAttribute ResidenceConvenienceDto params,
                                     @RequestParam("imageFile") List<MultipartFile> imageFile,
                                     HttpSession session) {
-        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
-        service.uploadConvenience(administrationDto, params);
+        AdministrationDto admin = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        service.uploadConvenience(admin, params);
 
         try {
             if (imageFile != null) {
                 for (MultipartFile multipartFile : imageFile) {
                     if (!multipartFile.isEmpty()) {
-                        service2.saveImage(params.getId(),multipartFile);
+                        service2.saveImage(params.getId(), multipartFile);
                     }
                 }
             }
@@ -59,56 +56,54 @@ public class ResidenceConvenienceAdminController {
             e.printStackTrace();
         }
 
-        return "residence/convenience/residenceConvenienceAdminPage";
+        return "residence/convenience/residenceConvenienceRegisterFacility";
     }
 
-    @RequestMapping("list")
-    public String showConvenienceList(Model model,HttpSession session) {
+    // 🔹 편의시설 목록
+    @GetMapping("list")
+    public String showConvenienceList(Model model, HttpSession session) {
         List<ResidenceConvenienceDto> list = service.getAllConveniencesWithThumbnail();
         model.addAttribute("facilityList", list);
-        model.addAttribute("selectedSection", "listFacility"); // ⭐ 추가
-        AdministrationDto adminDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
-        if (adminDto != null) {
-            List<ResidenceConvenienceArticleDto> articleList = service.getArticlesByAdminId(adminDto.getId());
-            model.addAttribute("articleList", articleList);
-        }
-        return "residence/convenience/residenceConvenienceAdminPage";
+        return "residence/convenience/residenceConvenienceListFacility";
     }
 
-    @RequestMapping("delete")   
+    // 🔹 편의시설 삭제
+    @GetMapping("delete")
     public String deleteConvenience(@RequestParam("id") int id) {
         service.deleteConvenienceById(id);
         return "redirect:/admin/residence/convenience/list";
     }
 
+    // 🔹 편의시설 수정
     @PostMapping("update")
     public String updateFacility(@ModelAttribute ResidenceConvenienceDto dto) {
         service.updateConvenience(dto);
         return "redirect:/admin/residence/convenience/list";
     }
 
-    @PostMapping("write")
-    public String writeArticle(@ModelAttribute ResidenceConvenienceArticleDto articleDto,
-                            HttpSession session) {
-        AdministrationDto admin = (AdministrationDto) session.getAttribute("adminLoginInfo");
-        articleDto.setAdminId(admin.getId()); // 세션에서 관리자 ID 설정
-
-        service.writeArticle(articleDto); // 저장
-        return "redirect:/admin/residence/convenience/list"; // 등록 후 목록으로 리디렉션 (페이지 없으면 적당히 수정)
+    // 🔹 게시글 등록 페이지
+    @GetMapping("write")
+    public String showArticleWritePage() {
+        return "residence/convenience/residenceConvenienceRegisterArticle";
     }
 
-    @GetMapping("article-list")
-public String showAdminArticleList(HttpSession session, Model model) {
-    AdministrationDto adminDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+    // 🔹 게시글 등록 처리
+    @PostMapping("write")
+    public String writeArticle(@ModelAttribute ResidenceConvenienceArticleDto articleDto,
+                               HttpSession session) {
+        AdministrationDto admin = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        articleDto.setAdminId(admin.getId());
+        service.writeArticle(articleDto);
+        return "residence/convenience/residenceConvenienceRegisterArticle";
+    }
 
-    int adminId = adminDto.getId();
-    List<ResidenceConvenienceArticleDto> articleList = service.getArticlesByAdminId(adminId);
-    model.addAttribute("articleList", articleList);
-
-    // 여기가 중요
-    model.addAttribute("selectedSection", "myArticleList");
-
-    return "residence/convenience/residenceConvenienceAdminPage";
-}
+    // 🔹 내가 쓴 게시글 목록
+    @GetMapping("articles")
+    public String showAdminArticleList(HttpSession session, Model model) {
+        AdministrationDto admin = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        List<ResidenceConvenienceArticleDto> articleList = service.getArticlesByAdminId(admin.getId());
+        model.addAttribute("articleList", articleList);
+        return "residence/convenience/residenceConvenienceArticleList";
+    }
 
 }

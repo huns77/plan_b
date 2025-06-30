@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+
+    <title>internshipAdminPage</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+
+<style>
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+</style>
+
+
+    <style>
+       
+        .container-fluid {
+            /* min-height: 100vh; */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .row.flex-grow-1 {
+            flex-grow: 1;
+        }
+
+        #sidebar {
+            min-height: 100vh; /* 기본 높이 보장 */
+            /* height: 100%; */
+            /* background-color: rgb(0, 36, 83);
+            color: white; */
+        }
+
+        /* 해당 페이지 들어가면 글자 강조 */
+        .active-menu {
+             color: #cba874 !important;
+            font-weight: bold;
+        }
+
+        /* a태그 */
+        a {
+            color: inherit;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .top-button {
+            position: fixed;
+            bottom: 20px;       /* 아래 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);       /* 오른쪽 여백 */
+            width: 48px;
+            height: 48px;
+            background-color: #ffffff;
+            color: white;
+            text-align: center;
+            line-height: 48px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            z-index: 1000;
+            /*transition: transform 0.2s ease-in-out;*/
+        }
+
+        .top-button:hover {
+            background-color: #ffffff;
+        }
+
+        .sideNavi{
+            width: 16em;
+            /* height: 100vh; */
+        }
+
+        .content{
+            width: calc(1440px - 16em);
+            /* 가운데 정렬 */
+            margin: 0 auto;
+        }
+
+        .wrapper {
+            min-width: 1440px;
+            margin: 0 auto;
+        }
+
+        .row {
+            margin-right: 0;
+            margin-left: 0;
+        }
+
+        .col {
+            padding-right: 0;
+            padding-left: 0;
+        }
+
+        /* 이 페이지만 적용 */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+    </style>
+
+<style>
+    .radio-group {
+      display: flex;
+      gap: 5px;
+    }
+    
+    .radio-input {
+      display: none;
+    }
+    
+    .radio-label {
+      display: inline-block;
+      padding: 1px 9px;
+      border: 2px solid #ccc;
+      border-radius: 999px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background-color: white;
+      color: #333;
+    }
+    
+    .radio-input:checked + .radio-label {
+      background-color: #000000;
+      color: white;
+      border-color: #000000;
+      font-weight: bold;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+    }
+    </style>
+
+
+    <script>
+        // 스피너
+        document.addEventListener("DOMContentLoaded", function () {
+            const spinner = document.getElementById("page-loading-spinner");
+
+            if (!spinner) return;
+
+            // 링크 클릭 시
+            document.querySelectorAll("a[href]").forEach(function (link) {
+                if (link.target === "_blank") return;
+
+                link.addEventListener("click", function (e) {
+                    const href = link.getAttribute("href");
+
+                    if (
+                        !href ||
+                        href.startsWith("#") ||
+                        href.startsWith("javascript:") ||
+                        e.ctrlKey || e.metaKey || e.button !== 0
+                    ) return;
+
+                    spinner.classList.remove("d-none");
+                });
+            });
+
+            // 폼 제출 시
+            document.querySelectorAll("form").forEach(function (form) {
+                form.addEventListener("submit", function () {
+                    spinner.classList.remove("d-none");
+                });
+            });
+        });
+
+        window.addEventListener("pageshow", function (event) {
+            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
+        });
+    </script>
+
+    <script>
+        const urlparam = new URLSearchParams(window.location.search);
+        const reportId = parseInt(urlparam.get("reportId"), 10);
+
+
+        function renderReport(){
+           fetch("/api/internship/counsel/admin/allReportProcess")
+            .then(response => response.json())
+            .then(json=>{
+                const current = json.find(d => d.report.id === reportId);
+                if (current) {
+                    document.getElementById("title").value = current.report.title;
+                    document.getElementById("content").innerText = current.report.content;
+                    const adminId1 = document.getElementById("adminId1");
+                    adminId1.value = current.admin.id;
+                    if (current.report.isFixed == "Y") {
+                        const Y = document.getElementById("Y");
+                        Y.checked = true;
+                    } else {
+                        const N = document.getElementById("N");
+                        N.checked = true;
+                    }
+                    const closeBtn =document.getElementById("closeBtn");
+                    closeBtn.href = `/internship/counsel/admin/readReportPage?reportId=${reportId}`;
+                     
+                    const updateBtn =document.getElementById("updateBtn");
+                    updateBtn.addEventListener("click",()=>{updateAgreeCounsel()});
+
+                }
+        
+            });
+        }
+
+        function updateAgreeCounsel(){
+           const updateModal = new bootstrap.Modal(document.getElementById("updateModal"));
+            updateModal.show();
+
+            
+        
+
+        }
+
+        function updateCounsel(){
+            const updateModal = new bootstrap.Modal(document.getElementById("updateModal"));
+            updateModal.hide();
+            const title = document.getElementById("title").value.trim();
+            const content = document.getElementById("content").value.trim();
+            const isFixed = document.querySelector('input[name="isFixed"]:checked').value;
+             fetch("/api/internship/counsel/admin/updateReportProcess", {
+                method: "POST",
+                headers: {
+                "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                id: reportId,
+                title,
+                content,
+                isFixed
+                })
+            })
+                .then(response =>response.json())
+                .then(json =>{
+                    location.href = `/internship/counsel/admin/readReportPage?reportId=${reportId}`
+                });
+            }
+
+          window.addEventListener("DOMContentLoaded", () => {
+            
+            fetch("/api/internship/counsel/admin/login")
+            .then(response => response.json())
+            .then(json => {
+                adminId = json.adminId;
+                renderReport(); 
+            });
+         
+            
+        });
+    </script>
+
+</head>
+<body class="min-vh-100 d-flex flex-column" id="top">
+<!-- 상단 네비게이션 -->
+ <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+<div th:replace="~{internship/common/adminTopbar::adminTopbar}"></div>
+
+<main class="flex-grow-1 wrapper">
+    <div class="container-fluid flex-grow-1 p-0">
+
+        <div class="row" style="width: 1440px;">
+            <!-- 사이드바 -->
+            <div class="col-2 sideNavi p-0 d-flex flex-column">
+                <div style="position: sticky; top: 5rem;">
+                    <div th:replace="~{internship/common/adminSideNavi(page='counselHome')}"></div>
+                </div>
+            </div>
+
+            <!-- 본문 -->
+            <div class="col content " style="margin-top: 0.5rem;">
+                <div class="row">
+                    <div class="col p-4">
+                        <!-- row부터 잡기 사이드바에 page=''이거 본인 페이지명!!!! -->
+                        
+                            <div class="row">
+                               <div class="col-auto ps-1 pb-2 ">
+                                    <span style="font-size: 2em;">공지수정</span>
+                                </div>
+                                <input type="hidden" id="staff" name="type" value="직원" >
+                               
+                                <div class="col d-flex justify-content-end">
+                                    <div class="row">
+                                        <div class="col-auto pt-4">고정 여부</div>
+                                        <div class="col pt-4">
+                                            <div class="radio-group p-0 ">
+                                                <input type="radio" id="Y" name="isFixed" class="radio-input" value="Y">
+                                                <label for="Y" class="radio-label" style="border-color: none; border-radius: 0;">Y</label>
+
+                                                <input type="radio" id="N" name="isFixed" class="radio-input" value="N" checked>
+                                                <label for="N" class="radio-label" style="border-color: none; border-radius: 0;">N</label>
+                                            
+                                               
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                               <div class="row">
+                                <div class="col">
+                                    <input type="hidden" id="adminId1">
+                                </div>
+                               </div>
+                            
+                            </div>
+                             <hr class="mt-0">
+                            <!-- 내용. row부터잡기 -->
+                            
+
+                            <div class="row">
+                                <div class="col pb-3">
+                                    <input type="text" class="form-control " id="title" name="title" placeholder="제목을 입력해주세요" style="border-radius: 0;">
+                                </div>
+                            </div>
+
+                            
+
+                            <div class="row">
+                                <div class="col pb-3">
+                                    <textarea type="text"  class="form-control" id="content" name="content" placeholder="공지 내용을 입력해주세요" style="height: 30em; resize: none; border-radius: 0;"></textarea>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col text-end">
+                                    <button class="btn btn-primary" id="updateBtn" style="border: none; background-color: rgb(0, 0, 0); border-radius: 0;"> 공지 수정 </button>
+                                </div>
+                                <div class="col-auto p-0 ps-1 text-end">
+                                    <a   class="btn btn-primary " id="closeBtn"  style="border: none; background-color: rgb(0, 0, 0); border-radius: 0;"> 닫기 </a>
+                                </div>
+                            </div>
+                            
+                                
+                     
+
+
+                        
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+
+         <div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content" style="border-radius: 0;">
+                <div class="modal-body ">
+                    공지를 수정하시겠습니까?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="updateCounsel()" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0);">수정</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0);">닫기</button>
+                </div>
+                </div>
+            </div>
+        </div>
+        <!-- 하단 올라가기 버튼 -->
+        <div class="row">
+            <div class="col">
+                <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
+                    <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
+                </a>
+            </div>
+        </div>
+    </main>
+
+
+
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous">
+</script>
+
+<!-- 스피너 -->
+<div id="page-loading-spinner" class="d-none"
+     style="
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.4);
+        z-index: 2000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+     ">
+    <div style="
+        background: white;
+        padding: 2rem 2.5rem;
+        border-radius: 1.25rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        min-width: 220px;
+        text-align: center;
+     ">
+        <!-- ✨ fancy spinner -->
+        <div style="
+            margin: 0 auto 1rem;
+            width: 48px;
+            height: 48px;
+            border: 6px solid #e0e0e0;
+            border-top: 6px solid #0d6efd;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        "></div>
+
+        <div style="font-weight: 500; font-size: 1rem; color: #333;">
+            로딩 중입니다...
+        </div>
+    </div>
+</div>
+
+
+
+</body>
+</html>

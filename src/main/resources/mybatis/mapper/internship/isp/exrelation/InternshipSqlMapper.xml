@@ -16,7 +16,8 @@
     SET title = #{title}, manager_name = #{managerName}, 
         manager_phone = #{managerPhone}, manager_email = #{managerEmail}, major = #{major}, 
         description = #{description}, start_date = #{startDate}, end_date = #{endDate}, 
-        start_time = #{startTime}, end_time = #{endTime}, recruit_count = #{recruitCount}
+        start_time = #{startTime}, end_time = #{endTime}, recruit_count = #{recruitCount},
+        state = #{state}
     WHERE id = #{id}
 </update>
 
@@ -97,7 +98,7 @@
 
 <!-- 실습학생 전공확인 -->
 <select id="getStudentDepartmentByStudentId">
-    SELECT d.name FROM isp_recruit ir
+    SELECT DISTINCT d.name FROM isp_recruit ir
     INNER JOIN isp_internship_student iis ON ir.id = iis.recruit_id
     INNER JOIN student s ON s.id = iis.student_id
     INNER JOIN department d ON d.id = s.major
@@ -169,6 +170,52 @@
     INNER JOIN isp_recruit ir ON ir.id = iis.recruit_id
     WHERE ir.ex_relation_id = #{exRelationId} AND recruit_id = #{recruitId}
 </select>
+
+
+
+
+<!--    ////////////////////////////////// 학생 신청서 보기 ///////////////////////////////////////////-->
+<select id="getStudentApplicationInfoByRecruitIdAndStudentId">
+    SELECT isa.* FROM isp_application ia
+    INNER JOIN isp_student_application isa ON isa.id = ia.student_application_id
+    WHERE ia.recruit_id = #{recruitId} AND isa.student_id = #{studentId}
+</select>
+
+<!--    ///////////////////////////////////-->
+<!--  실습진행상태 변경  -->
+<update id="updateProgressByRecruitId">
+    UPDATE isp_recruit
+    SET progress = '진행중'
+    WHERE id = #{recruitId}
+</update>
+<!--  선발학생도 진행중으로 변경  -->
+<update id="updateApplicationStateOnGoingByRecruitId">
+    UPDATE isp_application
+    SET state = '진행중'
+    WHERE recruit_id = #{recruitId} AND state = '선발완료';
+</update>
+<!--  미선발 학생 미선발로 변경  -->
+<update id="updateApplicationStateRetiredByRecruitId">
+    UPDATE isp_application
+    SET state = '미선발'
+    WHERE recruit_id = #{recruitId} AND state = '신청중';
+</update>
+
+
+<!--  실습 종료  -->
+<!--  실습종료로 변경  -->
+<update id="updateProgressFinishByRecruitId">
+    UPDATE isp_recruit
+    SET progress = '실습종료'
+    WHERE id = #{recruitId};
+</update>
+<!--  학생들도 변경  -->
+<update id="updateApplicationStateFinishByRecruitId">
+    UPDATE isp_application
+    SET state = '실습종료'
+    WHERE recruit_id = #{recruitId} AND state = '진행중';
+</update>
+
 
 
 </mapper>

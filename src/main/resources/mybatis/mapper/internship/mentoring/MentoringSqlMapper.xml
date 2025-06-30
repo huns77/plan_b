@@ -178,4 +178,52 @@
         AND m.mentoring_info_id = #{mentoringInfoId}
     </select>
 
+    <!-- 특정 멘토링 글 1개 조회 -->
+    <select id="findMentoringArticleById" resultType="com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto">
+        SELECT * FROM isp_mentoring
+        WHERE id = #{mentoringId}
+    </select>
+
+    <!-- 멘토링 글 수정 -->
+    <update id="updateMentoringArticle">
+        UPDATE isp_mentoring
+        SET
+            title = #{title},
+            content = #{content},
+            start_date = #{startDate},
+            end_date = #{endDate},
+            opening_date = #{openingDate},
+            closing_date = #{closingDate},
+            learning_goal = #{learningGoal}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateDeleteStatusOnly">
+        UPDATE isp_mentoring
+        SET delete_status = 'Y'
+        WHERE id = #{mentoringId}
+    </update>
+
+    <insert id="insertDeleteReason" parameterType="com.choongang.univ.internship.mentoring.dto.InternshipMentoringDeleteArticleDto">
+        INSERT INTO isp_delete_article (
+            mentoring_id,
+            administrater_id,
+            delete_reason,
+            created_at
+        )
+        VALUES (
+            #{mentoringId},
+            #{administraterId},
+            #{deleteReason},
+            #{createdAt}
+        )
+    </insert>
+
+
+    <update id="markMentoringAsDeleted">
+        UPDATE isp_mentoring
+        SET delete_status = 'Y'
+        WHERE id = #{mentoringId}
+    </update>
+
 </mapper>

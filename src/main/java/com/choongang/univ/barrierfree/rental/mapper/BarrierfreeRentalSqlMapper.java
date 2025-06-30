@@ -6,12 +6,17 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.barrierfree.rental.dto.BfRentalDisabilityTypeRatioDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentCategoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentDto;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalMonthlyRentalDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalMyPenaltyHistoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalMyRentalHistoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalPenaltyRecordDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalRentalRecordDto;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalTopDevicesByRental;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalTopStudentsByRental;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalYearlyRentalDto;
 
 @Mapper
 public interface BarrierfreeRentalSqlMapper {
@@ -62,4 +67,17 @@ public interface BarrierfreeRentalSqlMapper {
     public List<Map<String, Object>> findAllRentalList(Map<String, Object> params);
 
     public int findRentalCount();
+
+    // 통계
+    public int findTotalRentalCount();
+    public int findTotalStudentCount();
+    public int findTotalDeviceCount();
+    public int findTotalOverdueCount();
+    public List<BfRentalMonthlyRentalDto> findMonthlyRentalStats();
+    public List<BfRentalYearlyRentalDto> findYearlyRentalStats();
+    public List<BfRentalDisabilityTypeRatioDto> findDisabilityTypeRatio();
+    public List<BfRentalTopStudentsByRental> findTopStudentsByRental();
+    public List<BfRentalTopDevicesByRental> findTopDevicesByRental();
+
+
 }

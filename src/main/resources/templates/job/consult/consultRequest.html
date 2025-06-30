@@ -63,55 +63,49 @@
     </style>
 </head>
 <body>
+    <!-- student common start -->  
     <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
-    
-    <!-- student common start -->
     <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-	    <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
-        <!-- studentTopbar & sideNavi -->
-            <img src="/common/img/visual.png" />
-            <div class="row">
-                <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
-                    <div class="sideNavi" th:replace="~{job/common/jobImpliSide::kkk}"style="color: #3495ac; position: sticky;"></div>
-                </div>
-                
+    <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
+        <img src="/common/img/visual.png" />
+        <div class="row">
+            <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+                <div class="sideNavi" th:replace="~{job/common/jobImpliSide::kkk}"style="color: #3495ac; position: sticky;"></div>
+            </div>
+            
+            <div class="col">
 
-                <!-- 본문 -->
-                <!-- current page path -->
-                <div class="col">
-                    <div class="row mx-auto mb-2 mt-4">
-                        <div class="col">
+                <!-- page path & main title 한 줄에 정렬 -->
+                <div class="row mx-auto mb-2 mt-4">
+
+                    <!-- 1. main title start -->
+                    <div class="col">
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width: 4px; height: 1.7rem; background-color: #1c2c50;"></div>
+                            <span class="fw-bold main-title">상담 신청</span>
+                        </div>
+                        <p class="description mt-2 mb-0 text-muted" style="font-size: 0.9rem;">
+                            맞춤 상담사 및 카테고리를 확인하여 상담을 신청하세요.
+                        </p>
+                    </div>
+                    <!-- main title end -->
+
+                    <!-- 2. page path start -->
+                    <div class="col">
                         <span class="font-0-8 page-category-gray d-flex justify-content-end align-items-center gap-2">
-                            <a href="/job/center/jobStudentCenterIntro">
+                            <a class="a-text" href="/job/center/jobStudentCenterIntro">
                                 <span>취업 창업 센터</span>
                             </a>
                             <span>&gt;</span>
-                            <a href="/job/program/student/showStudentProgramListPage">
-                                <span>상담 신청</span>
+                            <a class="a-text" href="/job/career/student/resumeListPage">
+                                <span>상담 프로그램</span>
                             </a>
                             <span>&gt;</span>
-                            <span>맞춤 상담사 찾기</span>
+                                <span>상담 안내</span>
                         </span>
-                        </div>
                     </div>
-
-                    <!-- main title & description -->
-                    <div class="row mx-auto mb-4">
-                        <div class="col mt-1">
-                            
-                        <div class="d-flex align-items-center gap-2">
-                            <div style="width: 4px; height: 1.7rem; background-color: #d1d1d1fb;"></div>
-                            <span class="fw-bold main-title">상담 안내</span>
-                        </div>
-                        <p class="description mt-2 mb-4 text-muted" style="font-size: 0.9rem;">
-                        맞춤 카테고리 및 상담사 등을 확인하여 일정을 조율하세요.
-                        </p>
-                        </div>
-                    </div>
-
-                    <!-- student common end -->
-                    
-                    <!-- 여기 밑에부터 내용 작성 하면 됩니다 -->
+                    <!-- page path end -->
+                </div>
                 <!-- 필터 영역 -->
                     <!-- 전체 상담 필터 + 상담사 리스트 UI -->
                     <div class="container mt-4">
@@ -178,24 +172,47 @@
                             <h4 class="fw-bold">취업 상담</h4>
                             <button class="btn btn-outline-secondary btn-sm">추천순</button>
                         </div>
-
+                        <div th:if="${#lists.isEmpty(counselors)}">
+                            <p>상담사 정보가 없습니다.</p>
+                        </div>
                         <!-- 상담사 카드 리스트 -->
                         <div class="row row-cols-1 row-cols-md-2 g-4">
                             <!-- 상담사 카드 1 예시 -->
-                            <div class="col">
-                            <div class="card p-3 d-flex flex-row align-items-center">
-                                <img src="https://via.placeholder.com/80" class="rounded-circle me-3" alt="상담사 사진">
-                                <div>
-                                <div class="d-flex align-items-center">
-                                    <span class="badge bg-info text-dark me-2">문자상담</span>
-                                    <strong class="me-auto">이혜경</strong>
-                                    <span class="text-warning ms-2">★ 4.95</span>
-                                </div>
-                                <p class="mb-1 small text-muted">안심하고 마음 속 이야기를 털어놓을 수 있도록, 내 편이 되어드리겠습니다.</p>
-                                <p class="mb-1 small">최저가 <span class="text-primary fw-bold">59,000원</span></p>
-                                <p class="mb-0 small">내일 오전 10:00부터</p>
-                                </div>
-                            </div>
+                            <div class="col" th:each="counselor : ${counselors}">
+                                <a th:href="@{/job/consult/counselorDetail(id=${counselor.id})}" style="text-decoration: none; color: inherit;">
+                                    <div class="card h-100 shadow-sm border-0 p-3">
+                                        <div class="d-flex align-items-start gap-3">
+                                            <!-- 상담사 사진 -->
+                                            <img th:src="${counselor.profileImage}" class="rounded-circle" style="width: 70px; height: 70px;" alt="상담사 사진">
+
+                                            <!-- 상담사 정보 -->
+                                            <div class="flex-grow-1">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <span class="badge rounded-pill" style="background-color: #002b88;" th:text="${counselor.counselLocation}">대면</span>
+                                                        <strong th:text="${counselor.name}">이름</strong>
+                                                    </div>
+                                                    <span class="text-warning fw-bold">★ 4.95</span>
+                                                </div>
+
+                                                <!-- 상담 유형 -->
+                                                <div class="mt-1">
+                                                    <span class="badge text-bg-light">유형</span>
+                                                    <span th:text="${counselor.counselTypeName}">이력서 첨삭</span>
+                                                </div>
+
+                                                <!-- 상담 가능 시간 -->
+                                                <div class="mt-1">
+                                                    <span class="badge text-bg-light">가능 시간</span>
+                                                    <span th:text="${counselor.availableTimeName}">11:00</span>
+                                                </div>
+
+                                                <!-- 소개글 -->
+                                                <p class="text-muted mt-2 mb-0" th:text="${counselor.shortIntro}">한 줄 소개글</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
                             </div>
                             <!-- 더 많은 카드 반복 가능 -->
                         </div>
@@ -204,11 +221,8 @@
                     </div>
                 
                 <!--본문-->
-                </div>
-        <!--body-->
-        </div>
 
-
+            </div>
         <!-- Footer -->
         <div th:replace="~{common/studentFooter::studentFooter}"></div>
     </div>
@@ -219,6 +233,7 @@
             btn.classList.toggle('active');
         });
         });
+        
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"

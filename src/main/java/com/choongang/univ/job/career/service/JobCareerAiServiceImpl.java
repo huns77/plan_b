@@ -1,20 +1,116 @@
 package com.choongang.univ.job.career.service;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.job.career.dto.JobCareerResumeDto;
+import com.choongang.univ.job.career.mapper.JobCareerStudentMapper;
+import com.openai.client.OpenAIClient;
+import com.openai.client.okhttp.OpenAIOkHttpClient;
+import com.openai.models.ChatModel;
+import com.openai.models.chat.completions.ChatCompletion;
+import com.openai.models.chat.completions.ChatCompletionCreateParams;
+
 @Service
 public class JobCareerAiServiceImpl {
-    @Value("${OPEN_AI_SOHEE_KEY:DEFAULT_VALUE_FOR_DEMO}")
+    @Value("${openai.sohee.key}")
     private String apiKey;
 
 //    // 1. @Value 어노테이션을 사용해 환경 변수 값을 주입받습니다.
 //     // 만약 OPENAI_API_KEY 환경 변수가 없으면, 'DUMMY_KEY'라는 기본값을 사용합니다.
 //     @Value("${OPEN_AI_SOHEE_KEY:DUMMY_KEY}")
 //     private String openAiApiKey;
+    @Autowired
+    private JobCareerStudentMapper jobCareerStudentMapper;
 
     public String getApiKey() {
         return apiKey;
+    }
+
+    public String getResumeSummary(int resumeId){
+        // 선생님이 공식문서 보면서 적은 코드
+        // https://mvnrepository.com/artifact/com.openai/openai-java/0.30.0
+        String answer = "";
+        // System.out.println("????대체 왜 안돼??");
+        // System.out.println("💡 현재 API KEY: [" + apiKey + "]");
+        // System.out.println(getApiKey());
+
+        if (apiKey == null || apiKey.trim().isEmpty() || !apiKey.trim().startsWith("sk-")) {
+            answer = "죄송합니다. 현재 기술 점검으로 인해 AI 요약 기능 사용이 일부 제한되고 있습니다. 잠시 후 다시 시도해주시기 바랍니다. 불편을 드려 죄송합니다.";
+            return answer;
+        }
+
+        // 이력서 불러오기
+        JobCareerResumeDto resumeDto = jobCareerStudentMapper.findResumeById(resumeId);
+
+        // 요금이 생각보다 너무 많이 빠져나가길래 몇 개 생략함
+        String estimateResume = (String)resumeDto.getMotivation() + ", "
+        + (String)resumeDto.getPersonality() + ", "
+        + (String)resumeDto.getSkill() + ", "
+        + (String)resumeDto.getCareerActivity() + ", "
+        + (String)resumeDto.getLicense() + ", "
+        + (String)resumeDto.getWorkExperience() + ", "
+        + (String)resumeDto.getAwardsLog();
+        // + (String)resumeDto.getCareerPlan() + ", " // 입사 후 포부
+        // + (String)resumeDto.getEtcComments() + ", " // 하고싶은말
+
+        // System.out.println(estimateResume);
+
+        // OpenAIClient envCode = OpenAIOkHttpClient.fromEnv();
+        OpenAIClient client = OpenAIOkHttpClient.builder()
+                                .apiKey(apiKey)
+                                .build();
+
+        ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
+                                                .addUserMessage("자 특정 학생의 이력서 내용을 줄 테니까 이것에 대해 200자 이내로 요약본을 출력해줘.")
+                                                .addUserMessage(": " + estimateResume)
+                                                // .addUserMessage("단, 숫자로만 출력해줘.")
+                                                .addUserMessage("그리고 마지막 한마디로 네가 이 이력서와 해당 지원자는 어떻다고 평가도 해줘.")
+                                                .model(ChatModel.O3_MINI)
+                                                .build()
+                                                ;
+
+        ChatCompletion aaa =  client.chat().completions().create(params);
+
+        answer = aaa.choices().get(0).message().content().orElseThrow();
+        System.out.println(answer);
+
+        return answer;
+    }
+
+    public String getResumeScore(int resumeId){
+        JobCareerResumeDto resumeDto = jobCareerStudentMapper.findResumeById(resumeId);
+
+        String estimateResume = (String)resumeDto.getMotivation() + ", "
+        + (String)resumeDto.getPersonality() + ", "
+        + (String)resumeDto.getSkill() + ", "
+        + (String)resumeDto.getCareerActivity() + ", "
+        + (String)resumeDto.getLicense() + ", "
+        + (String)resumeDto.getWorkExperience() + ", "
+        + (String)resumeDto.getAwardsLog();
+
+
+        OpenAIClient client = OpenAIOkHttpClient.builder()
+                                .apiKey(apiKey)
+                                .build();
+
+
+        ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
+                                                .addUserMessage("자 특정 학생의 이력서 내용을 줄 테니까 이것에 대해 네가 점수를 매겨 달라 ")
+                                                .addUserMessage(": " + estimateResume)
+                                                // .addUserMessage("단, 숫자로만 출력해줘.")
+                                                .addUserMessage("요약본을 출력해줘.")
+                                                .model(ChatModel.O3_MINI)
+                                                .build()
+                                                ;
+
+        ChatCompletion aaa =  client.chat().completions().create(params);
+
+        String answer = aaa.choices().get(0).message().content().orElseThrow();
+        // System.out.println(answer);
+
+        return answer;
     }
 
 
@@ -26,56 +122,34 @@ public class JobCareerAiServiceImpl {
 
 
 
-    // OpenAIClient aaa = OpenAIOkHttpClient.fromEnv();
-        // OpenAIClient client = OpenAIOkHttpClient.builder()
-        //                         .apiKey(apiKey)
-        //                         .build();
-
-
-        // ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
-        //                                         .addUserMessage("자 다음 2개의 정답과 제출답안을 비교해서 점수를 출력해줘")
-        //                                         .addUserMessage("정답: " + "......")
-        //                                         .addUserMessage("제출 답안 : " + "......")
-        //                                         .addUserMessage("단, 숫자로만 출력해줘")
-        //                                         .model(ChatModel.O3_MINI)
-        //                                         .build()
-        //                                         ;
-
-        // ChatCompletion aaa =  client.chat().completions().create(params);
-
-        // String answer = aaa.choices().get(0).message().content().orElseThrow();
 
 
 
 
 
 
+    // 선생님이 공식문서 보면서 적은 코드...
+    // OpenAIClient envCode = OpenAIOkHttpClient.fromEnv();
+    // OpenAIClient client = OpenAIOkHttpClient.builder()
+    //                         .apiKey(apiKey)
+    //                         .build();
+    // ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
+    //                                         .addUserMessage("자 다음 2개의 정답과 제출답안을 비교해서 점수를 출력해줘")
+    //                                         .addUserMessage("정답: " + "......")
+    //                                         .addUserMessage("제출 답안 : " + "......")
+    //                                         .addUserMessage("단, 숫자로만 출력해줘")
+    //                                         .model(ChatModel.O3_MINI)
+    //                                         .build()
+    //                                         ;
+
+    // ChatCompletion aaa =  client.chat().completions().create(params);
+    // String answer = aaa.choices().get(0).message().content().orElseThrow();
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // 이건 교민님이 찾은 티스토리에서 복붙한거 바꾼거..
     // public String summarizeAndScore(String input) {
     //     OpenAiClient client = OpenAiClient.builder()
     //             .apiKey(apiKey)

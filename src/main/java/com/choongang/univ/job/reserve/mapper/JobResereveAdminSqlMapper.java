@@ -1,9 +1,11 @@
 package com.choongang.univ.job.reserve.mapper;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobCollegeDto;
@@ -14,6 +16,15 @@ import com.choongang.univ.job.reserve.dto.JobRoomImageDto;
 
 @Mapper
 public interface JobResereveAdminSqlMapper {
+
+    /* 대시보드 */
+    // 총 예약건수
+    public int countReserve();
+
+    public int sumReserve();
+
+    public int getMonthSumReserve(@Param("startDate") LocalDate startDate,@Param("endDate") LocalDate endDate);
+
     /* 강의실 관련 */
 
     // 단과대 카테고리 가져오기
@@ -63,6 +74,8 @@ public interface JobResereveAdminSqlMapper {
 
 
     /* 예약 관련 */ 
+
+    public JobRoomFullDto getRoomFullInfo(int id);
     
     // 예약자 전체조회
     public List<JobLectureReserveDto> selectAllReservation();

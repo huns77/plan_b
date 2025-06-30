@@ -56,8 +56,6 @@ public class LeFundingCommentService {
         List<LeFundingCommentDto> commentList = leFundingCommentMapper.selectMyFundingComments(relationId);
         
         for(LeFundingCommentDto leFundingCommentDto : commentList) {
-            System.out.println("🟡 댓글 ID: " + leFundingCommentDto.getId());
-            System.out.println("🔵 댓글의 fundingId: " + leFundingCommentDto.getFundingId());
             Map<String, Object> map = new HashMap<>();
             map.put("id", leFundingCommentDto.getId());
             map.put("fundingId", leFundingCommentDto.getFundingId());
@@ -66,7 +64,6 @@ public class LeFundingCommentService {
             map.put("createdAt", leFundingCommentDto.getCreatedAt());
 
             LeFundingDto title = leFundingMapper.selectFundingDetailById(leFundingCommentDto.getFundingId());
-            System.out.println("🟢 selectFundingDetailById 결과: " + (title != null ? title.getTitle() : "null"));
             map.put("title", title != null ? title.getTitle() : "삭제된 펀딩");
             dataList.add(map);
         }
