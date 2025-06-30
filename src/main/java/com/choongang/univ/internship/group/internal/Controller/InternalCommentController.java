@@ -24,7 +24,7 @@ public class InternalCommentController {
     private InternalCommentServiceImpl internalCommentServiceImpl;
 
     @RequestMapping("writeCommentProcess")
-    public String writeCommentProcess(HttpSession session,@ModelAttribute GroupPrivateCommentDto params) {
+    public String writeCommentProcess(HttpSession session,@ModelAttribute GroupPrivateCommentDto params,@RequestParam("groupPrivateBoardId") int groupPrivateBoardId) {
         
         StudentDto sessionStudentInfo = (StudentDto)session.getAttribute("studentLoginInfo");
             if(sessionStudentInfo == null) {
@@ -34,7 +34,7 @@ public class InternalCommentController {
         params.setStudentId(sessionStudentInfo.getId());
         internalCommentServiceImpl.writeComment(params);
         System.out.println("DEBUG 댓글 작성 groupPrivateBoardId: " + params.getGroupPrivateBoardId());
-        return "redirect:/internship/group/internal/groupMainPage?groupId=" + params.getGroupId();
+        return "redirect:/internship/group/internal/readGroupArticlePage?id=" + groupPrivateBoardId;
     }
 
         @RequestMapping("deleteCommentProcess")
