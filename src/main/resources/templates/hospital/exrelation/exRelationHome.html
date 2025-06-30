@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
 
@@ -12,17 +12,103 @@
     <script src="/hospital/js/exrelation/ExRelHome.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
-    <style>
+    <link rel="stylesheet" href="/hospital/css/ExRelSidebar.css">
 
+
+<!--    <style>-->
+
+<!--        body {-->
+<!--            font-family: 'Noto Sans KR', sans-serif;-->
+<!--        }-->
+
+
+<!--         .receiptWaitingName,-->
+<!--         .receiptWaitingAmount {-->
+<!--             cursor: pointer;-->
+<!--         }-->
+<!--    </style>-->
+
+    <!-- CSS Variables & Global Styles -->
+    <style>
+        /* CSS 변수 정의 */
+        :root {
+            --brand-primary: #2d7efc;
+            --card-bg: #fff;
+            --bg-light-gray: #f5f7fa;
+            --text-muted: #6c757d;
+            --card-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
         body {
             font-family: 'Noto Sans KR', sans-serif;
+            background-color: var(--bg-light-gray);
+            color: #333;
         }
-
-
-         .receiptWaitingName,
-         .receiptWaitingAmount {
-             cursor: pointer;
-         }
+        .summary-card {
+            background-color: var(--card-bg);
+            border-radius: .5rem;
+            box-shadow: var(--card-shadow);
+            transition: transform .2s;
+        }
+        .summary-card:hover {
+            transform: translateY(-3px);
+        }
+        .summary-card .icon {
+            font-size: 2rem;
+            color: var(--brand-primary);
+        }
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 2rem 0;
+            background-color: var(--card-bg);
+            padding: 1rem;
+            border-radius: .5rem;
+            box-shadow: var(--card-shadow);
+        }
+        .step {
+            text-align: center;
+            flex: 1;
+            position: relative;
+        }
+        .step:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            top: 50%; right: 0;
+            width: calc(100% - 3rem);
+            height: 2px;
+            background: var(--text-muted);
+            z-index: -1;
+        }
+        .step .icon {
+            font-size: 1.75rem;
+            margin-bottom: .5rem;
+            color: var(--brand-primary);
+        }
+        .step.active .icon,
+        .step.completed .icon {
+            color: var(--brand-primary);
+        }
+        .step .label {
+            font-weight: 500;
+            color: #555;
+        }
+        .step.active .label {
+            color: #000;
+        }
+        .data-table {
+            background-color: var(--card-bg);
+            border-radius: .5rem;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+        .data-table table {
+            margin-bottom: 0;
+        }
+        tr.clickable:hover {
+            background-color: #f1f1f1;
+            cursor: pointer;
+        }
     </style>
 
 </head>
@@ -35,7 +121,7 @@
     <div class="row">
         <div class="col">
             <div class="row">
-                <div class="col-1 border-2 border-end">
+                <div class="col-1 border-2 border-end pe-0">
                     <div th:replace="~{hospital/exrelation/common/exrelationSidebar::exrelationSidebar}"></div>
                 </div>
 
@@ -53,80 +139,39 @@
                     <div class="row">
                         <div class="col">
 
-<!--                            <div class="row mt-5 mx-5 border border-2 rounded align-items-center" style="background-color: rgb(255, 255, 255)">-->
-                            <div class="row mt-5 mx-5 border border-2 align-items-center" style="background-color: rgb(255, 255, 255)">
-                                <div class="col-2 py-3 text-center" style="background-color: rgb(223,225,229);">
-                                    <div class="row">
-                                        <div class="col">
-                                            오늘
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div id="localDateTime" class="col">
-                                            <!-- 날짜 -->
+                            <div class="row g-3  mt-5 mx-5 align-items-center">
+                                <div class="col-md-3 ps-0 pe-2">
+                                    <div class="summary-card p-3 text-center border border-2">
+                                        <i class="bi bi-calendar-event icon"></i>
+                                        <div>오늘 -
+                                        <span id="localDateTime" class="fw-bold mt-1"></span>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col" >
-                                    <div class="row">
-                                        <div class="col-3 mx-auto text-center fw-bold" style="font-size: 2rem;">
-                                            <i class="bi bi-clipboard-check"></i>
-                                        </div>
-                                        <div class="col">
-                                            <div id="order" class="row">
-                                                <div class="col">
-                                                    예약
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div id="totalOrderPrice" class="col">
-                                                    0 / <span id="spanTotalReservationCount"><!--2--></span>건
-                                                </div>
-                                            </div>
+                                <div class="col-md-3 px-2">
+                                    <div class="summary-card p-3 text-center border border-2">
+                                        <i class="bi bi-clipboard-check icon"></i>
+                                        <div>예약
+                                        <span id="spanTotalReservationCount" class="fw-bold mt-1">0 / 0건</span>
                                         </div>
                                     </div>
                                 </div>
-
-                                <div class="col border-2 border-start">
-                                    <div class="row">
-                                        <div class="col-3 mx-auto text-center fw-bold " style="font-size: 2rem;">
-                                            <i class="bi bi-database-check"></i>
-                                        </div>
-                                        <div class="col">
-                                            <div id="register" class="row">
-                                                <div class="col">
-                                                    당일 방문
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div id="totalRegisterCount" class="col">
-                                                   <span id="spanTotalRegisterCount"><!--2--></span>건
-                                                </div>
-                                            </div>
+                                <div class="col-md-3 px-2">
+                                    <div class="summary-card p-3 text-center border border-2">
+                                        <i class="bi bi-database-check icon"></i>
+                                        <div>당일 방문
+                                        <span id="spanTotalRegisterCount" class="fw-bold mt-1">0건</span>
                                         </div>
                                     </div>
                                 </div>
-
-                                <div class="col border-2 border-start">
-                                    <div class="row">
-                                        <div class="col-3 mx-auto text-center fw-bold " style="font-size: 2rem;">
-                                            <i class="bi bi-database-check"></i>
-                                        </div>
-                                        <div class="col">
-                                            <div id="payment" class="row">
-                                                <div class="col">
-                                                    납부 <span id="spanPayedCount"><!--(0건)--></span>
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div id="totalPaymentPrice" class="col">
-                                                    0원
-                                                </div>
-                                            </div>
+                                <div class="col-md-3 ps-2 pe-0">
+                                    <div class="summary-card p-3 text-center border border-2">
+                                        <i class="bi bi-coin icon"></i>
+                                        <div>납부
+                                        <span id="totalPaymentPrice" class="fw-bold mt-1">0원</span>
                                         </div>
                                     </div>
                                 </div>
-
                             </div>
 
                             <!-- 진료 현황 -->

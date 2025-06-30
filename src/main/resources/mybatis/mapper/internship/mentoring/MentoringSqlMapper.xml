@@ -168,6 +168,7 @@
             mi.self_introduce, 
             s.name AS applicant_name, 
             s.phone, 
+            s.id_photo_loc,
             d.name AS major_name
         FROM isp_mentoring_matching mm
         INNER JOIN isp_mentoring m ON mm.mentoring_id = m.id
@@ -201,7 +202,7 @@
     <update id="updateDeleteStatusOnly">
         UPDATE isp_mentoring
         SET delete_status = 'Y'
-        WHERE id = #{mentoringId}
+        WHERE id = #{mentoringId}   
     </update>
 
     <insert id="insertDeleteReason" parameterType="com.choongang.univ.internship.mentoring.dto.InternshipMentoringDeleteArticleDto">
@@ -225,5 +226,66 @@
         SET delete_status = 'Y'
         WHERE id = #{mentoringId}
     </update>
+
+    <!-- 삭제된 멘토 구인글 목록 가져오기 -->
+    <select id="findDeletedMentorArticleList" resultType="map">
+        SELECT
+            m.*,
+            s.name AS student_name,
+            s.grade,
+            s.phone,
+            s.email,
+            d.name AS department_name,
+            i.skills,
+            i.prefer_day,
+            i.self_introduce
+        FROM isp_mentoring m
+        JOIN isp_student s ON m.mentoring_info_id = s.mentoring_info_id
+        JOIN isp_department d ON s.department_id = d.id
+        JOIN isp_mentoring_info i ON m.mentoring_info_id = i.id
+        WHERE m.writer_type = 'mentee' AND m.delete_status = 'Y'
+    </select>
+
+    <!-- 기존: 삭제된 멘토 구인글만 고정 조회 (writer_type = 'mentee') -->
+    <select id="selectDeletedMentorListFixed" resultType="map">
+        SELECT 
+            m.*, 
+            s.name AS student_name,
+            s.grade,
+            s.phone,
+            s.email,
+            i.skills,
+            i.prefer_day,
+            d.name AS department_name,
+            da.delete_reason,
+            da.created_at AS delete_time
+        FROM isp_mentoring m
+        JOIN isp_mentoring_info i ON m.mentoring_info_id = i.id
+        JOIN student s ON i.student_id = s.id
+        LEFT JOIN department d ON s.major = d.id
+        JOIN isp_delete_article da ON m.id = da.mentoring_id
+        WHERE m.writer_type = 'mentee' AND m.delete_status = 'Y'
+    </select>
+
+    <!-- 새로: writerType에 따라 필터링 -->
+    <select id="selectDeletedMentorList" parameterType="string" resultType="map">
+        SELECT 
+            m.*, 
+            s.name AS student_name,
+            s.grade,
+            s.phone,
+            s.email,
+            i.skills,
+            i.prefer_day,
+            d.name AS department_name,
+            da.delete_reason,
+            da.created_at AS delete_time
+        FROM isp_mentoring m
+        JOIN isp_mentoring_info i ON m.mentoring_info_id = i.id
+        JOIN student s ON i.student_id = s.id
+        LEFT JOIN department d ON s.major = d.id
+        JOIN isp_delete_article da ON m.id = da.mentoring_id
+        WHERE m.writer_type = #{writerType} AND m.delete_status = 'Y'
+    </select>
 
 </mapper>

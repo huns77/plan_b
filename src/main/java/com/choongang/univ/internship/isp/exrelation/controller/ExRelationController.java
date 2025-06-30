@@ -60,6 +60,9 @@ public class ExRelationController {
         model.addAttribute("exRelationInfo", internshipExRelationDto);
         model.addAttribute("exRelationLoginInfo", exRelationDto);
 
+        List<String> departmentNameList = internshipService.departmentNameList();
+        model.addAttribute("departmentNameList", departmentNameList);
+
         return "internship/isp/exrelation/internshipRegister";
     }
 
