@@ -115,6 +115,17 @@ public class RestResidenceCommunityController {
         
         
     }
+    
+    @RequestMapping("getResidenceCommunityUserInformationsByUserId")
+    public Map<String, Object> getResidenceCommunityUserInformationsByUserId() {
+        
+        Map<String, Object> map = new HashMap();
+        
+        
+        
+        return map;
+        
+    }
 
     @RequestMapping("editMyProfileProcess")
     public Map<String, Object> editMyProfileProcess(
