@@ -1,510 +1,1143 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OLYMPUS UNIVERSITY</title>
+
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-
-    <title>장애학생지원센터</title>
-
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet">
     <style>
+        .navbar, .nav-link, .navbar-brand {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        /* CSS Custom Properties (변수) 정의 */
+        :root {
+            --primary-text: #414548; /* 거의 검정색 텍스트 */
+            --secondary-text: #6c757d; /* 회색조 텍스트 (정보, 부제목 등) */
+            --accent-color: #007bff; /* 링크, 강조 색상 */
+            --background-light: #f8f9fa; /* 배경색 */
+            --border-light: #e9ecef; /* 연한 테두리/구분선 */
+            --shadow-subtle: rgba(0, 0, 0, 0.03); /* 아주 미세한 그림자 */
+
+            /* Skills 카드 관련 변수 */
+            --card-bg: #ffffff;
+            --card-border: #e0e0e0;
+            --card-shadow: rgba(0, 0, 0, 0.07);
+            --card-icon-color: #495057; /* 아이콘 색상 */
+
+            /* 회고 카드 관련 색상 추가 (testimonial-card) */
+            --testimonial-bg: #ffffff;
+            --testimonial-border: #dbe9ff; /* accent-color의 연한 버전 */
+            --testimonial-shadow: rgba(0, 123, 255, 0.08); /* accent-color 기반의 부드러운 그림자 */
+            --testimonial-icon-color: var(--accent-color);
+        }
+
         body {
             font-family: 'Noto Sans KR', sans-serif;
+            line-height: 1.6;
+            background-color: var(--background-light);
+            color: var(--primary-text);
             overflow-x: hidden;
+            padding: 0;
+            margin: 0;
         }
 
-        img {
-            max-width: 100%;
-            height: auto;
-            display: block;
+        .main-container {
+            max-width: 1440px;
+            margin: 1rem auto;
+            background-color: #ffffff;
+            box-shadow: 0 5px 15px var(--shadow-subtle);
+            padding: 3rem;
+            border-radius: 10px;
         }
 
-        .sidebar-col {
-            width: 16rem;
-            min-width: 16rem;
-            max-width: 16rem;
-            flex-shrink: 0;
+        /* Left Column - Personal Info (Profile) */
+        .left-column {
+            padding-right: 3rem;
+            border-right: 1px solid var(--border-light);
         }
 
-        .main-content {
-            padding-top: 1rem;
-            padding-left: 1.5rem;
-            padding-right: 1.5rem;
-            flex-grow: 1;
-        }
-
-        .service-card {
-            border-radius: 0;
-            border-color: #ccc;
-        }
-
-        .btn-outline-primary {
-            border-color: #002f6c;
-            color: #002f6c;
-        }
-
-        .btn-outline-primary:hover {
-            background-color: #002f6c;
-            color: #ffffff;
-        }
-
-        .btn-outline-primary:active,
-        .btn-outline-primary:focus {
-            background-color: #002f6c !important;
-            color: #ffffff !important;
-            border-color: #002f6c !important;
-        }
-
-        table.table > thead > tr {
-            background-color: #1c2d5a !important;
-            color: white !important;
-        }
-
-        .box-button {
-            min-height: 200px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .table-wrapper {
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        .table th, .table td {
-            padding: 10px 12px;
-            font-size: 14px;
-        }
-
-        .info-section {
-            max-width: 900px;
-            margin: 0 auto 20px auto;
-        }
-
-        .page-section h4 {
-            color: #1c2d5a !important;
-        }
-
-        .page-content-wrapper {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding-top: 2rem;
-            padding-bottom: 2rem;
-        }
-
-        .payment-status-section {
-            background-color: white;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-            padding: 3rem 4rem;
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-
-        .payment-status-icon {
-            font-size: 2rem;
-            color: #4798b4;
-            margin-bottom: 1rem;
-        }
-
-        .combined-info-section {
-            background-color: white;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-            padding: 2.5rem 3.5rem;
-            margin-bottom: 2rem;
-            display: flex;
-            align-items: stretch; 
-        }
-
-        .combined-info-section .col-md-6 {
-            padding-right: 2rem; 
-            padding-left: 0;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .combined-info-section .col-md-6:first-child {
-            border-right: 1px solid #e0e0e0;
-            padding-right: 2rem; 
-        }
-
-        .combined-info-section .col-md-6:last-child {
-            padding-left: 2rem;
-            padding-right: 0;
-        }
-
-
-        .section-box h5 {
-            color: #1c2d5a;
-            font-weight: bold;
-            margin-bottom: 1.5rem;
-            border-bottom: 2px solid #e9ecef;
-            padding-bottom: 0.75rem;
-        }
-
-        .payment-detail-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 0.75rem;
-            font-size: 1.05rem;
-        }
-        .payment-detail-row span:first-child {
-            color: #555;
-            font-weight: 500;
-        }
-        .payment-detail-row span:last-child {
-            font-weight: bold;
-            color: #333;
-        }
-        .payment-detail-row.total {
-            margin-top: 1.5rem;
-            padding-top: 1.5rem;
-            border-top: 1px dashed #e0e0e0;
-            font-size: 1.3rem;
+        .profile-name {
+            font-size: 2.5rem;
             font-weight: 700;
-            color: #dc3545;
-        }
-        .payment-detail-row.total span:last-child {
-            color: #dc3545;
+            margin-bottom: 0.5rem; /* 간격 조정 */
+            color: var(--primary-text);
+            line-height: 1.2;
         }
 
+        .profile-title {
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: var(--secondary-text);
+            margin-bottom: 0.5rem; /* 간격 조정 */
+        }
 
-        .kakao-notice {
-            background-color: #fffde7;
-            border-left: 5px solid #ffc107;
-            padding: 0.75rem 1rem;
-            border-radius: 5px;
+        .profile-subtitle { /* 개발경력 도합 13년 텍스트를 위한 새로운 클래스 */
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #b4b4b4;
+            margin-bottom: 2rem; /* 간격 조정 */
+        }
+
+        .profile-description {
             font-size: 0.95rem;
-            margin-top: 1.5rem;
-            line-height: 1.5;
+            line-height: 1.8;
+            margin-bottom: 3rem;
+            color: var(--primary-text);
+            font-weight: 300;
         }
 
-        .faq-item {
-            margin-bottom: 1.25rem;
-        }
-        .faq-item strong {
-            color: #1c2d5a;
-        }
-        .faq-item p {
-            margin-top: 0.5rem;
-            line-height: 1.6;
-            color: #666;
+        /* Sidebar Section Title for left column */
+        .sidebar-section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-text);
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
         }
 
-        .contact-info {
-            background-color: #f0f6ff;
-            border-left: 5px solid #286aa7;
-            padding: 1rem 1.5rem;
-            border-radius: 8px;
-            margin-top: 1.5rem;
-            font-size: 0.95rem;
-            line-height: 1.6;
+        .sidebar-section-title .bi {
+            font-size: 1.1rem;
+            margin-right: 0.5rem;
+            color: var(--accent-color);
         }
-        .contact-info p {
-            margin-bottom: 0.5rem;
+
+        /* Team Members List in sidebar */
+        .team-member-list {
+            margin-bottom: 2.5rem; /* Skills 섹션과의 간격 */
         }
-        .contact-info p:last-child {
+
+        .team-member-item {
+            display: flex;
+            align-items: flex-start; /* 아이콘과 텍스트의 상단을 맞춤 */
+            margin-bottom: 0.7rem; /* 각 팀 항목 간의 간격 */
+        }
+
+        .team-member-item:last-child {
             margin-bottom: 0;
         }
 
-        .action-buttons {
-            display: flex;
-            justify-content: center;
-            gap: 1.5rem;
-            margin-top: 3rem;
-        }
-
-        .action-buttons .btn {
-            min-width: 220px;
-            padding: 0.8rem 2rem;
+        .team-member-item .team-icon {
             font-size: 1.1rem;
-            font-weight: 600;
-            border-radius: 8px;
+            margin-right: 0.6rem;
+            color: var(--secondary-text);
+            padding-top: 2px; /* 텍스트 베이스라인에 맞추기 위한 미세 조정 */
         }
 
-        .payment-status-section {
-            background-color: #ffffff; 
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08); 
-            padding: 2rem;
+        .team-member-item .team-details {
+            flex-grow: 1; /* 남은 공간을 채우도록 */
+        }
+
+        .team-member-item .team-name {
+            font-size: 0.9rem; /* 팀 이름 폰트 크기 */
+            font-weight: 600; /* 팀 이름 강조 */
+            color: var(--primary-text);
+            margin-bottom: 0.2rem; /* 팀 이름과 멤버 이름 사이 간격 */
+            display: block; /* 팀 이름이 멤버 위에 오도록 */
+        }
+
+        .team-member-item .team-members {
+            font-size: 0.85rem; /* 멤버 이름 폰트 크기 */
+            line-height: 1.4; /* 줄 간격 */
+            color: var(--secondary-text); /* 멤버 이름 색상 (조금 연하게) */
+        }
+
+        /* Right Column */
+        .right-column {
+            padding-left: 3rem;
+        }
+
+        .report-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            color: var(--primary-text);
             text-align: center;
+        }
+
+        .project-section {
+            padding: 0;
+            margin-bottom: 3rem;
+            border: none;
+            box-shadow: none;
+            background-color: transparent;
+        }
+
+        .section-title { /* 우측 컬럼 섹션 제목 스타일 */
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--primary-text);
+            border-bottom: 2px solid var(--border-light);
+            padding-bottom: 0.75rem;
+            position: relative;
+            padding-left: 2rem;
+            display: flex;
+            align-items: center; /* 아이콘과 텍스트 수직 가운데 정렬 */
+            padding-left: 0px;
+        }
+
+        .section-title .bi {
+            position: static; /* 기존 absolute 해제 */
+            margin-right: 0.7rem;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+            vertical-align: middle;
+            display: inline-block;
+        }
+
+        /* Skills 카드 스타일 (좌측 컬럼 전용) */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(60px, 1fr)); /* 4열로! */
+            gap: 0.6rem;
+            margin-top: 1rem;
+        }
+
+        .skill-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 0.4rem;
+            box-shadow: 0 2px 5px var(--shadow-subtle);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s ease-in-out;
+            text-align: center;
+        }
+
+        .skill-card img {
+            margin-bottom: 0.3rem;
+        }
+
+        .skill-title {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--primary-text);
+        }
+
+
+        .icon-only-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr); /* 5열 고정 */
+            gap: 1rem;
+            justify-items: center;
+            align-items: center;
+            margin-top: 1rem;
+        }
+
+        .icon-only-grid img {
+            height: 54px;
+            transition: transform 0.2s ease;
+        }
+
+        .icon-only-grid img:hover {
+            transform: scale(1.15);
+        }
+
+
+        .empty-card {
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            height: 100%;
+            background-color: var(--card-bg);
+            border: 1px dashed var(--border-light);
+            border-radius: 8px;
+            padding: 0.4rem;
+            height: auto;
+            color: var(--secondary-text);
+            font-size: 0.7rem;
+            font-weight: 500;
+            text-align: center;
         }
-
-        .payment-status-section h3 {
-            font-size: 2rem;
-            margin-top: 1rem !important;
-            margin-bottom: 0.75rem !important;
-        }
-
-        .payment-status-section p {
+        .empty-card .bi {
             font-size: 1rem;
-            line-height: 1.5;
-            margin-bottom: 0.5rem;
+            margin-right: 0;
+            margin-bottom: 0.1rem;
         }
-        .payment-status-section p:last-child {
+
+        /* Project Section General Styles */
+        .project-section p, .project-section ul {
+            font-size: 0.95rem;
+            color: var(--primary-text);
+            line-height: 1.7;
+            margin-bottom: 1rem;
+        }
+
+        .project-section ul {
+            padding-left: 1.5rem;
+            list-style: none;
+        }
+
+        .project-section li {
+            position: relative;
+            margin-bottom: 0.75rem;
+            padding-left: 1.25rem;
+        }
+
+        .project-section li:last-child {
             margin-bottom: 0;
         }
 
+        .project-section li::before {
+            content: "•";
+            color: var(--secondary-text);
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        .project-section strong {
+            color: var(--primary-text);
+            font-weight: 500;
+        }
+
+        .project-section a {
+            color: var(--accent-color);
+            text-decoration: none;
+            transition: color 0.2s ease-in-out;
+        }
+
+        .project-section a:hover {
+            text-decoration: underline;
+        }
+
+        /* Testimonial/Quote Card Styling (팀 회고 개선) */
+        .testimonial-card {
+            background-color: var(--testimonial-bg);
+            border: 1px solid var(--testimonial-border);
+            border-radius: 12px; /* 더 둥글게 */
+            padding: 1.5rem;
+            margin-bottom: 1.5rem; /* 카드 간 간격 */
+            box-shadow: 0 4px 12px var(--testimonial-shadow); /* 더 눈에 띄는 그림자 */
+            display: flex;
+            align-items: flex-start; /* 아이콘과 텍스트 상단 정렬 */
+            gap: 1rem; /* 아이콘과 텍스트 사이 간격 */
+            position: relative;
+            overflow: hidden;
+        }
+
+        .testimonial-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .testimonial-card .testimonial-icon {
+            font-size: 2rem; /* 아이콘 크기 키움 */
+            color: var(--testimonial-icon-color);
+            flex-shrink: 0; /* 아이콘이 줄어들지 않도록 */
+            padding-top: 0.2rem; /* 텍스트 베이스라인에 맞추기 */
+        }
+
+        .testimonial-card-content {
+            flex-grow: 1;
+        }
+
+        .testimonial-card-quote {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--primary-text);
+            margin-bottom: 1rem;
+            font-style: normal; /* 이탤릭체 제거 */
+        }
+
+        .testimonial-card-author {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--secondary-text);
+            text-align: right;
+        }
+
+        /* Slogan Icon */
+        .slogan-icon {
+            color: #1b9bce !important;
+            font-size: 1.8rem;
+        }
+
+        /* Horizontal Rule Style */
+        .section-divider {
+            border: 0;
+            height: 1px;
+            background-color: var(--border-light);
+            margin: 3.5rem 0;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 991.98px) {
+            .left-column {
+                border-right: none;
+                padding-right: 15px;
+                padding-bottom: 2.5rem;
+                border-bottom: 1px solid var(--border-light);
+            }
+            .right-column {
+                padding-left: 15px;
+                padding-top: 2.5rem;
+            }
+            .main-container {
+                padding: 1.5rem;
+                margin: 1rem auto;
+            }
+            body {
+                padding: 0.5rem;
+            }
+            .report-title {
+                font-size: 2rem;
+                margin-bottom: 2rem;
+            }
+            .profile-name {
+                font-size: 2rem;
+            }
+            .section-title {
+                font-size: 1.3rem;
+            }
+            /* 좌측 컬럼 제목 및 팀원 소개 모바일 조정 */
+            .sidebar-section-title {
+                font-size: 1.1rem;
+                margin-top: 1.5rem;
+                margin-bottom: 0.75rem;
+            }
+            .sidebar-section-title .bi {
+                font-size: 1rem;
+            }
+            .team-member-item {
+                margin-bottom: 0.5rem;
+            }
+            .team-member-item .team-name {
+                font-size: 0.85rem;
+            }
+            .team-member-item .team-members {
+                font-size: 0.8rem;
+            }
+            .skills-grid {
+                grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+                gap: 0.75rem;
+            }
+            .skill-card {
+                padding: 0.5rem;
+            }
+            .skill-card .skill-icon {
+                font-size: 1.3rem;
+            }
+            .skill-card .skill-title {
+                font-size: 0.75rem;
+            }
+            .empty-card {
+                padding: 0.5rem;
+                font-size: 0.75rem;
+            }
+            .empty-card .bi {
+                font-size: 1.1rem;
+            }
+            /* Testimonial Card Mobile Adjustments */
+            .testimonial-card {
+                padding: 1rem;
+                gap: 0.8rem;
+            }
+            .testimonial-card .testimonial-icon {
+                font-size: 1.5rem;
+            }
+            .testimonial-card-quote {
+                font-size: 0.9rem;
+            }
+            .testimonial-card-author {
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .skills-grid {
+                grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            }
+        }
+        @media (max-width: 575.98px) {
+            .skills-grid {
+                grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+            }
+        }
+
+        /* Testimonial Grid for 3x2 layout */
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 한 줄에 3개 컬럼 */
+            gap: 1.5rem; /* 카드 사이 간격 */
+            margin-top: 2.5rem; /* 위에 있는 설명 텍스트와의 간격 */
+        }
+
+        /* 기존 testimonial-card의 margin-bottom 제거 (grid gap으로 대체) */
+        .testimonial-grid .testimonial-card {
+            margin-bottom: 0;
+        }
+
+        /* Responsive adjustments for testimonial grid */
+        @media (max-width: 991.98px) {
+            .testimonial-grid {
+                grid-template-columns: repeat(2, 1fr); /* 태블릿/중간 화면에서는 2개 컬럼 */
+                gap: 1rem;
+                margin-top: 2rem;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .testimonial-grid {
+                grid-template-columns: 1fr; /* 모바일에서는 1개 컬럼 */
+                gap: 1rem;
+                margin-top: 1.5rem;
+            }
+        }
+.quote {
+    font-size: 1.6em;
+    font-weight: bold;
+    color: #c18f00; /* 태양빛 같은 금빛 */
+    font-family: 'Segoe UI Symbol', 'Noto Sans KR', serif;
+    vertical-align: middle;
+}
+.quote2 {
+    font-size: 1.6em;
+    font-weight: bold;
+    color: #6dccf5;
+    font-family: 'Segoe UI Symbol', 'Noto Sans KR', serif;
+    vertical-align: middle;
+}
 
 
-        .payment-details-box {
-            background-color: white;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-            padding: 2.5rem 3.5rem;
-            height: 100%; 
+
+
+        /* Testimonial Card Styling */
+        .testimonial-card {
+            background-color: var(--testimonial-bg);
+            border: 1px solid var(--testimonial-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 0; /* testimonial-grid에서 gap을 사용하므로 여기서는 0으로 */
+            box-shadow: 0 4px 12px var(--testimonial-shadow);
+            display: flex; /* 내부 컨텐츠 flex */
+            flex-direction: column; /* 세로 방향으로 정렬 (quote와 footer) */
+            justify-content: space-between; /* 후기 내용과 푸터 사이 공간 분배 */
+            position: relative;
+            overflow: hidden;
+            height: 100%; /* 그리드 내에서 높이를 균일하게 유지 */
+        }
+
+        /* Quote content */
+        .testimonial-card-content {
+            flex-grow: 1; /* 인용문이 남은 공간을 최대한 차지하도록 */
+            margin-bottom: 1rem; /* 인용문과 하단 footer 사이 간격 */
+        }
+
+        .testimonial-card-quote {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--primary-text);
+            margin-bottom: 0; /* 이 요소 자체의 하단 마진은 0으로 */
+            font-style: normal;
+        }
+
+        /* New Footer styles (아이콘과 팀 이름) */
+        .testimonial-footer {
+            display: flex; /* 아이콘과 텍스트를 한 줄에 */
+            align-items: center; /* 세로 중앙 정렬 */
+            justify-content: flex-end !important; /* 오른쪽 정렬 */
+            gap: 0.4rem; /* 아이콘과 텍스트 사이 간격 */
+            width: 100%;
+        }
+
+        /* Icon inside the footer */
+        .testimonial-footer .footer-icon {
+            font-size: 1rem; /* 아이콘 크기 조절 */
+            margin-right: 0;
+            padding-top: 0;
+        }
+
+        /* Author text in the footer */
+        .testimonial-card-author {
+            font-size: 0.9rem; /* 텍스트 크기 조절 */
+            font-weight: 600;
+            color: var(--secondary-text);
+            display: inline; /* span이므로 인라인 유지 */
+        }
+
+        /* Responsive adjustments for testimonial card */
+        @media (max-width: 991.98px) {
+            .testimonial-card {
+                padding: 1rem;
+            }
+            .testimonial-card-quote {
+                font-size: 0.9rem;
+            }
+            .testimonial-footer .footer-icon {
+                font-size: 0.9rem; /* 모바일 아이콘 크기 */
+            }
+            .testimonial-card-author {
+                font-size: 0.8rem; /* 모바일 텍스트 크기 */
+            }
+        }
+
+        /* 센터명 강조 스타일 */
+        .center-name {
+            color: #1769aa;
+            font-size: 1.08em;
+            font-weight: 600;
+            display: inline-block;
+            min-width: 7.5em;
+            /* 센터명 길이에 따라 조정, 필요시 더 늘릴 수 있음 */
+            margin-right: 0.5em;
+        }
+
+        /* 손가락 애니메이션 */
+        .nav-pointer-container {
+            position: fixed;
+            /* top/left는 JS에서 동적으로 할당 (viewport 기준) */
+            z-index: 9999;
             display: flex;
             flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+            user-select: none;
+            animation: pointer-fadein 1.2s;
         }
-
-        .payment-details-box h5 {
-            color: #1c2d5a;
-            font-weight: bold;
-            margin-bottom: 1.5rem;
-            border-bottom: 2px solid #e9ecef;
-            padding-bottom: 0.75rem;
+        .nav-pointer-emoji {
+            font-size: 2.5rem;
+            animation: finger-bounce-up 1.2s infinite;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.12));
+            transform: rotate(180deg);
         }
-
-        .payment-detail-row {
-            margin-bottom: 0.5rem;
+        @keyframes finger-bounce-up {
+            0%, 100% { transform: translateY(0) rotate(180deg);}
+            30% { transform: translateY(-10px) rotate(180deg);}
+            60% { transform: translateY(0) rotate(180deg);}
         }
-        .payment-detail-row.total {
-            margin-top: 1rem;
-            padding-top: 1rem;
+        @keyframes pointer-fadein {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
-
-        .top-info-row-container {
-            margin-bottom: 2rem; 
-        }
-
-        .top-info-row-container .col-md-6:first-child {
-            border-right: 1px solid #e0e0e0;
-            padding-right: 1.5rem; 
-        }
-        .top-info-row-container .col-md-6:last-child {
-            padding-left: 1.5rem; 
-        }
-
-        .map-section-box {
-            background-color: white;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-            padding: 2.5rem 3.5rem;
-            margin-bottom: 2rem; 
-        }
-
-        .map-section-box h5 {
-            color: #1c2d5a;
-            font-weight: bold;
-            margin-bottom: 1.5rem;
-            border-bottom: 2px solid #e9ecef;
-            padding-bottom: 0.75rem;
-        }
-
-        #map {
-            width: 100%;
-            height: 450px; 
-            border-radius: 10px;
-            border: 1px solid #ddd;
+        @media (max-width: 991.98px) {
+            .nav-pointer-container {
+                /* 모바일에서 JS에서 동적으로 할당 */
+            }
+            .nav-pointer-emoji { font-size: 2rem; }
         }
 
 
+        #navPointerOuter {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 1440px; /* PC 기준 너비 */
+            /* height: 100%; */
+            /* pointer-events: none; 클릭 이벤트 무시 */
+            z-index: 9999; /* 최상위 레이어 */
+            margin: 0 auto;
+        }
 
+        #navPointer {
+            position: absolute;
 
+        }
+
+        .olympus-title {
+            font-family: 'Montserrat', 'Noto Sans KR', Arial, sans-serif;
+            font-size: 2.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #1b9bce;
+            text-shadow: 0 2px 12px rgba(27,155,206,0.08), 0 1px 0 #fff;
+            /* margin-bottom: 0.7em; */
+            text-align: left;
+        }
     </style>
 
+
+
 </head>
-
 <body>
-    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
-
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
     <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
 
-    <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto; min-height: 100vh;">
+    <!-- 손가락 애니메이션 안내 (가두는 박스 완전히 제거) -->
+    <div id="navPointerOuter">
+    <div style="position: relative;">
+    <div class="nav-pointer-container" id="navPointer">
+        <span class="nav-pointer-emoji" aria-label="위를 가리키는 손가락">👇</span>
+    </div>
+    </div>
+    </div>
 
-        <img src="/common/img/visual.png" alt="visual image" class="img-fluid" />
+    <script>
+        // 메뉴별 위치 정보 (PC 기준, 6개 메뉴)
+        const navPointerPositions = [
+            { left: 630,  top: 35 },   // 메뉴1
+            { left: 780, top: 35 },    // 메뉴2
+            { left: 920, top: 35 },    // 메뉴3
+            { left: 1040, top: 35 },   // 메뉴4
+            { left: 1145, top: 35 },   // 메뉴5
+            { left: 1260, top: 35 }    // 메뉴6
+        ];
 
-        <div class="row" style="min-height: 0;">
+        function setRandomPointerPosition() {
+            const pointer = document.getElementById('navPointer');
+            const pos = navPointerPositions[Math.floor(Math.random() * 6)];
+            pointer.style.left = pos.left + 'px';
+            pointer.style.top = `calc(${pos.top}px + 3em)`;
+        }
 
-            <div class="col-auto sidebar-col border-3 border-end">
-                <div th:replace="~{barrierfree/common/disSidebar::sideNavi}" style="color: #3495ac"></div>
-            </div>
+        window.addEventListener('DOMContentLoaded', setRandomPointerPosition);
+        // window.addEventListener('resize', setRandomPointerPosition);
+    </script>
 
-            <div class="col d-flex flex-column main-content">
-
-                <div class="container-fluid flex-grow-1 page-content-wrapper">
-                    <h3 class="mb-4 fw-bold" style="color: #1c2d5a;">장애학생지원센터 <small class="text-muted fs-5 ms-2">/ 기기 대여 보증금 결제</small></h3>
-                    <hr class="mb-5">
-
-                    <div class="row gx-5 top-info-row-container"> 
-                        <div class="col-7">
-                            <div class="payment-status-section">
-                                
-                                <h3 class="fw-bold" style="color: #1c2d5a;"><i class="bi bi-check-circle-fill payment-status-icon"></i>&nbsp;결제가 성공적으로 완료되었습니다!</h3><br>
-                                <p class="text-muted">
-                                    기기 대여를 위한 보증금 결제가 정상적으로 처리되었습니다.<br>
-                                    물품 수령 시 본인 확인을 위해 학생증 또는 신분증을 반드시 지참해 주십시오.<br>
-                                    물품 반납 확인 후 영업일 기준 3~5일 이내에 결제하셨던 수단으로 자동 환불됩니다.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="col-5">
-                            <div class="payment-details-box">
-                                <h5>결제 상세 정보</h5>
-                                <div class="payment-detail-row">
-                                    <span>결제 일시</span>
-                                    <span id="payment-date">2025-06-30 12:20:13</span>
-                                </div>
-                                <div class="payment-detail-row">
-                                    <span>결제 수단</span>
-                                    <span>카카오 페이</span>
-                                </div>
-                                <div class="payment-detail-row">
-                                    <span>주문번호</span>
-                                    <span id="order-id">20250630122013-DEVICE</span>
-                                </div>
-                                <div class="payment-detail-row total">
-                                    <span>최종 결제 금액</span>
-                                    <span>15,000원</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="map-section-box">
-                                <h5>
-                                    <i class="bi bi-geo-alt-fill text-danger me-2"></i> 물품 대여 장소 안내
-                                </h5>
-                                <p class="text-muted mb-3">대여하신 기기는 아래 지도에 표시된 **장애학생지원센터 사무실**에서 수령하실 수 있습니다.</p>
-                                <div id="map"></div>
-                            </div>
-                        </div>
-                    </div>
+    <div class="main-container">
+        <div class="row g-5">
+            <div class="col-4 left-column">
+                <h1 class="profile-name">중앙정보처리학원<br></h1>
+                <h3>7강의실 영웅들</h3><h6 style="color: #b4b4b4;" class="mb-3">개발경력 도합 13년</h6>
 
 
 
-                    <div class="section-box">
-                        <h5>도움이 필요하신가요?</h5>
-                        <div class="contact-info">
-                            <p class="mb-1 fw-bold">장애학생지원센터</p>
-                            <p class="mb-1"><i class="bi bi-telephone-fill me-2"></i> 전화: 02-561-1911</p>
-                            <p class="mb-1"><i class="bi bi-envelope-fill me-2"></i> 이메일: barrierfree@olympus.ac.kr</p>
-                            <p class="mb-0"><i class="bi bi-clock-fill me-2"></i> 운영 시간: 평일 09:00 ~ 18:00 (점심시간 12:00 ~ 13:00 제외)</p>
-                        </div>
-                    </div>
+                <p class="profile-description mt-5">
+                    이 프로젝트는 대학 내 다양한 센터의 기능을 통합한 통합 정보 시스템입니다.
+                    각 센터가 제공하는 다양한 서비스를 학생들이 쉽고 직관적으로 이용할 수 있도록 기획되었으며,
+                    접근성과 효율성을 높이는 데 중점을 두었습니다.
+                </p>
 
-                    <div class="action-buttons">
-                        <a href="/barrierFree/myRental" class="btn btn-primary btn-lg" style="background-color: #1c2d5a; border-color: #1c2d5a;">
-                            <i class="bi bi-laptop me-2"></i> 대여 기기 확인하러 가기
-                        </a>
+
+
+                
+                <div class="team-introduction-section">
+                    <h3 class="sidebar-section-title"> 팀원 소개</h3>
+                    <div class="team-member-list">
+                        <p><strong>취업·창업센터 팀</strong><br>
+                            박기정, 송예림, 양휘모, 진윤수, 하소희</p>
+                        <p style="color: #1b9bce;">
+                            <i class="bi bi-heart-fill" style="color: #1b9bce;"></i><strong>장애학생지원센터 팀</strong><i class="bi bi-heart-fill" style="color: #1b9bce;"></i><br>
+                            강소이, 김지은, 나성원, 이재준, 이찬슬</p>
+                        <p><strong>현장실습지원센터 팀</strong><br>
+                            권경훈, 김민제, 김민지, 장해민, 이병찬</p>
+                        <p><strong>생활관 팀</strong><br>
+                            김민지, 김지원, 문정혁, 성효준, 이승원</p>
+                        <p><strong>평생교육원 팀</strong><br>
+                            구교민, 성지형, 안설이, 이현진, 조민주</p>
+                        <p><strong>보건센터 팀</strong><br>
+                            진준형</p>
                     </div>
                 </div>
 
-                <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=e0f48b4c911a9b815651fd62c1036ee6&libraries=services"></script>
-                <script>
-                    window.onload = function () {
-                        const now = new Date();
-                        const year = now.getFullYear();
-                        const month = String(now.getMonth() + 1).padStart(2, '0');
-                        const day = String(now.getDate()).padStart(2, '0');
-                        const hours = String(now.getHours()).padStart(2, '0');
-                        const minutes = String(now.getMinutes()).padStart(2, '0');
-                        const seconds = String(now.getSeconds()).padStart(2, '0');
-                        const millis = String(now.getMilliseconds()).padStart(3, '0');
 
-                        
-                        const paymentDateTime = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
-                        document.getElementById('payment-date').textContent = paymentDateTime;
 
-                        const orderId = `${year}${month}${day}${hours}${minutes}${seconds}${millis}-DEVICE`;
-                        document.getElementById('order-id').textContent = orderId;
+                <div class="project-section">
+                    <h3 class="sidebar-section-title">
+                        <i class="bi bi-code-slash" style="color: #1b9bce;"></i> Skills
+                    </h3>
+                    <div class="icon-only-grid">
+                        <img src="/common/img/icon_Java-Dark.svg" alt="Java">
+                        <img src="/common/img/icon_JavaScript.svg" alt="JavaScript">
+                        <img src="/common/img/icon_HTML.svg" alt="HTML">
+                        <img src="/common/img/icon_Bootstrap.svg" alt="Bootstrap">
+                        <img src="/common/img/icon_Spring-Dark.svg" alt="Spring">
+                        <img src="/common/img/icon_Git.svg" alt="Git">
+                        <img src="/common/img/icon_Github-Dark.svg" alt="GitHub">
+                        <img src="/common/img/icon_Gradle-Dark.svg" alt="Gradle">
+                        <img src="/common/img/icon_Docker.svg" alt="Docker">
+                        <img src="/common/img/icon_CSS.svg" alt="CSS">
 
-                        const container = document.getElementById('map');
-                        const options = {
-                            center: new kakao.maps.LatLng(37.292796, 127.199046),
-                            level: 2
-                        };
-                        const map = new kakao.maps.Map(container, options);
+                    </div>
+                </div>
 
-                        const markerPosition = new kakao.maps.LatLng(37.292796, 127.199046); 
-                        const marker = new kakao.maps.Marker({ position: markerPosition });
-                        marker.setMap(map);
+                <div>
+                    <h3 class="sidebar-section-title">
+                        <i class="bi bi-camera" style="color: #1b9bce;"></i> Photo
+                    </h3>
 
-                        const content = `
-                            <div style="
-                                background: white;
-                                border: 2px solid #3495ac;
-                                border-radius: 10px;
-                                padding: 8px 12px;
-                                font-size: 13px;
-                                font-weight: bold;
-                                color: #333;
-                                box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-                                white-space: nowrap; /* Prevent text wrapping */
-                            ">
-                                장애학생지원센터 사무실
-                                <div style="
-                                    position: absolute;
-                                    top: 100%;
-                                    left: 50%;
-                                    transform: translateX(-50%);
-                                    width: 0;
-                                    height: 0;
-                                    border-left: 7px solid transparent;
-                                    border-right: 7px solid transparent;
-                                    border-top: 8px solid #3495ac;
-                                "></div>
-                            </div>
-                        `;
+                    <img src="/common/img/ournewphoto.png" alt="cheese" width="390px;"/>
+                    <h6>우측 하단의 인물은, 옷과 손목보호대와 자세때문에 누군가 떠오르시겠지만 절대 그분이 아닙니다.</h6>
+                </div>
 
-                        const customOverlay = new kakao.maps.CustomOverlay({
-                            map: map,
-                            position: markerPosition,
-                            content: content,
-                            yAnchor: 1.05 
-                        });
-
- 
-                        const path = window.location.pathname;
-
-                        document.querySelectorAll('.side-menu a').forEach(link => {
-                            const href = link.getAttribute('href');
-
-                            if (
-                                href === '/barrierFree' &&
-                                (path === '/barrierFree' || path === '/barrierFree/')
-                            ) {
-                                link.style.setProperty('color', '#3495ac', 'important');
-                            }
-                            else if (href !== '/barrierFree' && path.startsWith(href)) {
-                                link.style.setProperty('color', '#3495ac', 'important');
-                            }
-                        });
-                    };
-                </script>
             </div>
 
+            <div class="col-8 right-column">
+                <div style="font-family:'Noto Sans KR',sans-serif; font-size:1.55rem; color:#555; font-weight:500; margin-left:2px;">
+                    학사 정보 관리 시스템
+                </div>
+                <div class="olympus-title" style="margin-bottom:2.2rem; ">PROJECT OLYMPUS</div>
+
+                <div class="project-section">
+                    <div class="section-title"><i class="bi bi-gem slogan-icon"></i> 프로젝트 슬로건</div>
+                    <p>
+                        <strong style="font-size: large;">우린 버그를 쓰러뜨리며, 커밋으로 올림포스를 쌓아올렸다.</strong><br>
+                        <span style="margin-top: -1px; color: #717171;">우리가 성실히 써내려간, 작은 신화의 기록.</span>
+                    </p>
+                </div>
+
+
+                <!-- <div class="project-section">
+                    <div class="section-title"><i class="bi bi-book slogan-icon"></i> 프로젝트 소개</div>
+                    <p>
+                        이 프로젝트는 대학 내 다양한 센터의 기능을 통합한 통합 정보 시스템입니다.<br>
+                        각 센터가 제공하는 다양한 서비스를 학생들이 쉽고 직관적으로 이용할 수 있도록 기획되었으며,<br>
+                        접근성과 효율성을 높이는 데 중점을 두었습니다.
+                    </p>
+                </div> -->
+
+
+                <div class="project-section">
+                    <div class="section-title"><i class="bi bi-list-check slogan-icon"></i> 센터별 주요 기능</div>
+                    <ul>
+                        <li><span class="center-name">취업·창업센터</span>채용 공고 게시, 이력서 등록, 창업 프로그램 신청, 취업 상담 예약</li>
+                        <li><span class="center-name">장애학생지원센터</span>장비 대여 신청, 대여 이력 확인, 교육 지원, 상담 신청</li>
+                        <li><span class="center-name">현장실습지원센터</span>실습 기업 조회, 지원서 작성, 일정 관리, 후기 작성</li>
+                        <li><span class="center-name">생활관</span>기숙사 신청, 호실 배정 확인, 공지사항, 퇴사 신청</li>
+                        <li><span class="center-name">평생교육원</span>교육과정 조회, 수강 신청, 이수 내역, 만족도 조사</li>
+                        <li><span class="center-name">보건센터</span>건강검진 이력, 진료 예약, 예방접종, 상담 신청</li>
+                    </ul>
+                </div>
+
+                <div class="project-section">
+                    <div class="section-title"><i class="bi bi-link-45deg slogan-icon"></i> 관련 링크</div>
+                    <ul>
+                        <li>
+                            GitHub: <a href="https://github.com/funcWTF/univ" target="_blank">https://github.com/funcWTF/univ</a><br>
+                            <span style="color:#888; font-size:0.97em;">
+                                우당탕당 좌우충돌, 처음 써보는 깃 여행기!<br>
+                                커밋 내역은 마치 롤러코스터... "이게 뭐지?" 싶은 메시지가 튀어나와도<br>
+                                여러분의 넓은 마음과 낮은 기대치(!)로 감상해주시면 감사하겠습니다 😅<br>
+                                <b>※ 버그도, 커밋도, 저희의 성장통입니다. 재미로 봐주세요!</b>
+                            </span>
+                        </li>
+                        <li>ERD: <a href="/common/img/olympus_erd2.png" target="_blank">https://univ.null-pointer-exception.com/common/img/olympus-erd.png</a></li>
+                    </ul>
+                </div>
+
+                <div class="project-section">
+                    <div class="section-title"><i class="bi bi-calendar-check slogan-icon"></i> 프로젝트 일정</div>
+                    <ul>
+                        <li><strong>기획 및 아이디어 회의:</strong> 2025.06.02 ~ 2025.06.04</li>
+                        <li><strong>역할 분담 및 기술 설계:</strong> 2025.06.05 ~ 2025.06.10</li>
+                        <li><strong>기능 개발:</strong> 2025.06.11 ~ 2025.06.30</li>
+                        <li><strong>테스트 및 배포:</strong> 2025.07.01 ~ 2025.07.04</li>
+                        <li style="color: rgb(160, 160, 160); margin-bottom: -1px;"><strong style="color: rgb(160, 160, 160);">강사님의 애정어린 잡도리 :</strong> 2025.03.05 ~ 막내민지의 정년퇴임날</li>
+                        <span style="color: rgb(160, 160, 160); margin-top: -1px;"> &nbsp;&nbsp;&nbsp;&nbsp;"🩵여러분? 잘?하고? 있어요?🩵 잘하고? 있나? 아니다🩵 UI 다 갈아엎어🩵 스크린샷 나올 거 없어🩵"</span>
+                    </ul>
+                </div>
+
+
+                <div class="project-section">
+                    <div class="section-title"><i class="bi bi-chat-dots slogan-icon"></i> 팀 회고 및 감사 인사</div>
+                    <p>
+                        이 프로젝트는 저희 반의 첫 합작품입니다! 🛠️ <br>
+                        기획, 스토리보드, ERD까지! 계획은 아주 완벽했죠. <br>
+                        문제는, 그게 자연어였고... 기계어로 인코딩하는 데 시간이 쪼오오금 걸렸다는 거예요. 🗣️ 🔤 💻 🐢<br>
+                        개발 초반엔 “이거 진짜 되는 거 맞아?” 싶은 순간도 있었지만, <br>
+                        버그와의 혈투 끝에 결국! 커밋과 열정으로 올림포스 대학교를 쌓아올렸습니다. 💪🔥<br>
+                        혹시 어딘가에 숨어 있는 버그가 발견된다면...
+                        그건 저희 프로젝트에 숨겨진 이스터에그라고 생각해주세요 🐣✨<br>
+                        넓은 마음으로, 마음속 콘솔 로그를 끄고 감상해 주세요. 감사합니다!
+                    </p>
+
+
+                    <!-- 1 -->
+                    <div class="testimonial-grid">
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote">
+                                <span style="font-size: 1.75em; font-weight: bold; vertical-align: middle; color: #686868;">&OpenCurlyDoubleQuote;</span>
+                                채용 공고와 상담 기능을 만들면서 사용자 입장에서 더 깊이 고민하게 됐습니다.
+                                <span style="font-size: 1.75em; font-weight: bold; vertical-align: middle; color: #686868;">&CloseCurlyDoubleQuote;</span>
+                                </p>
+                            </div>
+                            <div class="testimonial-footer" style="align-content:flex-end">
+                                <i class="bi bi-briefcase-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author" >취업·창업센터 팀</span>
+                            </div>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote">
+                                <span style="font-size: 1.75em; font-weight: bold; vertical-align: middle; color: #686868;">&OpenCurlyDoubleQuote;</span>
+                                입·퇴사 관리와 공지 시스템을 만들면서 관리자와 학생 양쪽 모두의 관점을 고려했어요. 
+                                <span style="font-size: 1.75em; font-weight: bold; vertical-align: middle; color: #686868;">&CloseCurlyDoubleQuote;</span>
+                                </p>
+                            </div>
+                            <div class="testimonial-footer" style="align-content:flex-end">
+                                <i class="bi bi-briefcase-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author" >생활관 팀</span>
+                            </div>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote">
+                                <span style="font-size: 1.75em; font-weight: bold; vertical-align: middle; color: #686868;">&OpenCurlyDoubleQuote;</span>
+                                누군가에게 진짜 필요한 서비스를 만든다는 게 이렇게 뿌듯한 일이란 걸 처음 알았어요.
+                                <span style="font-size: 1.75em; font-weight: bold; vertical-align: middle; color: #686868;">&CloseCurlyDoubleQuote;</span>
+                                </p>
+                            </div>
+                            <div class="testimonial-footer" style="align-content:flex-end">
+                                <i class="bi bi-briefcase-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author" >장애학생지원 팀</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- 2 -->
+                     <div class="testimonial-grid">
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote">
+                                <span style="font-size: 1.75em; font-weight: bold; vertical-align: middle; color: #686868;">“</span>
+                                채용 공고와 상담 기능을 만들면서 사용자 입장에서 더 깊이 고민하게 됐습니다
+                                <span style="font-size: 1.75em; font-weight: bold; vertical-align: middle; color: #686868;">„</span>
+                                </p>
+                            </div>
+                            <div class="testimonial-footer" style="align-content:flex-end">
+                                <i class="bi bi-briefcase-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author" >취업·창업센터 팀</span>
+                            </div>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote">
+                                <span style="font-size: 1.75em; font-weight: bold; vertical-align: middle;color: #686868;">“</span>
+                                 입·퇴사 관리와 공지 시스템을 만들면서 관리자와 학생 양쪽 모두의 관점을 고려했어요
+                                <span style="font-size: 1.75em; font-weight: bold; vertical-align: middle;color: #686868;">„</span>
+                                </p>
+                            </div>
+                            <div class="testimonial-footer" style="align-content:flex-end">
+                                <i class="bi bi-briefcase-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author" >생활관 팀</span>
+                            </div>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote">
+                                <span style="font-size: 1.75em; font-weight: bold; vertical-align: middle;color: #686868;">“</span>
+                                누군가에게 진짜 필요한 서비스를 만든다는 게 이렇게 뿌듯한 일이란 걸 처음 알았어요
+                                <span style="font-size: 1.75em; font-weight: bold; vertical-align: middle;color: #686868;">„</span>
+                                </p>
+                            </div>
+                            <div class="testimonial-footer" style="align-content:flex-end">
+                                <i class="bi bi-briefcase-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author" >장애학생지원 팀</span>
+                            </div>
+                        </div>
+
+                        <!-- 3 -->
+
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote"> <span class="quote">⚚</span>&nbsp;입·퇴사 관리와 공지 시스템을 만들면서 관리자와 학생 양쪽 모두의 관점을 고려했어요.&nbsp;<span class="quote"></span></p>
+                            </div>
+                            <div class="testimonial-footer">
+                                <i class="bi bi-house-door-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author">생활관 팀</span>
+                            </div>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote"> <span class="quote">⚚</span>&nbsp;다양한 연령대 사용자를 고려해 직관적인 UI를 설계하는 게 가장 큰 도전이었어요.&nbsp;<span class="quote"></span></p>
+                            </div>
+                            <div class="testimonial-footer">
+                                <i class="bi bi-house-door-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author">평생교육원 팀</span>
+                            </div>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote"> <span class="quote">⚚</span>&nbsp;누군가에게 진짜 필요한 서비스를 만든다는 게 이렇게 뿌듯한 일이란 걸 처음 알았어요.&nbsp;<span class="quote"></span></p>
+                            </div>
+                            <div class="testimonial-footer">
+                                <i class="bi bi-house-door-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author">장애학생지원 팀</span>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <!-- 4 -->
+                    <div class="testimonial-grid">
+
+
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote">
+                                    <span class="quote" style="font-size: 1.8em; color: #86b5d5;">“</span>
+                                    누군가에게 진짜 필요한 서비스를 만든다는 게 이렇게 뿌듯한 일이란 걸 처음 알았어요.
+                                    <span class="quote" style="font-size: 1.8em; color: #86b5d5;">”</span>
+                                </p>
+                            </div>
+                            <div class="testimonial-footer">
+                                <i class="bi bi-heart-pulse-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author">장애학생지원 팀</span>
+                            </div>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote">
+                                    <span class="quote" style="font-size: 1.8em; color: #86b5d5;">“</span>
+                                    채용 공고와 상담 기능을 만들면서 사용자 입장에서 더 깊이 고민하게 됐습니다. 
+                                    <span class="quote" style="font-size: 1.8em; color: #86b5d5;">”</span>
+                                </p>
+                            </div>
+                            <div class="testimonial-footer">
+                                <i class="bi bi-heart-pulse-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author">취업·창업센터 팀</span>
+                            </div>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote">
+                                    <span class="quote" style="font-size: 1.8em; color: #86b5d5;">“</span>
+                                    예약 시스템과 건강 기록 기능을 개발하며 정보 보호와 UX의 균형을 많이 고민했어요.
+                                    <span class="quote" style="font-size: 1.8em; color: #86b5d5;">”</span>
+                                </p>
+                            </div>
+                            <div class="testimonial-footer">
+                                <i class="bi bi-heart-pulse-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author">보건센터 팀</span>
+                            </div>
+                        </div>
+
+
+
+                    </div>
+
+
+
+
+
+
+                    <!-- 5 -->
+                    <div class="testimonial-grid">
+
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote">
+                                <span class="quote2">𓆩</span>
+                                    현장감 있는 기능 위주로 개발하면서 진짜 '사용되는 프로그램'을 만든다는 책임감을 느꼈습니다
+                                <span class="quote2">𓆪</span>
+                                </p>
+                            </div>
+                            <div class="testimonial-footer">
+                                <i class="bi bi-building-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author">현장실습지원센터 팀</span>
+                            </div>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote">
+                                <span class="quote2">𓆩𓆪</span>
+                                    누군가에게 진짜 필요한 서비스를 만든다는 게 이렇게 뿌듯한 일이란 걸 처음 알았어요.
+                                <span class="quote2"></span>
+                                </p>
+                            </div>
+                            <div class="testimonial-footer">
+                                <i class="bi bi-building-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author">장애학생지원 팀</span>
+                            </div>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote">
+                                <span class="quote2">𓆩</span>
+                                     입·퇴사 관리와 공지 시스템을 만들면서 관리자와 학생 양쪽 모두의 관점을 고려했어요.
+                                <span class="quote2">𓆪</span>
+                                </p>
+                            </div>
+                            <div class="testimonial-footer">
+                                <i class="bi bi-building-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author">생활관 팀</span>
+                            </div>
+                        </div>
+
+
+                    </div>
+
+
+
+
+
+
+
+
+
+
+
+
+                    <!-- 6 -->
+                    <div class="testimonial-grid">
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote">
+                                    <span style="font-size: 2em; font-weight: bold; vertical-align: middle; color: #686868;">&ldquo;</span>
+                                    채용 공고와 상담 기능을 만들면서 사용자 입장에서 더 깊이 고민하게 됐습니다.
+                                    <span style="font-size: 2em; font-weight: bold; vertical-align: middle; color: #686868;">&rdquo;</span>
+                                </p>
+                            </div>
+                            <div class="testimonial-footer">
+                                <i class="bi bi-briefcase-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author">취업·창업센터 팀</span>
+                            </div>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote">
+                                    <span style="font-size: 2em; font-weight: bold; vertical-align: middle; color: #686868;">&ldquo;</span>
+                                    누군가에게 진짜 필요한 서비스를 만든다는 게 이렇게 뿌듯한 일이란 걸 처음 알았어요.
+                                    <span style="font-size: 2em; font-weight: bold; vertical-align: middle; color: #686868;">&rdquo;</span>
+                                </p>
+                            </div>
+                            <div class="testimonial-footer">
+                                <i class="bi bi-briefcase-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author">장애학생지원 팀</span>
+                            </div>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="testimonial-card-content">
+                                <p class="testimonial-card-quote">
+                                    <span style="font-size: 2em; font-weight: bold; vertical-align: middle; color: #686868;">&ldquo;</span>
+                                    입·퇴사 관리와 공지 시스템을 만들면서 관리자와 학생 양쪽 모두의 관점을 고려했어요.
+                                    <span style="font-size: 2em; font-weight: bold; vertical-align: middle; color: #686868;">&rdquo;</span>
+                                </p>
+                            </div>
+                            <div class="testimonial-footer">
+                                <i class="bi bi-briefcase-fill testimonial-icon footer-icon" style="color: #1b9bce;"></i>
+                                <span class="testimonial-card-author">생활관 팀</span>
+                            </div>
+                        </div>                      
+                    </div>
+
+
+
+
+                </div>
+
+
+
+
+
+            </div>
         </div>
 
     </div>
 
     <div th:replace="~{common/studentFooter::studentFooter}" style="background: #e9ecef;"></div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
-</body>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
 
+</body>
 </html>
