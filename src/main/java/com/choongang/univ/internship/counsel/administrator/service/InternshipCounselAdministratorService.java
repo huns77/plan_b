@@ -396,7 +396,7 @@ public void updateCounselSchduleService() {
     
     
 
-    String prompt = "다음은 상담 후기입니다. 점수와 내용을 참고하여 긍정적/부정적 요소를 모두 반영해 전체적인 평가를 요약해줘 보기 쉽게 문단을 나눠서 요약본을 만들어줘 단,순서 구분하지말고 숫자는 절대쓰지마 몇번째인지도 절대 쓰지마  :\n\n"
+    String prompt = "상담 후기입니다. 점수와 내용을 참고하여 긍정적/부정적 요소를 모두 반영해 전체적인 평가를 요약해줘 보기 쉽게 문단을 나눠서 요약본을 만들어줘 단,순서 구분하지말고 숫자는 점수도 절대쓰지마 몇번째 후기인지도 절대 쓰지말아줘 그냥 후기중 일부는 이런식으로 써줘 한 500자 이상으로 단락나눠서  :\n\n"
     + String.join("\n", formattedList);
 
     Map<String, Object> body = new HashMap<>();
