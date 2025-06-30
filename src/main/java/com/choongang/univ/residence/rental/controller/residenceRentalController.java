@@ -122,4 +122,15 @@ public class residenceRentalController {
         model.addAttribute("currentUri", request.getRequestURI());
         return "residence/rental/adminItemIssuesPage";
     }
+
+    @RequestMapping("adminRentalPointStatus")
+    public String adminRentalPointStatus(Model model, HttpServletRequest request){
+        model.addAttribute("currentUri", request.getRequestURI());
+        return "residence/rental/adminRentalPointStatus";
+    }
+    @RequestMapping("adminRentalStatistics")
+    public String adminRentalStatistics(Model model, HttpServletRequest request){
+        model.addAttribute("currentUri", request.getRequestURI());
+        return "residence/rental/adminRentalStatistics";
+    }
 }
