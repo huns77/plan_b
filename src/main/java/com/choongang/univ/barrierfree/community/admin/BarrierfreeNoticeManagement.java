@@ -135,54 +135,32 @@ public class BarrierfreeNoticeManagement {
             HttpSession session,
             @ModelAttribute BarrierfreeNoticeDto params,
             @RequestParam("uploadFiles") List<MultipartFile> uploadFiles,
-            @RequestParam(value = "isTopNotice", defaultValue = "0") int isTopNotice) { // defaultValue를 사용하여 체크되지 않았을 때
-                                                                                        // 0으로 설정
+            @RequestParam(value = "isTopNotice", defaultValue = "0") int isTopNotice) {
 
-        // 관리자 정보 가져오기
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
         params.setAdminId(administrationDto.getId());
-
-        // isTopNotice 값 설정 (1 또는 0)
         params.setIsTopNotice(isTopNotice);
 
         try {
-            List<String> filePaths = new ArrayList<>(); // 첨부파일 경로 저장 리스트
+            // 1. 공지사항 먼저 등록 → ID 생성
+            noticeService.writeNotice(params); // 이 시점에서 params.getId()가 세팅됨
 
-            // 여러 파일 처리
+            // 2. 파일 처리
             if (uploadFiles != null && !uploadFiles.isEmpty()) {
                 for (MultipartFile multipartFile : uploadFiles) {
                     if (multipartFile.isEmpty())
                         continue;
 
-                    // 1. 원래 파일 이름
                     String originalFileName = multipartFile.getOriginalFilename();
-
-                    // 2. 서버 저장용 파일 경로 생성
                     String savedFilePath = noticeService.makeFileLocation(multipartFile.getBytes(), originalFileName);
 
-                    // 3. 공지사항 저장 후, 첨부파일 테이블 등록용 DTO 생성
                     NoticeAttachmentDto attachmentDto = new NoticeAttachmentDto();
-                    attachmentDto.setNoticeId(params.getId());
-                    attachmentDto.setFilePath(savedFilePath); // UUID 포함 저장용 경로
-                    attachmentDto.setFileName(originalFileName); // 사용자 업로드 파일명
+                    attachmentDto.setNoticeId(params.getId()); // ✅ 공지사항 ID 할당
+                    attachmentDto.setFilePath(savedFilePath);
+                    attachmentDto.setFileName(originalFileName);
 
                     noticeService.saveAttachment(attachmentDto);
                 }
-            }
-
-            // 4. 공지사항 등록 (이제 여기서 ID가 생성됨)
-            noticeService.writeNotice(params);
-
-            System.out.println("공지사항 ID: " + params.getId()); // ID 값 확인
-
-            // 3. 첨부파일 경로들을 DB에 저장
-            for (String filePath : filePaths) {
-                NoticeAttachmentDto attachmentDto = new NoticeAttachmentDto();
-                attachmentDto.setNoticeId(params.getId()); // 공지사항 ID
-                attachmentDto.setFilePath(filePath); // 파일 경로
-                attachmentDto.setFileName(filePath.substring(filePath.lastIndexOf("/") + 1)); // 파일명만 저장
-
-                noticeService.saveAttachment(attachmentDto);
             }
 
         } catch (Exception e) {
@@ -223,7 +201,7 @@ public class BarrierfreeNoticeManagement {
 
         BarrierfreeNoticeDto noticeData = noticeService.getNotice(id);
         List<NoticeAttachmentDto> attachmentList = noticeService.getAttachmentsByNoticeId(id);
-        
+
         model.addAttribute("noticeData", noticeData);
         model.addAttribute("attachmentList", attachmentList);
 
@@ -231,86 +209,86 @@ public class BarrierfreeNoticeManagement {
     }
 
     @RequestMapping("updateNoticeProcess")
-public String updateNoticeProcess(
-        HttpSession session,
-        @ModelAttribute BarrierfreeNoticeDto params,
-        @RequestParam(value = "files", required = false) List<MultipartFile> uploadFiles,
-        @RequestParam(value = "deleteFileIds", required = false) List<Integer> deleteFileIds,
-        @RequestParam(value = "isTopNotice", defaultValue = "0") int isTopNotice) {
+    public String updateNoticeProcess(
+            HttpSession session,
+            @ModelAttribute BarrierfreeNoticeDto params,
+            @RequestParam(value = "files", required = false) List<MultipartFile> uploadFiles,
+            @RequestParam(value = "deleteFileIds", required = false) List<Integer> deleteFileIds,
+            @RequestParam(value = "isTopNotice", defaultValue = "0") int isTopNotice) {
 
-    // 로그인 여부 확인
-    AdministrationDto adminInfo = (AdministrationDto) session.getAttribute("adminLoginInfo");
-    if (adminInfo == null) {
-        return "redirect:/portal/adminLoginPage"; // 로그인 안 되어 있으면 로그인 페이지로 이동
-    }
-
-    params.setAdminId(adminInfo.getId());
-    params.setIsTopNotice(isTopNotice);
-    
-    try {
-        // 파일 삭제
-        if (deleteFileIds != null) {
-            for (Integer fileId : deleteFileIds) {
-                noticeService.deleteAttachmentById(fileId);
-            }
+        // 로그인 여부 확인
+        AdministrationDto adminInfo = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if (adminInfo == null) {
+            return "redirect:/portal/adminLoginPage"; // 로그인 안 되어 있으면 로그인 페이지로 이동
         }
 
-        // 파일 추가
-        if (uploadFiles != null) {
-            for (MultipartFile file : uploadFiles) {
-                if (file.isEmpty()) continue;
+        params.setAdminId(adminInfo.getId());
+        params.setIsTopNotice(isTopNotice);
 
-                String originalFileName = file.getOriginalFilename();
-                String savedFilePath = noticeService.makeFileLocation(file.getBytes(), originalFileName);
-
-                NoticeAttachmentDto attachmentDto = new NoticeAttachmentDto();
-                attachmentDto.setNoticeId(params.getId());
-                attachmentDto.setFilePath(savedFilePath);
-                attachmentDto.setFileName(originalFileName);
-
-                noticeService.saveAttachment(attachmentDto);
+        try {
+            // 파일 삭제
+            if (deleteFileIds != null) {
+                for (Integer fileId : deleteFileIds) {
+                    noticeService.deleteAttachmentById(fileId);
+                }
             }
+
+            // 파일 추가
+            if (uploadFiles != null) {
+                for (MultipartFile file : uploadFiles) {
+                    if (file.isEmpty())
+                        continue;
+
+                    String originalFileName = file.getOriginalFilename();
+                    String savedFilePath = noticeService.makeFileLocation(file.getBytes(), originalFileName);
+
+                    NoticeAttachmentDto attachmentDto = new NoticeAttachmentDto();
+                    attachmentDto.setNoticeId(params.getId());
+                    attachmentDto.setFilePath(savedFilePath);
+                    attachmentDto.setFileName(originalFileName);
+
+                    noticeService.saveAttachment(attachmentDto);
+                }
+            }
+
+            // 본문 수정
+            noticeService.updateNotice(params);
+
+        } catch (Exception e) {
+            e.printStackTrace(); // 나중에 로그로 교체하면 좋음
         }
 
-        // 본문 수정
-        noticeService.updateNotice(params);
-
-    } catch (Exception e) {
-        e.printStackTrace(); // 나중에 로그로 교체하면 좋음
+        return "redirect:/admin/barrierFree/readNotice?id=" + params.getId();
     }
-
-    return "redirect:/admin/barrierFree/readNotice?id=" + params.getId();
-}
-
 
     @RequestMapping("downloadNoticeFile")
-    public ResponseEntity<Resource> downloadNoticeFile(@RequestParam("filePath") String filePath) {
+    public ResponseEntity<Resource> downloadNoticeFile(
+            @RequestParam("filePath") String filePath,
+            @RequestParam("fileName") String fileName) {
         try {
-            // filePath 값에 대한 보안 검토 (상위 디렉토리 접근 방지)
+            // 보안 검토
             if (filePath.contains("..")) {
-                return ResponseEntity.status(HttpStatus.FORBIDDEN).build(); // 잘못된 접근은 403
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
             }
 
-            // fileRootPath 값이 정확한지 확인하고, 경로 합침
+            // 실제 경로
             String absolutePath = fileRootPath + "/notice/" + filePath;
             Path path = Paths.get(absolutePath);
 
-            System.out.println("Download file path: " + absolutePath); // 경로 확인용 로그
-
-            // 파일 존재 여부 확인
             if (!Files.exists(path)) {
-                System.out.println("File not found: " + absolutePath); // 파일 미존재 로그
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
             }
 
-            // Resource 객체로 파일 읽기
+            // 파일 이름 인코딩 (한글 등 깨짐 방지)
+            String encodedFileName = java.net.URLEncoder.encode(fileName, "UTF-8").replaceAll("\\+", "%20");
+
             Resource resource = new FileSystemResource(path);
 
-            // 파일 다운로드를 위한 ResponseEntity 반환
             return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + resource.getFilename())
-                    .header(HttpHeaders.CACHE_CONTROL, "no-cache, no-store, must-revalidate") // 캐시 비활성화
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + encodedFileName + "\"")
+                    .header(HttpHeaders.CACHE_CONTROL, "no-cache, no-store, must-revalidate")
                     .body(resource);
+
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();

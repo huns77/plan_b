@@ -67,7 +67,9 @@
     <update id="seminarUpdatedAt">
         update isp_seminar set updated_at = now() where id =#{id};
     </update>
-
+    <select id="selectSeminarStatusById" resultType="string">
+    SELECT status FROM isp_seminar WHERE id = #{seminarId}
+    </select>
     <select id="attendedManagerList" resultType="map">
         SELECT s.id, s.name, sem.manager_name, s.student_no, d.name as mojarName, sem.title, a.status 
         FROM isp_seminar_application a
@@ -97,7 +99,7 @@
         join isp_seminar_temp t on u.seminar_temp_id = t.id
         join isp_seminar s on s.id = t.seminar_id
         join isp_ex_relation e on e.ex_relation_id = s.agency_id
-        where u.status = '대기' or u.status = '승인' order by u.created_at desc;
+        where u.status = '대기' or u.status = '승인' or u.status = '반려' order by u.created_at desc;
     </select>
     <select id="deleteApprovalList" resultType="map">
         select s.id as seminarId, d.id,s.title,e.ex_relation_name AS relationName, d.memo, d.status, d.created_at AS createdAt from isp_seminar_delete d
@@ -185,6 +187,11 @@
         set status = '반려', reject_reason = #{rejectReason}, updated_at = now()
         where id = #{tempId};
     </update>
+    <update id="updateSeminars">
+        update isp_seminar
+        set status = #{status}, updated_At = now()
+        where id = #{seminarId};
+    </update>
     <update id="updateDeleteStatus">
         update isp_seminar_delete
         set status = '승인' where seminar_id = #{seminarId}
@@ -256,5 +263,157 @@
     </where>
 </select>
 
+<!-- 대시보드 -->
+<!-- ( <= ) >> &lt;=  (<) >> &lt; -->
 
+<!-- 세미나상태 총 수 -->
+<select id="getTotalSeminarCount" resultType="map">
+  SELECT
+    COUNT(*) AS count,
+    s.status,
+    s.title,
+    s.recruit_start_date,
+    s.recruit_end_date,
+    e.ex_relation_name
+    FROM isp_seminar s
+    JOIN isp_seminar_category c ON s.category_id = c.id
+    JOIN isp_ex_relation e ON s.agency_id = e.ex_relation_id
+  <where>
+    1=1
+    <if test="startMonth != null">
+      AND s.recruit_start_date >= #{startMonth}
+    </if>
+    <if test="endMonth != null">
+      AND s.recruit_end_date &lt;= #{endMonth}
+    </if>
+    <if test="categoryName != null">
+      AND c.category_name = #{categoryName}
+    </if>
+    <choose>
+      <when test="keywordType == '세미나명' and keyword != null and keyword != ''">
+        AND s.title LIKE CONCAT('%', #{keyword}, '%')
+      </when>
+      <when test="keywordType == '기관명' and keyword != null and keyword != ''">
+        AND e.ex_relation_name LIKE CONCAT('%', #{keyword}, '%')
+      </when>
+      
+      <when test="(keywordType == null or keywordType == '' or keywordType =='전체') and keyword != null and keyword != ''">
+        AND (s.title LIKE CONCAT('%', #{keyword}, '%')
+          OR e.ex_relation_name LIKE CONCAT('%', #{keyword}, '%'))
+      </when>
+    </choose>
+  </where>
+  GROUP BY s.status, s.title
+</select>
+<!-- 월별 세미나 등록 수 -->
+<select id="getTotalApplicants">
+    select
+        date_Format(s.recruit_start_date, '%Y-%m') AS month,
+        COUNT(*) AS count,
+        c.category_name AS categoryName,
+        e.ex_relation_name as exRelationName
+        FROM isp_seminar s
+        join isp_seminar_category c on s.category_id = c.id 
+        JOIN isp_ex_relation e ON s.agency_id = e.ex_relation_id
+  <where>
+    1=1
+    <if test="startMonth != null">
+        and recruit_start_date >= #{startMonth}
+    </if>
+    <if test="endMonth != null">
+        and recruit_end_date &lt;= #{endMonth}
+    </if>
+    <if test="categoryName != null">
+        and c.category_name = #{categoryName}
+    </if>
+    <choose>
+      <when test="keywordType == '세미나명' and keyword != null and keyword != ''">
+        AND s.title LIKE CONCAT('%', #{keyword}, '%')
+      </when>
+      <when test="keywordType == '기관명' and keyword != null and keyword != ''">
+        AND e.ex_relation_name LIKE CONCAT('%', #{keyword}, '%')
+      </when>
+      
+      <when test="(keywordType == null or keywordType == '' or keywordType =='전체') and keyword != null and keyword != ''">
+        AND (s.title LIKE CONCAT('%', #{keyword}, '%')
+          OR e.ex_relation_name LIKE CONCAT('%', #{keyword}, '%'))
+      </when>
+    </choose>
+  </where>
+    GROUP BY DATE_FORMAT(s.recruit_start_date, '%Y-%m'), e.ex_relation_name
+    order by month asc, exRelationName ASC
+</select>
+<select id="getApplicationStatusCounts" resultType="map">
+  SELECT 
+    a.status,
+    COUNT(*) AS count
+  FROM isp_seminar_application a
+  JOIN isp_seminar s ON s.id = a.seminar_id
+  JOIN isp_seminar_category c ON s.category_id = c.id 
+  JOIN isp_ex_relation e ON s.agency_id = e.ex_relation_id
+
+  <where>
+    1 = 1
+    <if test="startMonth != null">
+      AND recruit_start_date &gt;= #{startMonth}
+    </if>
+    <if test="endMonth != null">
+      AND recruit_end_date &lt;= #{endMonth}
+    </if>
+    <if test="categoryName != null">
+      AND c.category_name = #{categoryName}
+    </if>
+    <choose>
+      <when test="keywordType == '세미나명' and keyword != null and keyword != ''">
+        AND s.title LIKE CONCAT('%', #{keyword}, '%')
+      </when>
+      <when test="keywordType == '기관명' and keyword != null and keyword != ''">
+        AND e.ex_relation_name LIKE CONCAT('%', #{keyword}, '%')
+      </when>
+      <when test="(keywordType == null or keywordType == '' or keywordType == '전체') and keyword != null and keyword != ''">
+        AND (
+          s.title LIKE CONCAT('%', #{keyword}, '%')
+          OR e.ex_relation_name LIKE CONCAT('%', #{keyword}, '%')
+        )
+      </when>
+    </choose>
+  </where>
+
+  GROUP BY a.status
+</select>
+
+
+<select id="getCategoryAgencyCount" resultType="map">
+select c.category_name, IFNULL(e.ex_relation_name, '미지정') AS ex_relation_name, count(s.id) as count FROM isp_seminar_category c
+left join isp_seminar s on s.category_id = c.id
+left join isp_ex_relation e on e.ex_relation_id  = s.agency_id
+    <where>
+      1 = 1
+    <if test="startMonth != null">
+      AND recruit_start_date &gt;= #{startMonth}
+    </if>
+    <if test="endMonth != null">
+      AND recruit_end_date &lt;= #{endMonth}
+    </if>
+    <if test="categoryName != null and categoryName != '' and categoryName != '전체'">
+      AND c.category_name = #{categoryName}
+    </if>
+    <choose>
+      <when test="keywordType == '세미나명' and keyword != null and keyword != ''">
+        AND s.title LIKE CONCAT('%', #{keyword}, '%')
+      </when>
+      <when test="keywordType == '기관명' and keyword != null and keyword != ''">
+        AND e.ex_relation_name LIKE CONCAT('%', #{keyword}, '%')
+      </when>
+      <when test="(keywordType == null or keywordType == '' or keywordType == '전체') and keyword != null and keyword != ''">
+        AND (
+          s.title LIKE CONCAT('%', #{keyword}, '%')
+          OR e.ex_relation_name LIKE CONCAT('%', #{keyword}, '%')
+        )
+      </when>
+    </choose>
+  </where>
+group by c.category_name, e.ex_relation_name
+having count > 0;
+</select>
 </mapper>

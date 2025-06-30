@@ -132,9 +132,9 @@ const personalSequenceToday = () => {
                 stdNoEl.innerText  = `(${stdNo})`;
                 timeEl.innerText     = time.substring(11, 16);
                 amountEl.innerText = amount.toLocaleString('ko-KR') + '원';
-                [nameEl, stdNoEl, amountEl].forEach(el =>
+                [nameEl, stdNoEl, amountEl, timeEl].forEach(el =>
                     el.addEventListener('click', () =>
-                        startKakaoPay(receiptId, amount, name, stdNo)
+                        startKakaoPay(receiptId, amount, name, stdNo, time)
                     )
                 );
                 payBox.appendChild(row);
