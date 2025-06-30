@@ -323,7 +323,7 @@ public class LeFundingService {
                 throw new RuntimeException("썸네일 저장 실패: " + orig, e);
             }
             // 웹에서 접근 가능한 URL
-            dto.setThumbnailUrl("/uploads/funding/thumb/" + savedName);
+            dto.setThumbnailUrl("/uploadFiles/funding/thumb/" + savedName);
         }
 
         // (3) 펀딩 기본 정보 INSERT
@@ -359,7 +359,7 @@ public class LeFundingService {
                 LeFundingImageDto img = new LeFundingImageDto();
                 img.setFundingId(fundingId);
                 img.setImageName(orig);
-                img.setImageUrl("/uploads/funding/images/" + savedName);
+                img.setImageUrl("/uploadFiles/funding/images/" + savedName);
                 img.setUploadedAt(LocalDateTime.now());
                 leFundingImageMapper.insertFundingImage(img);
             }

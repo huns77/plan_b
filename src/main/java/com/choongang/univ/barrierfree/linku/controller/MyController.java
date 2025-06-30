@@ -61,7 +61,7 @@ public class MyController {
         // 로그인테이블에 링크유dto세션 넣으면 시작할것.
         
 
-        return "barrierFree/linku/myPage";
+        return "barrierfree/linku/myPage";
     }
 
     @RequestMapping("myFavorites")
@@ -93,7 +93,7 @@ public class MyController {
         model.addAttribute("totalPage", totalPage);
         model.addAttribute("sort", sort);
         System.out.println("dataList: " + dataList);
-        return "barrierFree/linku/myFavorites";
+        return "barrierfree/linku/myFavorites";
     }
 
     @RequestMapping("myArticles")
@@ -116,13 +116,13 @@ public class MyController {
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPage", totalPage);
         model.addAttribute("sort", sort);
-        return "barrierFree/linku/myArticles";
+        return "barrierfree/linku/myArticles";
     }
 
     @RequestMapping("myPictures")
     public String myPictures() {
 
-        return "barrierFree/linku/myPictures";
+        return "barrierfree/linku/myPictures";
     }
 
 }
