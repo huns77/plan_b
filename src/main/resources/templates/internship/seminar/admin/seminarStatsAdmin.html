@@ -36,6 +36,7 @@
             height: 100%;
             /* background-color: rgb(0, 36, 83);
             color: white; */
+            
         }
 
         /* 해당 페이지 들어가면 글자 강조 */
@@ -48,7 +49,10 @@
         a {
             color: inherit;
         }
-
+        .sideNavi > div {
+        position: static !important;
+        top: auto !important;
+        }
         html {
             scroll-behavior: smooth;
         }
@@ -79,6 +83,7 @@
         .sideNavi{
             width: 16em;
             /* height: 100vh; */
+            background-color: #862633;
         }
 
         .content{
@@ -107,8 +112,40 @@
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
-        
-    </style>
+         /* 모든 form-control 밑줄형 */
+        .form-control-line, .form-select.form-control-line {
+            border: none;
+            border-bottom: 2px solid #cba874;
+            border-radius: 0;
+            background-color: transparent;
+            box-shadow: none;
+        }
+
+        .form-control-line:focus, .form-select.form-control-line:focus {
+            box-shadow: none;
+            border-color: #a7804d;
+        }
+
+        /* 버튼도 깔끔한 라인형 */
+        .btn-line {
+            background: none;
+            border: 2px solid #cba874;
+            border-radius: 0;
+            color: #cba874;
+        }
+
+        .btn-line:hover {
+            background-color: #cba874;
+            color: #fff;
+        }    
+        .card {
+            border-radius: 0px;
+        }
+        #statusDetail .card-body {
+  max-height: 300px;
+  overflow-y: auto;
+}
+  </style>
 
     <script>
         // 스피너
@@ -161,19 +198,232 @@
 
         <div class="row" style="width: 1440px;">
             <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi">
+            <div class="col-2 p-0 flex-column sideNavi">
                 <div style="position: sticky; top: 5rem;">
                     <div th:replace="~{internship/common/adminSideNavi(page='seminarStatsAdmin')}"></div>
                 </div>
             </div>
 
             <!-- 본문 -->
-            <div class="col content" style="margin-top: 5rem;">
+            <div class="col content">
                 <div class="row">
-                    <div class="col m-4">
+                    <div class="col mx-4">
                         <!-- row부터 잡기 사이드바에 page=''이거 본인 페이지명!!!! -->
-                        
+                        <div class="container my-5">
+                            <h3 class="fw-bold mb-4">통계 대시보드</h3>
+                            <div class="col-12">
+                            <fieldset class="border p-4">
+                                <legend class="w-auto px-2 fs-6 mb-0 fw-bold">검색 조건</legend>
 
+                                <!-- 상단 필터 -->
+                                <div class="row g-3 mb-3">
+                                <div class="col-md-3">
+                                    <label for="filterStartMonth" class="form-label">시작월</label>
+                                    <input type="month" class="form-control" id="filterStartMonth">
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label for="filterEndMonth" class="form-label">종료월</label>
+                                    <input type="month" class="form-control" id="filterEndMonth">
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label for="filterCategory" class="form-label">카테고리</label>
+                                    <select id="filterCategory" class="form-select">
+                                    <option value="전체">전체</option>
+                                    <option value="진로/취업">진로/취업</option>
+                                    <option value="현장실습">현장실습</option>
+                                    <option value="직무소개">직무소개</option>
+                                    <option value="기술/산업 트렌드">기술/산업</option>
+                                    <option value="포트폴리오/자기소개서">포트폴리오/자기소개서</option>
+                                    <option value="IT">IT</option>
+                                    <option value="스킬 역량">스킬 역량</option>
+                                    <option value="기타">기타</option>
+                                    </select>
+                                </div>
+                                </div>
+
+                                <!-- 하단 키워드 검색 -->
+                                <div class="row g-3">
+                                    <div class="col-md-10">
+                                        <label for="filterKeyword" class="form-label">검색창</label>
+                                        <div class="row g-2">
+                                            <div class="col-md-2 me-2 p-0">
+                                                <select id="searchField"class="form-select">
+                                                <option value="전체">전체</option>
+                                                <option value="세미나명">세미나명</option>
+                                                <option value="기관명">기관명</option>
+                                                </select>
+                                            </div>
+                                            <div class="col">
+                                                <input type="text" class="form-control form-control-line" id="filterKeyword" placeholder="검색어 입력">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 d-grid">
+                                        <label class="form-label invisible">적용</label>
+                                        <button class="btn fw-bold btn-line" id="filterApplyBtn">검색하기</button>
+                                    </div>
+                                </div>
+
+
+                            </fieldset>
+                            </div>
+
+
+
+                        </div>
+
+                        <div class="row mb-3">
+                            <!-- KPI Card 1 -->
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        
+                                    <h5 class="card-title">총 세미나수</h5>
+                                    <h2 id="totalSeminars">0</h2>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- KPI Card 2 -->
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                    <h5 class="card-title">총 신청자</h5>
+                                    <h2 id="totalApplicants">0</h2>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- KPI Card 3 -->
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                    <h5 class="card-title">평균 출석률</h5>
+                                    <h2 id="avgAttendance">0%</h2>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- KPI Card 4 -->
+                            <div class="col-md-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                    <h5 class="card-title">평균 평점</h5>
+                                    <h2 id="avgScore">0.0</h2>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <!-- 상태별 세미나 현황 -->
+                            <div class="col-md-6 mb-4">
+                                <div class="card">
+                                    <div class="card-header">세미나 상태 분포</div>
+                                    <div class="card-body">
+                                    <canvas id="seminarStatusChart"style="width:100%; height:350px;"></canvas>
+                                    
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- 월별 세미나 등록 추이 -->
+                            <div class="col-md-6 mb-4">
+                                <div class="card">
+                                    <div class="card-header">월별 신규 세미나 등록</div>
+                                    <div class="card-body">
+                                    <canvas id="seminarMonthlyChart"style="width:100%; height:350px; max-height:400px"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row p-0">
+                                <div class="col-12 mb-4">
+                                    <div class="card">
+                                    <div class="card-header">선택한 상태 상세 목록</div>
+                                    <div class="card-body p-0">
+                                        <table class="table table-bordered text-center mb-0">
+                                        <thead>
+                                            <tr>
+                                            <th style="width: 50%;">세미나명</th>
+                                            <th style="width: 20%">기관명</th>
+                                            <th style="width: 15%;">접수 시작일</th>
+                                            <th style="width: 15%;">접수 종료일</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="statusDetailBody"></tbody>
+                                        </table>
+                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <!-- 신청자 vs 출석자 -->
+                            <div class="col-md-6 mb-4">
+                            <!-- 상단 KPI 카드 -->
+                             <div class="row">
+                                <div class="col">
+                                    <div class="card text-center mb-3">
+                                        <div class="card-body">
+                                            <h5 class="card-title">신청 완료</h5>
+                                            <h2 id="completedCount">0</h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="card text-center mb-3">
+                                        <div class="card-body">
+                                            <h5 class="card-title">출석확인중</h5>
+                                            <h2 id="checkingCount">0</h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="card text-center mb-3">
+                                        <div class="card-body">
+                                            <h5 class="card-title">참석 완료</h5>
+                                            <h2 id="attendedCount">0</h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="card text-center mb-3">
+                                        <div class="card-body">
+                                            <h5 class="card-title">미참석</h5>
+                                            <h2 id="absentCount">0</h2>
+                                        </div>
+                                    </div>
+                                </div>
+                             </div>
+                            <!-- 그래프 카드 -->
+                                <div class="card w-100">
+                                    <div class="card-header">신청자 vs 출석자</div>
+                                    <div class="card-body">
+                                        <canvas id="applicantVsAttendedChart" style="width: 100%; height: 300px;"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <!-- 카테고리별 세미나 비율 -->
+                            <div class="col-md-6 mb-4">
+                                <div class="card">
+                                    <div class="card-header">카테고리별 분포</div>
+                                    <div class="card-body">
+                                    <canvas id="categoryChart"style="width:100%; height:427px; max-height:427px;"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- 담당자별 운영 건수 -->
+                            <div class="col-md-12 mb-4">
+                                <div class="card">
+                                    <div class="card-header">기관별 운영 현황</div>
+                                    <div class="card-body">
+                                    <canvas id="managerChart"style="width:100%; height:300px;"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
                         
                     </div>
@@ -202,7 +452,473 @@
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous">
 </script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+<script>
+    let seminarChart;
+    let monthlyChart;
+    let applicantVsAttendedChart;
+    let categoryChartInstance;
+    function renderDashboard() {
+        const applyBtn = document.getElementById('filterApplyBtn');
+        applyBtn.addEventListener('click', fetchDashboard);
+        applyBtn.addEventListener('click', fetchgetMonthly);
+        applyBtn.addEventListener('click', fetchApplication);
+        applyBtn.addEventListener('click', fetchCategoryCount);
+        fetchgetMonthly();
+        fetchApplication();
+        fetchDashboard();
+        fetchCategoryCount();
+    }
 
+    function fetchDashboard() {
+        const startMonth = document.getElementById('filterStartMonth').value;
+        const endMonth = document.getElementById('filterEndMonth').value;
+        const category = document.getElementById('filterCategory').value;
+        const keyword = document.getElementById("filterKeyword").value;
+        const keywordType = document.getElementById("searchField").value;
+
+        console.log("keywordType:", keywordType);
+        console.log("시작월:", startMonth);
+        console.log("종료월:", endMonth);
+        console.log("카테고리:", category);
+        console.log("검색:", keyword);
+
+
+
+
+        fetch(`/api/admin/dashboard/allDashboard?startMonth=${startMonth}&endMonth=${endMonth}&categoryName=${category}&keywordType=${keywordType}&keyword=${keyword}`)
+            .then(res => res.json())
+            .then(json => {
+            const countList = json.countList;
+            console.log("countList" + countList);
+            const statusSeminarMap = {}; // Tooltip용
+            const statusCountMap = {
+                '접수대기': 0,
+                '접수중': 0,
+                '승인대기': 0,
+                '접수마감': 0,
+                '종료됨': 0
+            };
+
+            for (const row of countList) {
+                const status = row.status;
+
+                const seminar = {
+                    title: row.title,
+                    org: row.ex_relation_name,
+                    start: row.recruit_start_date?.substring(0, 10),
+                    end: row.recruit_end_date?.substring(0, 10),
+                    count: row.count
+                };
+
+                if (Array.isArray(statusSeminarMap[status])) {
+                    statusSeminarMap[status].push(seminar);
+                } else {
+                    statusSeminarMap[status] = [seminar];
+                }
+                statusCountMap[status] += 1;
+                 
+            }
+            console.log(statusSeminarMap);
+            const data = [
+            statusCountMap['접수대기'],
+            statusCountMap['접수중'],
+            statusCountMap['승인대기'],
+            statusCountMap['접수마감'],
+            statusCountMap['종료됨']
+            ];
+
+            const totalSeminarCount = data.reduce((sum, num) => sum + num, 0);
+            document.getElementById("totalSeminars").innerText = totalSeminarCount + "개";
+
+            const ctx = document.getElementById('seminarStatusChart').getContext('2d');
+
+
+            if (seminarChart) {
+            seminarChart.destroy();
+            }
+
+            const config = {
+            type: 'doughnut',
+            data: {
+                labels: ['접수대기', '접수중', '승인대기', '접수마감', '종료됨'],
+                datasets: [{
+                data: data,
+                backgroundColor: [
+                    '#0d6efd', '#198754', '#ffc107', '#fd7e14', '#6c757d',
+                    '#6610f2', '#20c997', '#d63384', '#6f42c1', '#0dcaf0'
+                ],
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                legend: { position: 'bottom' },
+                title: { display: true, text: '세미나 상태' },
+                datalabels: {
+                    color: function(context) {
+                    const bgColor = context.dataset.backgroundColor[context.dataIndex];
+                    return '#fff'; // 그대로 흰색
+                    },
+                    font: { weight: 'bold', size: 16 },
+                    formatter: function(value, ctx) {
+                        const total = ctx.chart.data.datasets[0].data.reduce((sum, v) => sum + v, 0);
+                        const percent = total > 0 ? ((value / total) * 100).toFixed(1) + '%' : '';
+                        return value > 0 ? `${percent}` : '';
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                    label: function(context) {
+                        const index = context.dataIndex;
+                        const status = context.chart.data.labels[index];
+                        const titles = statusSeminarMap[status] || [];
+                        if (!titles.length) return [`${status}: 없음`];
+
+                        let displayList = titles.slice(0, 3).map(item => item.title || '-');
+                        if (titles.length > 3) {
+                        displayList.push(`...외 ${titles.length - 3}개`);
+                        }
+                        return [`${status}: ${titles.length}건`].concat(displayList);
+                    }
+                    }
+                }
+                },
+                onClick: (evt, activeEls) => {
+                if (activeEls.length > 0) {
+                    const index = activeEls[0].index;
+                    const status = config.data.labels[index];
+                    showStatusDetail(status, statusSeminarMap);
+                }
+            }
+            },
+            plugins: [ChartDataLabels]
+            };
+
+            seminarChart = new Chart(ctx, config);
+        });
+ // 상세 테이블 출력 함수
+  function showStatusDetail(status, statusSeminarMap) {
+    const tbody = document.getElementById('statusDetailBody');
+    tbody.innerHTML = '';
+
+    const list = statusSeminarMap[status] || [];
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="4">데이터 없음</td></tr>';
+      return;
+    }
+
+    list.forEach(item => {
+        console.log("item", item);
+      tbody.insertAdjacentHTML('beforeend', `
+        <tr>
+          <td>${item.title || '-'}</td>
+          <td>${item.org || '-'}</td>
+          <td>${item.start || '-'}</td>
+          <td>${item.end || '-'}</td>
+        </tr>
+      `);
+    });
+  }
+}
+
+    //월별 세미나 수
+function fetchgetMonthly() {
+    const startMonth = document.getElementById('filterStartMonth').value;
+    const endMonth = document.getElementById('filterEndMonth').value;
+    const keyword = document.getElementById("filterKeyword").value;
+    const keywordType = document.getElementById("searchField").value;
+  fetch(`/api/admin/dashboard/getMonthly?startMonth=${startMonth}&endMonth=${endMonth}&keywordType=${keywordType}&keyword=${keyword}`)
+    .then(res => res.json())
+    .then(raw => {
+      console.log("raw:", raw);
+
+      const colors = ['#0d6efd', '#198754', '#ffc107', '#fd7e14', '#6c757d'];
+
+      // 기관 목록 & 월 목록
+      const orgSet = new Set();
+      raw.forEach(r => orgSet.add(r.exRelationName));
+      const orgNames = Array.from(orgSet);
+      const labels = [...new Set(raw.map(r => r.month))];
+
+      // 월-기관 조합 강제 생성 + 중복 합산
+      const map = new Map();
+      raw.forEach(r => {
+        const key = `${r.month}_${r.exRelationName}`;
+        const prev = map.get(key) || 0;
+        map.set(key, prev + r.count);
+      });
+
+      // 누락 조합은 0으로 추가
+      labels.forEach(month => {
+        orgNames.forEach(org => {
+          const key = `${month}_${org}`;
+          if (!map.has(key)) {
+            map.set(key, 0);
+          }
+        });
+      });
+
+      const datasets = orgNames.map((org, idx) => ({
+        label: org,
+        data: labels.map(month => {
+            const key = `${month}_${org}`;
+            const val = map.get(key);
+            return val > 0 ? val : NaN;
+        }),
+        pointRadius: 4,
+        pointBackgroundColor: colors[idx % colors.length],
+        borderColor: colors[idx % colors.length],
+        backgroundColor: colors[idx % colors.length],
+        borderWidth: 2,
+        fill: false,
+        tension: 0.3,
+        elements: {
+        line: {
+            fill: false
+        }
+        }
+      }));
+    
+      const ctx = document.getElementById('seminarMonthlyChart').getContext('2d');
+
+      if (monthlyChart) {
+        monthlyChart.destroy();
+      }
+
+      monthlyChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: datasets
+        },
+        options: {
+          spanGaps: true,
+          responsive: true,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          stacked: false,
+          plugins: {
+            title: {
+              display: true,
+              text: '기관별 월별 신규 세미나 등록'
+            },
+            tooltip: {
+            callbacks: {
+                label: function (context) {
+                const value = context.parsed.y;
+                if (!value || value < 1) {
+                    return null;
+                }
+                return `${context.dataset.label}: ${value}건`;
+                }
+            }
+            }
+          },
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: '월'
+              }
+            },
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: '등록 건수'
+              }
+            }
+          }
+        }
+      });
+    });
+}
+ //신청자와 출석자수
+function fetchApplication(){
+    const startMonth = document.getElementById('filterStartMonth').value;
+    const endMonth = document.getElementById('filterEndMonth').value;
+    const keyword = document.getElementById("filterKeyword").value;
+    const keywordType = document.getElementById("searchField").value;
+
+    fetch(`/api/admin/dashboard/getApplicationStatus?startMonth=${startMonth}&endMonth=${endMonth}&keywordType=${keywordType}&keyword=${keyword}`)
+        .then(res => res.json())
+        .then(json => {
+            console.log("json : " + json);
+            const getStatusCount = (statusName) => {
+            const found = json.find(item => item.status === statusName);
+            return found ? found.count : 0;
+            };
+            const completed = document.getElementById('completedCount').innerText = getStatusCount('신청완료');
+            const checking = document.getElementById('checkingCount').innerText = getStatusCount('출석확인중');
+            const attended = document.getElementById('attendedCount').innerText = getStatusCount('참석완료');
+            const absent = document.getElementById('absentCount').innerText = getStatusCount('미참석');
+            
+            const applicantCount = completed + checking + attended + absent;
+            const attendedCount = attended + checking;
+            document.getElementById("totalApplicants").innerText = applicantCount + "명";
+            updateApplicationAttended(applicantCount, attendedCount);
+        })
+        
+}
+    //신청자 vs 출석자
+        function updateApplicationAttended(applicantCount, attendedCount){
+            const data = {
+                labels: ['전체'],
+                datasets: [
+                    {
+                    label: '신청자 수',
+                    data: [applicantCount],
+                    backgroundColor: '#0d6efd'
+                    },
+                    {
+                    label: '출석자 수',
+                    data: [attendedCount],
+                    backgroundColor: '#198754'
+                    }
+                ]
+                };
+
+                const options= {
+                plugins: {
+                    title: {
+                    display: true,
+                    text: '신청자 vs 출석자'
+                    },
+                    legend: {
+                    position: 'top'
+                    }
+                },
+                responsive: true,
+                scales: {
+                    x: {
+                    stacked: false
+                    },
+                    y: {
+                    beginAtZero: true
+                    }
+                }
+                };
+
+                const ctx = document.getElementById('applicantVsAttendedChart').getContext('2d');
+                
+                if (applicantVsAttendedChart) {
+                    applicantVsAttendedChart.destroy(); // 기존 차트 파괴
+                }
+                applicantVsAttendedChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: data,
+                    options: options
+                })};
+
+// 카테고리별 분포 차트
+function fetchCategoryCount(){
+    const categoryChart = document.getElementById('categoryChart');
+    const startMonth = document.getElementById('filterStartMonth').value;
+    const endMonth = document.getElementById('filterEndMonth').value;
+    const keyword = document.getElementById("filterKeyword").value;
+    const keywordType = document.getElementById("searchField").value;
+    const category = document.getElementById('filterCategory').value;
+
+    fetch(`/api/admin/dashboard/categorySeminarByAgencyCount?startMonth=${startMonth}&endMonth=${endMonth}&categoryName=${category}&keywordType=${keywordType}&keyword=${keyword}`)
+        .then(res => res.json())
+        .then(json => {
+            console.log("jsonss : ", json);
+            categorySeminarCount(json)
+        })
+}
+
+function categorySeminarCount(json){
+    const colors = [
+        '#0d6efd', 
+        '#198754',
+        '#ffc107', 
+        '#fd7e14', 
+        '#6c757d', 
+        '#6610f2', 
+        '#20c997',
+        '#d63384',
+        '#6f42c1',
+        '#0dcaf0'
+    ];
+    const ctx = document.getElementById("categoryChart");
+    const categories = [...new Set(json.map(row => row.category_name))];
+    const agencies = [...new Set(json.map(row => row.ex_relation_name))];
+    const datasets = agencies.map((agency, i) => ({
+        label: agency,
+        data: categories.map(cat => {
+        const found = json.find(row => row.category_name === cat && row.ex_relation_name === agency);
+        return found ? found.count : 0;
+        }),
+        backgroundColor: colors[i % colors.length],
+        maxBarThickness: 40
+    }));
+    if (categoryChartInstance) {
+        categoryChartInstance.destroy();
+    }
+
+    categoryChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: categories,
+        datasets:datasets
+    },
+    options: {
+        responsive: true,
+        plugins: {
+        legend: {
+            display: false
+        },
+        title: {
+            display: true,
+            text: '카테고리별 세미나 분포(기관별)'
+        }
+        },
+        scales: {
+            x: {
+            stacked: false,
+            barPercentage:0.8,
+            categoryPercentage:0.7,
+            },
+            y: {
+            beginAtZero: true
+            }
+        }
+    }
+    }
+)}
+
+
+    //기관별 운영 현황
+    const managerChart = document.getElementById('managerChart');
+
+    new Chart(managerChart, {
+        type: 'bar',
+        data: {
+        labels: ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'],
+        datasets: [{
+            label: '# of Votes',
+            data: [12, 19, 3, 5, 2, 3],
+            borderWidth: 1
+        }]
+        },
+        options: {
+            indexAxis : 'y',
+        scales: {
+            y: {
+            beginAtZero: true
+            }
+        }
+        }
+    });
+    document.addEventListener("DOMContentLoaded", ()=>{
+        renderDashboard();
+    })
+</script>
 <!-- 스피너 -->
 <div id="page-loading-spinner" class="d-none"
      style="
