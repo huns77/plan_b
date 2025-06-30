@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 @Controller
-@RequestMapping("/admin/funding")
+@RequestMapping("/lifeEdu/admin/funding")
 public class LeFundingAdminController {
 
     @Autowired
@@ -23,7 +23,7 @@ public class LeFundingAdminController {
                               Model model) {
         List<Map<String, Object>> fundingList = fundingAdminService.getFundingList(status, keyword);
         model.addAttribute("fundingList", fundingList);
-        return "admin/funding/list";
+        return "lifeedu/funding/admin/fundingAdmin";
     }
 
     @GetMapping("/{id}")
@@ -37,12 +37,12 @@ public class LeFundingAdminController {
     public String updateFundingStatus(@RequestParam int id,
                                       @RequestParam String status) {
         fundingAdminService.updateFundingStatus(id, status);
-        return "redirect:/admin/funding";
+        return "redirect:/lifeEdu/admin/funding";
     }
 
     @PostMapping("/delete")
     public String deleteFunding(@RequestParam int id) {
         fundingAdminService.deleteFunding(id);
-        return "redirect:/admin/funding";
+        return "redirect:/lifeEdu/admin/funding";
     }
 }
