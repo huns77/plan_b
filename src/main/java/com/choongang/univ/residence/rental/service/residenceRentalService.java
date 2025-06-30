@@ -18,6 +18,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
 import com.choongang.univ.portal.dto.StudentDto;
@@ -821,7 +823,6 @@ public class residenceRentalService {
 
             int sameItemId = residenceRentalMapper.findSameItemIdByItemName(itemName);
             String imgLink = residenceRentalMapper.findImgLinkByItemIdOne(sameItemId);
-            System.out.println(imgLink);
             
             // Timestamp -> LocalDateTime으로 변환
             Timestamp ts = (Timestamp) rentalItem.get("applied_at");
@@ -836,6 +837,38 @@ public class residenceRentalService {
             map.put("status", status);
             map.put("appliedAt", appliedAt);
             map.put("imgLink", imgLink);
+            list.add(map);
+        }
+        return list;
+    }
+    // 학생 대여 테이블
+    public List<Map<String, Object>> getStudentsPointList(){
+        List<Map<String, Object>> pointList = residenceRentalMapper.findStudentsPointList();
+
+        List<Map<String, Object>> list = new ArrayList<>();
+
+        for (Map<String, Object> i : pointList) {
+            String studentName = (String) i.get("student_name");
+            int studentNumber = (int)i.get("student_number");
+            int studentGrade = (int) i.get("student_grade");
+            int roomNumber = (int) i.get("room_number");
+            int resiStuId = (int) i.get("resi_stu_id");
+            String studentMajor = (String) i.get("student_major");
+            String studentPhone = (String) i.get("student_phone");
+            String buildingName = (String) i.get("building_name");
+
+            int sumPoint = residenceRentalMapper.findPointSumByResiStuId(resiStuId);
+
+            Map<String, Object> map = new HashMap<>();
+            map.put("studentName", studentName);
+            map.put("studentNumber", studentNumber);
+            map.put("studentGrade", studentGrade);
+            map.put("roomNumber", roomNumber);
+            map.put("studentMajor", studentMajor);
+            map.put("studentPhone", studentPhone);
+            map.put("buildingName", buildingName);
+            map.put("sumPoint", sumPoint);
+
             list.add(map);
         }
         return list;
@@ -875,58 +908,52 @@ public class residenceRentalService {
 
     // 카카오 페이
     public Map<String, Object> popKakao() {
-        RestTemplate restTemplate = new RestTemplate();
+        RestTemplate rest = new RestTemplate();
 
-        // 1. Header
         HttpHeaders headers = new HttpHeaders();
-        headers.set("Authorization", "SECRET_KEY " + secretKey);
-        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.set("Authorization", "KakaoAK " + "fbf337a5e1571ba2a846c7267274cafb");                         
+        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
 
-        Map<String, Object> body = new HashMap<>();
-        body.put("cid", cid);
-        body.put("partner_order_id", "donation_001");
-        body.put("partner_user_id", "anonymous_donor");
-        body.put("item_name", "보증금 결제");
-        body.put("quantity", 1);
-        body.put("total_amount", 15000);
-        body.put("vat_amount", 0);
-        body.put("tax_free_amount", 0);
-        body.put("approval_url", approvalUrl);
-        body.put("cancel_url", cancelUrl);
-        body.put("fail_url", failUrl);
+        MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+        form.add("cid", cid);
+        form.add("partner_order_id", "donation_001");
+        form.add("partner_user_id", "anonymous_donor");
+        form.add("item_name", "보증금 결제");
+        form.add("quantity", "1");
+        form.add("total_amount", "15000");
+        form.add("vat_amount", "0");
+        form.add("tax_free_amount", "0");
+        form.add("approval_url", approvalUrl);
+        form.add("cancel_url", cancelUrl);
+        form.add("fail_url", failUrl);
 
-        HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+        HttpEntity<MultiValueMap<String,String>> request = new HttpEntity<>(form, headers);
+        ResponseEntity<Map> resp = rest.postForEntity(
+            "https://kapi.kakao.com/v1/payment/ready", request, Map.class);
 
-        String url = "https://open-api.kakaopay.com/online/v1/payment/ready";
-
-        ResponseEntity<Map> response = restTemplate.postForEntity(url, request, Map.class);
-
-        return response.getBody();
+        return resp.getBody();
     }
 
     // 결제 승인
     public Map<String, Object> kakaoPayApprove(String tid, String pgToken) {
-        RestTemplate restTemplate = new RestTemplate();
+        RestTemplate rest = new RestTemplate();
 
         HttpHeaders headers = new HttpHeaders();
-        headers.set("Authorization", "SECRET_KEY " + secretKey);
-        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.set("Authorization", "KakaoAK " + "fbf337a5e1571ba2a846c7267274cafb");
+        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
 
-        Map<String, Object> body = new HashMap<>();
-        body.put("cid", cid);
-        body.put("tid", tid);
-        body.put("partner_order_id", "donation_001");
-        body.put("partner_user_id", "anonymous_donor");
-        body.put("pg_token", pgToken);
+        MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+        form.add("cid", cid);
+        form.add("tid", tid);
+        form.add("partner_order_id", "donation_001");
+        form.add("partner_user_id", "anonymous_donor");
+        form.add("pg_token", pgToken);
 
-        HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+        HttpEntity<MultiValueMap<String,String>> request = new HttpEntity<>(form, headers);
+        ResponseEntity<Map> resp = rest.postForEntity(
+            "https://kapi.kakao.com/v1/payment/approve", request, Map.class);
 
-
-        String url = "https://open-api.kakaopay.com/online/v1/payment/approve";
-
-        ResponseEntity<Map> response = restTemplate.postForEntity(url, request, Map.class);
-
-        return response.getBody();
+        return resp.getBody();
     }
 
 }
