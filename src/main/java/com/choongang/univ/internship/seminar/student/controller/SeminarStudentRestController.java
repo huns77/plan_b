@@ -1,24 +1,30 @@
 package com.choongang.univ.internship.seminar.student.controller;
 
-import java.util.ArrayList;
+import java.sql.Array;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.choongang.univ.internship.seminar.dto.CommonParamsDto;
 import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarApplicationDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDetailDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarReviewDto;
+import com.choongang.univ.internship.seminar.dto.Pagination;
 import com.choongang.univ.internship.seminar.exrelation.service.SeminarExRelationServiceImpl;
 // import com.choongang.univ.internship.seminar.student.service.OpenAiUtilService;
 import com.choongang.univ.internship.seminar.student.service.SeminarListStudentService;
@@ -55,8 +61,8 @@ public class SeminarStudentRestController {
         int totalCount = seminarListStudentService.countSeminarListWithFilter(category, keyword, status);
         // 카테고리 리스트 
         List<InternshipCategoryDto> categoryList = seminarExRelationServiceImpl.findCategory();
-
         Map<String,Object> map = new HashMap<>();
+        map.put("totalCount",totalCount);
         map.put("seminars", seminarList);
         map.put("categoryList",categoryList);
         map.put("currentPage",page);
@@ -136,19 +142,19 @@ public class SeminarStudentRestController {
         return map;
     }
     
-    @GetMapping("getSeminarHistoryList")
-    public Map<String,Object> getSeminarHistoryList(HttpSession session){
-        Map<String,Object> map = new HashMap<>();
-        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-        if(studentDto == null){
-            map.put("result", "loginFail");
-            System.out.println(map);
-            return map;
-        }
-        List<Map<String,Object>> seminarHistoryList = seminarListStudentService.seminarHistoryStudent(studentDto.getId());
-        map.put("seminarHistoryList",seminarHistoryList);
-        return map;
-    }
+    // @GetMapping("getSeminarHistoryList")
+    // public Map<String,Object> getSeminarHistoryList(HttpSession session){
+    //     Map<String,Object> map = new HashMap<>();
+    //     StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+    //     if(studentDto == null){
+    //         map.put("result", "loginFail");
+    //         System.out.println(map);
+    //         return map;
+    //     }
+    //     List<Map<String,Object>> seminarHistoryList = seminarListStudentService.seminarHistoryStudent(studentDto.getId());
+    //     map.put("seminarHistoryList",seminarHistoryList);
+    //     return map;
+    // }
 
     @PostMapping("addReviewStudent")
     public Map<String,Object> addReivewStudent(HttpSession session, @RequestBody InternshipSeminarReviewDto dto){
@@ -159,10 +165,65 @@ public class SeminarStudentRestController {
         seminarListStudentService.addReivewStudent(dto);
         return map;
     }
-    // @PostMapping("aiService")
-    // public ResponseEntity<String> summarize(@RequestBody Map<String, String> body) {
-    //     String content = body.get("content");
-    //     String summary = openAiUtilService.summa`rizeSeminar(content); 
-    //     return ResponseEntity.ok(summary);
-    // }
+    //ai 요약
+    @PostMapping("aiService")
+    public ResponseEntity<String> summarize(@RequestBody Map<String, String> body) {
+        String content = body.get("content");
+        String summary = openAiUtilService.summarizeSeminar(content); 
+        return ResponseEntity.ok(summary);
+    }
+
+    //ai 세미나 추천
+    @GetMapping("/recommendSeminar")
+    public Map<String, Object> recommendSeminar(@RequestParam("keyword")String keyword) {
+        String aiText = openAiUtilService.recommendSeminar(keyword);
+
+
+        String[] lines = aiText.split("[,\n]");
+        List<String> keywordList = Arrays.stream(lines)
+            .map(line -> line.replaceAll("[0-9.]", "").trim()) // 숫자, 점 제거
+            .filter(line -> !line.isEmpty())
+            .collect(Collectors.toList());
+        // DB에서 추천 키워드로 세미나 3개 뽑기
+        List<InternshipSeminarDto> recommendList = seminarListStudentService.selectRecommendSeminarByKeywords(keywordList);
+        System.out.println("추천 키워드 리스트: " + keywordList);
+        Map<String, Object> result = new HashMap<>();
+        result.put("seminars", recommendList);
+        result.put("totalCount", recommendList.size());
+        return result;
+    }
+    @GetMapping("/getSeminarHistoryList")
+    public Map<String, Object> getSeminarHistoryList(
+        @ModelAttribute CommonParamsDto params, HttpSession session
+    ) {
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if (studentDto == null) {
+            Map<String, Object> result = new HashMap<>();
+            result.put("result", "loginFail");
+            return result;
+        }
+        List<InternshipCategoryDto> categoryList = seminarExRelationServiceImpl.findCategory(); 
+        params.setStudentId(studentDto.getId());
+        if (params.getPage() <= 0) params.setPage(1);
+        if (params.getRecordPerPage() <= 0) params.setRecordPerPage(10);
+        if (params.getPageSize() <= 0) params.setPageSize(5);
+        int totalCount = seminarListStudentService.countSeminarHistoryStudent(params);
+        
+        Pagination pagination = new Pagination(totalCount, params);
+        params.setLimitStart(pagination.getLimitStart());
+        System.out.println("pagesize : "+params.getPageSize());
+        System.out.println("limit : " + params.getLimitStart());
+        System.out.println("recordePer : " + params.getRecordPerPage());
+        System.out.println("totalRecordCount : " + pagination.getTotalRecordCount());
+        List<Map<String, Object>> list = seminarListStudentService.seminarHistoryStudent(params);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("categoryList",categoryList);
+        result.put("result", "success");
+        result.put("seminarHistoryList", list);
+        result.put("pagination", pagination);
+        return result;
+    }
+
+
 }

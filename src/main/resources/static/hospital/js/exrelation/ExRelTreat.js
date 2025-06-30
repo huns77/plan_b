@@ -232,7 +232,13 @@ const treatFinAction = function (ptId) {
 };
 
 // 2) 폼 데이터를 수집해서 서버로 전송
+// 2) 폼 데이터를 수집해서 서버로 전송
 function submitChart(ptId) {
+    // 0) 등록 전 확인
+    if (!confirm("차트를 등록하시겠습니까?")) {
+        return;
+    }
+
     // helper: 빈 문자열이면 null 반환
     const orNull = v => {
         if (typeof v === 'string') {
@@ -274,7 +280,7 @@ function submitChart(ptId) {
         document.querySelectorAll('#medicineList .rowEachMedicine')
     ).map(row => ({
         id:        orNull(row.dataset.id),
-        name:      orNull(row.querySelector('.inputMedicine').innerText),
+        name:      orNull(row.querySelector('.inputMedicine').value),
         count:     orNull(row.querySelector('.count').value),
         frequency: orNull(row.querySelector('.frequency').value),
         duration:  orNull(row.querySelector('.duration').value)
@@ -282,6 +288,28 @@ function submitChart(ptId) {
     const prescriptionsPayload = prescriptions.length > 0
         ? JSON.stringify(prescriptions)
         : null;
+
+    // ─────────────────────────────────────────────
+    // 여기서 “아무 입력도 없으면” 경고 후 중단
+    if (
+        symptom   === null &&
+        treatEx   === null &&
+        history   === null &&
+        medication=== null &&
+        exam      === null &&
+        judge     === null &&
+        dx        === null &&
+        followPlan=== null &&
+        guide     === null &&
+        comment   === null &&
+        diagnosesPayload     === null &&
+        prescriptionsPayload === null &&
+        files.length === 0
+    ) {
+        alert("한 개 이상의 항목을 입력하셔야 등록할 수 있습니다.");
+        return;
+    }
+    // ─────────────────────────────────────────────
 
     // 5) FormData 에 담기 (null 값은 append 하지 않음)
     const form = new FormData();
@@ -301,7 +329,6 @@ function submitChart(ptId) {
     if (diagnosesPayload     !== null) form.append('diagnoses',     diagnosesPayload);
     if (prescriptionsPayload !== null) form.append('prescriptions', prescriptionsPayload);
 
-    // 사진 파일이 있을 때만 append
     files.forEach(file => form.append('photos', file));
 
     // 6) 서버로 전송
@@ -460,87 +487,78 @@ function renderVisitHistory(list, DOM) {
 
                 const colDxDetailBox = rowEachChartVisitHistory.querySelector('.colDxDetailBox');
                 colDxDetailBox.innerHTML = '';
-
-                // console.log(history['symptom']);
-
-                if (history['hospDxDetailDto']['symptom']) {
-                    appendDxDetail("증상 :", history['hospDxDetailDto']['symptom'], colDxDetailBox);
-                }
-                if (history['hospDxDetailDto']['history']) {
-                    appendDxDetail("병력/가족력 :", history['hospDxDetailDto']['history'], colDxDetailBox);
-                }
-                if (history['hospDxDetailDto']['treat_ex']) {
-                    appendDxDetail("치료경험 :", history['hospDxDetailDto']['treat_ex'], colDxDetailBox);
-                }
-                if (history['hospDxDetailDto']['medication']) {
-                    appendDxDetail("복용약 :", history['hospDxDetailDto']['medication'], colDxDetailBox);
-                }
-                if (history['hospDxDetailDto']['exam']) {
-                    appendDxDetail("진찰 :", history['hospDxDetailDto']['exam'], colDxDetailBox);
-                }
-                if (history['hospDxDetailDto']['judge']) {
-                    appendDxDetail("판단 :", history['hospDxDetailDto']['judge'], colDxDetailBox);
-                }
-                // if (history['hospDxDetailDto']['dx']) {
-                //     appendDxDetail("진단명 :", history['hospDxDetailDto']['dx'], colDxDetailBox);
-                // }
-                if (history['hospDxDetailDto']['follow_plan']) {
-                    appendDxDetail("관찰 계획 :", history['hospDxDetailDto']['follow_plan'], colDxDetailBox);
-                }
-                if (history['hospDxDetailDto']['guide']) {
-                    appendDxDetail("진료 방침 :", history['hospDxDetailDto']['guide'], colDxDetailBox);
-                }
-                if (history['hospDxDetailDto']['comment']) {
-                    appendDxDetail("기타 :", history['hospDxDetailDto']['comment'], colDxDetailBox);
-                }
-
-
-                const colRxMeDetailBox = rowEachChartVisitHistory.querySelector('.colRxMeDetailBox');
-                if (history['hospDxDetailDto']['hospRxDetailDto']['hospRxMeDetailDtoList'].length > 0) {
-                    for (let medList of history['hospDxDetailDto']['hospRxDetailDto']['hospRxMeDetailDtoList']) {
-                        const rowEachRxMe = document.querySelector('#template .rowEachRxMe').cloneNode(true);
-
-                        const colCertainRxMeName = rowEachRxMe.querySelector('.colCertainRxMeName');
-                        colCertainRxMeName.innerText = medList['hospMedicineDto']['name'];
-
-                        const colRxMeCount = rowEachRxMe.querySelector('.colRxMeCount');
-                        colRxMeCount.innerText = medList['count'];
-
-                        const colRxMeFreq = rowEachRxMe.querySelector('.colRxMeFreq');
-                        colRxMeFreq.innerText = medList['frequency'];
-
-                        const colRxMeDuration = rowEachRxMe.querySelector('.colRxMeDuration');
-                        colRxMeDuration.innerText = medList['duration'];
-
-                        colRxMeDetailBox.appendChild(rowEachRxMe);
+                const dx = history.hospDxDetailDto;
+                // 주요 텍스트 필드들
+                [
+                    ['symptom',    '증상 :'],
+                    ['history',    '병력/가족력 :'],
+                    ['treat_ex',   '치료경험 :'],
+                    ['medication', '복용약 :'],
+                    ['exam',       '진찰 :'],
+                    ['judge',      '판단 :'],
+                    ['follow_plan','관찰 계획 :'],
+                    ['guide',      '진료 방침 :'],
+                    ['comment',    '기타 :']
+                ].forEach(([key, label]) => {
+                    const val = dx[key];
+                    if (val != null && val !== '' && val !== 'null') {
+                        appendDxDetail(label, val, colDxDetailBox);
                     }
-                } else {
-                    const rowEachRxMe = document.querySelector('#template .rowEachRxMe').cloneNode(true);
+                });
 
-                    const colCertainRxMeName = rowEachRxMe.querySelector('.colCertainRxMeName');
-                    colCertainRxMeName.innerText = '처방한 약이 없습니다';
+
+                // ▼ 수정된 처방(약) 렌더링 영역
+                const colRxMeDetailBox = rowEachChartVisitHistory.querySelector('.colRxMeDetailBox');
+                colRxMeDetailBox.innerHTML = '';
+                const rxList = dx.hospRxDetailDto?.hospRxMeDetailDtoList || [];
+                const validMeds = rxList.filter(med =>
+                    med.hospMedicineDto &&
+                    med.hospMedicineDto.name != null &&
+                    med.hospMedicineDto.name !== '' &&
+                    med.hospMedicineDto.name !== 'null'
+                );
+                if (validMeds.length > 0) {
+                    validMeds.forEach(medList => {
+                        const rowEachRxMe = document.querySelector('#template .rowEachRxMe').cloneNode(true);
+                        rowEachRxMe.querySelector('.colCertainRxMeName').innerText = medList.hospMedicineDto.name;
+                        rowEachRxMe.querySelector('.colRxMeCount').innerText = medList.count;
+                        rowEachRxMe.querySelector('.colRxMeFreq').innerText = medList.frequency;
+                        rowEachRxMe.querySelector('.colRxMeDuration').innerText = medList.duration;
+                        colRxMeDetailBox.appendChild(rowEachRxMe);
+                    });
+                } else {
+                    // 유효한 약이 없을 때
+                    const rowEachRxMe = document.querySelector('#template .rowEachRxMe').cloneNode(true);
+                    rowEachRxMe.querySelector('.colCertainRxMeName').innerText = '처방약이 없습니다';
+                    rowEachRxMe.querySelector('.colRxMeCount').innerText       = '';
+                    rowEachRxMe.querySelector('.colRxMeFreq').innerText        = '';
+                    rowEachRxMe.querySelector('.colRxMeDuration').innerText    = '';
                     colRxMeDetailBox.appendChild(rowEachRxMe);
                 }
 
-
+                // ▼ 수정된 병명 렌더링 영역
                 const colDxDisDetailBox = rowEachChartVisitHistory.querySelector('.colDxDisDetailBox');
-                if (history['hospDxDetailDto']['hospDxDisDetailDtoList'].length > 0) {
-                    for (let disList of history['hospDxDetailDto']['hospDxDisDetailDtoList']) {
+                colDxDisDetailBox.innerHTML = '';
+                const disList = dx.hospDxDisDetailDtoList || [];
+                const validDis = disList.filter(dis =>
+                    dis.hospDiseaseDto &&
+                    dis.hospDiseaseDto.name != null &&
+                    dis.hospDiseaseDto.name !== '' &&
+                    dis.hospDiseaseDto.name !== 'null'
+                );
+
+                if (validDis.length > 0) {
+                    validDis.forEach(disItem => {
                         const rowEachDxDis = document.querySelector('#template .rowEachDxDis').cloneNode(true);
-
-                        const colCertainDxDisName = rowEachDxDis.querySelector('.colCertainDxDisName');
-                        colCertainDxDisName.innerText = disList['hospDiseaseDto']['name'];
-
+                        rowEachDxDis.querySelector('.colCertainDxDisName').innerText = disItem.hospDiseaseDto.name;
                         colDxDisDetailBox.appendChild(rowEachDxDis);
-                    }
+                    });
                 } else {
+                    // 유효한 병명이 없을 때
                     const rowEachDxDis = document.querySelector('#template .rowEachDxDis').cloneNode(true);
-
-                    const colCertainDxDisName = rowEachDxDis.querySelector('.colCertainDxDisName');
-                    colCertainDxDisName.innerText = '진단 병명이 없습니다';
+                    rowEachDxDis.querySelector('.colCertainDxDisName').innerText = '진단 병명이 없습니다';
                     colDxDisDetailBox.appendChild(rowEachDxDis);
                 }
-
 
                 DOM.appendChild(rowEachChartVisitHistory);
             }

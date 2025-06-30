@@ -36,7 +36,7 @@ public class WriteArticleController {
         
         model.addAttribute("categoryList", linkuService.getAllCategories());
 
-        return "barrierFree/linku/linkuWriteArticlePage";
+        return "barrierfree/linku/linkuWriteArticlePage";
     }
 
 

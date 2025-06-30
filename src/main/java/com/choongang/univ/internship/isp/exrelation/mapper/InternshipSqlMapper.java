@@ -16,6 +16,9 @@ public interface InternshipSqlMapper {
     // 실습모집글 등록
     public void createRecruitInfo(IspRecruitDto ispRecruitDto);
 
+    // 실습등록 시 전공 드롭다운
+    public List<String> getDepartmentNameList();
+
     // 실습모집글 수정
     public void updateRecruitInfo(IspRecruitDto ispRecruitDto);
 

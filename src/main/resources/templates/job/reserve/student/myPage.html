@@ -189,12 +189,12 @@
           return []; // 실패 시 빈 배열 반환
         });
     }
-function formatLocalDate(date) {
-  const yyyy = date.getFullYear();
-  const mm = String(date.getMonth() + 1).padStart(2, "0");
-  const dd = String(date.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
-}
+    function formatLocalDate(date) {
+      const yyyy = date.getFullYear();
+      const mm = String(date.getMonth() + 1).padStart(2, "0");
+      const dd = String(date.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
     // 06-30 월별 렌더링
     function fetchMonthlyReservationsForLoggedInUser() {
       const start = new Date(currentYear, currentMonth, 1);
@@ -204,15 +204,15 @@ function formatLocalDate(date) {
 
       // const startDate = format(start);
       // const endDate = format(end);
-  const format = (d) => {
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const dd = String(d.getDate()).padStart(2, '0');
-    return `${yyyy}-${mm}-${dd}`;
-  };
+      const format = (d) => {
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      };
 
-  const startDate = format(start); // "2025-06-01"
-  const endDate = format(end);     // "2025-06-30"
+      const startDate = format(start); // "2025-06-01"
+      const endDate = format(end);     // "2025-06-30"
 
       return fetch(`/api/job/reserve/student/byMonth?startDate=${startDate}&endDate=${endDate}`)
         .then(res => res.json())
@@ -223,53 +223,53 @@ function formatLocalDate(date) {
         })
         .catch(err => console.error("예약 조회 실패:", err));
     }
-function renderMonthlyUsageList(data) {
-  const container = document.getElementById("monthlyUsageList");
-  container.innerHTML = "";
+    function renderMonthlyUsageList(data) {
+      const container = document.getElementById("monthlyUsageList");
+      container.innerHTML = "";
 
-  if (!data || data.length === 0) {
-    container.innerHTML = `<div class="text-center text-muted py-3">해당 월의 예약이 없습니다.</div>`;
-    return;
-  }
-
-  const now = new Date(); // 현재 시각
-
-  data.forEach(reservation => {
-    const {
-      reserveDate,
-      reserveTime,
-      roomName,
-      humanCount,
-      facilityFee,
-      buildingName,
-      isCancel
-    } = reservation;
-
-    // 🔍 상태 처리
-    let statusLabel = "";
-    let statusClass = "";
-
-    if (isCancel === 'Y') {
-      statusLabel = "취소";
-      statusClass = "text-danger";
-    } else {
-      // JS Date 객체로 예약일시 생성
-      const [hour, min] = reserveTime.split(":").map(Number);
-      const reserveDateTime = new Date(reserveDate + "T" + reserveTime);
-
-      if (reserveDateTime < now) {
-        statusLabel = "이용 완료";
-        statusClass = "text-secondary";
-      } else {
-        statusLabel = "예정된 일정";
-        statusClass = "text-success";
+      if (!data || data.length === 0) {
+        container.innerHTML = `<div class="text-center text-muted py-3">해당 월의 예약이 없습니다.</div>`;
+        return;
       }
-    }
 
-    const row = document.createElement("div");
-    row.className = "row text-center py-2 border-bottom align-items-center";
+      const now = new Date(); // 현재 시각
 
-    row.innerHTML = `
+      data.forEach(reservation => {
+        const {
+          reserveDate,
+          reserveTime,
+          roomName,
+          humanCount,
+          facilityFee,
+          buildingName,
+          isCancel
+        } = reservation;
+
+        // 🔍 상태 처리
+        let statusLabel = "";
+        let statusClass = "";
+
+        if (isCancel === 'Y') {
+          statusLabel = "취소";
+          statusClass = "text-danger";
+        } else {
+          // JS Date 객체로 예약일시 생성
+          const [hour, min] = reserveTime.split(":").map(Number);
+          const reserveDateTime = new Date(reserveDate + "T" + reserveTime);
+
+          if (reserveDateTime < now) {
+            statusLabel = "이용 완료";
+            statusClass = "text-secondary";
+          } else {
+            statusLabel = "예정된 일정";
+            statusClass = "text-success";
+          }
+        }
+
+        const row = document.createElement("div");
+        row.className = "row text-center py-2 border-bottom align-items-center";
+
+        row.innerHTML = `
       <div class="col-2">${reserveDate}</div>
       <div class="col-1">${reserveTime ? reserveTime.slice(0, 5) : "-"}</div>
       <div class="col-2">${roomName || "-"}</div>
@@ -279,9 +279,9 @@ function renderMonthlyUsageList(data) {
       <div class="col-2 ${statusClass}">${statusLabel}</div>
     `;
 
-    container.appendChild(row);
-  });
-}    
+        container.appendChild(row);
+      });
+    }
     // function renderMonthlyUsageList(data) {
     //   const container = document.getElementById("monthlyUsageList");
     //   container.innerHTML = ""; // 초기화

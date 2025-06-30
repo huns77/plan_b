@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
 
@@ -132,37 +132,20 @@
         /* #studentTopbar {
             position: relative;
         } */
-        .page-link.no-border {
-            border: none !important;
-            background-color: transparent;
-            color: #000;
-        }
+    .page-link {
+        background-color: white !important;
+        color: #a3a3a3 !important; /* 회색 글자 */
+        border-color: white !important;
+    }
 
-        /* hover 시 회색 테두리 */
-        .page-link.no-border:hover {
-            border: 1px solid #a5a9af;
-            background-color: transparent;
-            color: #000;
-        }
-
-        /* active일 때 회색 테두리 + 배경 흰색 */
-        .page-item.active .page-link {
-            border: 1px solid #a5a9af;
-            background-color: white;
-            color: black;
-        }
-
-        /* active 상태일 때 hover하면 약간 어둡게 */
-        .page-item.active .page-link:hover {
-            background-color: #d3d6da;
-        }
-
-        /* 비활성(disabled) 상태 */
-        .page-item.disabled .page-link {
-            color: #ccc;
-            pointer-events: none;
-            border: none;
-        }
+    .page-link:hover {
+        background-color: #e0e0e0 !important;
+        color: black !important;
+    }
+    .page-item.active .page-link {
+        color: black !important;
+        border-color: black !important;
+    }
         .tab-btn {
             font-weight: 500;
             padding: 3px 9px;
@@ -285,7 +268,7 @@
             <!-- 왼쪽 제목 -->
                 <div class="col d-flex align-items-center ps-2">
                     <span style="display: inline-block; width: 4px; height: 32px; background-color: #0d6efd; margin-right: 10px;"></span>
-                    <span class="fs-2 fw-bold">세미나 목록</span>
+                    <span class="fs-2 fw-bold pe-2">세미나 목록</span><button class="btn mt-2"id="aiRecommendBtn" style="color: #3495ac; border-color:#3495ac"><i class="bi bi-stars me-2 text-primary"></i>찾고있는 세미나가 있으신가요?</button>
                 </div>
 
             </div>
@@ -302,7 +285,7 @@
                 <!-- 검색창 -->
                 <div class="col-md-5 col-lg-4">
                     <div class="input-group">
-                    <input type="text" class="form-control" id="searchInput" placeholder="세미나 제목을 입력하세요" aria-label="Search">
+                    <input type="text" class="form-control border-secondary" id="searchInput" placeholder="세미나 제목을 입력하세요" aria-label="Search">
                     <button class="btn btn-outline-secondary" onclick="applyFilter()" type="submit">
                         <i class="bi bi-search"></i>
                     </button>
@@ -342,38 +325,33 @@
         </a>
     </div>
 </div>
-
+<!-- AI 추천 모달 -->
 <div class="modal fade" id="aiRecommendModal" tabindex="-1" aria-labelledby="aiRecommendModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content shadow">
-      
-      <div class="modal-header">
-        <h5 class="modal-title fw-bold" id="aiRecommendModalLabel">
-          <i class="bi bi-stars me-2 text-primary"></i>세미나 AI 추천
-        </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+        
+            <div class="modal-header">
+                <h5 class="modal-title" id="aiRecommendModalLabel">AI 세미나 추천</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+            </div>
 
-      <div class="modal-body">
-        <p class="text-muted mb-3">찾고 싶은 세미나에 대해 설명해주세요. 예: <br>
-          <span class="fst-italic text-secondary">“백엔드 개발 실무 중심 세미나 추천해줘”</span>
-        </p>
+            <div class="modal-body">
+                    <div id="aiInputArea">
+                        <label for="aiKeywordInput" class="form-label">관심 키워드 또는 내용을 적어주세요.</label>
+                        <input type="text" class="form-control mb-3" id="aiKeywordInput" placeholder="예: 디자이너와 관련된 세미나 추천해줘.">
+                        <button type="button" class="btn justify-content-end"style="background-color:#3495ac; color:white;" id="aiRecommendSubmit">추천받기</button>
+                    </div>
 
-        <textarea id="aiPromptInput" class="form-control" rows="4"
-          placeholder="예: 창업에 도움이 되는 IT 기술 세미나 추천해줘"></textarea>
-      </div>
+                    <div id="aiResultArea" class="row mt-4" style="display: none;"></div>
+            </div>
 
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">닫기</button>
-        <button type="button" class="btn btn-primary" onclick="sendAiRecommendation()">
-          <i class="bi bi-magic"></i> 추천 요청
-        </button>
-      </div>
+            <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+            </div>
 
+        </div>
     </div>
-  </div>
 </div>
-
 
 <!-- Footer -->
 <div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
@@ -410,25 +388,58 @@
         let currentCategory = "";
         let currentKeyword = "";
         let currentStatus = "";
-        function openAiModal() {
-        const modal = new bootstrap.Modal(document.getElementById('aiRecommendModal'));
-        modal.show();
-        }
 
-        function sendAiRecommendation() {
-        const prompt = document.getElementById('aiPromptInput').value.trim();
-        if (!prompt) {
-            alert("추천을 원하는 내용을 입력해주세요.");
+        document.getElementById("aiRecommendBtn").addEventListener("click", function() {
+        const modal = new bootstrap.Modal(document.getElementById("aiRecommendModal"));
+        modal.show();
+        const aiResultArea = document.getElementById("aiResultArea");
+        aiResultArea.innerHTML = "";
+        aiResultArea.style.display = "none";
+
+        document.getElementById("aiInputArea").style.display = "block";
+        });
+
+        document.getElementById("aiRecommendSubmit").addEventListener("click", function() {
+        const keyword = document.getElementById("aiKeywordInput").value.trim();
+        if (!keyword) {
+            alert("키워드를 입력해주세요!");
             return;
         }
 
-        // 이후 AJAX 등 처리
-        console.log("🔍 AI 추천 요청 프롬프트:", prompt);
-        // 예: fetch("/api/seminar/recommend", { method: "POST", body: JSON.stringify({ prompt }) })
+        fetch(`/api/student/recommendSeminar?keyword=${encodeURIComponent(keyword)}`)
+            .then(res => res.json())
+            .then(result => {
+            console.log("AI 추천 결과:", result);
+            const aiResultArea = document.getElementById("aiResultArea");
+            aiResultArea.innerHTML = "";
 
-        // 닫기
-        bootstrap.Modal.getInstance(document.getElementById('aiRecommendModal')).hide();
-        }
+            if (!result || !result.seminars || result.seminars.length === 0) {
+                aiResultArea.innerHTML = `<p class="text-muted">추천된 세미나가 없습니다.</p>`;
+            }else {
+                result.seminars.forEach(seminar => {
+                    const dates = formatDateTime(seminar.startDate,seminar.endDate);
+                    const card = document.createElement("div");
+                    card.className = "col-12 col-md-4 mb-3";
+                    card.innerHTML = `
+                    <div class="card h-100 shadow-sm rounded-3">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title fw-bold mb-2">${seminar.title}</h5>
+                            <p class="card-text text-muted mb-1 small">${seminar.categoryName} | ${seminar.status}</p>
+                            <p class="card-text text-muted small mb-3">${dates}</p>
+                            <div class="mt-auto text-end">
+                                <a href="/internship/seminar/student/seminarDetailStudent?id=${seminar.id}" class="btn btn-outline-primary btn-sm rounded-pill">자세히 보기</a>
+                            </div>
+                        </div>
+                    </div>
+                        `;
+                        aiResultArea.appendChild(card);
+                })
+            }
+            aiResultArea.style.display = "flex";
+            document.getElementById("aiInputArea").style.display = "none";
+            });
+        });
+
         function getSeminarStatus(seminar) {
             const now = new Date();
             now.setHours(0,0,0,0);
@@ -506,27 +517,25 @@
                 .then(res => res.json())
                 .then(json => {
                     console.log(json);
-                    renderSeminarList(json.seminars);
+                    renderSeminarList(json.seminars, json.totalCount);
                     renderPagination(json.currentPage, json.totalPages);
                     renderCategoryOptions(json.categoryList);
                 });
             }
 
         document.getElementById("searchInput").addEventListener("keydown", function(event) {
-        if (event.key === "Enter") {
-            event.preventDefault(); // 폼 제출 막기 (필요할 경우)
-            applyFilter(); // 기존 검색 함수 호출
-        }
+            if (event.key === "Enter") {
+                event.preventDefault(); // 폼 제출 막기 (필요할 경우)
+                applyFilter(); // 기존 검색 함수 호출
+            }
         });
-        function renderSeminarList(list) {
+        function renderSeminarList(list, count) {
             const container = document.getElementById("seminarCardList");
             container.innerHTML = "";
-            const counts = list.length;
             const totalCount = document.getElementById("totalCount");
-            totalCount.innerText = counts;
+            totalCount.innerText = count;
             totalCount.style.color = ("#002453");
             totalCount.style.fontWeight = ("bold");
-            console.log(counts);
             if(list.length === 0){
                 container.innerHTML = `<p class="text-muted text-center w-100">조건에 맞는 세미나가 없습니다.</p>`
                 return;
@@ -667,15 +676,30 @@
         document.addEventListener("DOMContentLoaded", () => {
             console.log("로드실행");
             loadSeminarList(1);
+
+            // 상태 필터 버튼 이벤트
             document.querySelectorAll("#statusFilter button").forEach(btn => {
                 btn.addEventListener("click", () => {
                     document.querySelectorAll("#statusFilter button").forEach(b => b.classList.remove("active"));
                     btn.classList.add("active");
-                    applyFilter(1);  // 새 필터로 목록 다시 로드
-                    //window.scrollTo({ top: 0, behavior: "smooth" });
+                    applyFilter(1);
+                    // window.scrollTo({ top: 0, behavior: "smooth" });
                 });
             });
-        })
+
+            // 🔹 AI 추천 엔터키 이벤트
+            const keywordInput = document.getElementById("aiKeywordInput");
+            const recommendBtn = document.getElementById("aiRecommendSubmit");
+
+            if (keywordInput && recommendBtn) {
+                keywordInput.addEventListener("keyup", (event) => {
+                    if (event.key === "Enter") {
+                        recommendBtn.click();
+                    }
+                });
+            }
+        });
+
         window.addEventListener("load", () => {
             setTimeout(() => {
                 window.scrollTo({ top: 0, behavior: "auto" });
