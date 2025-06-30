@@ -366,6 +366,20 @@ public Map<String, Object> registerChoicePlaceProcess(@RequestParam("counselId")
         String result = administratorService.reviewSummary(administrationDto.getId());
         return result;
     }
+
+    @RequestMapping("findCounselByStudentIdProcess")
+    public List<Map<String,Object>> findCounselByStudentIdProcess(@RequestParam("studentId") int studentId) {
+        List<Map<String,Object>> dataList = internshipCounselStudentService.findCounselByStudentIdService(studentId);
+        return dataList;
+    }
+
+    @RequestMapping("studentProcess")
+    public  Map<String,Object> studentProcess(@RequestParam("studentId") int studentId) {
+       Map<String,Object> map = internshipCounselStudentService.findStudentByStudentId(studentId);
+       return map;
+    }
+    
+    
         
     
     

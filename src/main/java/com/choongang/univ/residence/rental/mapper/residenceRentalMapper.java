@@ -187,6 +187,16 @@ public interface residenceRentalMapper {
     // 중복 카테고리 있는지
     public int countExistSameMiddleCategory(String name);
 
+    // 대시보드
+    public int findAllItemCount();
+    public int findRentalItemCount();
+    public int findAllRentalCount();
+    public List<LocalDateTime> findRentalAppliedAtListByItemId(int itemId);
+    public List<residenceRentalItemDTO> findRentalItemListDto();
+    // 차트
+    public List<residenceRentalItemCategoryDTO> findBigCateDtoList();
+    public int findItemCountByBigCateId(int categoryId);
+
     // 포인트
     public void createRentalPointLog(residencePointLogDTO residencePointLogDTO);
     public List<residencePointLogDTO> findResiStudentPointLogDto(int residenceStudentId);
