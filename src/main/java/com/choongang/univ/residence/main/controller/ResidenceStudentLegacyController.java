@@ -33,9 +33,6 @@ public class ResidenceStudentLegacyController {
     @Autowired
     private ResidenceArticleServiceImpl articleService;
 
-    @Autowired
-    private ResidencePaymentServiceImpl paymentService;
-
     @RequestMapping("residenceStudentMyPage")
     public String residenceStudentmyPage(HttpSession session, Model model, HttpServletRequest request) {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
