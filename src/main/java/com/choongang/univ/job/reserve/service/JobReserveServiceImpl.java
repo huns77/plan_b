@@ -40,6 +40,12 @@ public class JobReserveServiceImpl {
         jobReserveSqlMapper.updateTidById(id, tid);
     }
 
+    // 강의실 요금 
+    public int getFacilityFee(int roomId){
+        return jobReserveSqlMapper.getFacilityFee(roomId);
+    }
+
+
     public List<String> searchDate(int roomId, LocalDate date) {
 
         // 🔸 특정 강의실, 특정 날짜에 이미 예약된 시간 목록을 DB에서 조회
