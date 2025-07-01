@@ -28,4 +28,9 @@ public class JobTestController {
     public String kkk(){
         return "job/reserve/test/adminTest";
     }
+
+    @RequestMapping("0701")
+    public String test0701(){
+        return "job/reserve/test/0701test";
+    }
 }

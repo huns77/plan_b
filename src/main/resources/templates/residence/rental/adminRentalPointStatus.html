@@ -45,46 +45,108 @@
 
     </style>
     <script>
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        let fullStudentList = [];
         const index = 0;
         window.addEventListener("DOMContentLoaded", () => {
-            renderStudentPointTable(); // 이 자체가 page=1부터 불러옴
+            renderStudentPointTable();
+
+            // 검색창 입력 시 필터링 작동
+            document.getElementById("searchNameInput").addEventListener("input", () => {
+                currentPage = 1;
+                renderStudentPointTable();
+            });
         });
 
         function renderStudentPointTable(){
             fetch('/api/residence/rental/renderStudentPointTable')
                 .then(response => response.json())
                 .then(json => {
-                    
+                    fullStudentList = json; // 전체 리스트 저장
+                    renderStudentPointPage(); // 페이지 렌더링 함수 호출
                     const itemListBox = document.getElementById("pointStudent");
+                    const searchName = document.getElementById("searchNameInput").value.trim().toLowerCase();
+
                     itemListBox.innerHTML = ""; // 기존 내용 초기화
 
-                    json.forEach((point, index) => {
+                    // 이름 필터링
+                    const filteredList = json.filter(point =>
+                        point.studentName.toLowerCase().includes(searchName)
+                    );
+
+                    filteredList.forEach((point, index) => {
                         const template = document.getElementById("pointStudentTemplete");
                         const clone = template.content.firstElementChild.cloneNode(true);
 
-                        const number        = clone.querySelector(".number");
-                        const studentName   = clone.querySelector(".studentName");
-                        const studentNumber = clone.querySelector(".studentNumber");
-                        const studentGrade  = clone.querySelector(".studentGrade");
-                        const studentMajor  = clone.querySelector(".studentMajor");
-                        const phone         = clone.querySelector(".phone");
-                        const buildingName  = clone.querySelector(".buildingName");
-                        const roomNumber    = clone.querySelector(".roomNumber");
-                        const pointStatus   = clone.querySelector(".pointStatus");
-
-                        number.textContent        = index + 1;
-                        studentName.textContent   = point.studentName;
-                        studentNumber.textContent = point.studentNumber;
-                        studentGrade.textContent  = point.studentGrade;
-                        studentMajor.textContent  = point.studentMajor;
-                        phone.textContent         = point.studentPhone;
-                        buildingName.textContent  = point.buildingName;
-                        roomNumber.textContent    = point.roomNumber;
-                        pointStatus.textContent   = point.sumPoint;
+                        clone.querySelector(".number").textContent        = index + 1;
+                        clone.querySelector(".studentName").textContent   = point.studentName;
+                        clone.querySelector(".studentNumber").textContent = point.studentNumber;
+                        clone.querySelector(".studentGrade").textContent  = point.studentGrade;
+                        clone.querySelector(".studentMajor").textContent  = point.studentMajor;
+                        clone.querySelector(".phone").textContent         = point.studentPhone;
+                        clone.querySelector(".buildingName").textContent  = point.buildingName;
+                        clone.querySelector(".roomNumber").textContent    = point.roomNumber;
+                        const pointStatus = clone.querySelector(".pointStatus");
+                        pointStatus.textContent = point.sumPoint;
+                        if (point.sumPoint < 0) pointStatus.style.color = "#d94a4a";
 
                         itemListBox.appendChild(clone);
                     });
-                })
+                });
+        }
+        function renderStudentPointPage() {
+            const itemListBox = document.getElementById("pointStudent");
+            const searchName = document.getElementById("searchNameInput").value.trim().toLowerCase();
+
+            const filteredList = fullStudentList.filter(point =>
+                point.studentName.toLowerCase().includes(searchName)
+            );
+
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const paginatedList = filteredList.slice(start, end);
+
+            itemListBox.innerHTML = "";
+
+            paginatedList.forEach((point, index) => {
+                const template = document.getElementById("pointStudentTemplete");
+                const clone = template.content.firstElementChild.cloneNode(true);
+
+                clone.querySelector(".number").textContent = start + index + 1;
+                clone.querySelector(".studentName").textContent = point.studentName;
+                clone.querySelector(".studentNumber").textContent = point.studentNumber;
+                clone.querySelector(".studentGrade").textContent = point.studentGrade;
+                clone.querySelector(".studentMajor").textContent = point.studentMajor;
+                clone.querySelector(".phone").textContent = point.studentPhone;
+                clone.querySelector(".buildingName").textContent = point.buildingName;
+                clone.querySelector(".roomNumber").textContent = point.roomNumber;
+                const pointStatus = clone.querySelector(".pointStatus");
+                pointStatus.textContent = point.sumPoint;
+                if (point.sumPoint < 0) pointStatus.style.color = "#d94a4a";
+
+                itemListBox.appendChild(clone);
+            });
+
+            renderStudentPagination(filteredList.length);
+        }
+        function renderStudentPagination(totalCount) {
+            const container = document.getElementById("paginationContainer");
+            container.innerHTML = "";
+
+            const totalPages = Math.ceil(totalCount / itemsPerPage);
+            if (totalPages <= 1) return;
+
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement("button");
+                btn.className = "pagination-btn" + (i === currentPage ? " active" : "");
+                btn.textContent = i;
+                btn.addEventListener("click", () => {
+                    currentPage = i;
+                    renderStudentPointPage();
+                });
+                container.appendChild(btn);
+            }
         }
     </script>
 </head>
@@ -105,9 +167,15 @@
             <div class="row mt-3">
                 <div class="col">
 
-                    <div class="row">
+                    <div class="row align-items-center">
                         <div class="col">
                             <span class="fs-5 fw-bold border-start border-2 ps-2">학생 포인트 현황</span>
+                        </div>
+                        <div class="col-auto px-0">
+                            <i class="bi bi-search"></i>
+                        </div>
+                        <div class="col-auto">
+                            <input type="text" id="searchNameInput" class="form-control form-control-sm" placeholder="학생 이름으로 검색" style="width: 200px;">
                         </div>
                     </div>
 

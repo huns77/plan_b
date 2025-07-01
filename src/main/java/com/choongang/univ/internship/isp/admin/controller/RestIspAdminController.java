@@ -16,12 +16,16 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import com.choongang.univ.internship.isp.admin.service.IspAdminServiceImpl;
+import com.choongang.univ.internship.isp.admin.service.IspStatisticsServiceImpl;
 
 @RestController
 @RequestMapping("api/internship/isp/admin")
 public class RestIspAdminController {
     @Autowired
     private IspAdminServiceImpl ispAdminService;
+    @Autowired
+    private IspStatisticsServiceImpl ispStatisticsService;
+
 
     // 실습모집글 상태변경
     @RequestMapping("changeState")
@@ -132,6 +136,32 @@ public class RestIspAdminController {
         map.put("result", dto);
         return map;
     }
+
+
+
+
+
+    // ////////////////////////////////////////////////// 통계 ///////////////////////////////////////////////////////////
+    
+    // 1번 통계(각 실습기관별 실습모집글 개수)
+    @RequestMapping("totalRecruitCount")
+    public Map<String, Object> totalRecruitCount(Model model){
+        
+        Map<String, Object> map = new HashMap<>();
+        List<Map<String, Object>> result = ispStatisticsService.getTotalRecruitCountEachExRelation();
+        map.put("result", result);
+
+        return map;
+    }
+
+
+
+
+
+
+
+
+
 
 
 }

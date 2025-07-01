@@ -1,6 +1,7 @@
 package com.choongang.univ.lifeedu.market.controller;
 
 import java.io.File;
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -37,10 +38,20 @@ public class LeMarketTradeController {
     // 판매게시글 목록
     @RequestMapping("")
     public String tradeMainPage(HttpSession session, Model model) {
-       
+
         List<Map<String, Object>> articleList = articleService.getArticleList();
+
         model.addAttribute("articleList", articleList);
 
+        // 1000단위 콤마표시
+        for(Map<String, Object> article : articleList){
+            LeMarketTradeArticleDto articleDto = (LeMarketTradeArticleDto) article.get("leMarketTradeArticleDto");
+            if(articleDto != null){
+                NumberFormat numberFormat = NumberFormat.getInstance();
+                String formattedPrice = numberFormat.format(articleDto.getPrice());
+                model.addAttribute("formattedPrice", formattedPrice);
+            }
+        }
 
         ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
         LeStudentDto leStudentDto = (LeStudentDto) session.getAttribute("leStudentLoginInfo");
@@ -62,6 +73,14 @@ public class LeMarketTradeController {
         LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
         if(sessionLeStudentDto != null){
             model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
+        }
+
+        // 1000단위 콤마표시
+        LeMarketTradeArticleDto articleDto = (LeMarketTradeArticleDto) articleData.get("leMarketTradeArticleDto");
+        if(articleDto != null){
+            NumberFormat numberFormat = NumberFormat.getInstance();
+            String formattedPrice = numberFormat.format(articleDto.getPrice());
+            model.addAttribute("formattedPrice", formattedPrice);
         }
 
         List<Map<String, Object>> commentList = articleService.getLeMarketCommentList(id);
@@ -164,6 +183,7 @@ public class LeMarketTradeController {
     public String updateCommentPage(HttpSession session, Model model, @RequestParam("id") int id){
         Map<String, Object> commentData = articleService.getComment(id); // 댓글번호
         model.addAttribute("commentData", commentData); // 댓글 번호 넘겨줌
+        model.addAttribute("updateId", id);
 
         return "lifeedu/market/updateCommentPage";
     }
@@ -180,6 +200,9 @@ public class LeMarketTradeController {
         return "redirect:/exRelation/lifeEduStudent/market/trade/readTradeArticlePage?id="+params.getId();
     }
 
+
+
+
         // 최신순
         // 가격 높은순
         // 가격 낮은순
@@ -190,15 +213,13 @@ public class LeMarketTradeController {
         // 판매중
         // 판매완료
 
-    // 판매 사진첨부
-
     // 찜
 
         // 찜 목록
 
         // 찜 삭제
 
-    
+
     // 쪽지
 
         // 쪽지삭제

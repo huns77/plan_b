@@ -51,11 +51,13 @@ public class LeFundingController {
         List<Map<String, Object>> recentList = leFundingService.getRecentFundingList();
         List<Map<String, Object>> popularList = leFundingService.getTop3PopularFunding();
         List<Map<String, Object>> upcomingList = leFundingService.getUpcomingFundingList();
+        List<Map<String, Object>> closedList = leFundingService.getClosedFundingList();
         model.addAttribute("recentList", recentList);
         model.addAttribute("popularList", popularList);
         model.addAttribute("upcomingList", upcomingList);
+        model.addAttribute("closedList", closedList);
 
-        return "lifeedu/funding/fundingMain"; // ← 이 html에서 세 리스트를 탭이나 구역별로 출력
+        return "lifeedu/funding/fundingMain"; // ← 이 html에서 네 리스트를 탭이나 구역별로 출력
     }
 
     // 최근 펀딩
@@ -78,6 +80,14 @@ public class LeFundingController {
     @RequestMapping("/funding/upcoming")
     public String showUpcomingFunding(Model model) {
         List<Map<String, Object>> fundingList = leFundingService.getUpcomingFundingList();
+        model.addAttribute("fundingList", fundingList);
+        return "lifeedu/funding/fundingMain";
+    }
+
+    // 종료 된 펀딩
+    @RequestMapping("/funding/closed")
+    public String showClosedFunding(Model model) {
+        List<Map<String, Object>> fundingList = leFundingService.getClosedFundingList();
         model.addAttribute("fundingList", fundingList);
         return "lifeedu/funding/fundingMain";
     }

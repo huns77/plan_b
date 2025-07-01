@@ -160,7 +160,8 @@ public class residenceRentalRestController {
 
     @RequestMapping("renderStudentPointTable")
     public List<Map<String, Object>> renderStudentPointTable(){
-        return residenceRentalService.getStudentsPointList();
+       List<Map<String, Object>> list = residenceRentalService.getStudentsPointList();
+       return list;
     }
 
     @RequestMapping("renderRequestTable")
@@ -334,5 +335,11 @@ public class residenceRentalRestController {
             map.put("result", "can");
         }
         return map;
+    }
+
+    // 차트
+    @RequestMapping("renderCategoryItemsChart")
+    public List<Map<String, Object>> renderCategoryItemsChart(){
+        return residenceRentalService.categoryItemsChart();
     }
 }
