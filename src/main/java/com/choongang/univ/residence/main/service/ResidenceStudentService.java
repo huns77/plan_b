@@ -119,14 +119,41 @@ public class ResidenceStudentService {
         application.setAddress(formDto.getAddress());
         application.setRequirement(formDto.getRequirement());
         application.setGpa(formDto.getGpa());
+        application.setGpaScore(convertGpaToScore(formDto.getGpa()));
 
         residenceStudentMapper.insertApplication(application);
 
         return true;
     }
 
-    public List<ResidenceApplicationHistoryDto> getApplicationHistoryByStudentId(Integer studentId) {
-        return residenceStudentMapper.findApplicationHistoryByStudentId(studentId);
+    private Integer convertGpaToScore(Double gpa) {
+        if (gpa >= 4.0 && gpa <= 4.5) {
+            return 100;
+        } else if (gpa >= 3.5) {
+            return 90;
+        } else if (gpa >= 3.0) {
+            return 80;
+        } else if (gpa >= 2.5) {
+            return 70;
+        } else if (gpa >= 2.0) {
+            return 60;
+        } else if (gpa >= 1.5) {
+            return 50;
+        } else {
+            return 40;
+        }
+    }
+
+    public ResidencePageResponseDto<ResidenceApplicationHistoryDto> getApplicationHistoryByStudentId(
+            Integer studentId, ResidencePaginationParamsDto params) {
+        // 1. 전체 신청 내역 수 조회
+        int totalCount = residenceStudentMapper.countApplicationHistoryByStudentId(studentId);
+
+        // 2. 현재 페이지의 신청 내역 목록만 조회
+        List<ResidenceApplicationHistoryDto> paginatedHistory = residenceStudentMapper.findApplicationHistoryByStudentIdPaginated(
+                studentId, params.getPageSize(), params.getOffset());
+
+        return new ResidencePageResponseDto<>(paginatedHistory, totalCount, params.getPage(), params.getPageSize());
     }
 
     @Transactional
