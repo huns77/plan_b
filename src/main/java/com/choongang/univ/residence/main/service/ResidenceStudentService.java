@@ -119,25 +119,35 @@ public class ResidenceStudentService {
         application.setAddress(formDto.getAddress());
         application.setRequirement(formDto.getRequirement());
         application.setGpa(formDto.getGpa());
+        application.setGpaScore(convertGpaToScore(formDto.getGpa()));
 
         residenceStudentMapper.insertApplication(application);
 
         return true;
     }
 
+    private Integer convertGpaToScore(Double gpa) {
+        if (gpa >= 4.0 && gpa <= 4.5) {
+            return 100;
+        } else if (gpa >= 3.5) {
+            return 90;
+        } else if (gpa >= 3.0) {
+            return 80;
+        } else if (gpa >= 2.5) {
+            return 70;
+        } else if (gpa >= 2.0) {
+            return 60;
+        } else if (gpa >= 1.5) {
+            return 50;
+        } else {
+            return 40;
+        }
+    }
+
     public List<ResidenceApplicationHistoryDto> getApplicationHistoryByStudentId(Integer studentId) {
         return residenceStudentMapper.findApplicationHistoryByStudentId(studentId);
     }
 
-    /**
-     * 학생의 기숙사 신청 취소를 요청합니다.
-     * 취소 조건: 이미 취소되지 않았고, (아직 합격하지 않았거나 || 합격했더라도 납부하지 않은 경우)
-     * 또한, 이미 '대기' 상태의 취소 요청이 없는 경우에만 새 요청을 생성합니다.
-     *
-     * @param applicationId 취소할 신청 ID
-     * @param studentId     취소 요청을 하는 학생 ID
-     * @return 취소 요청 성공 여부 (true: 요청 성공, false: 요청 실패 또는 이미 요청 대기 중)
-     */
     @Transactional
     public boolean cancelApplication(Integer applicationId, Integer studentId) {
         // 1. 신청 정보 조회 (취소 검증을 위해 필요)
@@ -172,9 +182,6 @@ public class ResidenceStudentService {
         cancelDto.setStatus("대기"); // DDL 기본값이 '대기'이지만 명시적으로 설정
         cancelDto.setReason("학생 요청에 의한 취소"); // 기본 취소 사유
         residenceStudentMapper.insertApplicationCancel(cancelDto);
-
-        // 중요: 이제 신청 상태(residence_application.application_status/passed)를 여기서 직접 '취소'로 업데이트하지 않습니다.
-        // 이는 관리자가 residence_application_cancel의 '대기' 요청을 '승인'했을 때 처리됩니다.
 
         return true; // 취소 요청 성공
     }
