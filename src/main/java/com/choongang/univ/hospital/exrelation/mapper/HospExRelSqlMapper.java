@@ -64,4 +64,5 @@ public interface HospExRelSqlMapper {
 
     void insertPayment(HospPaymentDto paymentDto);
 
+    void updateEnter(HospResDto hospResDto);
 }
