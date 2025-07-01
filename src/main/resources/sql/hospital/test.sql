@@ -72,3 +72,10 @@ FROM hosp_pt hpt
 
 select *
 from hosp_pt;
+
+
+SELECT d.name FROM isp_recruit ir
+                       INNER JOIN professor p ON p.id = ir.professor_id
+                       INNER JOIN department d ON d.id = p.department_id
+                       INNER JOIN isp_professor_student_score ipss ON ipss.professor_id
+WHERE ir.id = 188;
