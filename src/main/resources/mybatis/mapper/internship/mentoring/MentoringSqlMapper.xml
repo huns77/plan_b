@@ -166,18 +166,35 @@
     <select id="getOngoingMentoringList" resultType="map">
         SELECT 
             m.*, 
-            mi.skills AS applicant_skills, 
-            mi.prefer_day, 
-            mi.self_introduce, 
-            s.name AS applicant_name, 
-            s.phone, 
-            s.id_photo_loc,
-            d.name AS major_name
+            s_writer.name AS writer_name,
+            s_writer.id_photo_loc AS writer_photo,
+            s_writer.phone AS writer_phone, 
+            mi_writer.skills AS writer_skills,
+            mi_writer.prefer_day AS writer_prefer_day,
+            d_writer.name AS writer_major,
+
+            -- 신청자 정보
+            s_applicant.name AS applicant_name,
+            s_applicant.id_photo_loc AS applicant_photo,
+            s_applicant.phone AS applicant_phone,
+            mi_applicant.skills AS applicant_skills,
+            mi_applicant.prefer_day AS applicant_prefer_day,
+            d_applicant.name AS applicant_major,
+
+            mi_writer.student_id AS writer_student_id,
+            mi_applicant.student_id AS applicant_student_id
+
         FROM isp_mentoring_matching mm
         JOIN isp_mentoring m ON mm.mentoring_id = m.id
-        JOIN isp_mentoring_info mi ON mm.mentoring_info_id = mi.id
-        JOIN student s ON mi.student_id = s.id
-        LEFT JOIN department d ON s.major = d.id
+
+        JOIN isp_mentoring_info mi_writer ON m.mentoring_info_id = mi_writer.id
+        JOIN student s_writer ON mi_writer.student_id = s_writer.id
+        LEFT JOIN department d_writer ON s_writer.major = d_writer.id
+
+        JOIN isp_mentoring_info mi_applicant ON mm.mentoring_info_id = mi_applicant.id
+        JOIN student s_applicant ON mi_applicant.student_id = s_applicant.id
+        LEFT JOIN department d_applicant ON s_applicant.major = d_applicant.id
+
         WHERE mm.matching_status = 'Y'
         AND (m.mentoring_info_id = #{mentoringInfoId} OR mm.mentoring_info_id = #{mentoringInfoId})
     </select>

@@ -410,29 +410,58 @@ public class MentoringService {
             LocalDate endDate = ((java.sql.Date) item.get("end_date")).toLocalDate();
             int mentoringId = (int) item.get("id");
 
-            // 종료일 지났는가?
-            boolean isEnded = today.isAfter(endDate);
+            int writerStudentId = (int) item.get("writer_student_id");
+            int applicantStudentId = (int) item.get("applicant_student_id");
 
-            // 나의 리뷰 작성 여부 확인
-            boolean isMyReviewWritten = mentoringSqlMapper.countReviewByWriterAndMentoringId(myStudentId,
-                    mentoringId) > 0;
+            boolean isWriter = (writerStudentId == myStudentId);
+            boolean isApplicant = (applicantStudentId == myStudentId);
 
-            // 종료됐고 내가 리뷰 작성했으면 → 내 페이지에선 제외
-            if (isEnded && isMyReviewWritten) {
-                continue;
+            if (!isWriter && !isApplicant) {
+                continue; // 이상한 경우 skip
             }
 
             // 상태 뱃지
-            String badgeStatus = "";
+            String badgeStatus;
             if (today.isBefore(startDate)) {
                 badgeStatus = "예정";
-            } else if ((today.isEqual(startDate) || today.isAfter(startDate)) && today.isBefore(endDate.plusDays(1))) {
+            } else if (!today.isAfter(endDate)) {
                 badgeStatus = "진행중";
             } else {
-                badgeStatus = "리뷰쓰기";
+                int reviewCount = mentoringSqlMapper.countReviewByWriterAndMentoringId(myStudentId, mentoringId);
+                badgeStatus = (reviewCount == 0) ? "리뷰쓰기" : "리뷰완료";
+                if (badgeStatus.equals("리뷰완료"))
+                    continue; // 이미 쓴 리뷰는 진행중 목록에서 제외
             }
 
             item.put("badgeStatus", badgeStatus);
+
+            // 공통으로 쓸 작성자 정보
+            item.put("writerName", item.get("writer_name"));
+            item.put("writerPhoto", item.get("writer_photo"));
+            item.put("writerMajor", item.get("writer_major"));
+            item.put("applicantName", item.get("applicant_name"));
+            item.put("applicantPhoto", item.get("applicant_photo"));
+            item.put("applicantMajor", item.get("applicant_major"));
+
+            // 상대방 정보
+            if (isWriter) {
+                item.put("matchedName", item.get("applicant_name"));
+                item.put("matchedPhoto", item.get("applicant_photo"));
+                item.put("matchedRole", "멘티");
+
+                item.put("applicant_skills", item.get("applicant_skills"));
+                item.put("prefer_day", item.get("applicant_prefer_day"));
+                item.put("phone", item.get("applicant_phone")); // ✅ 전화번호 추가
+            } else {
+                item.put("matchedName", item.get("writer_name"));
+                item.put("matchedPhoto", item.get("writer_photo"));
+                item.put("matchedRole", "멘토");
+
+                item.put("applicant_skills", item.get("writer_skills"));
+                item.put("prefer_day", item.get("writer_prefer_day"));
+                item.put("phone", item.get("writer_phone")); 
+            }
+
             result.add(item);
         }
 
