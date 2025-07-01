@@ -49,11 +49,9 @@ public class ResidenceStudentController {
             params.setPage(1);
         }
         if (params.getPageSize() <= 0) {
-            params.setPageSize(1); // 기본값 설정
+            params.setPageSize(1);
         }
-        // 이 페이지에서는 pageSize를 1로 고정하여 한 번에 하나의 모집 일정만 보여주는 로직이 있으나,
-        // 필요에 따라 이 부분을 유연하게 조절할 수 있습니다.
-        params.setPageSize(1); // 예시: 한 번에 한 개의 모집 일정만 보여주도록 고정
+        params.setPageSize(1);
 
         ResidencePageResponseDto<Map<String, Object>> pageResponse =
                 studentService.getAllSchedulesWithRoomTypes(params, student.getId(), student.getGender());
@@ -70,13 +68,11 @@ public class ResidenceStudentController {
             @PathVariable("roomRecruitId") Integer roomRecruitId,
             Model model,
             HttpServletRequest request,
-            HttpSession session,
-            RedirectAttributes redirectAttributes
+            HttpSession session
     ) {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
 
         if (student == null) {
-            redirectAttributes.addFlashAttribute("errorMessage", "로그인이 필요합니다.");
             return "redirect:/portal/studentLoginPage?redirectUrl=" + request.getRequestURI();
         }
 
@@ -89,6 +85,7 @@ public class ResidenceStudentController {
         model.addAttribute("roomDetail", roomDetail);
         model.addAttribute("residenceApplicationFormDto", new ResidenceApplicationFormDto());
         model.addAttribute("currentUri", request.getRequestURI());
+
         return "residence/student/applicationForm";
     }
 
@@ -104,7 +101,6 @@ public class ResidenceStudentController {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
 
         if (student == null) {
-            redirectAttributes.addFlashAttribute("errorMessage", "로그인이 필요합니다.");
             return "redirect:/portal/studentLoginPage?redirectUrl=" + request.getRequestURI();
         }
 
@@ -127,13 +123,11 @@ public class ResidenceStudentController {
             @ModelAttribute ResidencePaginationParamsDto params,
             Model model,
             HttpServletRequest request,
-            HttpSession session,
-            RedirectAttributes redirectAttributes
+            HttpSession session
     ) {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
 
         if (student == null) {
-            redirectAttributes.addFlashAttribute("errorMessage", "로그인이 필요합니다.");
             return "redirect:/portal/studentLoginPage?redirectUrl=" + request.getRequestURI();
         }
 
@@ -164,7 +158,6 @@ public class ResidenceStudentController {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
 
         if (student == null) {
-            redirectAttributes.addFlashAttribute("errorMessage", "로그인이 필요합니다.");
             return "redirect:/portal/studentLoginPage";
         }
 
