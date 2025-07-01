@@ -82,4 +82,5 @@ public int tuesdayChart(int adminId);
 public int wednesday(int adminId);
 public int thursday(int adminId);
 public int fridayChart(int adminId);
+public List<InternshipCounselReviewDto> allReviewByAdminId(int adminId);
 }

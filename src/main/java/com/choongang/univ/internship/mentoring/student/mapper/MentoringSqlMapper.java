@@ -10,6 +10,7 @@ import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDeleteArti
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringInfoDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringMatchingDto;
+import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
@@ -88,4 +89,18 @@ public interface MentoringSqlMapper {
 
     public void markMentoringAsDeleted(int mentoringId);
 
+    // 멘토 구인글 삭제된 목록 가져오기
+    public List<AdministrationDto> findDeletedMentorArticleList();
+
+    public List<Map<String, Object>> selectDeletedMentorList();
+
+    public List<Map<String, Object>> selectDeletedMentorList(@Param("writerType") String writerType);
+
+    public List<Map<String, Object>> selectDeletedMentorListFixed();
+
+    // 내가 작성한 멘토 구인글 중 최신글 1개
+    public List<InternshipMentoringDto> findLatestMentorArticleByInfoId(int mentoringInfoId);
+
+    // 내가 작성한 멘티 구인글 중 최신글 1개
+    public List<InternshipMentoringDto> findLatestMenteeArticleByInfoId(int mentoringInfoId);
 }

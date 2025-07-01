@@ -1,5 +1,6 @@
 package com.choongang.univ.internship.mentoring.student.service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -13,6 +14,7 @@ import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringInfoDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringMatchingDto;
 import com.choongang.univ.internship.mentoring.student.mapper.MentoringSqlMapper;
+import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
@@ -204,7 +206,32 @@ public class MentoringService {
     }
 
     public List<Map<String, Object>> getOngoingMentoringList(int mentoringInfoId) {
-        return mentoringSqlMapper.getOngoingMentoringList(mentoringInfoId);
+        List<Map<String, Object>> rawList = mentoringSqlMapper.getOngoingMentoringList(mentoringInfoId);
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        LocalDate today = LocalDate.now();
+
+        for (Map<String, Object> item : rawList) {
+            LocalDate startDate = ((java.sql.Date) item.get("start_date")).toLocalDate();
+            LocalDate endDate = ((java.sql.Date) item.get("end_date")).toLocalDate();
+
+            String badgeStatus = "";
+            if (today.isBefore(startDate)) {
+                badgeStatus = "예정";
+            } else if ((today.isEqual(startDate) || today.isAfter(startDate)) && today.isBefore(endDate.plusDays(1))) {
+                badgeStatus = "진행중";
+            } else {
+                badgeStatus = "리뷰쓰기";
+            }
+
+            String idPhotoLoc = (String) item.get("id_photo_loc");
+            item.put("id_photo_loc", idPhotoLoc);
+
+            item.put("badgeStatus", badgeStatus); // ✅ 추가
+            result.add(item);
+        }
+
+        return result;
     }
 
     // 관리자_멘토 구하는 글목록 가져오기
@@ -301,6 +328,26 @@ public class MentoringService {
         mentoringSqlMapper.markMentoringAsDeleted(dto.getMentoringId());
     }
 
-    
+    public List<AdministrationDto> findDeletedMentorArticleList() {
+        return mentoringSqlMapper.findDeletedMentorArticleList();
+    }
+
+    // 기존 메서드 수정 → 새로운 id 사용
+    public List<Map<String, Object>> getDeletedMentorList() {
+        return mentoringSqlMapper.selectDeletedMentorListFixed();
+    }
+
+    // 유지
+    public List<Map<String, Object>> getDeletedMentoringList(String writerType) {
+        return mentoringSqlMapper.selectDeletedMentorList(writerType);
+    }
+
+    public List<InternshipMentoringDto> findLatestMentorArticleByInfoId(int mentoringInfoId) {
+        return mentoringSqlMapper.findLatestMentorArticleByInfoId(mentoringInfoId);
+    }   
+
+    public List<InternshipMentoringDto> findLatestMenteeArticleByInfoId(int mentoringInfoId) {
+        return mentoringSqlMapper.findLatestMenteeArticleByInfoId(mentoringInfoId);
+    }
 
 }

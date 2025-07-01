@@ -27,19 +27,35 @@ public class InternalController {
     
 
     @RequestMapping("groupListPage")
-    public String groupListPage(HttpSession session,Model model) {
+    public String groupListPage(HttpSession session, Model model) {
         StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo"); 
         if (loginUser == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication"; // 로그인 안됐으면 로그인 페이지로
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication";
         }
+
         int studentId = loginUser.getId();
-        List<GroupDto> groupList = internalServiceImpl.getMyGroups(studentId);        
+        System.out.println(">> 로그인한 학생 ID: " + studentId);
+        List<GroupDto> groupList = internalServiceImpl.getMyGroups(studentId);
+        System.out.println(">> groupList is null? " + (groupList == null));
 
         if (groupList == null || groupList.isEmpty()) {
             model.addAttribute("errorMessage", "가입한 그룹이 없습니다.");
             return "internship/group/internal/accessDeniedPage";
-        }        
-        model.addAttribute("groupList", internalServiceImpl.getMyGroups(studentId));
+        }
+
+        groupList.removeIf(g ->
+            g == null || g.getId() == 0 ||
+            g.getGroupName() == null ||
+            g.getTitle() == null ||
+            g.getCreatedAt() == null
+        );
+
+        if (groupList.isEmpty()) {
+            model.addAttribute("errorMessage", "유효한 그룹이 없습니다.");
+            return "internship/group/internal/accessDeniedPage";
+        }
+
+        model.addAttribute("groupList", groupList);
         return "internship/group/internal/groupListPage";
     }
 
@@ -54,6 +70,11 @@ public class InternalController {
 
         if (page < 1) page = 1;
         if (pageSize < 1) pageSize = 10;
+
+    StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
+    if (loginUser == null) {
+        return "redirect:/portal/studentLoginPage?redirectUrl=/internship/group/internal/groupListPage";
+    }        
 
         // 그룹 기본 정보, 멤버 정보
         Map<String,Object> groupInfo = internalServiceImpl.getGroupInfo(groupId);

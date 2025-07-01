@@ -641,53 +641,93 @@
     const urlParam = new URL(window.location.href).searchParams;
     const roomId = urlParam.get("roomId");
     // 시간 렌더링
-    function renderReservedTimes(reservedTimes) {
-      const allSlots = document.querySelectorAll(".time-slot");
+    // function renderReservedTimes(reservedTimes) {
+    //   const allSlots = document.querySelectorAll(".time-slot");
 
-      allSlots.forEach(slot => {
-        const time = slot.dataset.time;
-        slot.classList.remove("reserved", "selected", "available");
+    //   allSlots.forEach(slot => {
+    //     const time = slot.dataset.time;
+    //     slot.classList.remove("reserved", "selected", "available");
 
-        // 모든 슬롯을 기본 상태로 되돌리고
-        slot.classList.add("available");
+    //     // 모든 슬롯을 기본 상태로 되돌리고
+    //     slot.classList.add("available");
 
-        // 클릭 이벤트 초기화 (중복 방지용)
-        slot.replaceWith(slot.cloneNode(true));  // 이벤트 제거용
+    //     // 클릭 이벤트 초기화 (중복 방지용)
+    //     slot.replaceWith(slot.cloneNode(true));  // 이벤트 제거용
 
-        const newSlot = document.querySelector(`.time-slot[data-time="${time}"]`);
+    //     const newSlot = document.querySelector(`.time-slot[data-time="${time}"]`);
 
-        if (reservedTimes.includes(time)) {
-          // 예약된 시간인 경우 reserved로 표시하고 클릭 이벤트 연결
-          newSlot.classList.remove("available");
-          newSlot.classList.add("reserved");
+    //     if (reservedTimes.includes(time)) {
+    //       // 예약된 시간인 경우 reserved로 표시하고 클릭 이벤트 연결
+    //       newSlot.classList.remove("available");
+    //       newSlot.classList.add("reserved");
 
-          newSlot.addEventListener("click", () => {
-            alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
-          });
-        } else {
+    //       newSlot.addEventListener("click", () => {
+    //         alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
+    //       });
+    //     } else {
 
-          newSlot.addEventListener("click", () => {
-            if (newSlot.classList.contains("reserved")) {
-              alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
-              return;
-            }
+    //       newSlot.addEventListener("click", () => {
+    //         if (newSlot.classList.contains("reserved")) {
+    //           alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
+    //           return;
+    //         }
 
-            const selectedCount = document.querySelectorAll(".time-slot.selected").length;
+    //         const selectedCount = document.querySelectorAll(".time-slot.selected").length;
 
-            // 새로 선택하려고 할 때, 이미 3개 선택되어 있으면 막기
-            if (!newSlot.classList.contains("selected") && selectedCount >= 3) {
-              alert("최대 3개까지만 선택할 수 있습니다.");
-              return;
-            }
+    //         // 새로 선택하려고 할 때, 이미 3개 선택되어 있으면 막기
+    //         if (!newSlot.classList.contains("selected") && selectedCount >= 3) {
+    //           alert("최대 3개까지만 선택할 수 있습니다.");
+    //           return;
+    //         }
 
-            newSlot.classList.toggle("selected");
-            console.log("선택한 시간:", time);
-            updateTotalFeeDisplay();
-          });
+    //         newSlot.classList.toggle("selected");
+    //         console.log("선택한 시간:", time);
+    //         updateTotalFeeDisplay();
+    //       });
+    //     }
+    //   });
+    // }
+function renderReservedTimes(reservedTimes) {
+  const allSlots = document.querySelectorAll(".time-slot");
+
+  allSlots.forEach(slot => {
+    const time = slot.dataset.time;
+
+    // 기존 클래스 정리
+    slot.classList.remove("reserved", "selected", "available");
+
+    // 기본 가용 상태로 세팅
+    slot.classList.add("available");
+
+    // ✅ 모든 이전 이벤트 제거
+    const newSlot = slot.cloneNode(true);
+    slot.parentNode.replaceChild(newSlot, slot);
+
+    // 예약된 경우
+    if (reservedTimes.includes(time)) {
+      newSlot.classList.remove("available");
+      newSlot.classList.add("reserved");
+
+      newSlot.addEventListener("click", () => {
+        alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
+      });
+    } else {
+      newSlot.addEventListener("click", () => {
+        // 하나만 선택되게
+        const selected = document.querySelector(".time-slot.selected");
+        if (selected && selected !== newSlot) {
+          selected.classList.remove("selected");
         }
+
+        // toggle: 다시 누르면 해제
+        newSlot.classList.toggle("selected");
+
+        updateTotalFeeDisplay();
       });
     }
-
+  });
+}
+    
     function submitReservation() {
       if (!selectedDateStr) {
         alert("날짜를 선택해주세요.");

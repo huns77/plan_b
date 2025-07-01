@@ -200,7 +200,19 @@
                             alert("신청이 완료되었습니다.");
                             const modal = bootstrap.Modal.getInstance(document.getElementById('applicationModal'));
                             modal.hide();
-                            location.reload();
+                            // location.reload();
+
+                            // 신청하기 버튼 상태 변경
+                            const applyButtons = document.querySelectorAll('button[data-recruit-id]');
+                            applyButtons.forEach(btn => {
+                                if (btn.getAttribute('data-recruit-id') === globalRecruitId) {
+                                    btn.textContent = "신청완료";
+                                    btn.disabled = true;
+                                    // 필요하면 색상 클래스 바꾸기
+                                    btn.classList.add("btn-secondary");
+                                }
+                            });
+                            
                         } else {
                             console.log("globalRecruitId:", globalRecruitId);
                             console.log("studentApplicationId:", studentApplicationId);
@@ -379,6 +391,7 @@
                                     <tr>
                                         <th scope="col" width="5%">No.</th>
                                         <th scope="col">현장실습명</th>
+                                        <th scope="col">모집전공</th>
                                         <th scope="col">시작날짜</th>
                                         <th scope="col">기관명</th>
                                         <th scope="col">상세보기</th>
@@ -390,19 +403,24 @@
                                         <!-- <td th:text="${information.size() - iterStat.index}"></td> -->
                                         <td th:text="${info[ispRecruitDto].id}"></td>
                                         <td>
-                                            <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|" style="text-decoration: none;">
-                                                <span th:text="${info[ispRecruitDto].title}" style="max-width: 15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></span>
-                                            </a>
+                                            <!-- <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|" style="text-decoration: none;"> -->
+                                            <span th:text="${info[ispRecruitDto].title}" style="max-width: 15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></span>
+                                            <!-- </a> -->
                                         </td>
                                         <td>
-                                            <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|" style="text-decoration: none;">
-                                                <span th:text="${info[ispRecruitDto].startDate}"></span>
-                                            </a>
+                                            <!-- <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|" style="text-decoration: none;"> -->
+                                            <span th:text="${info[ispRecruitDto].major}"></span>
+                                            <!-- </a> -->
                                         </td>
                                         <td>
-                                            <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|" style="text-decoration: none;">
-                                                <span th:text="${info[exRelationDto].exRelationName}"></span>
-                                            </a>
+                                            <!-- <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|" style="text-decoration: none;"> -->
+                                            <span th:text="${info[ispRecruitDto].startDate}"></span>
+                                            <!-- </a> -->
+                                        </td>
+                                        <td>
+                                            <!-- <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|" style="text-decoration: none;"> -->
+                                            <span th:text="${info[exRelationDto].exRelationName}"></span>
+                                            <!-- </a> -->
                                         </td>
                                         <td>
                                             <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|">
@@ -414,6 +432,24 @@
                                                 신청하기
                                             </button>
                                         </td>
+                                        <!-- <td>
+                                            <button
+                                                th:if="${info.count == 0}"
+                                                onclick="applyRecruit(this)"
+                                                th:data-recruit-id="${info[ispRecruitDto].id}"
+                                                class="btn btn-sm"
+                                                style="border-radius:0; background-color:#002c87; color:white;">
+                                                신청하기
+                                            </button>
+
+                                            <button
+                                                th:if="${info.count != 0}"
+                                                class="btn btn-sm btn-secondary"
+                                                disabled
+                                                style="border-radius:0;">
+                                                신청완료
+                                            </button>
+                                        </td> -->
                                     </tr>
                                     <tr th:if="${information.size() == 0}">
                                         <td colspan="6" class="text-center text-muted">
