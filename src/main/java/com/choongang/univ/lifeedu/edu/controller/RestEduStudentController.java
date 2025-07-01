@@ -193,6 +193,7 @@ public class RestEduStudentController {
     public List<Map<String, Object>> getLectureExam(
             @RequestParam("enrollmentId") int enrollmentId,
             @RequestParam("studentId") int studentId) {
+                // System.out.println("sdfsdf - " + leEduStudentService.getExamScoreList(enrollmentId, studentId));
         return leEduStudentService.getExamScoreList(enrollmentId, studentId);
     }
     
