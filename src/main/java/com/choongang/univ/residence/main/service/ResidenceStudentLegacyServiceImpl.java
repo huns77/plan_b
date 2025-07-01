@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import com.choongang.univ.residence.main.mapper.StudentSqlMapper;
 
 @Service
-public class ResidenceStudentServiceImpl {
+public class ResidenceStudentLegacyServiceImpl {
 
     @Autowired
     private StudentSqlMapper studentSqlMapper;

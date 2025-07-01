@@ -17,7 +17,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.choongang.univ.residence.main.service.ResidenceStudentServiceImpl;
+import com.choongang.univ.residence.main.service.ResidenceStudentLegacyServiceImpl;
 
 
 @Controller
@@ -25,7 +25,7 @@ import com.choongang.univ.residence.main.service.ResidenceStudentServiceImpl;
 public class ResidenceStudentLegacyController {
 
     @Autowired
-    private ResidenceStudentServiceImpl residenceStudentService;
+    private ResidenceStudentLegacyServiceImpl residenceStudentService;
 
     @Autowired
     private ResidenceFacilityServiceImpl facilityService;
