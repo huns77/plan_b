@@ -59,6 +59,8 @@
             padding: 0.4em 0.6em;
             border-radius: 0.25rem;
             font-weight: bold;
+            display: inline-block; /* 텍스트 줄바꿈 방지 */
+            margin: 2px;
         }
 
         .status-applied {
@@ -93,6 +95,12 @@
 
         .status-not-paid {
             background-color: #fd7e14; /* Orange */
+            color: white;
+        }
+
+        /* 새로 추가: 취소 요청 대기 상태 배지 */
+        .status-cancel-pending {
+            background-color: #ff8c00; /* Darker orange for emphasis */
             color: white;
         }
 
@@ -162,10 +170,17 @@
                                     </span>
                                     </td>
                                     <td>
-                                    <span class="status-badge"
-                                          th:classappend="${app.applicationPassed == '합격' ? 'status-confirmed' : (app.applicationPassed == '불합격' ? 'status-rejected' : (app.applicationPassed == '취소' ? 'status-canceled' : 'status-applied'))}"
-                                          th:text="${app.applicationPassed}">
-                                    </span>
+                                        <div th:if="${app.cancelRequestStatus == '대기'}">
+                                        <span class="status-badge status-cancel-pending">
+                                            취소 요청 (대기중)
+                                        </span>
+                                        </div>
+                                        <div th:unless="${app.cancelRequestStatus == '대기'}">
+                                        <span class="status-badge"
+                                              th:classappend="${app.applicationPassed == '합격' ? 'status-confirmed' : (app.applicationPassed == '불합격' ? 'status-rejected' : (app.applicationPassed == '취소' ? 'status-canceled' : 'status-applied'))}"
+                                              th:text="${app.applicationPassed}">
+                                        </span>
+                                        </div>
                                     </td>
                                     <td>
                                         <div th:if="${app.applicationPassed == '합격' and app.assignmentId != null}">
@@ -178,7 +193,7 @@
                                         </div>
                                     </td>
                                     <td>
-                                        <div th:if="${app.applicationPassed == '합격' and app.paymentHistoryId != null}">
+                                        <div th:if="${app.applicationPassed == '합격'}">
                                         <span class="status-badge"
                                               th:classappend="${app.paid == 'Y' ? 'status-paid' : 'status-not-paid'}"
                                               th:text="${app.paid == 'Y' ? '납부완료' : '미납'}">
@@ -191,7 +206,7 @@
                                                 <button type="button" class="btn btn-sm btn-info mt-1">결제하기</button>
                                             </div>
                                         </div>
-                                        <div th:unless="${app.applicationPassed == '합격' and app.paymentHistoryId != null}">
+                                        <div th:unless="${app.applicationPassed == '합격'}">
                                             -
                                         </div>
                                     </td>
@@ -246,6 +261,12 @@
                                                                 th:text="${app.applicationStatus}"></span></p>
                                                         <p><strong>선발 결과:</strong> <span
                                                                 th:text="${app.applicationPassed}"></span></p>
+                                                        <div th:if="${app.cancelRequestStatus == '대기'}">
+                                                            <p><strong>취소 요청 상태:</strong> 취소 요청 (대기중)</p>
+                                                        </div>
+                                                        <div th:if="${app.cancelRequestStatus == '승인'}">
+                                                            <p><strong>취소 요청 상태:</strong> 취소 요청 (승인됨)</p>
+                                                        </div>
                                                         <p><strong>신청일:</strong> <span
                                                                 th:text="${#temporals.format(app.applicationCreatedAt, 'yyyy-MM-dd HH:mm')}"></span>
                                                         </p>
@@ -266,7 +287,7 @@
                                                             </p>
                                                         </div>
 
-                                                        <div th:if="${app.applicationPassed == '합격' and app.paymentHistoryId != null}">
+                                                        <div th:if="${app.applicationPassed == '합격'}">
                                                             <hr>
                                                             <h5>납부 정보</h5>
                                                             <p><strong>납부 상태:</strong> <span
@@ -297,7 +318,7 @@
                                         <button type="button"
                                                 class="btn btn-sm btn-danger cancel-button"
                                                 th:data-application-id="${app.applicationId}"
-                                                th:disabled="${app.applicationPassed == '취소' or (app.applicationPassed == '합격' and app.paid == 'Y')}">
+                                                th:disabled="${app.applicationPassed == '취소' or (app.applicationPassed == '합격' and app.paid == 'Y') or app.cancelRequestStatus == '대기'}">
                                             취소하기
                                         </button>
                                     </td>
@@ -334,7 +355,7 @@
             document.querySelectorAll(".cancel-button").forEach(button => {
                 button.addEventListener("click", function () {
                     const applicationId = this.dataset.applicationId;
-                    if (confirm("정말로 이 신청을 취소하시겠습니까? 취소된 신청은 되돌릴 수 없습니다.")) {
+                    if (confirm("정말로 이 신청을 취소하시겠습니까? 취소 요청은 관리자의 승인을 거쳐 최종 처리됩니다.")) {
                         // POST 요청을 보낼 폼 생성
                         const form = document.createElement("form");
                         form.method = "POST";
