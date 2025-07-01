@@ -302,7 +302,7 @@ function renderPersonalSequence(list) {
     }
 }
 
-
+//d
 // 전역 키
 const RECENTLY_RECEIVED_KEY = 'recentlyReceived';
 // sessionStorage 에 저장된 예약 ID 배열
