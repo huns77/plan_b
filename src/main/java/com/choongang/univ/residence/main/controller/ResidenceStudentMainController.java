@@ -1,22 +1,22 @@
 package com.choongang.univ.residence.main.controller;
 
 import com.choongang.univ.residence.main.dto.common.ResidencePageResponseDto;
-import com.choongang.univ.residence.main.dto.student.ResidenceApplicationFormDto; // 추가
-import com.choongang.univ.residence.main.dto.student.ResidenceApplicationScheduleRoomTypeDto; // 추가
+import com.choongang.univ.residence.main.dto.student.ResidenceApplicationFormDto;
+import com.choongang.univ.residence.main.dto.student.ResidenceApplicationScheduleRoomTypeDto;
 import com.choongang.univ.residence.main.dto.student.ResidencePaginationParamsDto;
 import com.choongang.univ.residence.main.service.ResidenceStudentService;
-import com.choongang.univ.portal.dto.StudentDto; // 학생 DTO import
+import com.choongang.univ.portal.dto.StudentDto;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession; // HttpSession import
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable; // 추가
-import org.springframework.web.bind.annotation.PostMapping; // 추가
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes; // 추가
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Map;
 
@@ -31,7 +31,8 @@ public class ResidenceStudentMainController {
     public String getApplicationPage(
             @ModelAttribute ResidencePaginationParamsDto params,
             Model model,
-            HttpServletRequest request
+            HttpServletRequest request,
+            HttpSession session // HttpSession 추가
     ) {
         if (params.getPage() <= 0) {
             params.setPage(1);
@@ -42,11 +43,17 @@ public class ResidenceStudentMainController {
 
         params.setPageSize(1);
 
+        // 세션에서 학생 정보 가져오기
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        Integer studentId = (student != null) ? student.getId() : null; // 학생 ID
+        String studentGender = (student != null) ? student.getGender() : null; // 학생 성별 (StudentDto에 gender 필드가 있다고 가정)
+
         ResidencePageResponseDto<Map<String, Object>> pageResponse =
-                residenceStudentService.getAllSchedulesWithRoomTypes(params);
+                residenceStudentService.getAllSchedulesWithRoomTypes(params, studentId, studentGender); // studentId, studentGender 전달
 
         model.addAttribute("currentUri", request.getRequestURI());
         model.addAttribute("pageResponse", pageResponse);
+        model.addAttribute("student", student); // 로그인 여부 및 성별을 위해 student 객체도 전달
 
         return "residence/student/applicationList";
     }
