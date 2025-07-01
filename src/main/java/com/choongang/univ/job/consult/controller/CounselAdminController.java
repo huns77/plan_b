@@ -60,6 +60,7 @@ public class CounselAdminController {
             consultList = adminConsultService.searchConsultList(startDate, endDate, keyword, status);
         }
         model.addAttribute("consultList", consultList);
+        model.addAttribute("currentMenu", "consultList");
         // List<AdminConsultListDto> consultList;
         // List<AdminConsultListDto> consultList = adminConsultService.getAllconsultListForAdmin();
         // model.addAttribute("consultList", consultList);
@@ -76,14 +77,16 @@ public class CounselAdminController {
         CounselRequestSaveDto dto = adminConsultService.findById(requestId);
         model.addAttribute("consult", dto);
         System.out.println(dto);
+        model.addAttribute("currentMenu", "consultDetail");
         return "job/consult/admin/consultDetail";
     }
 
     //승인
     @RequestMapping("approveConsult")
-    public String approveConsult(@RequestParam("requestId") int requestId){
+    public String approveConsult(@RequestParam("requestId") int requestId, Model model){
         adminConsultService.insertProcess(requestId, "승인", null);
         adminConsultService.updateState(requestId, "승인");
+        model.addAttribute("currentMenu", "approveConsult");
         return "redirect:/job/consult/admin/consultList";
     }
 
@@ -91,10 +94,11 @@ public class CounselAdminController {
     @RequestMapping(value = "rejectConsult", method = RequestMethod.POST)
     public String rejectConsult(@RequestParam("requestId") int requestId,
                                 @RequestParam("newState") String newState,
-                                @RequestParam("counselorComment") String comment){
+                                @RequestParam("counselorComment") String comment,
+                                Model model){
         adminConsultService.insertProcess(requestId, newState, comment);
         adminConsultService.updateState(requestId, newState);
-
+        model.addAttribute("currentMenu", "rejectConsult");
         return "redirect:/job/consult/admin/consultList";
     }
 
@@ -103,6 +107,7 @@ public class CounselAdminController {
     public String consultLog(Model model){
         List<Map<String, Object>> consultLogs = adminConsultService.getConsultLogs();
         model.addAttribute("consultLogs", consultLogs);
+        model.addAttribute("currentMenu", "consultLog");
         return "job/consult/admin/consultLog";
     }
 
@@ -147,7 +152,7 @@ public class CounselAdminController {
             Map<Integer, String> categoryMap = categories.stream()
                 .collect(Collectors.toMap(recommendLinkCategoryDto::getId, recommendLinkCategoryDto::getName));
             model.addAttribute("categoryMap", categoryMap); // ★★★ 추가 ★★★
-        
+            model.addAttribute("currentMenu", "logDetail");
         return "job/consult/admin/logDetail";
     }
 
@@ -160,9 +165,10 @@ public class CounselAdminController {
     // }
 
     @RequestMapping("saveLog")
-    public String saveLog(@ModelAttribute CounselJournalDto journalDto){
+    public String saveLog(@ModelAttribute CounselJournalDto journalDto, Model model){
         adminConsultService.writeJournal(journalDto);
         System.out.println(journalDto);
+        model.addAttribute("currentMenu", "saveLog");
         return "redirect:/job/consult/admin/logDetail?requestId=" + journalDto.getRequestId();
     }
 
@@ -190,7 +196,7 @@ public class CounselAdminController {
             System.out.println("counselTypeData가 null 입니다.");
         }
         // ★★★ 여기까지 추가 ★★★
-
+        model.addAttribute("currentMenu", "adminDashboard");
         model.addAttribute("statistics", statistics);
         return "job/consult/admin/adminDashboard";
     }
@@ -201,6 +207,7 @@ public class CounselAdminController {
         int emptyJournals = adminConsultService.getEmptyJournals();
         model.addAttribute("waitCount", waitCount);
         model.addAttribute("emptyJournals", emptyJournals);
+        model.addAttribute("currentMenu", "adminConsultMain");
         return "job/consult/admin/adminConsultMain";
     }
     
@@ -221,6 +228,7 @@ public class CounselAdminController {
         System.out.println("✅ 불러온 상담사 이름 = " + counselor.getName());
         System.out.println("가능한 시간" + timeList);
         System.out.println("상담 유형" + typeList);
+        model.addAttribute("currentMenu", "counselorList");
         return "job/consult/admin/counselorList";
     }
 
@@ -232,8 +240,10 @@ public class CounselAdminController {
         @RequestParam(value = "keyword", required = false) String keyword,
         @RequestParam(value = "status", required = false) String statusString,
         @RequestParam(value = "page", required = false, defaultValue = "1") int page,
-        @RequestParam(value = "size", required = false, defaultValue = "10") int size
+        @RequestParam(value = "size", required = false, defaultValue = "10") int size,
+        Model model
         ){
+            model.addAttribute("currentMenu", "consultListAjax");
             List<String> statusList = null;
             if(statusString != null && !statusString.isEmpty()){
                 statusList = Arrays.asList(statusString.split(","));
@@ -266,7 +276,8 @@ public class CounselAdminController {
     @RequestMapping("addCounselor")
     public String addCounselor(@ModelAttribute JobCounselorDto dto,
                             @RequestParam("files") List<MultipartFile> files,
-                            HttpSession session){
+                            HttpSession session,
+                            Model model){
     AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
     dto.setAdministrationId(administrationDto.getId()); //아이디가 저장이 된
     List<JobCounselorProfileImageDto> images = new ArrayList<>(); //이미지 여기에 받을거고.. 그리고 이미지 없을수도 있으니까 if로 널처리
@@ -294,7 +305,13 @@ public class CounselAdminController {
             jobCounselorProfileImageDto.setJobCounselorId(counselorId);
             jobCounselorProfileImageDto.setProfileImageLink(u.getProfileImageLink());
             adminConsultService.registerImages(jobCounselorProfileImageDto);
+            model.addAttribute("currentMenu", "addCounselor");
         }
         return "redirect:/job/consult/admin/counselorList";
+    }
+
+    @RequestMapping("counselorManagement")
+    public String counselorManagement(){
+        return "job/consult/admin/counselorManagement";
     }
 }
