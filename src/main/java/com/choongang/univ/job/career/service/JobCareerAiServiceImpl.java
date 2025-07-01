@@ -63,7 +63,7 @@ public class JobCareerAiServiceImpl {
                                 .build();
 
         ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
-                                                .addUserMessage("자 특정 학생의 이력서 내용을 줄 테니까 이것에 대해 200자 이내로 요약본을 출력해줘.")
+                                                .addUserMessage("자 특정 학생의 이력서 내용을 줄 테니까 이것에 대해 500자 이내로 요약본을 출력해줘. 두 문장 정도 끝난 후에는 꼭 줄 바꿈 처리도 해줘.")
                                                 .addUserMessage(": " + estimateResume)
                                                 // .addUserMessage("단, 숫자로만 출력해줘.")
                                                 .addUserMessage("그리고 마지막 한마디로 네가 이 이력서와 해당 지원자는 어떻다고 평가도 해줘.")

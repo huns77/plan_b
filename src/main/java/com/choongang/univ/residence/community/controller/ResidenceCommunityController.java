@@ -589,6 +589,7 @@ public class ResidenceCommunityController {
             
             String contentOfResidenceCommunityArticleOf1stBoardDto = residenceCommunityArticleOf1stBoardDto.getContent();
             contentOfResidenceCommunityArticleOf1stBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityArticleOf1stBoardDto);
+            contentOfResidenceCommunityArticleOf1stBoardDto = contentOfResidenceCommunityArticleOf1stBoardDto.replaceAll(System.lineSeparator(), "\n");
             contentOfResidenceCommunityArticleOf1stBoardDto = contentOfResidenceCommunityArticleOf1stBoardDto.replaceAll("\n", "<br>");
             residenceCommunityArticleOf1stBoardDto.setContent(contentOfResidenceCommunityArticleOf1stBoardDto);
             
@@ -629,6 +630,7 @@ public class ResidenceCommunityController {
                 
                 String contentOfResidenceCommunityCommentOf1stBoardDto = residenceCommunityCommentOf1stBoardDto.getContent();
                 contentOfResidenceCommunityCommentOf1stBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityCommentOf1stBoardDto);
+                contentOfResidenceCommunityCommentOf1stBoardDto = contentOfResidenceCommunityCommentOf1stBoardDto.replaceAll(System.lineSeparator(), "\n");
                 contentOfResidenceCommunityCommentOf1stBoardDto = contentOfResidenceCommunityCommentOf1stBoardDto.replaceAll("\n", "<br>");
                 residenceCommunityCommentOf1stBoardDto.setContent(contentOfResidenceCommunityCommentOf1stBoardDto);
                 
@@ -651,6 +653,7 @@ public class ResidenceCommunityController {
             
             String contentOfResidenceCommunityArticleOf2ndBoardDto = residenceCommunityArticleOf2ndBoardDto.getContent();
             contentOfResidenceCommunityArticleOf2ndBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityArticleOf2ndBoardDto);
+            contentOfResidenceCommunityArticleOf2ndBoardDto = contentOfResidenceCommunityArticleOf2ndBoardDto.replaceAll(System.lineSeparator(), "\n");
             contentOfResidenceCommunityArticleOf2ndBoardDto = contentOfResidenceCommunityArticleOf2ndBoardDto.replaceAll("\n", "<br>");
             residenceCommunityArticleOf2ndBoardDto.setContent(contentOfResidenceCommunityArticleOf2ndBoardDto);
             
@@ -691,6 +694,7 @@ public class ResidenceCommunityController {
                 
                 String contentOfResidenceCommunityCommentOf2ndBoardDto = residenceCommunityCommentOf2ndBoardDto.getContent();
                 contentOfResidenceCommunityCommentOf2ndBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityCommentOf2ndBoardDto);
+                contentOfResidenceCommunityCommentOf2ndBoardDto = contentOfResidenceCommunityCommentOf2ndBoardDto.replaceAll(System.lineSeparator(), "\n");
                 contentOfResidenceCommunityCommentOf2ndBoardDto = contentOfResidenceCommunityCommentOf2ndBoardDto.replaceAll("\n", "<br>");
                 residenceCommunityCommentOf2ndBoardDto.setContent(contentOfResidenceCommunityCommentOf2ndBoardDto);
                 
@@ -712,6 +716,7 @@ public class ResidenceCommunityController {
             
             String contentOfResidenceCommunityArticleOf3rdBoardDto = residenceCommunityArticleOf3rdBoardDto.getContent();
             contentOfResidenceCommunityArticleOf3rdBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityArticleOf3rdBoardDto);
+            contentOfResidenceCommunityArticleOf3rdBoardDto = contentOfResidenceCommunityArticleOf3rdBoardDto.replaceAll(System.lineSeparator(), "\n");
             contentOfResidenceCommunityArticleOf3rdBoardDto = contentOfResidenceCommunityArticleOf3rdBoardDto.replaceAll("\n", "<br>");
             residenceCommunityArticleOf3rdBoardDto.setContent(contentOfResidenceCommunityArticleOf3rdBoardDto);
             
@@ -754,6 +759,7 @@ public class ResidenceCommunityController {
                 
                 String contentOfResidenceCommunityCommentOf3rdBoardDto = residenceCommunityCommentOf3rdBoardDto.getContent();
                 contentOfResidenceCommunityCommentOf3rdBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityCommentOf3rdBoardDto);
+                contentOfResidenceCommunityCommentOf3rdBoardDto = contentOfResidenceCommunityCommentOf3rdBoardDto.replaceAll(System.lineSeparator(), "\n");
                 contentOfResidenceCommunityCommentOf3rdBoardDto = contentOfResidenceCommunityCommentOf3rdBoardDto.replaceAll("\n", "<br>");
                 residenceCommunityCommentOf3rdBoardDto.setContent(contentOfResidenceCommunityCommentOf3rdBoardDto);
                 
