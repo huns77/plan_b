@@ -772,8 +772,8 @@ const renderReservationList = function () {
                     const comment = rowEachReservation.querySelector('.colPTComment');
                     comment.innerText = patient['comment'];
 
-                    const isEnter = rowEachReservation.querySelector('.colIsEnter');
-                    isEnter.innerHTML = patient['enter'] === true ? '진료완료' : '';
+                    // const isEnter = rowEachReservation.querySelector('.colIsEnter');
+                    // isEnter.innerHTML = patient['enter'] === true ? '진료완료' : '';
                     // if (patient['enter'] === true) {
                     //     // isEnter.innerText = '진료중';
                     //        renderChart(patient);
@@ -785,10 +785,13 @@ const renderReservationList = function () {
                     //     }
                     // }
 
-                    const er = rowEachReservation.querySelector('.colEr');
-                    if (patient['er'] === true) {
-                        er.innerText = '긴급';
-                    }
+                    const colTime = rowEachReservation.querySelector('.colTime');
+                    colTime.innerText = patient['hospResTimeDetailDto']['time'].substring(0, 5)
+
+                    // const er = rowEachReservation.querySelector('.colEr');
+                    // if (patient['er'] === true) {
+                    //     er.innerText = '긴급';
+                    // }
 
                     // const waitingBtn = rowEachReservation.querySelector('.waitingBtn');
                     // waitingBtn.onclick = () => {
@@ -895,6 +898,9 @@ const renderVisitedList = function () {
 
                     const comment = rowEachVisited.querySelector('.colPTComment');
                     comment.innerText = patient['comment'];
+
+                    const colTime = rowEachVisited.querySelector('.colTime');
+                    colTime.innerText = patient['hospDxDetailDto']['createdAt'].substring(11, 16);
 
                     // const isEnter = rowEachVisited.querySelector('.btnIsEnter');
                     // isEnter.innerHTML = "";
