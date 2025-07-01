@@ -191,7 +191,9 @@ public class RestJobCareerStudentController {
     public List<Map<String,Object>> findApplyPassDataByStudentId(
         @RequestParam("studentId") int studentId
     ) {
+        System.out.println("받은 학생 ID : " + studentId);
         List<Map<String,Object>> dataList = jobCareerStudentService.findApplyPassDataByStudentId(studentId);
+        System.out.println("학생의 서류합격 정보 : " + dataList);
         return dataList;
     }
 
@@ -201,11 +203,12 @@ public class RestJobCareerStudentController {
         @RequestBody List<Integer> applyIdList
     ) {
         Map<String, Object> map = new HashMap<>();
+        // System.out.println("받은 지원 ID 리스트 : " + applyIdList);
         // 전달받은 지원 ID 확인
         for (Integer applicationId : applyIdList) {
-            // System.out.println("받은 지원 ID: " + applicationId);
+            System.out.println("받은 지원 ID: " + applicationId);
             // 여기에 실제 처리 로직 넣기 (예: 읽음 처리 등)
-            jobCareerStudentService.updateApplication(applicationId);
+            // jobCareerStudentService.updateApplication(applicationId);
         }
         map.put("result", "success");
         return map;

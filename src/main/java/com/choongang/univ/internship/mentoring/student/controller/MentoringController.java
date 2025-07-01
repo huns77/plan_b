@@ -251,6 +251,7 @@ public class MentoringController {
         List<Map<String, Object>> ongoingMentoringList = mentoringService.getOngoingMentoringList(infoDto.getId(),
                 sessionStudentDto.getId());
         model.addAttribute("ongoingMentoringList", ongoingMentoringList);
+        model.addAttribute("loginUserInfoId", sessionStudentDto.getId());
 
         List<InternshipMentoringDto> latestMentorArticle = mentoringService
                 .findLatestMentorArticleByInfoId(infoDto.getId());
