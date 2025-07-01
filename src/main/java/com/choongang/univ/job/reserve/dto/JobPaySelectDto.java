@@ -1,5 +1,6 @@
 package com.choongang.univ.job.reserve.dto;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import lombok.Data;
@@ -13,8 +14,9 @@ public class JobPaySelectDto {
     private int qty;
     private int totalAmount;    
     private int facilityFee;
-    private String reserveDate;
+    private LocalDate reserveDate;
     private String reserveTimes; 
     private String status;
     private LocalDateTime createdAt;
+    private String tid;
 }
