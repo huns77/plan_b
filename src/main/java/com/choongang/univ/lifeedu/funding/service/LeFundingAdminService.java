@@ -15,7 +15,7 @@ import com.choongang.univ.lifeedu.funding.mapper.LeFundingMapper;
 
 @Service
 public class LeFundingAdminService {
-    
+
     @Autowired
     private LeFundingAdminMapper leFundingAdminMapper;
     @Autowired
@@ -34,33 +34,60 @@ public class LeFundingAdminService {
             // 학생 이름 가져오기
             LeStudentDto student = leFundingMapper.findUserById(funding.getStudentId());
             map.put("studentName", student != null ? student.getName() : "이름없음");
-                
-                String categoryLabel;
-                switch (funding.getCategory()) {
-                    case "CURRICULUM": categoryLabel = "교육"; break;
-                    case "WELFARE": categoryLabel = "복지/편의시설"; break;
-                    case "SUPPORT": categoryLabel = "장비/물품지원"; break;
-                    case "ETC": categoryLabel = "기타"; break;
-                    default: categoryLabel = "기타"; break;
-                }
 
-                String statusLabel;
-                switch (funding.getStatus()) {
-                    case "SUBMITTED": statusLabel = "제출됨"; break;
-                    case "APPROVED": statusLabel = "승인됨"; break;
-                    case "REJECTED": statusLabel = "반려됨"; break;
-                    case "OPENED": statusLabel = "오픈됨"; break;
-                    case "CLOSED": statusLabel = "마감됨"; break;
-                    default: statusLabel = "알 수 없음"; break;
-                }
+            String categoryLabel;
+            switch (funding.getCategory()) {
+                case "CURRICULUM":
+                    categoryLabel = "교육";
+                    break;
+                case "WELFARE":
+                    categoryLabel = "복지/편의시설";
+                    break;
+                case "SUPPORT":
+                    categoryLabel = "장비/물품지원";
+                    break;
+                case "ETC":
+                    categoryLabel = "기타";
+                    break;
+                default:
+                    categoryLabel = "기타";
+                    break;
+            }
 
-                map.put("statusLabel", statusLabel);
-                map.put("categoryLabel", categoryLabel);
-                
+            String statusLabel;
+            switch (funding.getStatus()) {
+                case "SUBMITTED":
+                    statusLabel = "제출";
+                    break;
+                case "APPROVED":
+                    statusLabel = "승인";
+                    break;
+                case "REJECTED":
+                    statusLabel = "반려";
+                    break;
+                case "OPENED":
+                    statusLabel = "오픈";
+                    break;
+                case "CLOSED":
+                    statusLabel = "마감";
+                    break;
+                case "CLOSED_SUCCESS":
+                    statusLabel = "펀딩 성공";
+                    break;
+                case "CLOSED_FAIL":
+                    statusLabel = "펀딩 실패";
+                    break;
+                default:
+                    statusLabel = "알 수 없음";
+                    break;
+            }
+
+            map.put("statusLabel", statusLabel);
+            map.put("categoryLabel", categoryLabel);
 
             resultList.add(map);
         }
-    return resultList;
+        return resultList;
     }
 
     public LeFundingDto getFundingDetail(int id) {
@@ -73,5 +100,77 @@ public class LeFundingAdminService {
 
     public int deleteFunding(int id) {
         return leFundingAdminMapper.deleteFunding(id);
+    }
+
+    public LeStudentDto getStudentById(int id) {
+        return leFundingMapper.findUserById(id);
+    }
+
+    // 승인된 펀딩 중 오픈 날짜 지난 항목 자동 오픈 처리
+    public void updateApprovedToOpened() {
+        leFundingAdminMapper.updateApprovedToOpened();
+    }
+
+    // 오픈된 펀딩 중 마감 날짜 지난 항목 자동 마감 처리
+    public void updateOpenedToClosed() {
+        leFundingAdminMapper.updateOpenedToClosed();
+    }
+
+    // 마감된 펀딩 중 목표 인원 달성한 경우 성공 처리
+    public void updateClosedToSuccess() {
+        leFundingAdminMapper.updateClosedToSuccess();
+    }
+
+    // 마감된 펀딩 중 목표 인원 미달인 경우 실패 처리
+    public void updateClosedToFail() {
+        leFundingAdminMapper.updateClosedToFail();
+    }
+
+    // 펀딩 상태에 따른 개수 조회
+    public List<Map<String, Object>> countFundingByStatus() {
+        List<Map<String, Object>> resultList = new ArrayList<>();
+        List<Map<String, Object>> statusList = leFundingAdminMapper.countFundingByStatus();
+
+        for (Map<String, Object> statusMap : statusList) {
+            Map<String, Object> resultMap = new HashMap<>();
+            String status = (String) statusMap.get("status");
+            long count = (long) statusMap.get("count");
+
+            String statusLabel;
+            switch (status) {
+                case "SUBMITTED":
+                    statusLabel = "제출";
+                    break;
+                case "APPROVED":
+                    statusLabel = "승인";
+                    break;
+                case "REJECTED":
+                    statusLabel = "반려";
+                    break;
+                case "OPENED":
+                    statusLabel = "오픈";
+                    break;
+                case "CLOSED":
+                    statusLabel = "마감";
+                    break;
+                case "CLOSED_SUCCESS":
+                    statusLabel = "펀딩 성공";
+                    break;
+                case "CLOSED_FAIL":
+                    statusLabel = "펀딩 실패";
+                    break;
+                default:
+                    statusLabel = "알 수 없음";
+                    break;
+            }
+            
+            resultMap.put("status", status);
+            resultMap.put("statusLabel", statusLabel);
+            resultMap.put("count", count);
+
+            resultList.add(resultMap);
+        }
+
+        return resultList;
     }
 }

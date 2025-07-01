@@ -112,7 +112,7 @@ public class MentoringAdminController {
         model.addAttribute("dataList", dataList);
         return "internship/admin/deletedMentorListPage";
     }
-
+ 
     @GetMapping("deletedMentorListPage")
     public String deletedMentorListPage(Model model) {
         List<Map<String, Object>> dataList = mentoringService.getDeletedMentoringList("mentee");
