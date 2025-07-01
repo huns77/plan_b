@@ -79,7 +79,17 @@ public class ResidenceCommunityController {
 
                     ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
                     residenceCommunityUserDto = residenceCommunityService.findUserInformationByUserId(sessionStudentDto.getId()); // Dto
-
+                    
+                    String profileIntroductionOfResidenceCommunityUserDto = residenceCommunityUserDto.getProfileIntroduction();
+                    String residenceCommunityUserProfileIntroductionOnJava = residenceCommunityUserDto.getProfileIntroduction();
+                    
+                    profileIntroductionOfResidenceCommunityUserDto = HtmlUtils.htmlEscape(profileIntroductionOfResidenceCommunityUserDto);
+                    profileIntroductionOfResidenceCommunityUserDto = profileIntroductionOfResidenceCommunityUserDto.replaceAll(System.lineSeparator(), "\n");
+                    profileIntroductionOfResidenceCommunityUserDto = profileIntroductionOfResidenceCommunityUserDto.replaceAll("\n", "<br>");
+                    residenceCommunityUserDto.setProfileIntroduction(profileIntroductionOfResidenceCommunityUserDto);
+                    
+                    model.addAttribute("residenceCommunityUserProfileIntroductionOnJava", residenceCommunityUserProfileIntroductionOnJava);
+                    
                     model.addAttribute("residenceCommunityUserDto", residenceCommunityUserDto);
 
                 }
@@ -201,7 +211,17 @@ public class ResidenceCommunityController {
 
                     ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
                     residenceCommunityUserDto = residenceCommunityService.findUserInformationByUserId(sessionStudentDto.getId()); // Dto
-
+                    
+                    String profileIntroductionOfResidenceCommunityUserDto = residenceCommunityUserDto.getProfileIntroduction();
+                    String residenceCommunityUserProfileIntroductionOnJava = residenceCommunityUserDto.getProfileIntroduction();
+                    
+                    profileIntroductionOfResidenceCommunityUserDto = HtmlUtils.htmlEscape(profileIntroductionOfResidenceCommunityUserDto);
+                    profileIntroductionOfResidenceCommunityUserDto = profileIntroductionOfResidenceCommunityUserDto.replaceAll(System.lineSeparator(), "\n");
+                    profileIntroductionOfResidenceCommunityUserDto = profileIntroductionOfResidenceCommunityUserDto.replaceAll("\n", "<br>");
+                    residenceCommunityUserDto.setProfileIntroduction(profileIntroductionOfResidenceCommunityUserDto);
+                    
+                    model.addAttribute("residenceCommunityUserProfileIntroductionOnJava", residenceCommunityUserProfileIntroductionOnJava);
+                    
                     model.addAttribute("residenceCommunityUserDto", residenceCommunityUserDto);
 
                 }
@@ -290,7 +310,17 @@ public class ResidenceCommunityController {
 
                     ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
                     residenceCommunityUserDto = residenceCommunityService.findUserInformationByUserId(sessionStudentDto.getId()); // Dto
-
+                    
+                    String profileIntroductionOfResidenceCommunityUserDto = residenceCommunityUserDto.getProfileIntroduction();
+                    String residenceCommunityUserProfileIntroductionOnJava = residenceCommunityUserDto.getProfileIntroduction();
+                    
+                    profileIntroductionOfResidenceCommunityUserDto = HtmlUtils.htmlEscape(profileIntroductionOfResidenceCommunityUserDto);
+                    profileIntroductionOfResidenceCommunityUserDto = profileIntroductionOfResidenceCommunityUserDto.replaceAll(System.lineSeparator(), "\n");
+                    profileIntroductionOfResidenceCommunityUserDto = profileIntroductionOfResidenceCommunityUserDto.replaceAll("\n", "<br>");
+                    residenceCommunityUserDto.setProfileIntroduction(profileIntroductionOfResidenceCommunityUserDto);
+                    
+                    model.addAttribute("residenceCommunityUserProfileIntroductionOnJava", residenceCommunityUserProfileIntroductionOnJava);
+                    
                     model.addAttribute("residenceCommunityUserDto", residenceCommunityUserDto);
 
                 }
@@ -545,7 +575,17 @@ public class ResidenceCommunityController {
 
                     ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
                     residenceCommunityUserDto = residenceCommunityService.findUserInformationByUserId(sessionStudentDto.getId()); // Dto
-
+                    
+                    String profileIntroductionOfResidenceCommunityUserDto = residenceCommunityUserDto.getProfileIntroduction();
+                    String residenceCommunityUserProfileIntroductionOnJava = residenceCommunityUserDto.getProfileIntroduction();
+                    
+                    profileIntroductionOfResidenceCommunityUserDto = HtmlUtils.htmlEscape(profileIntroductionOfResidenceCommunityUserDto);
+                    profileIntroductionOfResidenceCommunityUserDto = profileIntroductionOfResidenceCommunityUserDto.replaceAll(System.lineSeparator(), "\n");
+                    profileIntroductionOfResidenceCommunityUserDto = profileIntroductionOfResidenceCommunityUserDto.replaceAll("\n", "<br>");
+                    residenceCommunityUserDto.setProfileIntroduction(profileIntroductionOfResidenceCommunityUserDto);
+                    
+                    model.addAttribute("residenceCommunityUserProfileIntroductionOnJava", residenceCommunityUserProfileIntroductionOnJava);
+                    
                     model.addAttribute("residenceCommunityUserDto", residenceCommunityUserDto);
 
                 }
