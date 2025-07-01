@@ -161,9 +161,9 @@ public class ResidenceStudentMainController {
         boolean success = studentService.cancelApplication(applicationId, student.getId());
 
         if (success) {
-            redirectAttributes.addFlashAttribute("successMessage", "신청이 성공적으로 취소되었습니다.");
+            redirectAttributes.addFlashAttribute("successMessage", "입사 취소 요청이 완료되었습니다.");
         } else {
-            redirectAttributes.addFlashAttribute("errorMessage", "신청 취소에 실패했습니다. 이미 취소되었거나 납부 완료된 신청은 취소할 수 없습니다.");
+            redirectAttributes.addFlashAttribute("errorMessage", "입사 취소 요청에 실패했습니다. 다시 시도해 주세요.");
         }
 
         return "redirect:/residence/student/applicationHistory";
