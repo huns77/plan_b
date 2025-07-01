@@ -44,7 +44,7 @@ public class JobKakaoPayRestController {
             session.setAttribute("times", request.get("times")); // List<String> 들어옴
 
             // 2. 카카오페이 요청
-            Map<String, Object> response = kaKaoPayService.popKakao();
+            Map<String, Object> response = kaKaoPayService.popKakao(session);
             String tid = (String) response.get("tid");
             session.setAttribute("tid", tid); // 세션 저장
             // session.setAttribute("tid", response.get("tid")); // 결제 승인용 TID 저장
@@ -72,11 +72,7 @@ public class JobKakaoPayRestController {
 
     }
 
-    // 카카오페이 결제 승인
-
-
-
-
+    // 결제 선택 사항 저장
     @PostMapping("submit-reserve-intent")
     public ResponseEntity<?> saveReserveIntent(@RequestBody Map<String, Object> payload, HttpSession session) {
         try {
@@ -87,21 +83,26 @@ public class JobKakaoPayRestController {
             int qty = Integer.parseInt(payload.get("qty").toString());
             List<String> times = (List<String>) payload.get("times");
 
+            int facilityFee = jobReserveService.getFacilityFee(roomId); // 강의실별 요금 조회
+            int totalAmount = facilityFee * times.size(); // 총액 계산
+            int productCount = times.size();
             JobPaySelectDto dto = new JobPaySelectDto();
             dto.setStudentId(student.getId());
             dto.setRoomId(roomId);
             dto.setQty(qty);
             dto.setReserveDate(LocalDate.parse(dateStr));
             dto.setReserveTimes(String.join(",", times));
-            dto.setFacilityFee(1000); // 예시
-            dto.setTotalAmount(15000); // 예시
+            dto.setFacilityFee(facilityFee); // 예시
+            dto.setTotalAmount(totalAmount); // 예시
             dto.setStatus("W");
             dto.setCreatedAt(LocalDateTime.now());
 
             // DB 저장
             int id = jobReserveService.savePreReservation(dto);
             session.setAttribute("selectionId", id);
-
+            session.setAttribute("totalAmount", totalAmount); // 카카오페이용
+            session.setAttribute("facilityFee", facilityFee); // 필요 시 사용            
+            session.setAttribute("productCount", productCount); // 상품수 (시간) 
             return ResponseEntity.ok(Map.of("result", "ok"));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));

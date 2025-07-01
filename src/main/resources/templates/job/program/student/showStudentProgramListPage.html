@@ -140,36 +140,56 @@ document.addEventListener("DOMContentLoaded", function () {
   function loadCalendar() {
     const calendarEl = document.getElementById("calendar");
 
-    const calendar = new FullCalendar.Calendar(calendarEl, {
-    initialView: 'dayGridMonth',
-    locale: 'ko',
-    height: 'auto',
-    fixedWeekCount: false, // 주 수를 달마다 다르게 (false면 4주만 가능)
-    dayMaxEventRows: 3,     // 하루 최대 몇 개까지 보일지 설정 (나머진 +more)
-    showNonCurrentDates: false, // 이전/다음 달 날짜 숨김
-    headerToolbar: {
-        left: 'prev,next today',
-        center: 'title',
-        right: 'dayGridMonth,listWeek'
-    },
-    events: function (info, successCallback, failureCallback) {
-        fetch('/api/job/program/student/showCalendarProgramList')
-        .then(response => response.json())
-        .then(data => {
-            successCallback(data);
-        })
-        .catch(error => {
-            console.error("캘린더 로딩 실패", error);
-            failureCallback(error);
-        });
-    },
-    eventClick: function(info) {
-        info.jsEvent.preventDefault();
-        if (info.event.url) {
-        window.location.href = info.event.url;
-        }
+const calendar = new FullCalendar.Calendar(calendarEl, {
+  initialView: 'dayGridMonth',
+  locale: 'ko',
+  height: 'auto',
+  fixedWeekCount: false,
+  dayMaxEventRows: 4,  // ✅ 하루 최대 4개
+  showNonCurrentDates: false,
+  headerToolbar: {
+    left: 'prev,next today',
+    center: 'title',
+    right: 'dayGridMonth,listWeek'
+  },
+  events: function (info, successCallback, failureCallback) {
+    fetch('/api/job/program/student/showCalendarProgramList')
+      .then(response => response.json())
+      .then(data => successCallback(data))
+      .catch(error => failureCallback(error));
+  },
+  eventClick: function(info) {
+    info.jsEvent.preventDefault();
+    if (info.event.url) {
+      window.location.href = info.event.url;
     }
-    });
+  },
+  eventDidMount: function(info) {
+    const category = info.event.extendedProps.category;
+
+    let bgColor = '#e7f1ff';
+    let textColor = '#0d6efd';
+
+    if (category === '공기업') {
+      bgColor = '#fff0e5';
+      textColor = '#e67e22';
+    } else if (category === '자격증') {
+      bgColor = '#e5f4f0';
+      textColor = '#10b981';
+    } else if (category === '사기업') {
+      bgColor = '#f3e8ff';
+      textColor = '#9333ea';
+    } else if (category === '어학') {
+      bgColor = '#e6f0ff';
+      textColor = '#1a73e8';
+    }
+
+    info.el.style.backgroundColor = bgColor;
+    info.el.style.color = textColor;
+    info.el.style.border = "none";
+  }
+});
+
 
 
     calendar.render();
@@ -230,7 +250,7 @@ document.addEventListener("DOMContentLoaded", function () {
   .fc-daygrid-day {
     vertical-align: top;
     padding: 0.5rem;
-    height: 110px;
+    height: 125px;
     border: 1px solid #f0f0f0;
     font-size: 0.85rem;
   }
@@ -432,6 +452,11 @@ document.addEventListener("DOMContentLoaded", function () {
     
     </style>
 
+<!-- ✅ FullCalendar CSS -->
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+
+<!-- ✅ FullCalendar JS -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
 
 </head>
 <body>
@@ -581,7 +606,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <div id="cardViewSection" style="display: block;">
                     <!-- 카드형 목록 들어갈 자리 -->
                     <!-- 카드 1줄 4개, 포스터 비율 유지 -->
-                    <div class="row g-5" style="margin-top: 0.8rem; padding-left: 2rem;" th:if="${programList != null}">
+                    <div class="row g-5" style="margin-top: 0.8rem; padding-left: 2rem; padding-right: 2rem;" th:if="${programList != null}">
                         <div class="col-12 col-md-6 col-lg-3 mb-4"
                             th:each="program : ${programList}"
                             th:if="${program['programId'] != null}">
@@ -683,7 +708,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     </div>
         
                     <!-- 페이지네이션 (디자인용 껍데기) -->
-                    <div class="mt-5 text-center">
+                    <div class="mt-5 text-center mb-5">
                     <nav aria-label="프로그램 목록 페이지">
                         <ul class="pagination justify-content-center" style="gap: 0.5rem;">
         
