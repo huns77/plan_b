@@ -108,6 +108,14 @@
             loadCategoryTabs();
             renderItemTable(); // 이 자체가 page=1부터 불러옴
 
+            // 이름 검색 시 테이블 다시 렌더링
+            const searchInput = document.getElementById("searchItemInput");
+            if (searchInput) {
+                searchInput.addEventListener("input", () => {
+                    renderItemTable();
+                });
+            }
+
             // 상태 선택 라디오 변경 시 상세입력창 toggle
             document.querySelectorAll('input[name="returnStatus"]').forEach(el => {
                 el.addEventListener("change", () => {
@@ -230,6 +238,11 @@
                     const totalCount = json.totalCount || 0;
                     const itemListBox = document.getElementById("itemListBox");
 
+                    const searchValue = document.getElementById("searchItemInput")?.value.trim().toLowerCase() || "";
+                    const filteredItems = items.filter(item =>
+                        item.itemDto.name.toLowerCase().includes(searchValue)
+                    );
+
                     // 기존 자식 요소 모두 제거
                     while (itemListBox.firstChild) {
                         itemListBox.removeChild(itemListBox.firstChild);
@@ -246,7 +259,7 @@
                         return;
                     }
 
-                    items.forEach((item, index) => {
+                    filteredItems.forEach((item, index) => {
                         const template = document.getElementById("itemTemplete");
                         const clone = template.content.firstElementChild.cloneNode(true);
                         clone.classList.remove("d-none");
@@ -883,9 +896,15 @@
             <div class="row mt-3 mb-4">
                 <div class="col">
 
-                    <div class="row">
+                    <div class="row align-items-center">
                         <div class="col">
                             <span class="fs-5 fw-bold border-start border-2 ps-2">전체 물품 목록</span>
+                        </div>
+                        <div class="col-auto px-0">
+                            <i class="bi bi-search"></i>
+                        </div>
+                        <div class="col-auto">
+                            <input type="text" id="searchItemInput" class="form-control form-control-sm" placeholder="물품 이름으로 검색" style="width: 200px;">
                         </div>
                     </div>
 

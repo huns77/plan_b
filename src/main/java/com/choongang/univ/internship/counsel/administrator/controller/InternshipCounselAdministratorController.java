@@ -182,6 +182,11 @@ public class InternshipCounselAdministratorController{
         return "internship/counsel/administrator/updateReportPage";
     }
 
+    @RequestMapping("studentCounselingLogPage")
+    public String studentCounselingLogPage() {
+        return "internship/counsel/administrator/studentCounselingLogPage";
+    }
+    
     
   
     

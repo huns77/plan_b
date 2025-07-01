@@ -849,7 +849,7 @@ public class residenceRentalService {
 
         for (Map<String, Object> i : pointList) {
             String studentName = (String) i.get("student_name");
-            int studentNumber = (int)i.get("student_number");
+            String studentNumber = (String)i.get("student_number");
             int studentGrade = (int) i.get("student_grade");
             int roomNumber = (int) i.get("room_number");
             int resiStuId = (int) i.get("resi_stu_id");
@@ -876,6 +876,57 @@ public class residenceRentalService {
 
     public List<residenceRentalItemDTO> getlItemDtoListByItemName(String name){
         return residenceRentalMapper.findlItemDtoListByItemName(name);
+    }
+
+    // 대시 보드
+    public int getAllItemCount(){
+        return residenceRentalMapper.findAllItemCount();
+    }
+    public int getRentalItemCount(){
+        return residenceRentalMapper.findRentalItemCount();
+    }
+    public int getAllRentalCount(){
+        return residenceRentalMapper.findAllRentalCount();
+    }
+
+    // 차트
+    public List<Map<String, Object>> categoryItemsChart(){
+        List<Map<String, Object>> list = new ArrayList<>();
+
+        List<residenceRentalItemCategoryDTO> cateDtoList = residenceRentalMapper.findBigCateDtoList();
+        for(residenceRentalItemCategoryDTO categoryDTO : cateDtoList){
+            Map<String, Object> map = new HashMap<>();
+            int cateCount = residenceRentalMapper.findItemCountByBigCateId(categoryDTO.getId());
+            String cateName = categoryDTO.getName();
+            map.put("cateName", cateName);
+            map.put("cateCount", cateCount);
+
+            list.add(map);
+        }
+
+        return list;
+    }
+
+    public int getOverdueItemsCount(){
+        int overdueCount = 0;
+        int onTimeCount = 0;
+
+        List<residenceRentalItemDTO> itemDTOs = residenceRentalMapper.findRentalItemListDto();
+        for(residenceRentalItemDTO itemDto : itemDTOs){
+            List<LocalDateTime> appliedAtList = residenceRentalMapper.findRentalAppliedAtListByItemId(itemDto.getId());
+            int limitHours = itemDto.getUsageLimitHours();
+            LocalDateTime now = LocalDateTime.now();
+
+            for (LocalDateTime appliedAt : appliedAtList) {
+                LocalDateTime expectedReturnTime = appliedAt.plusHours(limitHours);
+                if (expectedReturnTime.isBefore(now)) {
+                    overdueCount++;
+                } else {
+                    onTimeCount++;
+                }
+            }
+        }
+        return overdueCount;
     }
 
     // 대여 가능한 물품수
