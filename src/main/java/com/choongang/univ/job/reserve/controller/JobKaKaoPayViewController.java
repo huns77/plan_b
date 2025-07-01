@@ -41,7 +41,7 @@ public class JobKaKaoPayViewController {
                 return "redirect:/job/reserve/payFail";
             }
 
-            kaKaoPayService.kakaoPayApprove(tid, pgToken); // 승인 처리
+            kaKaoPayService.kakaoPayApprove(tid, pgToken, session); // 승인 처리
 
             Integer selectionId = (Integer) session.getAttribute("selectionId");
             if (selectionId != null) {
@@ -62,6 +62,8 @@ public class JobKaKaoPayViewController {
         }
     }
 
+    
+
     private void saveReservationFromSession(HttpSession session) {
         StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
         if (dto == null) {
@@ -72,7 +74,7 @@ public class JobKaKaoPayViewController {
         int roomId = (int) session.getAttribute("roomId");
         int qty = (int) session.getAttribute("qty");
         List<String> times = (List<String>) session.getAttribute("times");
-        String tid = (String) session.getAttribute("tid"); 
+        String tid = (String) session.getAttribute("tid");
         // StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
         int studentId = dto.getId();
 
@@ -91,7 +93,7 @@ public class JobKaKaoPayViewController {
             dtoObj.setReserveDate(LocalDate.parse(dateStr));
             dtoObj.setReserveTime(LocalTime.parse(timeStr));
             dtoObj.setIsCancel("N");
-            dtoObj.setTid(tid); 
+            dtoObj.setTid(tid);
             dtoObj.setHumanCount(qty);
             reservationList.add(dtoObj);
         }

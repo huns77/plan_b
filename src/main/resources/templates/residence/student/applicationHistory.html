@@ -110,6 +110,97 @@
             border-color: #cccccc; /* 회색 테두리 */
             cursor: not-allowed; /* 마우스 커서 변경 */
         }
+
+        .pagination .page-item .page-link {
+            color: #003366;
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: #003366;
+            border-color: #003366;
+            color: white;
+        }
+
+        .pagination .page-item .page-link:hover {
+            background-color: #002244;
+            border-color: #002244;
+            color: white;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            color: #6c757d;
+        }
+
+        .modal-content {
+            background-color: #fffdf5;
+            border: 2px dashed #ccc;
+            border-radius: 0;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+        }
+
+        .modal-header {
+            border-bottom: 2px dashed #eee;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            justify-content: center;
+            position: relative;
+        }
+
+        .modal-title {
+            font-weight: bold;
+            font-size: 1.5em;
+            color: #333;
+        }
+
+        .modal-header .btn-close {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .modal-body p {
+            margin-bottom: 8px;
+            line-height: 1.4;
+            color: #444;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .modal-body strong {
+            color: #222;
+            flex-shrink: 0;
+            margin-right: 10px;
+        }
+
+        .modal-body p span {
+            text-align: right;
+            flex-grow: 1;
+        }
+
+        .modal-body hr {
+            border-top: 1px dashed dimgray;
+            margin: 15px 0;
+        }
+
+        .modal-footer {
+            border-top: 2px dashed #eee;
+            padding-top: 15px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .modal-footer .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+
+        .modal-footer .btn-secondary:hover {
+            background-color: #5a6268;
+            border-color: #545b62;
+        }
     </style>
 </head>
 <body>
@@ -135,7 +226,7 @@
                 <div class="row">
                     <div class="col">
                         <div th:if="${not #lists.isEmpty(applicationHistory)}">
-                            <table class="table table-hover">
+                            <table class="table table-hover border shadow-sm">
                                 <thead>
                                 <tr>
                                     <th>모집명 (기간)</th>
@@ -220,7 +311,7 @@
                                 <div class="modal fade" th:id="'detailModal' + ${app.applicationId}"
                                      tabindex="-1"
                                      aria-labelledby="detailModalLabel" aria-hidden="true">
-                                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                                    <div class="modal-dialog modal-dialog-centered modal-md">
                                         <div class="modal-content">
                                             <div class="modal-header">
                                                 <h5 class="modal-title" id="detailModalLabel">
@@ -267,14 +358,18 @@
                                                     <strong>선발 결과:</strong>
                                                     <span th:text="${app.applicationPassed}"></span>
                                                 </p>
-                                                <div th:if="${app.cancelRequestStatus == '대기'}">
+                                                <p th:if="${app.cancelRequestStatus == '대기'}">
                                                     <strong>취소 요청 상태:</strong>
-                                                    <span>대기중</span>
-                                                </div>
-                                                <div th:if="${app.cancelRequestStatus == '승인'}">
+                                                    <span class="float-right-text">대기중</span>
+                                                </p>
+                                                <p th:if="${app.cancelRequestStatus == '승인'}">
                                                     <strong>취소 요청 상태:</strong>
-                                                    <span>승인됨</span>
-                                                </div>
+                                                    <span class="float-right-text">승인됨</span>
+                                                </p>
+                                                <p th:if="${app.cancelRequestStatus == null}">
+                                                    <strong>취소 요청 상태:</strong>
+                                                    <span class="float-right-text">-</span>
+                                                </p>
                                                 <div th:if="${app.applicationPassed == '합격'}">
                                                     <hr>
                                                     <h5>납부 정보</h5>
