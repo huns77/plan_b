@@ -38,5 +38,8 @@ public interface LeFundingMapper {
     // 펀딩 만들기 (등록)
     public void insertFunding(LeFundingDto leFundingDto);
 
+    // 종료 된 펀딩 리스트 조회
+    public List<LeFundingDto> selectClosedFundingList();
+
 
 }
