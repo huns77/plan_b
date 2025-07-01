@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+  <link rel="stylesheet" th:href="@{/job/career/css/jobCareer.css}" />
+  <link rel="stylesheet" th:href="@{/job/common/css/font.css}" />
+  <title>취창업센터</title>
+  <style>
+    /*  공통 css로 빼놨어요  <link rel="stylesheet" th:href="@{/job/common/css/font.css}" />  이건데 주석 부분에 있는거 클래스로 쓰시면되요 */
+    /* body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .font-0-7 {
+            font-size: 0.7rem;
+        }
+
+        .font-0-8 {
+            font-size: 0.8rem;
+        }
+
+        .font-0-9 {
+            font-size: 0.9rem;
+        }
+
+        .font-1-5 {
+            font-size: 1.5rem;
+        }
+
+        .font-2 {
+            font-size: 2rem;
+        } */
+
+
+    .filter {
+      border: 1px solid #dee2e6;
+      padding: 0.6rem;
+      background-color: #f8f9fa;
+      margin-bottom: 1.2rem;
+      /* width: auto; */
+      /* border-radius: 0.5rem; */
+    }
+
+    .search {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 38px;
+      /* padding: 0 0.75rem; */
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #ffffff;
+      background-color: #002b88;
+      /* 보라 회색 */
+      border: 1px solid #002b88;
+      /* border-radius: 0.375rem; */
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .search:hover {
+      background-color: #3c4a6b;
+      /* hover 시 조금 더 진하게 */
+      border-color: #2e3a56;
+    }
+
+    .no-radius {
+      border-radius: 0 !important;
+    }
+  </style>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+
+      fetchReservationViewList("Y"); // 예약확정만 불러오기
+      // initModal(); // 모달 초기화
+    });
+    function initModal() {
+      cancelDetailModal = bootstrap.Modal.getOrCreateInstance("#cancelDoneDetailModal");
+    }
+
+    function fetchReservationViewList(statusType) {
+      fetch("/api/job/reserve/admin/getReserverInfo")
+        .then(res => res.json())
+        .then(data => {
+          //   if (statusType === "R") renderCancelRequestOnly(data);
+          if (statusType === "Y") renderCancelDoneOnly(data);
+          //   if (statusType === "N") renderConfirmedOnly(data); // ← 이 줄 추가
+        })
+        .catch(err => {
+          console.error("예약 목록 가져오기 실패:", err);
+          const containerId = {
+            R: "dataListContainerR",
+            Y: "dataListContainerY",
+            N: "dataListContainerN"
+          }[statusType];
+          const container = document.getElementById(containerId);
+          if (container) {
+            container.innerHTML = `
+          <div class="row text-center py-3 text-danger">
+            <div class="col">예약 정보를 불러오는 데 실패했습니다.</div>
+          </div>`;
+          }
+        });
+    }
+    // 예약취소시 나오는 환불 로직
+    function renderCancelDoneOnly(list) {
+      const container = document.getElementById("dataListContainerY");
+      container.innerHTML = "";
+
+      const filtered = list.filter(r => r.isCancel === "Y");
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="row text-center py-3"><div class="col">취소 완료된 예약이 없습니다.</div></div>`;
+        return;
+      }
+
+      filtered.forEach((reserve, idx) => {
+        const template = document.querySelector(".template-reserve-row");
+        const clone = template.cloneNode(true);
+        clone.classList.remove("d-none");
+
+        clone.querySelector(".idxBox").textContent = idx + 1;
+        clone.querySelector(".nameBox").textContent = reserve.studentName ?? "-";
+        clone.querySelector(".roomBox").textContent = reserve.roomName ?? "-";
+        clone.querySelector(".dateBox").innerHTML = `${reserve.reserveDate ?? "-"}`;
+        clone.querySelector(".timeBox").innerHTML = `${reserve.reserveTime}` ?? "-";
+        clone.querySelector(".cancelDateBox").textContent = reserve.cancelDate?.split("T")[0] ?? "-";
+
+        const statusBox = clone.querySelector(".statusBox");
+        const actionBox = clone.querySelector(".actionBox");
+        actionBox.innerHTML = "";
+
+        // 🔴 취소완료 상태 강조 처리
+        statusBox.textContent = "환불대기";
+        statusBox.className = "col statusBox status-done fw-bold text-danger";
+
+        // const detailBtn = document.createElement("button");
+        // detailBtn.className = "btn btn-sm btn-secondary";
+        // detailBtn.textContent = "상세보기";
+        // detailBtn.dataset.reserveId = reserve.id;
+
+        // actionBox.appendChild(detailBtn);
+        const detailBtn = document.createElement("button");
+        detailBtn.className = "btn btn-sm btn-secondary no-radius";
+        detailBtn.textContent = "환불처리";
+        detailBtn.style.backgroundColor = "#002b88";
+        detailBtn.dataset.reserveId = reserve.id;
+
+        // ✅ 클릭하면 모달 열기
+        detailBtn.addEventListener("click", () => {
+          const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById("cancelDoneDetailModal"));
+          modal.show();
+        });
+
+        actionBox.appendChild(detailBtn);
+
+        container.appendChild(clone);
+      });
+    }
+
+
+  </script>
+</head>
+
+<body>
+  <!-- admin common start-->
+  <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+  <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+    <div th:replace="~{job/reserve/test/adminToptest::hhh}"></div>
+
+    <div class="row">
+
+      <div class="col-2 sideBar px-0">
+        <div th:replace="~{job/reserve/test/adminTestSideBar::ttt}"></div>
+        <!-- <div th:replace="~{job/reserve/test/tt::ttt}"></div> -->
+      </div>
+      <!-- Main content -->
+      <div class="col-10 p-4">
+        <div class="row">
+          <div class="col">
+            <h3 class="fw-bold mb-0" style="color: #1B1B1B;">
+              <span style="color: #d1d1d1fb;" class="fw-bold">|</span> <span style="color: #2e3a56;">취소 내역</span>
+            </h3>
+            <hr class="mb-3" style="opacity: 0.1;">
+            <!-- <p class="text-muted">예약 취소된 목록</p> -->
+          </div>
+        </div>
+
+        <!-- 필터 영역 -->
+
+        <div class="wrapperReserve filter">
+          <div class="row mt-2 g-2 mb-4 align-items-end mx-auto">
+            <div class="col-3">
+              <label for="collegeFilter" class="form-label mb-1 ">단과대</label>
+              <select class="form-select no-radius" id="collegeFilter">
+                <option value="">선택</option>
+                <option th:each="college : ${collegeList}" th:value="${college.id}" th:text="${college.name}"></option>
+              </select>
+            </div>
+            <div class="col-3">
+              <label for="buildingFilter" class="form-label mb-1">건물</label>
+              <select class="form-select no-radius" id="buildingFilter">
+                <option value="">선택</option>
+              </select>
+            </div>
+            <div class="col-2">
+              <label for="roomFilter" class="form-label mb-1">강의실</label>
+              <select class="form-select no-radius" id="roomFilter">
+                <option value="">선택</option>
+              </select>
+            </div>
+            <div class="col-2">
+              <label for="statusFilter" class="form-label mb-1">유형</label>
+              <select class="form-select no-radius" id="statusFilter">
+                <option value="">선택</option>
+                <option value="1">일반강의실</option>
+                <option value="2">세미나실</option>
+                <option value="3">실습실</option>
+              </select>
+            </div>
+            <div class="col-2 ">
+              <label class="form-label mb-1 invisible">검색</label>
+              <span class="search-box search" onclick="filterRooms()">
+                <i class="bi bi-search me-1"></i>검색
+              </span>
+            </div>
+          </div>
+          <div class="row g-2 mb-4 align-items-end mx-auto">
+            <div class="col-3">
+              <label for="reserveDateStart" class="form-label mb-1">예약일자 시작</label>
+              <input type="date" id="reserveDateStart" class="form-control no-radius" />
+            </div>
+            <div class="col-3">
+              <label for="reserveDateEnd" class="form-label mb-1">예약일자 종료</label>
+              <input type="date" id="reserveDateEnd" class="form-control no-radius" />
+            </div>
+            <div class="col-3">
+              <label for="applyDateStart" class="form-label mb-1">신청일자 시작</label>
+              <input type="date" id="applyDateStart" class="form-control no-radius" />
+            </div>
+            <div class="col-3">
+              <label for="applyDateEnd" class="form-label mb-1">신청일자 종료</label>
+              <input type="date" id="applyDateEnd" class="form-control no-radius" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 리스트 헤더 -->
+        <div class="row mx-auto fw-bold text-center border-bottom bg-light py-2">
+          <div class="col-1 border-end">번호</div>
+          <div class="col-2 border-end">이름</div>
+          <div class="col-1 border-end">강의실명</div>
+          <div class="col-2 border-end">예약일</div>
+          <div class="col-1 border-end">예약시간</div>
+          <div class="col-2 border-end">신청일</div>
+          <div class="col border-end">상태</div>
+          <div class="col border-end">관리</div>
+        </div>
+
+        <!-- 데이터 컨테이너 -->
+        <div id="dataListContainerY">
+          <div class="row text-center py-3">
+            <div class="col">정보를 불러오는 중입니다...</div>
+          </div>
+        </div>
+        <!--  -->
+        <!-- <div class="template-reserve-row d-none">
+  <div class="row text-center py-2 align-items-center border-bottom reserveRow mx-auto" data-reserve-id="">
+    <div class="col-1 idxBox"></div>
+    <div class="col-1 nameBox"></div>
+    <div class="col-2 roomBox"></div>
+    <div class="col-2 dateBox"></div>
+    <div class="col-2 cancelDateBox"></div>
+    <div class="col-2 statusBox"></div>
+    <div class="col-2 actionBox"></div>
+  </div>
+</div> -->
+        <div class="template-reserve-row d-none">
+          <div class="row text-center py-2 align-items-center border-bottom reserveRow mx-auto" data-reserve-id="">
+            <div class="col-1 idxBox"></div>
+            <div class="col-2 nameBox"></div>
+            <div class="col-1 roomBox"></div>
+            <div class="col-2 dateBox"></div>
+            <div class="col-1 timeBox"></div>
+            <div class="col-2 cancelDateBox"></div>
+            <div class="col statusBox"></div>
+            <div class="col actionBox "></div>
+          </div>
+        </div>
+
+        <!--  끝  -->
+      </div>
+
+    </div>
+
+
+
+
+
+
+  </div>
+  <!-- 취소 완료 상세 모달 -->
+  <div class="modal fade" id="cancelDoneDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title">취소 완료 상세 정보</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="container">
+
+            <!-- 1. 이름 + 생년월일 -->
+            <div class="row mb-2">
+              <div class="col-md-6">
+                <label class="fw-bold">이름</label>
+                <div id="cancelModalName">-</div>
+              </div>
+              <div class="col-md-6">
+                <label class="fw-bold">생년월일</label>
+                <div id="cancelModalBirth">-</div>
+              </div>
+            </div>
+
+            <!-- 2. 연락처 + 이메일 -->
+            <div class="row mb-2">
+              <div class="col-md-6">
+                <label class="fw-bold">연락처</label>
+                <div id="cancelModalPhone">-</div>
+              </div>
+              <div class="col-md-6">
+                <label class="fw-bold">이메일</label>
+                <div id="cancelModalEmail">-</div>
+              </div>
+            </div>
+
+            <!-- 3. 강의실 정보 -->
+            <div class="row mb-2">
+              <div class="col-md-6">
+                <label class="fw-bold">강의실명</label>
+                <div id="cancelModalRoom">-</div>
+              </div>
+              <div class="col-md-6">
+                <label class="fw-bold">건물명</label>
+                <div id="cancelModalBuilding">-</div>
+              </div>
+            </div>
+
+            <!-- 4. 예약 정보 -->
+            <div class="row mb-2">
+              <div class="col-md-6">
+                <label class="fw-bold">예약일자</label>
+                <div id="cancelModalReserveDate">-</div>
+              </div>
+              <div class="col-md-6">
+                <label class="fw-bold">예약시간</label>
+                <div id="cancelModalReserveTime">-</div>
+              </div>
+            </div>
+
+            <!-- 5. 취소일자 -->
+            <div class="row mb-2">
+              <div class="col">
+                <label class="fw-bold">취소일자</label>
+                <div id="cancelModalCancelDate">-</div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col">
+                <button >환불하기</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+    crossorigin="anonymous"></script>
+</body>
+
+</html>

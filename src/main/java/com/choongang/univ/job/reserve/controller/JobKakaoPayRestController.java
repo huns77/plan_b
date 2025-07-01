@@ -9,6 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 
 import com.choongang.univ.job.reserve.dto.JobPaySelectDto;
+import com.choongang.univ.job.reserve.dto.RefundRequestDto;
+import com.choongang.univ.job.reserve.service.JobReserveAdminServiceImpl;
 import com.choongang.univ.job.reserve.service.JobReserveServiceImpl;
 import com.choongang.univ.job.reserve.service.KaKaoPayService;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -26,6 +28,9 @@ import lombok.extern.slf4j.Slf4j;
 @RestController
 @RequestMapping("api/job/pay")
 public class JobKakaoPayRestController {
+
+    @Autowired
+    private JobReserveAdminServiceImpl jobReserveAdminService;
 
     @Autowired
     private JobReserveServiceImpl jobReserveService;
@@ -101,11 +106,38 @@ public class JobKakaoPayRestController {
             int id = jobReserveService.savePreReservation(dto);
             session.setAttribute("selectionId", id);
             session.setAttribute("totalAmount", totalAmount); // 카카오페이용
-            session.setAttribute("facilityFee", facilityFee); // 필요 시 사용            
-            session.setAttribute("productCount", productCount); // 상품수 (시간) 
+            session.setAttribute("facilityFee", facilityFee); // 필요 시 사용
+            session.setAttribute("productCount", productCount); // 상품수 (시간)
             return ResponseEntity.ok(Map.of("result", "ok"));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    // 환불
+    @PostMapping("refund")
+    public ResponseEntity<?> refund(@RequestBody RefundRequestDto request) {
+        try {
+            log.info("🔁 카카오 환불 요청 시작: {}", request);
+            Map<String, Object> result = kaKaoPayService.refund(request.getTid(), request.getCancelAmount());
+
+            if (result.containsKey("error")) {
+                return ResponseEntity.status(500).body(Map.of("error", "환불 실패"));
+            }
+
+            // ✅ 예: DB에 반영하거나, 프론트에 보여줄 데이터 구성
+            String canceledAt = (String) result.get("canceled_at");
+            Integer canceledAmount = ((Map<String, Integer>) result.get("amount")).get("cancelled");
+
+            jobReserveAdminService.markAsRefunded(request.getReserveId());
+
+            return ResponseEntity.ok(Map.of(
+                    "result", "ok",
+                    "canceledAt", canceledAt,
+                    "canceledAmount", canceledAmount));
+        } catch (Exception e) {
+            log.error("❌ 카카오페이 환불 실패", e);
+            return ResponseEntity.status(500).body(Map.of("error", "exception"));
         }
     }
 

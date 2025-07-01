@@ -16,6 +16,7 @@ public class JobLectureReserveDto {
     private int humanCount;
     private LocalDateTime cancelRequestDate;
     private LocalDateTime cancelDate;
+    private LocalDateTime refundDate;
     private String isCancel;
     private String tid; // 결제 트랜잭션 id 
     private LocalDateTime registerDate;
