@@ -99,7 +99,7 @@
           AND application_passed != '취소'
     </select>
 
-    <select id="findApplicationHistoryByStudentId">
+    <select id="findApplicationHistoryByStudentIdPaginated">
         SELECT ra.id AS applicationId,
                ra.student_id AS studentId,
                ra.room_recruit_id AS roomRecruitId,
@@ -160,6 +160,13 @@
              residence_application_cancel rac ON ra.id = rac.application_id
         WHERE ra.student_id = #{studentId}
         ORDER BY ra.created_at DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+
+    <select id="countApplicationHistoryByStudentId">
+        SELECT COUNT(ra.id)
+        FROM residence_application ra
+        WHERE ra.student_id = #{studentId}
     </select>
 
     <select id="findApplicationHistoryById">
@@ -179,13 +186,6 @@
              residence_application_cancel rac ON ra.id = rac.application_id
         WHERE ra.id = #{applicationId}
     </select>
-
-    <update id="updateApplicationStatusToCanceled">
-        UPDATE residence_application
-        SET application_status = '취소',
-            application_passed = '취소'
-        WHERE id = #{applicationId}
-    </update>
 
     <insert id="insertApplicationCancel">
         INSERT INTO residence_application_cancel

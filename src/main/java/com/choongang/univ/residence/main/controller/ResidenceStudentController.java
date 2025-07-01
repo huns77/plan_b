@@ -51,7 +51,6 @@ public class ResidenceStudentController {
         if (params.getPageSize() <= 0) {
             params.setPageSize(1);
         }
-
         params.setPageSize(1);
 
         ResidencePageResponseDto<Map<String, Object>> pageResponse =
@@ -69,13 +68,11 @@ public class ResidenceStudentController {
             @PathVariable("roomRecruitId") Integer roomRecruitId,
             Model model,
             HttpServletRequest request,
-            HttpSession session,
-            RedirectAttributes redirectAttributes
+            HttpSession session
     ) {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
 
         if (student == null) {
-            redirectAttributes.addFlashAttribute("errorMessage", "로그인이 필요합니다.");
             return "redirect:/portal/studentLoginPage?redirectUrl=" + request.getRequestURI();
         }
 
@@ -88,6 +85,7 @@ public class ResidenceStudentController {
         model.addAttribute("roomDetail", roomDetail);
         model.addAttribute("residenceApplicationFormDto", new ResidenceApplicationFormDto());
         model.addAttribute("currentUri", request.getRequestURI());
+
         return "residence/student/applicationForm";
     }
 
@@ -103,7 +101,6 @@ public class ResidenceStudentController {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
 
         if (student == null) {
-            redirectAttributes.addFlashAttribute("errorMessage", "로그인이 필요합니다.");
             return "redirect:/portal/studentLoginPage?redirectUrl=" + request.getRequestURI();
         }
 
@@ -123,22 +120,29 @@ public class ResidenceStudentController {
 
     @GetMapping("/applicationHistory")
     public String getApplicationHistory(
+            @ModelAttribute ResidencePaginationParamsDto params,
             Model model,
             HttpServletRequest request,
-            HttpSession session,
-            RedirectAttributes redirectAttributes
+            HttpSession session
     ) {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
 
         if (student == null) {
-            redirectAttributes.addFlashAttribute("errorMessage", "로그인이 필요합니다.");
             return "redirect:/portal/studentLoginPage?redirectUrl=" + request.getRequestURI();
         }
 
-        List<ResidenceApplicationHistoryDto> applicationHistory =
-                studentService.getApplicationHistoryByStudentId(student.getId());
+        if (params.getPage() <= 0) {
+            params.setPage(1);
+        }
+        if (params.getPageSize() <= 0) {
+            params.setPageSize(5);
+        }
 
-        model.addAttribute("applicationHistory", applicationHistory);
+        ResidencePageResponseDto<ResidenceApplicationHistoryDto> pageResponse =
+                studentService.getApplicationHistoryByStudentId(student.getId(), params);
+
+        model.addAttribute("applicationHistory", pageResponse.getContent());
+        model.addAttribute("pageResponse", pageResponse);
         model.addAttribute("currentUri", request.getRequestURI());
         model.addAttribute("student", student);
 
@@ -154,7 +158,6 @@ public class ResidenceStudentController {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
 
         if (student == null) {
-            redirectAttributes.addFlashAttribute("errorMessage", "로그인이 필요합니다.");
             return "redirect:/portal/studentLoginPage";
         }
 
