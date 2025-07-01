@@ -25,147 +25,31 @@
         select *
         from residence_space
     </select>
-
-    <insert id="createApplication">
-        insert into residence_application (
-            student_id,
-            room_recruit_id,
-            address,
-            requirement,
-            gpa,
-            gpa_score
-        ) values (
-            #{studentId},
-            #{roomRecruitId},
-            #{address},
-            #{requirement},
-            #{gpa},
-            #{gpaScore}
-        )
-    </insert>
-
+    
     <select id="findAllRoomsByBuildingIdStudent">
-    select * from residence_room
-    where building_id = #{buildingId}
-    </select>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    <select id="findLatestGpaByStudentId">
-        select ses.gpa
-        from student stu
-        inner join student_enroll_semester ses on stu.id = ses.student_id
-        inner join semester sem on ses.semester_id = sem.id
-        where stu.id = #{studentId}
-        order by sem.end_date desc
-        limit 1;
-    </select>
-
-    <select id="findAllRoomRecruits">
-        select
-            rrr.*,
-            ras.name as applicationScheduleName,
-            concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
-        from residence_room_recruit rrr
-             inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
-             inner join residence_room_type rrt on rrt.id = rrr.room_type_id
-             inner join student s on s.gender = rrt.gender
-        where
-            s.id = #{studentId}
-          and rrr.application_schedule_id not in (
-            select
-                rrr_sub.application_schedule_id
-            from residence_application ra
-                 inner join residence_room_recruit rrr_sub on rrr_sub.id = ra.room_recruit_id
-                 left join residence_application_cancel rac on rac.application_id = ra.id
-            where ra.student_id = #{studentId}
-              and (rac.application_id is null or rac.status != '승인')
-        )
-        order by
-            rrr.id, ras.year, rrt.capacity;
-    </select>
-
-    <!-- 취소가능한 입사신청 찾기 -->
-    <select id="findAllCancelableApplicationsByStudentId">
-        select
-            ra.id,
-            ras.name as applicationScheduleName,
-            concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
-        from residence_application ra
-            inner join residence_room_recruit rrr on rrr.id = ra.room_recruit_id
-            inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
-            inner join residence_room_type rrt on rrr.room_type_id = rrt.id
-            left join residence_payment_history rph on ra.id = rph.application_id
-            left join residence_application_cancel rac on ra.id = rac.application_id
-        where ra.student_id = #{studentId}
-          and ra.application_passed in ('신청', '합격') -- '불합격'은 취소 대상이 아님
-          and (rph.application_id is null or rph.paid = 'N') -- 납부 내역이 없거나, 납부 내역이 있어도 아직 미납인 경우
-          and rac.application_id is null -- 이미 취소 신청된 내역은 제외
-    </select>
-
-    <insert id="createApplicationCancel">
-        insert into residence_application_cancel (application_id, reason)
-        values (#{applicationId}, #{reason})
-    </insert>
-
-    <select id="findRecentPayableApplicationByStudentId">
-        select
-            ra.id as applicationId,
-            ras.name as applicationScheduleName,
-            concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
-            rrr.fee as fee,
-            rb.name as buildingName,
-            rr.number as roomNumber
-        from residence_application ra
-             inner join residence_room_recruit rrr on rrr.id = ra.room_recruit_id
-             inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
-             inner join residence_room_type rrt on rrt.id = rrr.room_type_id
-             inner join residence_room_assignment rra on ra.id = rra.application_id -- 방 배정된 신청만
-             inner join residence_room rr on rr.id = rra.room_id
-             inner join residence_building rb on rb.id = rr.building_id
-             left join residence_payment_history rph on ra.id = rph.application_id
-             left join residence_application_cancel rac on ra.id = rac.application_id
-        where ra.student_id = #{studentId}
-          and ra.application_passed = '합격' -- 합격한 신청만
-          and rac.application_id is null -- 취소 신청이 없는 경우
-          -- 납부 내역이 아예 없거나 (Ready API 호출 전)
-          -- 또는 납부 내역이 있어도 아직 미납인 경우 (paid='N')를 납부 대상으로 간주
-          and (rph.application_id is null or rph.paid = 'N')
-        order by ra.created_at desc -- 가장 최근 신청부터 정렬
-        limit 1 -- 가장 최근 신청 1개만 가져옴
+        select *
+        from residence_room
+        where building_id = #{buildingId}
     </select>
 
     <!-- 학생 페이지 정보-->
     <select id="findStudentMyPageInfoByStudentId">
-        select
-            s.name as name,
-            s.birth as birth,
-            s.student_no as studentNo,
-            s.phone as phoneNumber,
-            (select d.name from department as d where d.id = s.major) as major,
-            rb.name as buildingName,
-            rr.number as roomNumber,
-            concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
-            date_format(rra.check_in, '%Y-%m-%d %H시 %i분') as checkIn,
-            date_format(rra.check_out, '%Y-%m-%d %H시 %i분') as checkOut
+        select s.name as name,
+               s.birth as birth,
+               s.student_no as studentNo,
+               s.phone as phoneNumber,
+               (select d.name from department as d where d.id = s.major) as major,
+               rb.name as buildingName,
+               rr.number as roomNumber,
+               concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
+               date_format(rra.check_in, '%Y-%m-%d %H시 %i분') as checkIn,
+               date_format(rra.check_out, '%Y-%m-%d %H시 %i분') as checkOut
         from student s
-            left join residence_student rs on s.id = rs.student_id
-            left join residence_room_assignment rra on rra.id = rs.room_assignment_id
-            left join residence_room rr on rr.id = rra.room_id
-            left join residence_building rb on rb.id = rr.building_id
-            left join residence_room_type rrt on rrt.id = rr.room_type_id
+             left join residence_student rs on s.id = rs.student_id
+             left join residence_room_assignment rra on rra.id = rs.room_assignment_id
+             left join residence_room rr on rr.id = rra.room_id
+             left join residence_building rb on rb.id = rr.building_id
+             left join residence_room_type rrt on rrt.id = rr.room_type_id
         where s.id = #{studentId}
     </select>
 

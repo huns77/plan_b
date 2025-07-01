@@ -39,6 +39,10 @@ public class JobReserveAdminServiceImpl {
         this.rentalFileService = rentalFileService;
     }
 
+    public void markAsRefunded(int id){
+        jobResereveAdminSqlMapper.markAsRefunded(id);
+    }
+
     // 대시보드 관련
 
     // 총 예약수

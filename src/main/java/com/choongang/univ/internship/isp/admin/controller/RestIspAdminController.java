@@ -145,7 +145,7 @@ public class RestIspAdminController {
     
     // 1번 통계(각 실습기관별 실습모집글 개수)
     @RequestMapping("totalRecruitCount")
-    public Map<String, Object> totalRecruitCount(Model model){
+    public Map<String, Object> totalRecruitCount(){
         
         Map<String, Object> map = new HashMap<>();
         List<Map<String, Object>> result = ispStatisticsService.getTotalRecruitCountEachExRelation();
@@ -156,7 +156,7 @@ public class RestIspAdminController {
 
     // 2번 통계(각 실습기관별 만족도 점수 평균)
     @RequestMapping("getAvgScore")
-    public Map<String, Object> getAvgScore(Model model){
+    public Map<String, Object> getAvgScore(){
         
         Map<String, Object> map = new HashMap<>();
         List<Map<String, Object>> result = ispStatisticsService.getAvgScore();
@@ -164,6 +164,16 @@ public class RestIspAdminController {
 
         return map;
 
+    }
+
+    // 3번 통계(실습모집글 전공 순위)
+    @RequestMapping("majorRank")
+    public Map<String, Object> majorRank(){
+        Map<String, Object> map = new HashMap<>();
+        List<Map<String, Object>> result = ispStatisticsService.getMajorRank();
+        map.put("result", result);
+
+        return map;
     }
 
 
