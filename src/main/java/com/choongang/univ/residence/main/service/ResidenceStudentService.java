@@ -3,6 +3,7 @@ package com.choongang.univ.residence.main.service;
 import com.choongang.univ.residence.main.dto.common.ResidencePageResponseDto;
 import com.choongang.univ.residence.main.dto.student.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.student.ResidenceApplicationFormDto;
+import com.choongang.univ.residence.main.dto.student.ResidenceApplicationHistoryDto; // 새로 추가
 import com.choongang.univ.residence.main.dto.student.ResidenceApplicationScheduleDto;
 import com.choongang.univ.residence.main.dto.student.ResidenceApplicationScheduleRoomTypeDto;
 import com.choongang.univ.residence.main.dto.student.ResidencePaginationParamsDto;
@@ -145,5 +146,15 @@ public class ResidenceStudentService {
         residenceStudentMapper.insertApplication(application);
 
         return true; // 신청 성공
+    }
+
+    /**
+     * 특정 학생의 기숙사 신청 내역을 조회합니다.
+     *
+     * @param studentId 학생 ID
+     * @return 학생의 기숙사 신청 내역 목록
+     */
+    public List<ResidenceApplicationHistoryDto> getApplicationHistoryByStudentId(Integer studentId) {
+        return residenceStudentMapper.findApplicationHistoryByStudentId(studentId);
     }
 }

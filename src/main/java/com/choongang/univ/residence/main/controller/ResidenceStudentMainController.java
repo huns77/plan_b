@@ -2,6 +2,7 @@ package com.choongang.univ.residence.main.controller;
 
 import com.choongang.univ.residence.main.dto.common.ResidencePageResponseDto;
 import com.choongang.univ.residence.main.dto.student.ResidenceApplicationFormDto;
+import com.choongang.univ.residence.main.dto.student.ResidenceApplicationHistoryDto; // 새로 추가
 import com.choongang.univ.residence.main.dto.student.ResidenceApplicationScheduleRoomTypeDto;
 import com.choongang.univ.residence.main.dto.student.ResidencePaginationParamsDto;
 import com.choongang.univ.residence.main.service.ResidenceStudentService;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List; // 추가
 import java.util.Map;
 
 @Slf4j
@@ -48,7 +50,7 @@ public class ResidenceStudentMainController {
             params.setPageSize(1);
         }
 
-        params.setPageSize(1);
+        params.setPageSize(1); // 이 부분은 페이지네이션 구현에 따라 조정 필요
 
         ResidencePageResponseDto<Map<String, Object>> pageResponse =
                 residenceStudentService.getAllSchedulesWithRoomTypes(params, student.getId(), student.getGender());
@@ -118,5 +120,38 @@ public class ResidenceStudentMainController {
             redirectAttributes.addFlashAttribute("errorMessage", "기숙사 신청에 실패했습니다. 유효하지 않은 모집 정보입니다.");
             return "redirect:/residence/student/apply/" + roomRecruitId; // 신청 폼으로 다시 리다이렉트
         }
+    }
+
+    /**
+     * 학생의 기숙사 신청 내역을 조회하는 페이지를 반환합니다.
+     *
+     * @param model              모델
+     * @param request            HTTP 요청
+     * @param session            HTTP 세션
+     * @param redirectAttributes 리다이렉트 속성
+     * @return 뷰 이름
+     */
+    @GetMapping("/applicationHistory") // 새로운 엔드포인트
+    public String getApplicationHistory(
+            Model model,
+            HttpServletRequest request,
+            HttpSession session,
+            RedirectAttributes redirectAttributes
+    ) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        if (student == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "로그인이 필요합니다.");
+            return "redirect:/portal/studentLoginPage?redirectUrl=" + request.getRequestURI();
+        }
+
+        List<ResidenceApplicationHistoryDto> applicationHistory =
+                residenceStudentService.getApplicationHistoryByStudentId(student.getId());
+
+        model.addAttribute("applicationHistory", applicationHistory);
+        model.addAttribute("currentUri", request.getRequestURI());
+        model.addAttribute("student", student);
+
+        return "residence/student/applicationHistory"; // 새로운 View 경로
     }
 }
