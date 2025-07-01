@@ -417,4 +417,10 @@ public void updateCounselSchduleService() {
 
         return message.get("content").toString().trim();
   }
+
+  public Double starscoreService(int adminId){
+    return administratorMapper.starScore(adminId);
+
+}
+
 }
