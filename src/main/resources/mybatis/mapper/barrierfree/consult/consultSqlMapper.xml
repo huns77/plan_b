@@ -84,6 +84,18 @@
         select * from bf_schedule
     </select>
 
+    <!-- 일정 삭제 -->
+    <delete id="deleteSchedule" parameterType="int">
+        DELETE FROM bf_schedule
+        WHERE id = #{scheduleId}
+    </delete>
+
+    <select id="isScheduleReserved" resultType="int">
+        SELECT COUNT(*) FROM bf_reservation
+        WHERE schedule_id = #{scheduleId}
+    </select>
+
+
 
     <select id="findReservationByCounselor" resultType="map">
         SELECT 
@@ -190,4 +202,65 @@
         DELETE FROM bf_counselor_review
         WHERE id = #{id}
     </delete>
+
+
+    <!-- 대시보드용 -->
+    <select id="countDisabilityByCounselor" resultType="map">
+        SELECT 
+            brdt.disability_name,
+            COUNT(*) AS count
+        FROM bf_reservation br
+        INNER JOIN bf_schedule bs ON br.schedule_id = bs.id
+        INNER JOIN bf_register_disability_student brds ON br.register_disability_student_id = brds.id
+        INNER JOIN bf_register_disability_info brdi ON brds.id = brdi.ds_id
+        INNER JOIN bf_register_disability_type brdt ON brdi.type_id = brdt.id
+        WHERE bs.counselor_id = #{counselorId}
+        GROUP BY brdt.disability_name
+    </select>
+    <select id="countMonthlyCounselingByCounselor" resultType="map">
+        SELECT 
+            DATE_FORMAT(bs.date, '%Y-%m') AS month,
+            COUNT(*) AS count
+        FROM bf_reservation br
+        INNER JOIN bf_schedule bs ON br.schedule_id = bs.id
+        WHERE bs.counselor_id = #{counselorId}
+        GROUP BY month
+        ORDER BY month
+    </select>
+
+   <!-- 전체 상담 건수 -->
+    <select id="countTotalConsulting" resultType="int">
+        SELECT COUNT(*) FROM bf_reservation
+    </select>
+
+    <!-- 노쇼 건수 -->
+    <select id="countNoShowConsulting" resultType="int">
+        SELECT COUNT(*) AS no_show_count
+        FROM bf_reservation
+        WHERE reservation_status_id = (
+            SELECT id FROM bf_reservation_status WHERE name = '노쇼'
+        )  
+    </select>
+    <!-- 취소건서 -->
+    <select id="countCansleConsulting" resultType="int">
+        SELECT COUNT(*) AS no_show_count
+        FROM bf_reservation
+        WHERE reservation_status_id = (
+            SELECT id FROM bf_reservation_status WHERE name = '취소'
+        )  
+    </select>
+    <select id="countSucessConsulting" resultType="int">
+        SELECT COUNT(*) AS no_show_count
+        FROM bf_reservation
+        WHERE reservation_status_id = (
+            SELECT id FROM bf_reservation_status WHERE name = '상담완료'
+        )  
+    </select>
+
+    <!-- 리뷰 건수 -->
+    <select id="countReviews" resultType="int">
+        SELECT COUNT(*) FROM bf_counselor_review;
+    </select>
+
+
 </mapper>

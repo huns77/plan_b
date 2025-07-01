@@ -19,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.job.career.dto.JobCareerApplicationDto;
 import com.choongang.univ.job.career.dto.JobCareerEmploymentTypeDto;
+import com.choongang.univ.job.career.dto.JobCareerMajorWorkCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerRecruitmentPostingDto;
 import com.choongang.univ.job.career.dto.JobCareerResumeDto;
 import com.choongang.univ.job.career.service.JobCareerCompanyServiceImpl;
@@ -48,6 +49,7 @@ public class JobCareerStudentController {
             return "redirect:/portal/studentLoginPage?redirectUrl=/job/career/student/resumeRegiserPage";
         }
         model.addAttribute("studentDto", studentDto);
+        System.out.println(studentDto);
 
         // 로그인에서 학생 정보 받아와서 학생의 학적 정보 다 가져오기..
         // System.out.println("resumeRegiserPage studentLoginInfo " + studentDto);
@@ -71,7 +73,11 @@ public class JobCareerStudentController {
 
         // 성적평점 (각각 다른 테이블)
         Map<String,Object> gradeAvg =  jobCareerStudentService.findStudentGradeAVG(studentDto.getId());
-        model.addAttribute("gradeAvg", gradeAvg.get("avg_grade"));
+        if (gradeAvg != null) {
+            model.addAttribute("gradeAvg", gradeAvg.get("avg_grade"));
+            System.out.println("gradeAvg " + gradeAvg);
+        }
+
         System.out.println(model);
 
         return "job/career/student/resumeRegiserPage";
@@ -372,10 +378,12 @@ public class JobCareerStudentController {
     public String recruitmentListPage(
         Model model,
         HttpSession session,
-        @RequestParam(value = "pageIndex", required = false, defaultValue="1") int pageIndex
+        @RequestParam(value = "pageIndex", required = false, defaultValue="1") int pageIndex,
+        @RequestParam(value = "selectId", required = false, defaultValue="1") int selectId,
+        @RequestParam(value = "selectOption", required = false, defaultValue="1") String selectOption
     ) {
         // 회사이름, 공고 제목, 공고 직무 대분류, 주당 근무 일수, 고용형태, 공고 등록일, 마감일... 지원하기버튼(공고 번호 필요)
-        List<Map<String,Object>> recruitmentList = jobCareerStudentService.findAllRecruitment(pageIndex);
+        List<Map<String,Object>> recruitmentList = jobCareerStudentService.findAllRecruitment(pageIndex, selectId, selectOption);
 
         int totalCount = jobCareerStudentService.countAllRecruitment();
         int lastPage = (int) Math.ceil(totalCount/10.0);
@@ -412,9 +420,17 @@ public class JobCareerStudentController {
             //    System.out.println("?? 왜 안돼");
             }
         }
+
+        int allRecruitmentCount = jobCareerStudentService.countAllRecruitment();
+
         model.addAttribute("recruitmentList", recruitmentList);
+        model.addAttribute("allRecruitmentCount", allRecruitmentCount);
         model.addAttribute("currentMenu", "recruitmentListPage");
         // System.out.println(model);
+
+        // 직무 대분류 가져오기
+        List<JobCareerMajorWorkCategoryDto> majorWorkCategoryList = jobCareerCompanyService.findAllJobCareerMajorWorkCategory();
+        model.addAttribute("majorWorkCategoryList", majorWorkCategoryList);
 
         return "job/career/student/recruitmentListPage";
     }
@@ -470,12 +486,92 @@ public class JobCareerStudentController {
             recruitmentData.put("applyCount", applyCount);
         }
 
-        System.out.println(recruitmentData);
+        // 걍 회사 모든 정보 나오게 하면 됨..
+        Map<String,Object> companyInfoData = jobCareerCompanyService.findCompanyInfoById((Integer)recruitmentData.get("external_company_id"));
+        model.addAttribute("companyInfoData", companyInfoData);
+        Object foundedYearObj = companyInfoData.get("founded_year");
+        int foundedYearInt = 0;
+        int yearsInBusiness = 0;
+
+        int currentYear = LocalDate.now().getYear();  // 현재 연도
+        model.addAttribute("currentYear", currentYear);
+        if (foundedYearObj != null && foundedYearObj instanceof String) {
+            String foundedYearStr = (String) foundedYearObj;
+            String[] dateParts = foundedYearStr.split("-");
+            if (dateParts.length > 0) {
+                foundedYearInt = Integer.parseInt(dateParts[0]);
+            }
+        } else if (foundedYearObj != null && foundedYearObj instanceof java.sql.Date) {
+            java.sql.Date foundedDate = (java.sql.Date) foundedYearObj;
+            LocalDate localFoundedDate = foundedDate.toLocalDate();
+            foundedYearInt = localFoundedDate.getYear();
+        }
+
+        // System.out.println(currentYear);
+        // System.out.println(foundedYearInt);
+        // 현재 연도에서 설립 연도를 빼서 몇 년차인지 계산
+        yearsInBusiness = (currentYear - foundedYearInt) + 1;
+        model.addAttribute("yearsInBusiness", yearsInBusiness);
+
+
+        // System.out.println(recruitmentData);
         model.addAttribute("recruitmentData", recruitmentData);
 
 
         return "job/career/student/recruitmentDetailPage";
     }
+
+    @RequestMapping("resumeDetailPage")
+    public String resumeDetailPage(
+        @RequestParam("resumeId") int resumeId,
+        Model model
+    ) {
+        // 이력서 불러올거
+        JobCareerResumeDto jobCareerResumeDto = jobCareerStudentService.findResumeById(resumeId);
+        model.addAttribute("jobCareerResumeDto", jobCareerResumeDto);
+        // System.out.println(jobCareerResumeDto);
+
+        // 학생 정보 불러오기
+        StudentDto studentDto =  jobCareerStudentService.findStudentInfo(jobCareerResumeDto.getStudentId());
+        // System.out.println(studentDto);
+        model.addAttribute("studentDto", studentDto);
+
+        int applyCount = jobCareerStudentService.findApplyCountByResumeId(resumeId);
+        model.addAttribute("applyCount", applyCount);
+
+        // createdAt 포맷팅 (yyyy-MM-dd HH:mm:ss)
+        LocalDateTime createdAt = studentDto.getCreatedAt();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        String formattedApplicationCreatedAt = createdAt.format(formatter);
+
+        // 포맷팅된 createdAt을 model에 추가
+        model.addAttribute("formattedApplicationCreatedAt", formattedApplicationCreatedAt);
+        // 인적사항, 학적 가져올거
+        // 지원자 이름, 생년월일, 성별, 연락처, 이메일, 주소, 주전공, (있으면) 부전공, 재학상태 (여기는 한 테이블), 입학일 -> 이거는 그냥 세션 가져오면 됨... 부전공 없으면 0
+        // 주전공, 부전공 이름 불러오면서 학생 정보도 또 불러옴...
+        Map<String,Object> majorData = jobCareerStudentService.findStudentMajorName(studentDto.getId());
+        Date entranceDate = (Date) majorData.get("entrance_year");
+        String entranceYear = entranceDate.toString().substring(0, 4) + "-03-01";
+        majorData.put("entrance_year", entranceYear);
+        model.addAttribute("majorData", majorData);
+
+        // 재학상태가 grad면 졸업, enrolled면 재학 -> 이것도 졸업은 날짜 끌고 오려면 졸업 테이블 가야하네
+        if(studentDto.getStatus().equals("grad")) {
+            Map<String,Object> gradDate = jobCareerStudentService.findStudentGraduatedDate(studentDto.getId());
+            model.addAttribute("gradDate", gradDate.get("date"));
+        } else {
+            model.addAttribute("gradDate", "");
+        }
+
+        // 성적평점
+        Map<String,Object> gradeAvg =  jobCareerStudentService.findStudentGradeAVG(studentDto.getId());
+        model.addAttribute("gradeAvg", gradeAvg.get("avg_grade"));
+
+        // System.out.println(model);
+
+        return "job/career/student/resumeDetailPage";
+    }
+
 
 
     @RequestMapping("studentApplictionDetailPage")
@@ -512,10 +608,6 @@ public class JobCareerStudentController {
         JobCareerResumeDto jobCareerResumeDto = jobCareerStudentService.findResumeById(applicationDto.getResumeId());
         model.addAttribute("jobCareerResumeDto", jobCareerResumeDto);
         // System.out.println(jobCareerResumeDto);
-
-
-
-
 
 
         // 지원자 정보 불러오기

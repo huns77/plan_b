@@ -22,7 +22,7 @@ public class ResidenceFacilityServiceImpl {
     @Autowired
     private ResidenceFileServiceImpl fileService;
 
-    public static final int PAGE_COUNT = 10;
+    public static final int PAGE_COUNT = 5;
 
     @Transactional
     public void addBuilding(ResidenceBuildingDto building, List<MultipartFile> uploadFiles) {
@@ -102,15 +102,15 @@ public class ResidenceFacilityServiceImpl {
         });
     }
 
-    public void createSpace(ResidenceSpaceDto residenceSpaceDto){
+    public void createSpace(ResidenceSpaceDto residenceSpaceDto) {
         facilityMapper.createSpace(residenceSpaceDto);
     }
 
-    public List<ResidenceSpaceDto> findAllSpaces(){
+    public List<ResidenceSpaceDto> findAllSpaces() {
         return facilityMapper.findAllSpaces();
     }
 
-    public ResidenceSpaceDto findSpaceById(int id){
+    public ResidenceSpaceDto findSpaceById(int id) {
         return facilityMapper.findSpaceById(id);
     }
 }

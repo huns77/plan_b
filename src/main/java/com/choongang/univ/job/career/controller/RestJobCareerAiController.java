@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.job.career.service.JobCareerAiServiceImpl;
@@ -16,17 +17,21 @@ public class RestJobCareerAiController {
     @Autowired
     private JobCareerAiServiceImpl jobCareerAiService;
 
-    // @RequestMapping("aireq")
-    // public Map<String, Object> test(@RequestParam("param") String param) {
-    //     Map<String, Object> map = new HashMap<>();
-    //     map.put("result", jobCareerAiService.getApiKey());
-    //     return map;
-    // }
-    public Map<String, Object> getResumeSummary() {
+    @RequestMapping("getResumeSummary")
+    public Map<String, Object> getResumeSummary(@RequestParam("resumeId") int resumeId) {
         Map<String, Object> map = new HashMap<>();
-        // String resumeScore = "";
-        jobCareerAiService.getResumeSummary();
-        map.put("result", "success");
+        System.out.println("dd");
+        String summary = jobCareerAiService.getResumeSummary(resumeId);
+        map.put("result", summary);
+        return map;
+    }
+
+    @RequestMapping("getResumeScore")
+    public Map<String, Object> getResumeScore(@RequestParam("resumeId") int resumeId) {
+        Map<String, Object> map = new HashMap<>();
+        // System.out.println("lekjalrkw");
+        String score = jobCareerAiService.getResumeScore(resumeId);
+        map.put("result", score);
         return map;
     }
 

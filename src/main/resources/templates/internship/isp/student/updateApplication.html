@@ -181,43 +181,6 @@
             return false;
         }
 
-        // 스피너
-        document.addEventListener("DOMContentLoaded", function () {
-            const spinner = document.getElementById("page-loading-spinner");
-
-            if (!spinner) return;
-
-            // 링크 클릭 시
-            document.querySelectorAll("a[href]").forEach(function (link) {
-                if (link.target === "_blank") return;
-
-                link.addEventListener("click", function (e) {
-                    const href = link.getAttribute("href");
-
-                    if (
-                        !href ||
-                        href.startsWith("#") ||
-                        href.startsWith("javascript:") ||
-                        e.ctrlKey || e.metaKey || e.button !== 0
-                    ) return;
-
-                    spinner.classList.remove("d-none");
-                });
-            });
-
-            // 폼 제출 시
-            document.querySelectorAll("form").forEach(function (form) {
-                form.addEventListener("submit", function () {
-                    spinner.classList.remove("d-none");
-                });
-            });
-        });
-
-        window.addEventListener("pageshow", function (event) {
-            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
-            const spinner = document.getElementById("page-loading-spinner");
-            if (spinner) spinner.classList.add("d-none");
-        });
     </script>
 
 </head>
@@ -249,12 +212,11 @@
                     <!-- 본문 내용 -->
                     <!-- 제목 -->
                     <div class="row">
+                        <div class="col-auto p-0 my-4" id="backButton" style="cursor: pointer;" onclick="window.location.href=document.referrer">
+                            <i class="bi bi-chevron-left" style="font-size: xx-large; color: #002c87;"></i>
+                        </div>
                         <div class="col my-4">
                             <span style="font-size: xx-large; font-weight: bold; color: #002c87;">신청서 수정</span>
-                            <!-- <hr> -->
-                        </div>
-                        <div class="col-auto ms-auto d-flex my-4" style="font-size: xx-large; font-weight: bold; cursor: pointer;">
-                            <a href="/internship/isp/student/applicationManagement"><i class="bi bi-x-lg"></i></a>
                         </div>
                     </div>
 
@@ -292,7 +254,7 @@
                                             <div class="col mb-5 mx-3">
                                                 <div class="row">
                                                     <div class="col-auto p-2" style="border: #cfcfcf 1px solid;">
-                                                        <img th:src="|/uploadFiles/std/${studentDto.studentNo}/${studentDto.idPhotoLoc}|" class="img-fluid" style="object-fit: contain; height: 15rem;">
+                                                        <img th:src="|/uploadFiles/${studentDto.idPhotoLoc}|" class="img-fluid" style="object-fit: contain; height: 15rem;">
                                                     </div>
                                                     <div class="col ms-3">
                                                         <div class="row">

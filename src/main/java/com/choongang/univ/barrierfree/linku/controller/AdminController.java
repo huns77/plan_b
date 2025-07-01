@@ -29,8 +29,8 @@ public class AdminController {
     @Autowired
     private MemberAuthService memberAuthService;
 
-    @RequestMapping("linkuStudentManagement")
-    public String linkuStudentManagement(HttpSession session, Model model, 
+    @RequestMapping("linkuMainBoardtManagement")
+    public String linkuMainBoardtManagement(HttpSession session, Model model, 
     @RequestParam(value = "sort", required = false) String sort,
     @RequestParam(value = "page", required = false, defaultValue = "1") int page,
     @RequestParam(value="searchOption", required=false) String searchOption,
@@ -63,7 +63,7 @@ public class AdminController {
         model.addAttribute("totalPage", totalPage);
 
 
-        return "barrierFree/linku/admin/linkuStudentManagement";
+        return "barrierFree/linku/admin/linkuMainBoardtManagement";
     }
 
     @RequestMapping("linkuReadArticleManagement")
@@ -139,8 +139,8 @@ public class AdminController {
         return "redirect:/admin/barrierFree";
     }
 
-    @RequestMapping("linkuProgramRegistration")
-    public String linkuProgramRegistration(HttpSession session, @RequestParam(name = "sort", defaultValue = "recent") String sort,
+    @RequestMapping("linkuNoticeManagement")
+    public String linkuNoticeManagement(HttpSession session, @RequestParam(name = "sort", defaultValue = "recent") String sort,
     @RequestParam(name = "page", defaultValue = "1") int page,
     @RequestParam(name = "pageSize", defaultValue = "10") int pageSize,
     Model model) {
@@ -176,7 +176,7 @@ public class AdminController {
         model.addAttribute("totalPage", totalPages);
 
 
-        return "barrierFree/linku/admin/linkuProgramRegistration";
+        return "barrierfree/linku/admin/linkuNoticeManagement";
     }
 
     @RequestMapping("linkuReadNoticeManagement")
@@ -187,7 +187,7 @@ public class AdminController {
         LinkuNoticeDto notice = linkuService.getNoticeById(id);
         model.addAttribute("notice", notice);
 
-        return "barrierFree/linku/admin/linkuReadNoticeManagement";
+        return "barrierfree/linku/admin/linkuReadNoticeManagement";
     }
 
     @RequestMapping("deleteNoticeProcessManagement")
@@ -206,7 +206,7 @@ public class AdminController {
         LinkuNoticeDto notice = linkuService.getNoticeById(id);
         model.addAttribute("notice", notice);
 
-        return "barrierFree/linku/admin/linkuUpdateNoticeManagement";
+        return "barrierfree/linku/admin/linkuUpdateNoticeManagement";
     }
 
     @RequestMapping("updateNoticeProcessManagement")
@@ -222,7 +222,16 @@ public class AdminController {
 
         linkuService.deleteArticle(id);
 
-        return "barrierFree/linku/admin/linkuReadArticleManagement";
+        return "barrierfree/linku/admin/linkuReadArticleManagement";
+    }
+
+    @RequestMapping("deleteCommentProcessManagement")
+    public String deleteCommentProcessManagement(@RequestParam("id") int id, 
+    @RequestParam("articleId") int articleId) {
+
+        linkuService.deleteComment(id);
+
+        return "redirect:/admin/barrierFree/linkuReadArticleManagement?id=" + articleId;
     }
 
     

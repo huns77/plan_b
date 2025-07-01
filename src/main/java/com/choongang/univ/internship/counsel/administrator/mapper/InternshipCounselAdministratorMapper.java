@@ -72,4 +72,15 @@ public List<InternshipCounselReportDto> allReport();
 public List<InternshipCounselScheduleDto> nextMonthSchedule(LocalDate startDay);
 public AdministrationDto findAdminInfo(int adminId);
 public List<InternshipCounselDto> findSearchCounsel(@Param("administratorId") int administratorId,@Param("counselCategory") String counselCategory,@Param("process")String process,@Param("startTime")LocalDateTime startTime,@Param("endTime")LocalDateTime endTime);
+public void updateReport(InternshipCounselReportDto dto);
+public void deleteReport(int reportId);
+public int waitCounselCount(int adminId);
+public int successCounselCount(int adminId);
+public int completeCounselCount(int adminId);
+public int mondayChart(int adminId);
+public int tuesdayChart(int adminId);
+public int wednesday(int adminId);
+public int thursday(int adminId);
+public int fridayChart(int adminId);
+public List<InternshipCounselReviewDto> allReviewByAdminId(int adminId);
 }

@@ -13,17 +13,29 @@
     <link rel="stylesheet" th:href="@{/job/common/css/font.css}" />
     <title>전체 후기 보기</title>
   <style>
-    body {
-      background-color: #f5f6fa;
-      /* font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; */
-    }
+
+.noround {
+  border-radius: 0% !important;
+}
 
     .section-box {
-      background: white;
-      border-radius: 1rem;
-      padding: 2rem;
-      margin-bottom: 2rem;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+      border: 1px solid #dee2e6;
+      margin-bottom: 1.25rem;
+      background-color: #fff;
+    }
+
+    .section-header {
+      background-color: #f8f9fa;
+      padding: 0.75rem 1.5rem;
+      font-weight: 700;
+      color: #1B1B1B;
+      font-size: 1.05rem;
+      border-bottom: 1px solid #dee2e6;
+    }
+
+    .section-body {
+      padding: 1.25rem 1.5rem;
+      background-color: #ffffff;
     }
 
     .section-title {
@@ -38,71 +50,67 @@
   </style>
 </head>
 <body>
+    <!-- admin common start-->
     <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
-    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
-        <div th:replace="~{job/reserve/test/adminToptest::hhh}"></div>
+        <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+            <div th:replace="~{job/reserve/test/adminToptest::hhh}"></div>
 
-        <div class="row">
-            <div class="col-2 sideBar px-0">
-                <!-- 외부 기업 관리자 사이드바 들어가야 함 -->
-                <div th:replace="~{job/reserve/test/adminTestSideBar::ttt}"></div>
-            </div>
-            <div class="col">
-                <!-- 시작,  늘하던 그거  -->
+            <div class="row">
 
-        <div class="row mb-4 text-end">
-          <div class="col text-secondary fw-semibold" style="font-size: 0.9em;">
-            후기 관리 &gt; 전체 프로그램 목록
-          </div>
-        </div>
+                    <div class="col-2 sideBar px-0">
+                      <div th:replace="~{job/reserve/test/adminTestSideBar::ttt}"></div>
+                    </div>
+                    <!-- Main content -->
+                    <div class="col-10 p-4">
+                        <div class="row">
+                            <div class="col">
+                                <h3 class="fw-bold mb-0" style="color: #1B1B1B;">
+                                    <span style="color: #d1d1d1fb;" class="fw-bold">|</span> 프로그램 후기 관리
+                                </h3>
+                                <hr class="mb-3" style="opacity: 0.1;">
+                                <p class="text-muted">프로그램별로 등록된 참여자 후기를 관리할 수 있습니다.</p>
+                            </div>
+                        </div>
+                                      
+                        <!-- 개인 내용 여기에 작성하세요 -->
+                        <div class="section-box">
+                            <div class="section-header">프로그램 목록</div>
+                            <div class="section-body">
 
-        <div class="row mb-3">
-          <div class="col">
-            <h4 class="fw-bold">전체 프로그램 후기</h4>
-            <p class="text-muted" style="font-size: 0.9em;">프로그램별로 등록된 참여자 후기를 관리할 수 있습니다.</p>
-          </div>
-        </div>
 
-        <div class="section-box">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-bold mb-0">프로그램 목록</h5>
-            <div class="text-muted">총 <span th:text="${programList.size()}">0</span>개</div>
-          </div>
+                                    <table class="table table-bordered text-center align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>번호</th>
+                                                <th>프로그램 제목</th>
+                                                <th>카테고리</th>
+                                                <th>진행 기간</th>
+                                                <th>인원</th>
+                                                <th>후기 관리</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="program, iterStat : ${programList}">
+                                                <td th:text="${iterStat.count}"></td>
+                                                <td th:text="${program['programTitle']}">프로그램명</td>
+                                                <td th:text="${program['categoryName']}"></td>
+                                                <td>
+                                                <span th:text="${program['runStartDate']}">2025-06-01</span>
+                                                ~
+                                                <span th:text="${program['runEndDate']}">2025-06-10</span>
+                                                </td>
+                                                <td th:text="${program['recruitLimitCount']}"></td>
+                                                <td>
+                                                    <a th:href="@{'/job/program/admin/adminReviewListByProgramIdPage/' + ${program['programId']}}" class="btn btn-sm noround" style="background-color: #1C2D5A; color: #ffffff;">후기 관리
+                                                    </a>                            
+                                                </td>
+                                            </tr>
+                                            <tr th:if="${#lists.isEmpty(programList)}">
+                                                <td colspan="5" class="text-muted">등록된 프로그램이 없습니다.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
 
-          <table class="table table-hover align-middle text-center">
-            <thead class="table-light">
-              <tr>
-                <th>번호</th>
-                <th>프로그램 제목</th>
-                <th>진행 기간</th>
-                <th>후기 수</th>
-                <th>관리</th>
-              </tr>
-            </thead>
-
-            <tbody>
-            <tr th:each="program, iterStat : ${programList}">
-                <td th:text="${iterStat.count}">1</td>
-                <td th:text="${program['programTitle']}">프로그램명</td>
-                <td>
-                <span th:text="${program['runStartDate']}">2025-06-01</span>
-                ~
-                <span th:text="${program['runEndDate']}">2025-06-10</span>
-                </td>
-                <td th:text="${program['reviewCount']}">5</td>
-                <td>
-
-                <a th:href="@{'/job/program/admin/adminReviewListByProgramIdPage/' + ${program['programId']}}"
-                class="btn btn-outline-primary btn-sm">후기 보기</a>
-
-                </td>
-            </tr>
-            <tr th:if="${#lists.isEmpty(programList)}">
-                <td colspan="5" class="text-muted">등록된 프로그램이 없습니다.</td>
-            </tr>
-            </tbody>
-
-          </table>
         </div>
       </div>
     </div>

@@ -46,7 +46,6 @@ public class HospStdRestController {
             HttpSession session
     ) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-
         return hospStdService.getStudentReservation(studentDto.getId());
     }
 
@@ -64,6 +63,9 @@ public class HospStdRestController {
     ) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
 
+        if (studentDto == null) {
+            return List.of();
+        }
 //        return hospStdService.getStudentChart(studentDto.getId());
         return hospStdService.getStudentChart(studentDto.getId());
     }
@@ -75,6 +77,7 @@ public class HospStdRestController {
     ) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         hospResRequestDto.setStdId(studentDto.getId());
+
         hospStdService.reservationStudent(hospResRequestDto);
 
         return Map.of("result", "success");

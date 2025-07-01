@@ -168,6 +168,18 @@
             border-bottom: 1px solid #dee2e6;
             border-radius: 0 0 0.25rem 0.25rem;
         }
+
+        .btn-outline-custom {
+            color: rgb(17, 18, 90);
+            border: 1px solid rgb(17, 18, 90);
+            background-color: white;
+        }
+
+        .btn-outline-custom:hover {
+            background-color: #f1f3f5;
+            color: rgb(17, 18, 90);
+            border-color: rgb(17, 18, 90);
+        }
     </style>
 
     <script>
@@ -215,7 +227,7 @@
 <body>
 
     <!-- 상단 리모콘 -->
-    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
 
     <!-- Topbar -->
     <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
@@ -280,18 +292,19 @@
                 <div class="row">
                     <div class="col mb-5">
                         <div class="title-bar d-flex justify-content-between align-items-center">
-                            <h2><strong><span style="border: #252286ce 2px solid;" class="me-3"></span> 등록된 멘티 구인글 목록</strong></h2>
+                            <h2><strong><span style="border: #252286ce 2px solid;" class="me-3"></span>등록된 멘티 구인글
+                                    목록</strong></h2>
                             <form action="/internship/mentoring/student/writeFindMenteeArticle" method="post">
                                 <button type="submit" class="btn btn-primary btnHover">글쓰기</button>
                             </form>
                         </div>
 
-                        <div class="table-header bg-dark text-white p-3">
-                            <div class="row text-center">
+                        <div class="table-header p-3 border" style="background-color: #e9e9e960;">
+                            <div class="row text-center fw-bold text-dark">
                                 <div class="col-1">No</div>
                                 <div class="col-1">이름</div>
-                                <div class="col-1 ps-5">학과</div>
-                                <div class="col-5 ps-5">제목</div>
+                                <div class="col-2">학과</div>
+                                <div class="col-4">제목</div>
                                 <div class="col-2 pe-5">학습목표</div>
                                 <div class="col-2 pe-5">작성일</div>
                             </div>
@@ -313,7 +326,7 @@
                                             <div class="col-1" th:text="${data.thisStudent.name}"></div>
                                             <div class="col-2" th:text="${data.departmentDto.name}"></div>
                                             <div class="col-4 ellipsis" th:text="${data.article.title}"></div>
-                                            <div class="col-2" th:text="${data.article.learningGoal}"></div>
+                                            <div class="col-2 ellipsis" th:text="${data.article.learningGoal}"></div>
                                             <div class="col-2" th:text="${data.article.openingDate}"></div>
                                         </div>
                                     </button>
@@ -323,46 +336,139 @@
                                     th:attr="aria-labelledby='heading-' + ${data.article.id}"
                                     data-bs-parent="#mentorAccordion">
                                     <div class="accordion-body">
-                                        <div class="row">
-                                            <div class="col-md-2 text-center">
-                                                <img src="/internship/manage/images/person.png" alt="증명사진"
-                                                    class="img-thumbnail"
+
+                                        <div class="row pt-4 pb-2">
+                                            <h5><strong><span style="border: #252286ce 2px solid;"
+                                                        class="me-3"></span>인적사항</strong></h5>
+                                        </div>
+
+                                        <div class="row align-items-stretch">
+                                            <!-- 사진 영역 -->
+                                            <div class="col-md-3 text-center">
+                                                <img th:src="@{'/uploadFiles/' + ${data.thisStudent.idPhotoLoc}}"
+                                                    alt="증명사진" class="img-thumbnail"
                                                     style="width: 150px; height: auto; min-height: 230px;">
                                             </div>
-                                            <div class="col-md-7">
-                                                <p><strong>상세 내용:</strong> <span
-                                                        th:text="${data.article.content}"></span></p>
-                                                <p><strong>멘토링 기간:</strong> <span
-                                                        th:text="${data.article.startDate}"></span> ~
-                                                    <span th:text="${data.article.endDate}"></span>
-                                                </p>
-                                                <p><strong>보유 스킬:</strong> <span th:text="${data.info.skills}"></span>
-                                                </p>
-                                                <p><strong>희망기간:</strong> <span th:text="${data.info.preferDay}"></span>
-                                                </p>
+
+                                            <!-- 표 영역 -->
+                                            <div class="col-md-9">
+                                                <table class="table table-bordered mb-3" style="min-height: 230px;">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td class="label text-center">이름</td>
+                                                            <td class="value"><span
+                                                                    th:text="${data.thisStudent.name}"></span></td>
+                                                            <td class="label text-center">보유스킬</td>
+                                                            <td class="value"><span
+                                                                    th:text="${data.info.skills}"></span></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="label text-center">전공</td>
+                                                            <td class="value"><span
+                                                                    th:text="${data.departmentDto.name}"></span>
+                                                            </td>
+                                                            <td class="label text-center">리뷰 수</td>
+                                                            <td class="value">0개</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="label text-center">학년</td>
+                                                            <td class="value"><span
+                                                                    th:text="${data.thisStudent.grade}"></span></td>
+                                                            <td class="label text-center">희망기간</td>
+                                                            <td class="value"><span
+                                                                    th:text="${data.info.preferDay}"></span></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="label text-center">전화번호</td>
+                                                            <td class="value"><span
+                                                                    th:text="${data.thisStudent.phone}"></span></td>
+                                                            <td class="label text-center">멘토링 접수기간</td>
+                                                            <td class="value"><span
+                                                                    th:text="${data.article.openingDate}"></span> ~
+                                                                <span th:text="${data.article.closingDate}"></span>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="label text-center">이메일</td>
+                                                            <td class="value"><span
+                                                                    th:text="${data.thisStudent.email}"></span></td>
+                                                            <td class="label text-center">멘토링 진행기간</td>
+                                                            <td class="value"><span
+                                                                    th:text="${data.article.startDate}"></span> ~
+                                                                <span th:text="${data.article.endDate}"></span>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
                                             </div>
-                                            <div class="col-md-3 d-flex align-items-center justify-content-center"
-                                                th:if="${data.match == null}">
+                                        </div>
+
+
+
+                                        <div class="row pt-4 pb-2">
+                                            <h5><strong><span style="border: #252286ce 2px solid;"
+                                                        class="me-3"></span>상세내용</strong></h5>
+                                        </div>
+
+
+                                        <!-- 상세내용 박스 -->
+                                        <div>
+                                            <div class="col border content px-3 pt-3"
+                                                style="min-height: 8em; white-space: pre-line;">
+                                                <span th:utext="${#strings.replace(data.article.content.trim(), '\n', '<br/>')}"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row pt-3 fs-5">
+                                            <div class="col add d-flex justify-content-center align-items-center ">
+                                            </div>
+                                        </div>
+
+                                        <div class="row ms-2 pt-2 pb-2 text-end">
+
+                                            <!-- 내가 작성한 글일 경우 -->
+                                            <div class="col d-flex align-items-center justify-content-end"
+                                                th:if="${data.article.mentoringInfoId == loginUserInfoId}">
+                                                <a th:href="@{'/internship/mentoring/student/updateFindMenteeArticlePage/' + ${data.article.id}}"
+                                                    class="btn btn-primary btnHover ms-2">수정하기</a>
+
+                                                <form
+                                                    th:action="@{'/internship/mentoring/student/deleteArticleProcess'}"
+                                                    method="post">
+                                                    <input type="hidden" name="mentoringId"
+                                                        th:value="${data.article.id}" />
+                                                    <button type="submit"
+                                                        class="btn btn-primary btnHover ms-2">삭제하기</button>
+                                                </form>
+                                            </div>
+
+                                            <!-- 내가 작성한 글이 아닐 때: 신청 or 신청취소 -->
+                                            <div class="col d-flex align-items-center justify-content-end"
+                                                th:if="${data.article.mentoringInfoId != loginUserInfoId and data.match == null}">
                                                 <form
                                                     action="/internship/mentoring/student/applyMentoringProcessInFindMentee"
                                                     method="post">
                                                     <input type="hidden" name="mentoringId"
                                                         th:value="${data.article.id}" />
-                                                    <button class="btn btn-primary btnHover btn-apply">신청하기</button>
+                                                    <button class="btn btn-primary btnHover">신청하기</button>
                                                 </form>
                                             </div>
-                                            <div class="col-md-3 d-flex align-items-center justify-content-center"
-                                                th:if="${data.match != null}">
+
+                                            <div class="col d-flex align-items-center justify-content-end"
+                                                th:if="${data.article.mentoringInfoId != loginUserInfoId and data.match != null}">
                                                 <form
                                                     action="/internship/mentoring/student/cancleMatchingRequestInFindMentee"
                                                     method="post">
                                                     <input type="hidden" name="mentoringId"
                                                         th:value="${data.article.id}" />
-                                                    <button class="btn btn-danger btnHover btn-apply">신청취소</button>
+                                                    <button class="btn btn-danger btnHover">신청취소</button>
                                                 </form>
                                             </div>
+
                                         </div>
+
                                     </div>
+                                    
                                 </div>
                             </div>
                         </div>
@@ -373,7 +479,11 @@
 
             </div>
 
+
+
         </div>
+
+    </div>
 
 
     </div>

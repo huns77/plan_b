@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
     <link
@@ -18,37 +18,74 @@
     />
 
     <style>
-      .funding-card {
-        height: 100%;
-        border: none;
-        border-radius: 10px;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-        padding-bottom: 10px;
-        margin-bottom: 10px;
-      }
-      .funding-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-      }
-      .funding-thumbnail {
-        aspect-ratio: 4 / 3;
-        width: 100%;
-        object-fit: cover;
-        border-top-left-radius: 10px;
-        border-top-right-radius: 10px;
-      }
-      .card-body {
-        padding: 16px;
-      }
-      .funding-percent {
-        color: #20c997;
-        font-weight: 700;
-      }
-      .funding-supporter-count {
-        font-weight: 600;
-        color: #6c757d;
-      }
+     .section-subtitle {
+      font-size: 18px;
+      color: #6c757d;
+      font-weight: 600;
+
+      margin: 0;
+    }
+    .head-line {
+      font-size: 28px;
+      color: #343a40;
+      font-weight: bold;
+    }
+    .funding-card {
+      height: 100%;
+      border: none;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .funding-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+    .funding-thumbnail {
+      aspect-ratio: 4 / 3;
+      width: 100%;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      object-fit: contain;
+    }
+    .card-body {
+      padding: 16px;
+    }
+    .funding-percent {
+      color: #20c997;
+      font-weight: 700;
+    }
+    .funding-supporter-count {
+      font-weight: 600;
+      color: #6c757d;
+    }
+    .section-header {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+    }
+    .funding-section-icon {
+      height: 44px;
+      object-fit: contain;
+      vertical-align: middle;
+    }
+    body {
+      font-family: "Noto Sans KR", sans-serif;
+      overflow-x: hidden;
+    }
+    .more-icon-btn {
+      font-size: 1.4rem;
+      color: #6c757d;
+      transition: color 0.3s ease, transform 0.3s ease;
+    }
+    .more-icon-btn:hover {
+      color: #343a40;
+      transform: scale(1.2);
+      cursor: pointer;
+    }
+    .active-link {
+      color: #3495ac !important;
+    }
     </style>
 
     <title>Funding Search</title>
@@ -164,7 +201,7 @@
                   </a>
                   <!-- 마이페이지 이동 버튼 -->
                   <a
-                    href="/exRelation/lifeEduStudent/myPageMain"
+                    href="/exRelation/lifeEduStudent/funding/myPageMain"
                     class="btn p-0 border-0 bg-transparent"
                   >
                     <img
@@ -176,18 +213,29 @@
                   <!-- 최우측: 알림 아이콘 -->
                 </div>
               </div>
+                   <!-- 간격 -->
+              <div style="height: 24px;"></div>
               <!-- 검색창 -->
-              <form
-                class="row mt-4 mb-4 justify-content-center gx-0"
-                action="/exRelation/lifeEduStudent/funding/fundingSearch"
-                method="get"
-              >
-                <div class="col-6 d-flex">
+              <form class="row mt-4 mb-4 justify-content-center gx-2 align-items-center"
+                    action="/exRelation/lifeEduStudent/funding/fundingSearch"
+                    method="get">
+                <div class="col-auto">
+                  <select class="form-select" name="category" onchange="this.form.submit()">
+                    <option value="" th:selected="${category == null or category == ''}">카테고리</option>
+                    <option value="CURRICULUM" th:selected="${category == 'CURRICULUM'}">교육</option>
+                    <option value="WELFARE" th:selected="${category == 'WELFARE'}">복지/편의시설</option>
+                    <option value="SUPPORT" th:selected="${category == 'SUPPORT'}">장비/물품지원</option>
+                    <option value="ETC" th:selected="${category == 'ETC'}">기타</option>
+                  </select>
+                </div>
+
+                <div class="col-6 d-flex align-items-center">
                   <input
                     type="text"
                     name="keyword"
                     class="form-control me-2"
                     placeholder="찾고 있는 펀딩명을 입력 해 주세요!"
+                    th:value="${keyword}"
                   />
                   <button
                     type="submit"
@@ -199,47 +247,42 @@
                     />
                   </button>
                 </div>
-                <div class="row mt-1 mb-1"></div>
-                <!-- 카테고리 드롭다운 -->
-                <div class="col-auto me-1">
-                  <select class="form-select" name="category">
-                    <option value="">카테고리 : 전체</option>
-                    <option value="교육">교육</option>
-                    <option value="복지/편의시설">복지/편의시설</option>
-                    <option value="장비/물품지원">장비/물품지원</option>
-                    <option value="기타">기타</option>
-                  </select>
-                </div>
-
-                <!-- 펀딩 상태 드롭다운 -->
-                <div class="col-auto me-1">
-                  <select class="form-select" name="status">
-                    <option value="">펀딩 상태 : 전체</option>
-                    <option value="오픈예정">오픈예정</option>
-                    <option value="진행중">진행중</option>
-                    <option value="종료">종료</option>
-                  </select>
-                </div>
-
-                <!-- 정렬 상태 드롭다운 -->
-                <div class="col-auto me-1">
-                  <select class="form-select" name="sort">
-                    <option value="latest">정렬 상태 : 최신순</option>
-                    <option value="popular">인기순</option>
-                    <option value="oldest">과거순</option>
-                  </select>
-                </div>
               </form>
+         
               <!-- 본문 내용 작성 시작 -->
+           
+              <!-- 검색 결과 요약 및 필터 -->
+              <div class="container px-5">
+                <div class="row gx-4 align-items-center justify-content-between mb-3">
+                  <div class="col-auto">
+                    <p class="section-subtitle mt-3 mb-0"
+                       th:text="'검색 결과 총 ' + (${fundingList} != null ? ${#lists.size(fundingList)} : 0) + '건'">
+                      검색 결과 총 0건
+                    </p>
+                  </div>
+                  <div class="col-auto d-flex align-items-center gap-2">
+                    <form method="get" th:action="@{/exRelation/lifeEduStudent/funding/fundingSearch}" class="m-0">
+                      <input type="hidden" name="keyword" th:value="${keyword}" />
+                      <input type="hidden" name="category" th:value="${category}" />
+                      <select class="form-select" name="status" onchange="this.form.submit()" style="min-width: 140px;">
+                        <option value="" th:selected="${status == null or status == ''}">전체 펀딩</option>
+                        <option value="APPROVED" th:selected="${status == 'APPROVED'}">오픈 예정</option>
+                        <option value="OPENED" th:selected="${status == 'OPENED'}">진행중</option>
+                        <option value="CLOSED" th:selected="${status == 'CLOSED'}">종료</option>
+                      </select>
+                    </form>
 
-              <div class="row gx-4 mb-3">
-                <div class="col ps-4">
-                  <p
-                    class="section-subtitle"
-                    th:text="'검색 결과 총 ' + (${fundingList} != null ? ${#lists.size(fundingList)} : 0) + '건'"
-                  >
-                    검색 결과 총 0건
-                  </p>
+                    <form method="get" th:action="@{/exRelation/lifeEduStudent/funding/fundingSearch}" class="m-0">
+                      <input type="hidden" name="keyword" th:value="${keyword}" />
+                      <input type="hidden" name="category" th:value="${category}" />
+                      <input type="hidden" name="status" th:value="${status}" />
+                      <select class="form-select" name="sort" onchange="this.form.submit()" style="min-width: 120px;">
+                        <option value="latest" th:selected="${sort == 'latest'}">최신순</option>
+                        <option value="popular" th:selected="${sort == 'popular'}">인기순</option>
+                        <option value="oldest" th:selected="${sort == 'oldest'}">과거순</option>
+                      </select>
+                    </form>
+                  </div>
                 </div>
               </div>
               <!-- 검색 결과 없음 메시지 및 펀딩 만들기 유도 -->
@@ -269,96 +312,35 @@
                 </div>
               </div>
               <!-- 검색 결과 카드 실제 데이터로 동적 배치 -->
-              <div class="row gx-4 px-4">
-                <div
-                  class="col-md-4 mb-4 d-flex justify-content-center"
-                  th:each="map : ${fundingList}"
-                >
-                  <a
-                    th:href="@{'/lifeedu/funding/detail/' + ${map.funding.id}}"
-                    class="text-decoration-none text-dark"
-                  >
-                    <div class="card funding-card">
-                      <img
-                        th:src="${map.funding.thumbnailUrl}"
-                        class="card-img-top rounded funding-thumbnail"
-                        alt="펀딩 썸네일"
-                      />
-                      <div class="card-body">
-                        <p
-                          class="fw-bold fs-6 mb-1"
-                          th:text="${map.funding.title}"
-                        >
-                          펀딩 제목
-                        </p>
-                        <div class="d-flex justify-content-between mb-2">
-                          <span
-                            class="text-muted mb-2"
-                            th:text="${map.categoryLabel}"
-                          >
-                            카테고리
-                          </span>
-                          <span
-                            class="text-muted mb-2"
-                            th:text="${map.studentName}"
-                          >
-                            제안자
-                          </span>
-                        </div>
-                        <div
-                          class="d-flex justify-content-between align-items-center"
-                        >
-                          <span
-                            class="funding-percent"
-                            th:text="${map.funding.goalCount == 0 ? '0%' : (map.participantCount * 100 / map.funding.goalCount) + '%'}"
-                          >
-                            0%
-                          </span>
-                          <span
-                            class="funding-supporter-count"
-                            th:text="'참여 현황 ' + ${map.participantCount} + '/' + ${map.funding.goalCount} + '명'"
-                          >
-                            지지 55/70명
-                          </span>
+              <div class="container px-5">
+                <div class="row gx-5 gy-4">
+                  <div class="col-md-4 mb-4" th:each="map : ${fundingList}">
+                    <a th:href="@{'/exRelation/lifeEduStudent/funding/detail/' + ${map.funding.id}}"
+                       class="text-decoration-none text-dark">
+                      <div class="card funding-card">
+                        <img th:src="${map.funding.thumbnailUrl}" class="card-img-top rounded funding-thumbnail" alt="펀딩 썸네일" />
+                        <div class="card-body">
+                          <p class="fw-bold fs-6 mb-1" th:text="${map.funding.title}">펀딩 제목</p>
+                          <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted mb-2" th:text="${map.categoryLabel}">카테고리</span>
+                            <span class="text-muted mb-2" th:text="${map.studentName}">제안 이름</span>
+                          </div>
+                          <div class="d-flex justify-content-between align-items-center">
+                            <span class="funding-percent" th:text="${map.funding.goalCount == 0 ? '0%' : (map.participantCount * 100 / map.funding.goalCount) + '%'}">
+                              퍼센티지
+                            </span>
+                            <span class="funding-supporter-count"
+                                  th:text="${'참여 현황 ' + map.participantCount + '/' + map.funding.goalCount + '명'}">
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </a>
-                </div>
-              </div>
-
-              <!-- 페이징 영역 -->
-              <div th:if="${not #lists.isEmpty(fundingList)}">
-                <div class="row gx-0 mt-4 mb-5">
-                  <div class="col text-center">
-                    <nav aria-label="Funding search pagination">
-                      <ul class="pagination justify-content-center mb-0">
-                        <li class="page-item disabled">
-                          <a
-                            class="page-link"
-                            href="#"
-                            tabindex="-1"
-                            aria-disabled="true"
-                            >이전</a
-                          >
-                        </li>
-                        <li class="page-item active" aria-current="page">
-                          <a class="page-link" href="#">1</a>
-                        </li>
-                        <li class="page-item">
-                          <a class="page-link" href="#">2</a>
-                        </li>
-                        <li class="page-item">
-                          <a class="page-link" href="#">3</a>
-                        </li>
-                        <li class="page-item">
-                          <a class="page-link" href="#">다음</a>
-                        </li>
-                      </ul>
-                    </nav>
+                    </a>
                   </div>
                 </div>
               </div>
+
+             
             </div>
           </div>
         </div>

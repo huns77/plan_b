@@ -53,6 +53,11 @@
             /* 텍스트 정렬 */
             gap: 0.25rem !important;
         }
+        .modal.show .modal-dialog {
+        display: flex;
+        align-items: center;
+        min-height: calc(100vh - 1rem); /* 상하 여백 조금 남기기 */
+        }
     </style>
     <script>
     let pendingApproveApplyId = null;
@@ -128,11 +133,21 @@
         const pageItems = repairData.slice(start, end);
 
         if (pageItems.length === 0) {
-            itemListBox.innerHTML = `
-                <tr>
-                    <td colspan="13" class="text-center">수리 중인 물품이 없습니다.</td>
-                </tr>
-            `;
+            // 기존 내용 다 지우기
+            itemListBox.innerHTML = "";
+
+            const tr = document.createElement("tr");
+            const td = document.createElement("td");
+            td.colSpan = 11;
+            td.className = "text-center text-muted";
+            td.textContent = "현재 수리 중인 물품이 없습니다.";
+
+            // <td>를 <tr>에 붙이고
+            tr.appendChild(td);
+
+            // <tr>을 itemListBox에 붙이기
+            itemListBox.appendChild(tr);
+
             return;
         }
 
@@ -179,11 +194,21 @@
         const pageItems = lostData.slice(start, end);
 
         if (pageItems.length === 0) {
-            itemListBox.innerHTML = `
-                <tr>
-                    <td colspan="10" class="text-center">분실 물품이 없습니다.</td>
-                </tr>
-            `;
+            // 기존 내용 다 지우기
+            itemListBox.innerHTML = "";
+
+            const tr = document.createElement("tr");
+            const td = document.createElement("td");
+            td.colSpan = 10;
+            td.className = "text-center text-muted";
+            td.textContent = "분실 물품이 없습니다.";
+
+            // <td>를 <tr>에 붙이고
+            tr.appendChild(td);
+
+            // <tr>을 itemListBox에 붙이기
+            itemListBox.appendChild(tr);
+
             return;
         }
 
@@ -208,20 +233,22 @@
                 if (!confirm("물품을 대여 가능한 상태로 바꾸시겠습니까?")) return;
 
                 fetch(`/api/residence/rental/findLostItem?itemId=${item.itemId}`)
-                    .then(response => response.json())
+                    .then(response => {
+                        if (!response.ok) throw new Error("네트워크 응답 오류");
+                        return response.json();
+                    })
                     .then(json => {
                         if (json.result === "success") {
                             alert("물품 회수 처리가 완료되었습니다.");
+                            return fetchData();  // 데이터를 다시 불러오는 Promise 반환
                         } else {
                             alert("물품 회수 처리 중 오류가 발생했습니다.");
+                            throw new Error("처리 실패");
                         }
-                        fetchData(); // 데이터 다시 불러오기
                     })
-                    .catch(error => {
-                        console.error(error);
-                        alert("서버와 통신 중 문제가 발생했습니다.");
-                        fetchData();
-                    });
+                    .then(() => {
+                        renderLostItemTable();  // fetchData() 끝난 후 테이블 렌더링
+                    })
             });
 
             itemListBox.appendChild(clone);
@@ -265,6 +292,17 @@
                 const damagedMemoDiv = repairContentModal.querySelector("#damagedMemo");
                 const createdAtDiv = repairContentModal.querySelector("#createdAt");
 
+                // 날짜 포맷 함수
+                function formatDateTime(isoString) {
+                    const date = new Date(isoString);
+                    const year = date.getFullYear();
+                    const month = String(date.getMonth() + 1).padStart(2, "0");
+                    const day = String(date.getDate()).padStart(2, "0");
+                    const hours = String(date.getHours()).padStart(2, "0");
+                    const minutes = String(date.getMinutes()).padStart(2, "0");
+                    return `${year}-${month}-${day} ${hours}:${minutes}`;
+                }
+
                 if (json.imgLink) {
                     imgTag.src = json.imgLink.startsWith("/uploadFiles/")
                         ? json.imgLink
@@ -276,7 +314,7 @@
                 }
 
                 damagedMemoDiv.textContent = json.damagedMemo || "내용 없음";
-                createdAtDiv.textContent = json.createdAt || "날짜 정보 없음";
+                createdAtDiv.textContent = json.createdAt ? formatDateTime(json.createdAt) : "날짜 정보 없음";
 
                 const modal = new bootstrap.Modal(repairContentModal);
                 modal.show();
@@ -308,26 +346,35 @@
                         </div>
                         <hr>
                         <div class="d-flex align-items-center mt-1">
-                        <!-- 왼쪽 버튼 -->
-                        <div class="me-2" style="width: 32px;">
-                            <button id="rentalPrevBtn" class="btn btn-outline-secondary fw-bold p-1" 
-                            style="background-color: #244568; color:white; border-radius: 0%; border: #244568 solid 1.5px;">
-                                <i class="bi bi-chevron-left"></i>
-                            </button>
-                        </div>
-
+                        
                         <!-- 테이블 -->
                         <div class="flex-grow-1">
-                            <div class="fw-bold mb-2">수리 물품</div>
+                            <div class="row mb-2">
+                                <div class="col ms-2 ps-2" style="font-size: 18px;">
+                                    <i class="bi bi-justify"></i> 수리 물품
+                                </div>
+                                <div class="col-auto">
+                                    <!-- 왼쪽 버튼 -->
+                                    <button id="rentalPrevBtn" class="btn btn-outline-secondary fw-bold p-1" 
+                                    style="color: #3b6ea5; background-color:white; border-radius: 0%; border: #3b6ea5 solid 1.5px;">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </button>
+                                    <!-- 오른쪽 버튼 -->
+                                    <button id="rentalNextBtn" class="btn btn-outline-secondary fw-bold p-1" 
+                                    style="color: #3b6ea5; background-color:white; border-radius: 0%; border: #3b6ea5 solid 1.5px;">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
                             <table class="table table-bordered align-middle text-center mb-0" style="table-layout: fixed; width: 100%;">
                                 <colgroup>
                                     <col style="width:4%">
-                                    <col style="width:17%">
+                                    <col style="width:15%">
                                     <col style="width:99.88px">
                                     <col style="width:5%">
                                     <col style="width:15%">
                                     <col style="width:7%">
-                                    <col style="width:7%">
+                                    <col style="width:10%">
                                     <col style="width:8%">
                                     <col style="width:6%">
                                     <col style="width:13%">
@@ -358,10 +405,10 @@
                                 </tbody>
                                 <template id="repairItemTemplate">
                                     <tr class="repairItemListWrapper bg-light" data-id="">
-                                        <td class="px-1"><span class="number text-truncate w-100 fw-bold"></span></td>
+                                        <td class="px-1"><span class="number text-truncate w-100 text-muted"></span></td>
 
                                         <!-- 파손 정보 -->
-                                        <td class="px-1"><span class="appliedAt text-truncate w-100"></span></td>
+                                        <td class="px-1"><span class="appliedAt text-truncate w-100 text-muted"></span></td>
 
                                         <td>
                                             <button class="btn btn-sm repairContentBtn my-btn text-truncate"
@@ -371,59 +418,60 @@
                                         </td>
 
                                         <!-- 물품 정보 -->
-                                        <td class="px-1"><span class="itemId fw-semibold text-truncate w-100"
+                                        <td class="px-1"><span class="itemId text-truncate w-100"
                                                 style="color: #002f6c;"></span></td>
                                         <td class="px-1"><span class="itemName text-truncate w-100"></span></td>
 
                                         <!-- 학생 정보 -->
                                         <td class="px-1"><span class="studentName text-truncate w-100"></span></td>
-                                        <td class="px-1"><span class="studentNumber text-muted text-truncate w-100"></span></td>
-                                        <td class="px-1"><span class="buildingName text-truncate w-100"></span></td>
-                                        <td class="px-1"><span class="roomNumber text-truncate w-100"></span></td>
-                                        <td class="px-1"><span class="phone text-truncate w-100"></span></td>
+                                        <td class="px-1"><span class="studentNumber text-truncate w-100"></span></td>
+                                        <td class="px-1"><span class="buildingName text-truncate w-100 text-muted"></span></td>
+                                        <td class="px-1"><span class="roomNumber text-truncate w-100 text-muted"></span></td>
+                                        <td class="px-1"><span class="phone text-truncate w-100 text-muted"></span></td>
 
                                         <!-- 관리 버튼 -->
                                         <td>
                                             <button class="btn my-btn approve-btn text-truncate"
-                                                style="background-color: #3ca57b; color: white; border-radius: 0;">
-                                                수리 완료
+                                                style="border: 1.5PX solid #3ca57b; background-color: white; border-radius: 0%; color: #3ca57b">
+                                                수리완료
                                             </button>
                                         </td>
                                     </tr>
                                 </template>
                             </table>
                         </div>
-                        <!-- 오른쪽 버튼 -->
-                        <div class="ms-2" style="width: 32px;">
-                            <button id="rentalNextBtn" class="btn btn-outline-secondary fw-bold p-1" 
-                            style="background-color: #244568; color:white; border-radius: 0%; border: #244568 solid 1.5px;">
-                                <i class="bi bi-chevron-right"></i>
-                            </button>
-                        </div>
                     </div>
 
                     <!-- 대여 중 테이블 -->
                     <div class="d-flex align-items-center mt-3">
-                        <!-- 왼쪽 버튼 -->
-                        <div class="me-2" style="width: 32px;">
-                            <button id="prevBtn" class="btn btn-outline-secondary fw-bold p-1"
-                            style="background-color: #244568; color:white; border-radius: 0%; border: #244568 solid 1.5px;">
-                                <i class="bi bi-chevron-left"></i>
-                            </button>
-                        </div>
-
                         <!-- 테이블 -->
                         <div class="flex-grow-1 mt-2 mb-5">
-                            <div class="fw-bold mb-2">분실 물품</div>
+                            <div class="row mb-2 fs-5">
+                                <div class="col ms-2 ps-2" style="font-size: 18px;">
+                                    <i class="bi bi-justify"></i> 분실 물품
+                                </div>
+                                <div class="col-auto">
+                                    <!-- 왼쪽 버튼 -->
+                                    <button id="prevBtn" class="btn btn-outline-secondary fw-bold p-1"
+                                    style="color: #3b6ea5; background-color:white; border-radius: 0%; border: #3b6ea5 solid 1.5px;">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </button>
+                                    <!-- 오른쪽 버튼 -->
+                                    <button id="nextBtn" class="btn btn-outline-secondary fw-bold p-1"
+                                    style="color: #3b6ea5; background-color:white; border-radius: 0%; border: #3b6ea5 solid 1.5px;">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
                             <table class="table table-bordered align-middle text-center mb-0"style="table-layout: fixed; width: 100%;">
                                 <colgroup>
                                     <col style="width:4%">
                                     <col style="width:16%">
-                                    <col style="width:8%">
-                                    <col style="width:23%">
-                                    <col style="width:8%">
-                                    <col style="width:7%">
-                                    <col style="width:7%">
+                                    <col style="width:9%">
+                                    <col style="width:19%">
+                                    <col style="width:9%">
+                                    <col style="width:12%">
+                                    <col style="width:10%">
                                     <col style="width:7%">
                                     <col style="width:13%">
                                     <col style="width:99.88px">
@@ -447,33 +495,25 @@
                                 </tbody>
                                 <template id="lostItemTemplete">
                                     <tr class="lostItemListWrapper bg-light">
-                                        <td><span class="number fw-bold text-truncate w-100"></span></td>
-                                        <td><span class="lostAt text-truncate w-100"></span></td>
-                                        <td><span class="itemId fw-semibold text-truncate w-100"></span></td>
+                                        <td><span class="number text-truncate w-100 text-muted"></span></td>
+                                        <td><span class="lostAt text-truncate w-100 text-muted"></span></td>
+                                        <td><span class="itemId text-truncate w-100"></span></td>
                                         <td><span class="itemName text-truncate w-100"></span></td>
                                         <td><span class="studentName text-truncate w-100"></span></td>
-                                        <td><span class="studentNumber text-muted text-truncate w-100"></span></td>
-                                        <td><span class="buildingName text-truncate w-100"></span></td>
-                                        <td><span class="roomNumber text-truncate w-100"></span></td>
-                                        <td><span class="phone text-truncate w-100"></span></td>
+                                        <td><span class="studentNumber text-truncate w-100"></span></td>
+                                        <td><span class="buildingName text-truncate w-100 text-muted"></span></td>
+                                        <td><span class="roomNumber text-truncate w-100 text-muted"></span></td>
+                                        <td><span class="phone text-truncate w-100 text-muted"></span></td>
                                         <td>
                                             <button class="btn my-btn delete-btn text-truncate"
-                                                style="background-color: rgb(75, 75, 75); color: white; border-radius: 0;">
-                                                회수 하기
+                                                style="border: 1.5PX solid rgb(75, 75, 75); background-color: white; border-radius: 0%; color: rgb(75, 75, 75)">
+                                                회수확인
                                             </button>
                                         </td>
                                     </tr>
                                 </template>
                             </table>
                             </div>
-
-                        <!-- 오른쪽 버튼 -->
-                        <div class="ms-2" style="width: 32px;">
-                            <button id="nextBtn" class="btn btn-outline-secondary fw-bold p-1"
-                            style="background-color: #244568; color:white; border-radius: 0%; border: #244568 solid 1.5px;">
-                                <i class="bi bi-chevron-right"></i>
-                            </button>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -484,31 +524,30 @@
     <!-- 파손 정보 모달 -->
     <div class="modal fade" id="repairContentModal" tabindex="-1" aria-labelledby="approveRepairModalLabel"
         aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 0%;">
+                <div class="modal-header" style="background-color: #244568; color: white; border-radius: 0%;">
                     <h5 class="modal-title">물품 파손 정보</h5>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body p-4">
 
-                    <div id="damagedInfoSection" class="border rounded p-3 bg-light">
-                        <div class="mb-3">
-                            <div class="form-label">사진</div>
+                    <div id="damagedInfoSection" class="row border rounded-0 p-3 bg-light">
+                        <div class="col">
                             <img class="damagedImg img-fluid" id="damagedImg" alt="파손 사진" src="" />
                         </div>
-                        <div class="mb-3">
-                            <label for="repairDetail" class="form-label">파손 내용</label>
+                        <div class="col position-relative">
+                            <label for="repairDetail" class="form-label">메모</label>
                             <div class="damagedMemo" id="damagedMemo"></div>
-                        </div>
-                        <div class="mb-3">
-                            <label for="createdAt" class="form-label">날짜</label>
-                            <div class="createdAt" id="createdAt"></div>
+                            
+                            <!-- createdAt을 메모 박스 하단 우측에 위치 -->
+                            <div class="createdAt text-muted" id="createdAt" 
+                                style="position: absolute; bottom: 0; right: 0; font-size: 0.8rem;"></div>
                         </div>
                     </div>
 
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
-                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
                 </div>
             </div>
         </div>
@@ -517,14 +556,14 @@
     <!-- 수리 완료 모달 -->
     <div class="modal fade" id="approveRepairModal" tabindex="-1" aria-labelledby="approveRepairModalLabel"
         aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 0%;">
+                <div class="modal-header" style="background-color: #244568; color: white;border-radius: 0%;">
                     <h5 class="modal-title" id="approveRepairModalLabel">수리 완료 확인서</h5>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body p-4">
 
-                    <div id="repairInfoSection" class="border rounded p-3 bg-light">
+                    <div id="repairInfoSection" class="border rounded-0 p-3 bg-light">
                         <div class="mb-3">
                             <label for="repairCost" class="form-label">수리 비용 (₩)</label>
                             <input type="number" class="form-control" id="repairCost" name="repairCost" min="0"
@@ -532,15 +571,15 @@
                         </div>
                         <div class="mb-3">
                             <label for="repairDetail" class="form-label">수리 내용</label>
-                            <textarea class="form-control" id="repairDetail" name="repairDetail" rows="3"
+                            <textarea class="form-control" id="repairDetail" name="repairDetail" rows="5"
                                 placeholder="수리 내역을 입력하세요."></textarea>
                         </div>
                     </div>
 
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
-                        <button type="button" class="btn btn-primary" id="confirmApproveRepairBtn">수리완료</button>
-                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="button" class="btn btn-primary" id="confirmApproveRepairBtn">수리완료</button>
                 </div>
             </div>
         </div>

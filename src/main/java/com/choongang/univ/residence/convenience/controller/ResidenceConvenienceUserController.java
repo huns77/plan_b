@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -35,20 +36,23 @@ public class ResidenceConvenienceUserController {
     private ResidenceConvenienceFileService service2;
 
     @RequestMapping("residenceConvenienceUserPage1")
-    public String residenceConvenienceUserPage1(Model model) {
+    public String residenceConvenienceUserPage1(Model model, HttpServletRequest request) {
         int cateId = 1;
         
         List<Map<String,Object>> lm = service.findAll();
         model.addAttribute("dataList", lm);
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/convenience/residenceConvenienceUserPage1";
     }
 
         @RequestMapping("residenceConvenienceUserPage2")
         public String residenceConvenienceUserPage2(
         @RequestParam(value = "cateId", defaultValue = "1") int cateId,
-        Model model) {
+        Model model,
+        HttpServletRequest request) {
 
             model.addAttribute("cateId", cateId);
+            model.addAttribute("currentUri", request.getRequestURI());
             return "residence/convenience/residenceConvenienceUserPage2";
         }
 
@@ -115,7 +119,7 @@ public String showArticleList(
     @RequestParam(name = "size", defaultValue = "10") int size,
     @RequestParam(name = "type", required = false) String type,
     @RequestParam(name = "keyword", required = false) String keyword,
-    Model model) {
+    Model model, HttpServletRequest request) {
 
     int offset = (page - 1) * size;
     List<ResidenceConvenienceArticleDto> articleList;
@@ -153,6 +157,7 @@ public String showArticleList(
     model.addAttribute("totalPages", totalPages);
     model.addAttribute("totalCount", totalCount);       // ✅ 항상 전체 개수
     model.addAttribute("filteredCount", filteredCount); // 🔁 현재 조건에 맞는 결과 개수 (선택)
+        model.addAttribute("currentUri", request.getRequestURI());
 
     return "residence/convenience/residenceConvenienceUserPage3";
 }
@@ -163,24 +168,32 @@ public String showArticleList(
 
 
     @GetMapping("article/detail")
-    public String showArticleDetail(@RequestParam("id") int id, Model model) {
+    public String showArticleDetail(@RequestParam("id") int id,
+                                    Model model,
+                                    HttpServletRequest request,
+                                    HttpSession session) {
         Map<String, Object> articleData = service.getArticleDetail(id); // Service에서 구현 필요
         model.addAttribute("article", articleData.get("article"));
         model.addAttribute("comments", articleData.get("comments"));
         service.increaseReadCount(id);
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/convenience/residenceConvenienceUserPage4";
     }
 
     @PostMapping("article/comment")
     public String writeComment(@RequestParam("artiId") int articleId,
-                           @RequestParam("content") String content,
-                           HttpSession session) {
+                               @RequestParam("content") String content,
+                               Model model,
+                               HttpServletRequest request,
+                               HttpSession session) {
 
     StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
 
     if (student != null) {
         service.writeComment(articleId, student.getId(), content);
     }
+
+        model.addAttribute("currentUri", request.getRequestURI());
 
     return "redirect:/residence/convenience/article/detail?id=" + articleId;
 }

@@ -9,6 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -21,11 +23,10 @@ import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
 
-
 @Controller
 @RequestMapping("internship/mentoring/student")
 public class MentoringController {
-    
+
     @Autowired
     private MentoringService mentoringService;
 
@@ -36,25 +37,35 @@ public class MentoringController {
         StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
 
         if (sessionStudentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/mentoring/student/findMentorListPage";  // 로그인 안 되어 있으면 로그인 페이지로
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/mentoring/student/findMentorListPage"; // 로그인
+                                                                                                                     // 안
+                                                                                                                     // 되어
+                                                                                                                     // 있으면
+                                                                                                                     // 로그인
+                                                                                                                     // 페이지로
         }
 
         InternshipMentoringInfoDto infoDto = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId());
 
         if (infoDto == null) {
-            return "redirect:/internship/mentoring/student/writeMentoringInfoPage?redirectUrl=/internship/mentoring/findMentorListPage"; // 추가정보 없으면 작성 페이지로
+            return "redirect:/internship/mentoring/student/writeMentoringInfoPage?redirectUrl=/internship/mentoring/findMentorListPage"; // 추가정보
+                                                                                                                                         // 없으면
+                                                                                                                                         // 작성
+                                                                                                                                         // 페이지로
         }
 
-        List<Map<String,Object>> dataList = mentoringService.getMentorArticleList(session);
+        List<Map<String, Object>> dataList = mentoringService.getMentorArticleList(session);
         model.addAttribute("dataList", dataList);
 
         List<InternshipMentoringMatchingDto> matching = mentoringService.findMentoringMatchingByInfoId(infoDto.getId());
 
         if (matching == null) {
-            matching = new ArrayList<>();  // null 방지 
+            matching = new ArrayList<>(); // null 방지
         }
 
         model.addAttribute("matching", matching); // 로그인한 사람이 작성한 요청들 model에 넣기
+
+        model.addAttribute("loginUserInfoId", infoDto.getId()); // 로그인한 사용자의 mentoring_info_id
 
         return "internship/mentoring/findMentorListPage";
     }
@@ -75,70 +86,73 @@ public class MentoringController {
             return "redirect:/internship/mentoring/student/writeMentoringInfoPage";
         }
 
-        List<Map<String,Object>> dataList = mentoringService.getMenteeArticleList(session);
+        List<Map<String, Object>> dataList = mentoringService.getMenteeArticleList(session);
         model.addAttribute("dataList", dataList);
 
         List<InternshipMentoringMatchingDto> matching = mentoringService.findMentoringMatchingByInfoId(infoDto.getId());
 
         if (matching == null) {
-            matching = new ArrayList<>();  // null 방지 
+            matching = new ArrayList<>(); // null 방지
         }
 
-        model.addAttribute("matching", matching); // 로그인한 사람이 작성한 요청들 model에 넣기 
-        
+        model.addAttribute("matching", matching); // 로그인한 사람이 작성한 요청들 model에 넣기
+
+        model.addAttribute("loginUserInfoId", infoDto.getId()); // 로그인한 사용자의 mentoring_info_id
+
         return "internship/mentoring/findMenteeListPage";
     }
 
-    // 멘토링 추가정보 작성하는 페이지 
+    // 멘토링 추가정보 작성하는 페이지
     @RequestMapping("writeMentoringInfoPage")
-    public String writeMentoringInfoPage(){   
+    public String writeMentoringInfoPage() {
 
         return "internship/mentoring/writeMentoringInfoPage";
     }
 
-    // 멘토링 추가정보 작성 프로세스  
+    // 멘토링 추가정보 작성 프로세스
     @RequestMapping("writeMentoringInfoProcess")
-    public String writeMentoringInfoProcess(HttpSession session, @ModelAttribute InternshipMentoringInfoDto params){  
+    public String writeMentoringInfoProcess(HttpSession session, @ModelAttribute InternshipMentoringInfoDto params) {
 
-        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-      
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+
         if (studentDto == null) {
-            return "portal/auth/login/studentLoginPage"; 
+            return "portal/auth/login/studentLoginPage";
         }
-        
+
         params.setStudentId(studentDto.getId());
 
         mentoringService.registerMentoringInfo(params);
-        
+
         return "internship/mentoring/registerComplete";
     }
 
-    // 멘토링 추가정보 작성 프로세스  
+    // 멘토링 추가정보 작성 프로세스
     @RequestMapping("registerComplete")
-    public String registerComplete(){   
+    public String registerComplete() {
 
         return "internship/mentoring/registerComplete";
     }
 
-    // 멘토구해요 글 작성 페이지 
+    // 멘토구해요 글 작성 페이지
     @RequestMapping("writeFindMentorArticle")
     public String writeFindMentorArticle(HttpSession session) {
 
         StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
 
         if (sessionStudentDto == null) {
-            return "portal/auth/login/studentLoginPage";  // 로그인 안 되어 있으면 로그인 페이지로
+            return "portal/auth/login/studentLoginPage";
         }
 
         InternshipMentoringInfoDto infoDto = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId());
 
         if (infoDto == null) {
-            return "redirect:/internship/mentoring/student/writeMentoringInfoPage";  // 추가정보가 없으면 작성 페이지로
+            return "redirect:/internship/mentoring/student/writeMentoringInfoPage";
         }
 
         return "internship/mentoring/writeFindMentorArticle"; // 통과 시 정상 페이지 이동
     }
-    // 멘티구해요 글 작성 페이지 
+
+    // 멘티구해요 글 작성 페이지
     @RequestMapping("writeFindMenteeArticle")
     public String writeFindMenteeArticle(HttpSession session) {
 
@@ -157,17 +171,16 @@ public class MentoringController {
         return "internship/mentoring/writeFindMenteeArticle";
     }
 
-    // 멘토구해요 글 작성 프로세스 
+    // 멘토구해요 글 작성 프로세스
     @RequestMapping("writeFindMentorArticleProcess")
     public String writeFindMentorArticleProcess(
-    HttpSession session, InternshipMentoringDto params
-    ){
+            HttpSession session, InternshipMentoringDto params) {
 
-        StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-        
-            if (sessionStudentDto == null) {
-                return "portal/auth/login/studentLoginPage"; 
-            }
+        StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        if (sessionStudentDto == null) {
+            return "portal/auth/login/studentLoginPage";
+        }
 
         InternshipMentoringInfoDto aaa = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId());
 
@@ -182,16 +195,15 @@ public class MentoringController {
         return "redirect:/internship/mentoring/student/findMentorListPage";
     }
 
-    // 멘티구해요 글 작성 프로세스 
+    // 멘티구해요 글 작성 프로세스
     @RequestMapping("writeFindMenteeArticleProcess")
     public String writeFindMenteeArticleProcess(
-        HttpSession session, InternshipMentoringDto params
-    ){
-        StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-        
-            if (sessionStudentDto == null) {
-                return "portal/auth/login/studentLoginPage"; 
-            }
+            HttpSession session, InternshipMentoringDto params) {
+        StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        if (sessionStudentDto == null) {
+            return "portal/auth/login/studentLoginPage";
+        }
 
         InternshipMentoringInfoDto aaa = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId());
 
@@ -208,13 +220,19 @@ public class MentoringController {
 
     // 내 멘토링 현황 페이지
     @RequestMapping("myMentoringPage")
-    public String myMentoringPage(HttpSession session, Model model){
+    public String myMentoringPage(HttpSession session, Model model) {
 
-        StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-        
-            if (sessionStudentDto == null) {
-                return "redirect:/portal/studentLoginPage?redirectUrl=/internship/mentoring/student/myMentoringPage";  // 로그인 안 되어 있으면 로그인 페이지로
-            }
+        StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        if (sessionStudentDto == null) {
+            return "portal/auth/login/studentLoginPage";
+        }
+
+        InternshipMentoringInfoDto infoDtos = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId());
+
+        if (infoDtos == null) {
+            return "redirect:/internship/mentoring/student/writeMentoringInfoPage";
+        }
 
         model.addAttribute("studentInfo", sessionStudentDto);
 
@@ -223,7 +241,7 @@ public class MentoringController {
 
         DepartmentDto departmentDto = mentoringService.getDepartmentByMajorId(sessionStudentDto.getMajor());
         model.addAttribute("departmentInfo", departmentDto);
-        
+
         // 로그인한 사용자의 mentoring_info_id 가져오기
         InternshipMentoringInfoDto infoDto = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId());
         model.addAttribute("mentoringInfo", infoDto);
@@ -231,11 +249,21 @@ public class MentoringController {
         // 진행 중인 멘토링 가져오기
         List<Map<String, Object>> ongoingMentoringList = mentoringService.getOngoingMentoringList(infoDto.getId());
         model.addAttribute("ongoingMentoringList", ongoingMentoringList);
-            
+
+        // 최근 멘토 구인글 1개
+        List<InternshipMentoringDto> latestMentorArticle = mentoringService
+                .findLatestMentorArticleByInfoId(infoDto.getId());
+        model.addAttribute("latestMentorArticle", latestMentorArticle);
+
+        // 최근 멘티 구인글 1개
+        List<InternshipMentoringDto> latestMenteeArticle = mentoringService
+                .findLatestMenteeArticleByInfoId(infoDto.getId());
+        model.addAttribute("latestMenteeArticle", latestMenteeArticle);
+
         return "internship/mentoring/myMentoringPage";
     }
 
-    // 내가 쓴 '멘티구해요' 글목록 보는 페이지 -> @@@@ 
+    // 내가 쓴 '멘티구해요' 글목록 보는 페이지
     @RequestMapping("myFindMenteeArticlePage")
     public String myFindMenteeArticlePage(HttpSession session, Model model) {
 
@@ -254,7 +282,7 @@ public class MentoringController {
         return "internship/mentoring/myFindMenteeArticlePage";
     }
 
-    // 내가 쓴 '멘토구해요' 글목록 보는 페이지 -> @@@@ 
+    // 내가 쓴 '멘토구해요' 글목록 보는 페이지
     @RequestMapping("myFindMentorArticlePage")
     public String myFindMentorArticlePage(HttpSession session, Model model) {
 
@@ -273,108 +301,124 @@ public class MentoringController {
         return "internship/mentoring/myFindMentorArticlePage";
     }
 
-    // 내 리뷰 보기 
+    // 내 리뷰 보기
     @RequestMapping("myReviewPage")
-    public String myReviewPage(){
+    public String myReviewPage() {
 
         return "internship/mentoring/myReviewPage";
     }
 
-    // 내 멘토링 추가정보 수정하기 
+    // 내 멘토링 추가정보 수정하기
     @RequestMapping("updateMyMentoringInfoPage")
-    public String updateMyMentoringInfoPage(HttpSession session, Model model){
+    public String updateMyMentoringInfoPage(HttpSession session, Model model) {
 
         StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-        
+
         InternshipMentoringInfoDto aaa = mentoringService.getMentoringInfoByStudentId(sessionStudentDto.getId());
-        
+
         model.addAttribute("myInfo", aaa);
 
         return "internship/mentoring/updateMyMentoringInfoPage";
     }
 
-    // 내 멘토링 추가정보 수정 프로세스 
+    // 내 멘토링 추가정보 수정 프로세스
     @RequestMapping("updateMyMentoringInfoProcess")
-    public String updateMyMentoringInfoProcess(InternshipMentoringInfoDto params){
+    public String updateMyMentoringInfoProcess(InternshipMentoringInfoDto params) {
 
         mentoringService.updateMyMentoringInfo(params);
 
         return "redirect:/internship/mentoring/student/myMentoringPage";
     }
 
-    // '멘티구해요' 에서 모집글에 신청하는 프로세스 
+    // '멘티구해요' 에서 모집글에 신청하는 프로세스
     @RequestMapping("applyMentoringProcessInFindMentee")
-    public String applyMentoringProcessInFindMentee(HttpSession session, @ModelAttribute InternshipMentoringMatchingDto params){
+    public String applyMentoringProcessInFindMentee(HttpSession session,
+            @ModelAttribute InternshipMentoringMatchingDto params) {
 
         StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         if (sessionStudentDto == null) {
             return "portal/auth/login/studentLoginPage";
         }
-        InternshipMentoringInfoDto aaa = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId()); // 로그인한 사람의 멘토링 추가정보 
-        int mentoringInfoId = aaa.getId(); // 로그인한 사람의 멘토링 추가정보ID 
+        InternshipMentoringInfoDto aaa = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId()); // 로그인한
+                                                                                                                   // 사람의
+                                                                                                                   // 멘토링
+                                                                                                                   // 추가정보
+        int mentoringInfoId = aaa.getId(); // 로그인한 사람의 멘토링 추가정보ID
 
         params.setMentoringInfoId(mentoringInfoId); // 멘토링을 신청한 사람의 추가정보 ID
         params.setMatchingStatus("N");
 
-        mentoringService.sendingRequestToMentoringArticle(params); // 신청 테이블에 내 멘토링 정보ID와 해당글ID로 행 만들기 
+        mentoringService.sendingRequestToMentoringArticle(params); // 신청 테이블에 내 멘토링 정보ID와 해당글ID로 행 만들기
 
         return "redirect:/internship/mentoring/student/findMenteeListPage";
     }
 
-    // '멘토구해요' 에서 모집글에 신청하는 프로세스 
+    // '멘토구해요' 에서 모집글에 신청하는 프로세스
     @RequestMapping("applyMentoringProcessInFindMentor")
-    public String applyMentoringProcessInFindMentor(HttpSession session, @ModelAttribute InternshipMentoringMatchingDto params){
+    public String applyMentoringProcessInFindMentor(HttpSession session,
+            @ModelAttribute InternshipMentoringMatchingDto params) {
 
         StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         if (sessionStudentDto == null) {
             return "portal/auth/login/studentLoginPage";
         }
-        InternshipMentoringInfoDto aaa = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId()); // 로그인한 사람의 멘토링 추가정보 
-        int mentoringInfoId = aaa.getId(); // 로그인한 사람의 멘토링 추가정보ID 
+        InternshipMentoringInfoDto aaa = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId()); // 로그인한
+                                                                                                                   // 사람의
+                                                                                                                   // 멘토링
+                                                                                                                   // 추가정보
+        int mentoringInfoId = aaa.getId(); // 로그인한 사람의 멘토링 추가정보ID
 
         params.setMentoringInfoId(mentoringInfoId); // 멘토링을 신청한 사람의 추가정보 ID
         params.setMatchingStatus("N");
 
-        mentoringService.sendingRequestToMentoringArticle(params); // 신청 테이블에 내 멘토링 정보ID와 해당글ID로 행 만들기 
+        mentoringService.sendingRequestToMentoringArticle(params); // 신청 테이블에 내 멘토링 정보ID와 해당글ID로 행 만들기
 
         return "redirect:/internship/mentoring/student/findMentorListPage";
     }
 
-    // '멘티구해요' 글에서 요청 삭제 
+    // '멘티구해요' 글에서 요청 삭제
     @RequestMapping("cancleMatchingRequestInFindMentee")
-    public String cancleMatchingRequestInFindMentee(HttpSession session, @ModelAttribute InternshipMentoringMatchingDto params){
+    public String cancleMatchingRequestInFindMentee(HttpSession session,
+            @ModelAttribute InternshipMentoringMatchingDto params) {
 
         StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         if (sessionStudentDto == null) {
             return "portal/auth/login/studentLoginPage";
         }
-        InternshipMentoringInfoDto aaa = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId()); // 로그인한 사람의 멘토링 추가정보 
-        int mentoringInfoId = aaa.getId(); // 로그인한 사람의 멘토링 추가정보ID 
+        InternshipMentoringInfoDto aaa = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId()); // 로그인한
+                                                                                                                   // 사람의
+                                                                                                                   // 멘토링
+                                                                                                                   // 추가정보
+        int mentoringInfoId = aaa.getId(); // 로그인한 사람의 멘토링 추가정보ID
 
         params.setMentoringInfoId(mentoringInfoId);
-        mentoringService.cancleMatchingRequest(params); // 신청 테이블에 내 멘토링 정보ID와 해당글ID로 행 만들기 
+        mentoringService.cancleMatchingRequest(params); // 신청 테이블에 내 멘토링 정보ID와 해당글ID로 행 만들기
 
         return "redirect:/internship/mentoring/student/findMenteeListPage";
     }
-    
-    // '멘토구해요' 글에서 요청 삭제 
+
+    // '멘토구해요' 글에서 요청 삭제
     @RequestMapping("cancleMatchingRequestInFindMentor")
-    public String cancleMatchingRequestInFindMentor(HttpSession session, @ModelAttribute InternshipMentoringMatchingDto params){
+    public String cancleMatchingRequestInFindMentor(HttpSession session,
+            @ModelAttribute InternshipMentoringMatchingDto params) {
 
         StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         if (sessionStudentDto == null) {
             return "portal/auth/login/studentLoginPage";
         }
-        InternshipMentoringInfoDto aaa = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId()); // 로그인한 사람의 멘토링 추가정보 
-        int mentoringInfoId = aaa.getId(); // 로그인한 사람의 멘토링 추가정보ID 
+        InternshipMentoringInfoDto aaa = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId()); // 로그인한
+                                                                                                                   // 사람의
+                                                                                                                   // 멘토링
+                                                                                                                   // 추가정보
+        int mentoringInfoId = aaa.getId(); // 로그인한 사람의 멘토링 추가정보ID
 
         params.setMentoringInfoId(mentoringInfoId);
-        mentoringService.cancleMatchingRequest(params); // 신청 테이블에 내 멘토링 정보ID와 해당글ID로 행 만들기 
+        mentoringService.cancleMatchingRequest(params); // 신청 테이블에 내 멘토링 정보ID와 해당글ID로 행 만들기
 
         return "redirect:/internship/mentoring/student/findMentorListPage";
     }
 
-    // 내가 받은 요청보기 
+    // 내가 받은 요청보기
     @RequestMapping("myReceivedRequests")
     public String myReceivedRequests(HttpSession session, Model model) {
         StudentDto loginStudent = (StudentDto) session.getAttribute("studentLoginInfo");
@@ -390,21 +434,94 @@ public class MentoringController {
         return "internship/mentoring/myReceivedRequests";
     }
 
-    // 매칭하기 
+    // 매칭하기
     @RequestMapping("matchConfirmProcess")
     public String matchConfirmProcess(@RequestParam("matchingId") int matchingId) {
         mentoringService.matchConfirm(matchingId);
         return "redirect:/internship/mentoring/student/myReceivedRequests";
     }
 
-    
+    // 멘토 구인글 수정 페이지로 이동
+    @RequestMapping("updateFindMentorArticlePage/{mentoringId}")
+    public String updateFindMentorArticlePage(@PathVariable("mentoringId") int mentoringId, Model model,
+            HttpSession session) {
+        // 로그인 확인
+        StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if (sessionStudentDto == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
 
+        // 글 가져오기
+        InternshipMentoringDto article = mentoringService.findMentoringArticleById(mentoringId);
 
+        // 본인이 작성한 글인지 확인
+        InternshipMentoringInfoDto infoDto = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId());
+        if (article.getMentoringInfoId() != infoDto.getId()) {
+            return "redirect:/internship/mentoring/student/findMentorListPage"; // 권한 없음
+        }
 
-    
+        model.addAttribute("article", article);
+        return "internship/mentoring/updateFindMentorArticle";
+    }
 
-    
+    // 멘토 구인글 수정 처리
+    @RequestMapping("updateFindMentorArticleProcess")
+    public String updateFindMentorArticleProcess(@ModelAttribute InternshipMentoringDto params, HttpSession session) {
+        StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if (sessionStudentDto == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
+
+        // 추가로 로그인 사용자가 작성한 글인지 확인해도 좋음
+
+        params.setOpeningDate(LocalDate.now());
+        params.setClosingDate(params.getStartDate().minusDays(1));
+
+        mentoringService.updateMentoringArticle(params);
+
+        return "redirect:/internship/mentoring/student/findMentorListPage";
+    }
+
+    // 멘티 구인글 수정 페이지로 이동
+    @RequestMapping("updateFindMenteeArticlePage/{mentoringId}")
+    public String updateFindMenteeArticlePage(@PathVariable("mentoringId") int mentoringId, Model model,
+            HttpSession session) {
+        StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if (sessionStudentDto == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
+
+        InternshipMentoringDto article = mentoringService.findMentoringArticleById(mentoringId);
+
+        InternshipMentoringInfoDto infoDto = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId());
+        if (article.getMentoringInfoId() != infoDto.getId()) {
+            return "redirect:/internship/mentoring/student/findMenteeListPage"; // 권한 없음
+        }
+
+        model.addAttribute("article", article);
+        return "internship/mentoring/updateFindMenteeArticle";
+    }
+
+    // 멘티 구인글 수정 처리
+    @RequestMapping("updateFindMenteeArticleProcess")
+    public String updateFindMenteeArticleProcess(@ModelAttribute InternshipMentoringDto params, HttpSession session) {
+        StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if (sessionStudentDto == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
+
+        params.setOpeningDate(LocalDate.now());
+        params.setClosingDate(params.getStartDate().minusDays(1));
+
+        mentoringService.updateMentoringArticle(params);
+
+        return "redirect:/internship/mentoring/student/findMenteeListPage";
+    }
+
+    @PostMapping("deleteArticleProcess")
+    public String deleteArticleProcess(@RequestParam("mentoringId") int mentoringId) {
+        mentoringService.markMentoringAsDeleted(mentoringId);
+        return "redirect:/internship/mentoring/student/findMenteeListPage";
+    }
+
 }
-
-
-

@@ -31,4 +31,10 @@ public class HospExRelController {
     public String billingPage() {
         return "hospital/exrelation/exRelationBilling";
     }
+
+    @RequestMapping("reservationCheck")
+    public String reservationCheck() {
+        return "hospital/exrelation/exRelationReservationCheck";
+    }
+
 }

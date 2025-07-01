@@ -366,7 +366,7 @@ input[type="checkbox"].custom-checkbox:checked + label {
                         tmpl.querySelector(".grade").innerText = d.student.grade+"학년";
                         tmpl.querySelector(".name1").innerText = d.student.name;
                         tmpl.querySelector(".counselDate").innerText = d.time.counselDate;
-                        tmpl.querySelector(".counselTime").innerText = d.time.counselTime;
+                        tmpl.querySelector(".counselTime").innerText = d.time.counselTime.slice(0,5);
                         tmpl.querySelector(".counselDate1").innerText = d.time.counselDate;
                         tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
                         tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
@@ -374,7 +374,7 @@ input[type="checkbox"].custom-checkbox:checked + label {
                         if (content) {
                             content.innerText = d.counsel.content?.trim() ? d.counsel.content : "기재 사항 없음";
                             }
-                        tmpl.querySelector(".counselTime1").innerText = d.time.counselTime;
+                        tmpl.querySelector(".counselTime1").innerText = d.time.counselTime.slice(0,5);
                         tmpl.querySelector(".counselId").value = d.counsel.id;
                         tmpl.querySelector(".counselTimeId").value = d.counsel.counselTimeId;
                         tmpl.querySelector(".place").innerText = d.place.name;
@@ -389,9 +389,15 @@ input[type="checkbox"].custom-checkbox:checked + label {
 
                         const isp = tmpl.querySelector(".ispList");
                         // renderispList(isp, d.student.id); // 그대로 사용
-                        // tmpl.querySelector(".imageLink").imageLink.src = `/uploadFiles/${d.student.idPhotoFile}`;
-
+                        
+                        const imageLinkEl = tmpl.querySelector(".imageLink");
+                            
+                        imageLinkEl.src = `/uploadFiles/${d.student.idPhotoLoc}`;
+                            
                         // // 닫기 버튼 이벤트
+                        tmpl.querySelector(".counselListButton").addEventListener("click", (e) => {
+                            window.location.href = `/internship/counsel/admin/studentCounselingLogPage?studentId=${d.counsel.studentId}`});
+
                         tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
                         tmpl.querySelector(".completeBtn").addEventListener("click", (e) => completeCounsel(e.currentTarget));
                         tmpl.querySelector(".alterBtn").addEventListener("click",(e) => alterCounsellProcess(e.currentTarget));
@@ -609,7 +615,7 @@ input[type="checkbox"].custom-checkbox:checked + label {
             </div>
 
             <!-- 본문 -->
-            <div class="col content ps-4" style="margin-top: 0.5rem; ">
+            <div class="col content " style="margin-top: 0.5rem; ">
                 <div class="row">
                     <div class="col p-4">
                         <!-- row부터 잡기 사이드바에 page=''이거 본인 페이지명!!!! -->
@@ -894,13 +900,18 @@ input[type="checkbox"].custom-checkbox:checked + label {
                                         </div>
                                         <div class=" p-2 pt-3 row  border ">
                                             
-                                            <div class="col-3 d-flex g-0 border" style="height: 15em;">
-                                                <img class="img-fluid imageLink"
+                                            <div class="col-3 d-flex g-0 border" style="height: 20em;">
+                                                <img class=" imageLink"
                                                             style="width: 100%;">
                                             </div>
 
                                             
                                             <div class="col-9 p-0 ps-2">
+
+                                                <div class="col-auto pe-0 m-0 pb-4 text-end ">
+                                                    <div class="btn btn-primary counselListButton" style="border: none; border-radius: 0; background-color:rgb(214, 110, 110)">상담이력</div>
+                                                </div> 
+
                                                 <div class="row ">
                                                     <div class="col">
                                                         <div class="row ">
@@ -963,7 +974,7 @@ input[type="checkbox"].custom-checkbox:checked + label {
                                                     <input type="hidden" class="placeId">
 
                                                 
-                                                <div class="row pt-4">
+                                                <!-- <div class="row pt-4">
                                                     <div class="col-auto">
                                                         세미나 참여 : 
                                                         
@@ -983,10 +994,10 @@ input[type="checkbox"].custom-checkbox:checked + label {
                                                     <div class="col ispList"> 
 
                                                     </div>
-                                                </div>
+                                                </div> -->
                                                 
                                                     
-                                                        
+                                                   
                                                     
                                                 
                                             </div>
@@ -996,14 +1007,14 @@ input[type="checkbox"].custom-checkbox:checked + label {
                                 
                                 <div class="row m-0 pt-3 pb-3 justify-content-end ">
                                      <div class="col-auto pe-1 m-0 ">
-                                        <div class="btn btn-primary completeBtn" style="border: none; background-color: rgb(0, 0, 0)">결과작성</div>
+                                        <div class="btn btn-primary completeBtn" style="border: none; border-radius: 0; background-color:rgb(24, 24, 24)">결과작성</div>
                                     </div>
                                        
                                     <div class="col-auto p-0 m-0 ">
-                                        <div class="btn btn-primary alterBtn" style="border: none; background-color: rgb(0, 0, 0)">상담변경</div>
+                                        <div class="btn btn-primary alterBtn" style="border: none; border-radius: 0;  background-color:rgb(24, 24, 24)">상담변경</div>
                                     </div>
                                     <div class="col-auto ps-1 p-0 m-0 pe-3">
-                                        <div class="btn btn-primary  closeBtn" style="border: none; background-color: rgb(0, 0, 0)">닫기</div>
+                                        <div class="btn btn-primary  closeBtn" style="border: none; border-radius: 0; background-color:rgb(24, 24, 24)">닫기</div>
                                     </div>
                             
                                     
@@ -1016,59 +1027,60 @@ input[type="checkbox"].custom-checkbox:checked + label {
         </div>
         </div>
 
-        <div class="modal fade" id="alterModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered modal-lg">
-              <div class="modal-content ">
+        <div class="modal fade" id="alterModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true" >
+            <div class="modal-dialog modal-dialog-centered modal-lg" >
+              <div class="modal-content " style="border-radius: 0;">
                 <div class="modal-body">
                   
                     <div class="row">
                     <div class="col fs-5 fw-bold pb-4">
-                        수정사유
+                        상담수정
                     </div>
                   </div>
-                  <div class="row">
-                    <div class="col pb-4">
-                        <select class="form-control" id="reason">
-                            <option>상담사 변경</option>
-                            <option>장소 변경</option>
-                            
-                        </select>
-                        
-                    </div>
-                  </div>
+                  
 
                   <div class="row">
-                    <div class="col-2 pt-1 pe-0 ">
-                        상담사 : 
+                    <div class="col-auto pt-1  pe-2 ">
+                        상담사 변경 : 
                     </div>
-                        <div class="col pb-3 ps-0"  >
-                            <select class="form-control" id="adminSelect">
+                        <div class="col pb-2 ps-0"  >
+                            <select class="form-control" id="adminSelect" style="border-radius: 0;">
                                 
                             </select>
                         </div>
                   </div>
 
                   <div class="row pb-3 ">
-                    <div class="col-2 pt-1 pe-0">
-                        장소 : 
+                    <div class="col-auto pt-1 pe-4">
+                        장소 변경 : 
                     </div>
                         <div class="col ps-0">
-                            <select class="form-control" id="placeSelect"></select>
+                            <select class="form-control" id="placeSelect" style="border-radius: 0;"></select>
                         </div>
                   </div>
 
-                  
+                  <div class="row">
+                    <div class="col pb-2">
+                        <select class="form-control" id="reason" style="border-radius: 0;">
+                            <option>상담사 변경</option>
+                            <option>장소 변경</option>
+                            <option>둘다 변경</option>
+                            
+                        </select>
+                        
+                    </div>
+                  </div>
 
                     <div class="row">
                         <div class="col">
-                            <textarea  class="form-control" style="height: 10em;" id="alterReason"></textarea>
+                            <textarea  class="form-control" style="height: 10em; border-radius: 0;  resize: none;" id="alterReason" ></textarea>
                         </div>
                     </div>
                   
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary " id="conformBtn" style="border: none; background-color: rgb(17, 18, 90)">확정</button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
+                    <button type="button" class="btn btn-primary " id="conformBtn" style="border-radius: 0; border: none; background-color: rgb(24, 24, 24)">확정</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style=" border-radius: 0; border: none; background-color: rgb(24, 24, 24)">닫기</button>
                 </div>
               </div>
             </div>
@@ -1076,7 +1088,7 @@ input[type="checkbox"].custom-checkbox:checked + label {
 
           <div class="modal fade" id="completeModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
-              <div class="modal-content ">
+              <div class="modal-content " style="border-radius: 0;">
                 <div class="modal-body">
                   
                     <div class="row">
@@ -1087,15 +1099,15 @@ input[type="checkbox"].custom-checkbox:checked + label {
                     
                     <div class="row pb-3 ">
                             <div class="col ps-0">
-                                <textarea  class="form-control" style="height: 20em;  resize: none;" placeholder="상담 결과를 입력해주세요 " id="result"></textarea>
+                                <textarea  class="form-control" style="height: 20em; border-radius: 0;  resize: none;" placeholder="상담 결과를 입력해주세요 " id="result"></textarea>
                             </div>
                     </div>
 
                   
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary " id="conformBtn1" style="border: none; background-color: rgb(0, 0, 0)">완료</button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border: none; background-color: rgb(0, 0, 0)">닫기</button>
+                    <button type="button" class="btn btn-primary " id="conformBtn1" style="border-radius: 0; border: none; background-color: rgb(24, 24, 24)">완료</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 0; border: none; background-color: rgb(24, 24, 24)">닫기</button>
                 </div>
               </div>
             </div>

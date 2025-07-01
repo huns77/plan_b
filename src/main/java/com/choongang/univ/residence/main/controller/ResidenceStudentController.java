@@ -4,11 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import com.choongang.univ.kakao.pay.dto.KakaoPayApproveResponseDto;
+import com.choongang.univ.kakao.pay.dto.KakaoPayReadyResponseDto;
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.main.dto.*;
 import com.choongang.univ.residence.main.service.ResidenceArticleServiceImpl;
 import com.choongang.univ.residence.main.service.ResidenceFacilityServiceImpl;
 import com.choongang.univ.residence.main.service.ResidencePaymentServiceImpl;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -37,20 +40,22 @@ public class ResidenceStudentController {
     private ResidencePaymentServiceImpl paymentService;
 
     @RequestMapping("residenceStudentMyPage")
-    public String residenceStudentmyPage(HttpSession session, Model model) {
+    public String residenceStudentmyPage(HttpSession session, Model model, HttpServletRequest request) {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
 
         model.addAttribute("student", student);
 
         if (student != null) {
-            Map<String, Object> roomInfo = residenceStudentService.getLatestRoomInfo(student.getId());
-            model.addAttribute("roomInfo", roomInfo);
+            Map<String, Object> studentInfo = residenceStudentService.getStudentMyPageInfo(student.getId());
+            model.addAttribute("studentInfo", studentInfo);
         }
+
+        model.addAttribute("currentUri", request.getRequestURI());
 
         return "residence/student/residenceStudentMyPage";
     }
 
-        
+
     @RequestMapping("residenceStudentReadBuildingPage")
     public String residenceStudentReadBuildingPage(Model model, @RequestParam("id") int buildingId) {
         List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
@@ -208,6 +213,11 @@ public class ResidenceStudentController {
     @RequestMapping("residenceStudentApplicationPage")
     public String residenceStudentApplicationPage(HttpSession session, Model model) {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        if (student == null) {
+            return "residence/student/residenceStudentErrorPage";
+        }
+
         List<Map<String, Object>> recruits = residenceStudentService.getRoomRecruits(student.getId());
 
         model.addAttribute("student", student);
@@ -235,6 +245,11 @@ public class ResidenceStudentController {
     @RequestMapping("residenceStudentCancelApplicationPage")
     public String residenceStudentApplicationCancelPage(HttpSession session, Model model) {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        if (student == null) {
+            return "residence/student/residenceStudentErrorPage";
+        }
+
         List<Map<String, Object>> apps = residenceStudentService.getCancelableApplications(student.getId());
 
         model.addAttribute("student", student);
@@ -250,20 +265,49 @@ public class ResidenceStudentController {
         return "redirect:/residence/student/residenceStudentMyPage";
     }
 
-    @RequestMapping("residenceStudentRoomAssignmentPage")
-    public String residenceStudentRoomAssignmentPage(HttpSession session, Model model) {
+    @RequestMapping("residenceStudentPaymentPage")
+    public String residenceStudentPaymentPage(HttpSession session, Model model) {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
-        Map<String, Object> assignment = residenceStudentService.getRoomAssignment(student.getId());
 
-        model.addAttribute("assignment", assignment);
+        if (student == null) {
+            return "residence/student/residenceStudentErrorPage";
+        }
 
-        return "residence/student/residenceStudentRoomAssignmentPage";
+        Map<String, Object> payable = residenceStudentService.getRecentPayableApplication(student.getId());
+
+        model.addAttribute("payable", payable);
+
+        return "residence/student/residenceStudentPaymentPage";
     }
 
     @RequestMapping("residenceStudentPaymentProcess")
-    public String residenceStudentPaymentProcess(@ModelAttribute ResidencePaymentHistoryDto param) {
-        paymentService.completePaymentAndRegisterStudent(List.of(param));
+    public String residenceStudentPaymentProcess(@RequestParam("applicationId") int applicationId) {
+        KakaoPayReadyResponseDto response = paymentService.kakaoPayReadyProcess(applicationId);
 
-        return "redirect:/residence/student/residenceStudentMyPage";
+        return "redirect:" + response.getNext_redirect_pc_url();
+    }
+
+    @RequestMapping("residenceStudentPaymentApproveProcess")
+    public String residenceStudentPaymentApproveProcess(
+            @RequestParam("applicationId") int applicationId,
+            @RequestParam("pg_token") String pgToken) {
+
+        KakaoPayApproveResponseDto response = paymentService.kakaoPayApproveProcess(applicationId, pgToken);
+
+        if (response == null) {
+            return "residence/student/residenceStudentErrorPage";
+        }
+
+        return "residence/student/residenceStudentPaymentSuccessPage";
+    }
+
+    @RequestMapping("residenceStudentPaymentProcessCancelPage")
+    public String residenceStudentPaymentProcessCancel() {
+        return "residence/student/residenceStudentPaymentCancelPage";
+    }
+
+    @RequestMapping("residenceStudentPaymentProcessFailPage")
+    public String residenceStudentPaymentProcessFail() {
+        return "residence/student/residenceStudentPaymentFailPage";
     }
 }

@@ -13,6 +13,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.util.HtmlUtils;
 
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityAllArticleLogDto;
@@ -335,7 +336,7 @@ public class ResidenceCommunityController {
             List<Map<String, Object>> residenceCommunityArticleIdAndUserNicknameOn1stBoardDtoList =
             residenceCommunityService.getWriterInfoAndArticleInfoAboutArticleOn1stBoard(searchOption, searchWord, currentPage, articleCountForPage);
 
-            model.addAttribute("residenceCommunityArticleOf1stBoardDtoList", residenceCommunityArticleOf1stBoardDtoList); // Dto + List
+            model.addAttribute("residenceCommunityArticleOfBoardDtoList", residenceCommunityArticleOf1stBoardDtoList); // Dto + List
             model.addAttribute("residenceCommunityArticleIdAndUserNicknameOn1stBoardDtoList", residenceCommunityArticleIdAndUserNicknameOn1stBoardDtoList);
             // List + Map
 
@@ -574,124 +575,191 @@ public class ResidenceCommunityController {
 
         if (boardId == 1) {
 
-            ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto = new ResidenceCommunityArticleOf1stBoardDto();
-            residenceCommunityArticleOf1stBoardDto = residenceCommunityService.getArticleFrom1stBoardByArticleId(articleId);
-            model.addAttribute("residenceCommunityArticleOf1stBoardDto", residenceCommunityArticleOf1stBoardDto); // Dto
+            ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOfBoardDto = new ResidenceCommunityArticleOf1stBoardDto();
+            residenceCommunityArticleOfBoardDto = residenceCommunityService.getArticleFrom1stBoardByArticleId(articleId);
+            model.addAttribute("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOfBoardDto); // Dto
 
             Map<String, Object> infosAboutArticleOn1stBoard = new HashMap<>();
             infosAboutArticleOn1stBoard = residenceCommunityService.getWriterInfoAndArticleInfoFrom1stBoardByArticleId(articleId);
-            model.addAttribute("infosAboutArticleOn1stBoard", infosAboutArticleOn1stBoard); // Map --- Dto
+            
+            ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto = 
+            (ResidenceCommunityArticleOf1stBoardDto)infosAboutArticleOn1stBoard.get("residenceCommunityArticleOfBoardDto");
+            
+            // 대충 해당 메모리에 있는 객체가 그대로 들어온 걸로 이해하기... (그래서 이 값을 수정하면, infosAboutArticleOn1stBoard 의 속성도 바뀜)
+            
+            String contentOfResidenceCommunityArticleOf1stBoardDto = residenceCommunityArticleOf1stBoardDto.getContent();
+            contentOfResidenceCommunityArticleOf1stBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityArticleOf1stBoardDto);
+            contentOfResidenceCommunityArticleOf1stBoardDto = contentOfResidenceCommunityArticleOf1stBoardDto.replaceAll("\n", "<br>");
+            residenceCommunityArticleOf1stBoardDto.setContent(contentOfResidenceCommunityArticleOf1stBoardDto);
+            
+            model.addAttribute("infosAboutArticleOnBoard", infosAboutArticleOn1stBoard); // Map --- Dto
 
             int totalCommentCountForArticleOn1stBoard = residenceCommunityService.totalCommentCountForArticleOn1stBoard(articleId);
-            model.addAttribute("totalCommentCountForArticleOn1stBoard", totalCommentCountForArticleOn1stBoard);
+            model.addAttribute("totalCommentCountForArticleOnBoard", totalCommentCountForArticleOn1stBoard);
 
             ResidenceCommunityArticleOf1stBoardDto previousResidenceCommunityArticleOf1stBoardDto =
             new ResidenceCommunityArticleOf1stBoardDto();
             previousResidenceCommunityArticleOf1stBoardDto = residenceCommunityService.getPreviousArticleOn1stBoardByArticleId(articleId);
-            model.addAttribute("previousResidenceCommunityArticleOf1stBoardDto", previousResidenceCommunityArticleOf1stBoardDto); // Dto
+            model.addAttribute("previousResidenceCommunityArticleOfBoardDto", previousResidenceCommunityArticleOf1stBoardDto); // Dto
 
             Map<String, Object> infosAboutPreviousArticleOn1stBoard = new HashMap<>();
             infosAboutPreviousArticleOn1stBoard = residenceCommunityService.getWriterAndArticleInfosAboutPreviousArticleOn1stBoardByArticleId(articleId);
-            model.addAttribute("infosAboutPreviousArticleOn1stBoard", infosAboutPreviousArticleOn1stBoard); // Map --- Dto
+            model.addAttribute("infosAboutPreviousArticleOnBoard", infosAboutPreviousArticleOn1stBoard); // Map --- Dto
 
             ResidenceCommunityArticleOf1stBoardDto nextResidenceCommunityArticleOf1stBoardDto =
             new ResidenceCommunityArticleOf1stBoardDto();
             nextResidenceCommunityArticleOf1stBoardDto = residenceCommunityService.getNextArticleOn1stBoardByArticleId(articleId);
-            model.addAttribute("nextResidenceCommunityArticleOf1stBoardDto", nextResidenceCommunityArticleOf1stBoardDto); // Dto
+            model.addAttribute("nextResidenceCommunityArticleOfBoardDto", nextResidenceCommunityArticleOf1stBoardDto); // Dto
 
             Map<String, Object> infosAboutNextArticleOn1stBoard = new HashMap<>();
             infosAboutNextArticleOn1stBoard = residenceCommunityService.getWriterAndArticleInfosAboutNextArticleOn1stBoardByArticleId(articleId);
-            model.addAttribute("infosAboutNextArticleOn1stBoard", infosAboutNextArticleOn1stBoard); // Map --- Dto
+            model.addAttribute("infosAboutNextArticleOnBoard", infosAboutNextArticleOn1stBoard); // Map --- Dto
 
             List<ResidenceCommunityCommentOf1stBoardDto> residenceCommunityCommentOf1stBoardDtoList =
             residenceCommunityService.get1stBoardCommentListOnArticle(articleId);
-            model.addAttribute("residenceCommunityCommentOf1stBoardDtoList", residenceCommunityCommentOf1stBoardDtoList); // Dto + List
+            model.addAttribute("residenceCommunityCommentOfBoardDtoList", residenceCommunityCommentOf1stBoardDtoList); // Dto + List
 
             List<Map<String, Object>> infosAboutCommentsOn1stBoardList = new ArrayList<>();
             infosAboutCommentsOn1stBoardList = residenceCommunityService.get1stBoardCommentInfoAndWriterInfoListOnArticle(articleId);
-            model.addAttribute("infosAboutCommentsOn1stBoardList", infosAboutCommentsOn1stBoardList); // List --- Map --- Dto
+            
+            for (Map<String, Object> infosMap : infosAboutCommentsOn1stBoardList) {
+                
+                ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto 
+                = (ResidenceCommunityCommentOf1stBoardDto) infosMap.get("residenceCommunityCommentOfBoardDto");
+                
+                String contentOfResidenceCommunityCommentOf1stBoardDto = residenceCommunityCommentOf1stBoardDto.getContent();
+                contentOfResidenceCommunityCommentOf1stBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityCommentOf1stBoardDto);
+                contentOfResidenceCommunityCommentOf1stBoardDto = contentOfResidenceCommunityCommentOf1stBoardDto.replaceAll("\n", "<br>");
+                residenceCommunityCommentOf1stBoardDto.setContent(contentOfResidenceCommunityCommentOf1stBoardDto);
+                
+            }
+            
+            model.addAttribute("infosAboutCommentsOnBoardList", infosAboutCommentsOn1stBoardList); // List --- Map --- Dto
 
 
         } else if (boardId == 2) {
 
-            ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto = new ResidenceCommunityArticleOf2ndBoardDto();
-            residenceCommunityArticleOf2ndBoardDto = residenceCommunityService.getArticleFrom2ndBoardByArticleId(articleId);
-            model.addAttribute("residenceCommunityArticleOf2ndBoardDto", residenceCommunityArticleOf2ndBoardDto); // Dto
+            ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOfBoardDto = new ResidenceCommunityArticleOf2ndBoardDto();
+            residenceCommunityArticleOfBoardDto = residenceCommunityService.getArticleFrom2ndBoardByArticleId(articleId);
+            model.addAttribute("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOfBoardDto); // Dto
 
             Map<String, Object> infosAboutArticleOn2ndBoard = new HashMap<>();
             infosAboutArticleOn2ndBoard = residenceCommunityService.getWriterInfoAndArticleInfoFrom2ndBoardByArticleId(articleId);
-            model.addAttribute("infosAboutArticleOn2ndBoard", infosAboutArticleOn2ndBoard); // Map --- Dto
+            
+            ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto = 
+            (ResidenceCommunityArticleOf2ndBoardDto)infosAboutArticleOn2ndBoard.get("residenceCommunityArticleOfBoardDto");
+            
+            String contentOfResidenceCommunityArticleOf2ndBoardDto = residenceCommunityArticleOf2ndBoardDto.getContent();
+            contentOfResidenceCommunityArticleOf2ndBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityArticleOf2ndBoardDto);
+            contentOfResidenceCommunityArticleOf2ndBoardDto = contentOfResidenceCommunityArticleOf2ndBoardDto.replaceAll("\n", "<br>");
+            residenceCommunityArticleOf2ndBoardDto.setContent(contentOfResidenceCommunityArticleOf2ndBoardDto);
+            
+            model.addAttribute("infosAboutArticleOnBoard", infosAboutArticleOn2ndBoard); // Map --- Dto
 
             int totalCommentCountForArticleOn2ndBoard = residenceCommunityService.totalCommentCountForArticleOn2ndBoard(articleId);
-            model.addAttribute("totalCommentCountForArticleOn2ndBoard", totalCommentCountForArticleOn2ndBoard);
+            model.addAttribute("totalCommentCountForArticleOnBoard", totalCommentCountForArticleOn2ndBoard);
 
             ResidenceCommunityArticleOf2ndBoardDto previousResidenceCommunityArticleOf2ndBoardDto =
             new ResidenceCommunityArticleOf2ndBoardDto();
             previousResidenceCommunityArticleOf2ndBoardDto = residenceCommunityService.getPreviousArticleOn2ndBoardByArticleId(articleId);
-            model.addAttribute("previousResidenceCommunityArticleOf2ndBoardDto", previousResidenceCommunityArticleOf2ndBoardDto); // Dto
+            model.addAttribute("previousResidenceCommunityArticleOfBoardDto", previousResidenceCommunityArticleOf2ndBoardDto); // Dto
             
             Map<String, Object> infosAboutPreviousArticleOn2ndBoard = new HashMap<>();
             infosAboutPreviousArticleOn2ndBoard = residenceCommunityService.getWriterAndArticleInfosAboutPreviousArticleOn2ndBoardByArticleId(articleId);
-            model.addAttribute("infosAboutPreviousArticleOn2ndBoard", infosAboutPreviousArticleOn2ndBoard); // Map --- Dto
+            model.addAttribute("infosAboutPreviousArticleOnBoard", infosAboutPreviousArticleOn2ndBoard); // Map --- Dto
 
             ResidenceCommunityArticleOf2ndBoardDto nextResidenceCommunityArticleOf2ndBoardDto =
             new ResidenceCommunityArticleOf2ndBoardDto();
             nextResidenceCommunityArticleOf2ndBoardDto = residenceCommunityService.getNextArticleOn2ndBoardByArticleId(articleId);
-            model.addAttribute("nextResidenceCommunityArticleOf2ndBoardDto", nextResidenceCommunityArticleOf2ndBoardDto); // Dto
+            model.addAttribute("nextResidenceCommunityArticleOfBoardDto", nextResidenceCommunityArticleOf2ndBoardDto); // Dto
 
             Map<String, Object> infosAboutNextArticleOn2ndBoard = new HashMap<>();
             infosAboutNextArticleOn2ndBoard = residenceCommunityService.getWriterAndArticleInfosAboutNextArticleOn2ndBoardByArticleId(articleId);
-            model.addAttribute("infosAboutNextArticleOn2ndBoard", infosAboutNextArticleOn2ndBoard); // Map --- Dto
+            model.addAttribute("infosAboutNextArticleOnBoard", infosAboutNextArticleOn2ndBoard); // Map --- Dto
 
             List<ResidenceCommunityCommentOf2ndBoardDto> residenceCommunityCommentOf2ndBoardDtoList =
             residenceCommunityService.get2ndBoardCommentListOnArticle(articleId);
-            model.addAttribute("residenceCommunityCommentOf2ndBoardDtoList", residenceCommunityCommentOf2ndBoardDtoList); // Dto + List
+            model.addAttribute("residenceCommunityCommentOfBoardDtoList", residenceCommunityCommentOf2ndBoardDtoList); // Dto + List
 
             List<Map<String, Object>> infosAboutCommentsOn2ndBoardList = new ArrayList<>();
             infosAboutCommentsOn2ndBoardList = residenceCommunityService.get2ndBoardCommentInfoAndWriterInfoListOnArticle(articleId);
-            model.addAttribute("infosAboutCommentsOn2ndBoardList", infosAboutCommentsOn2ndBoardList); // List --- Map --- Dto
+            
+            for (Map<String, Object> infosMap : infosAboutCommentsOn2ndBoardList) {
+                
+                ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto 
+                = (ResidenceCommunityCommentOf2ndBoardDto) infosMap.get("residenceCommunityCommentOfBoardDto");
+                
+                String contentOfResidenceCommunityCommentOf2ndBoardDto = residenceCommunityCommentOf2ndBoardDto.getContent();
+                contentOfResidenceCommunityCommentOf2ndBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityCommentOf2ndBoardDto);
+                contentOfResidenceCommunityCommentOf2ndBoardDto = contentOfResidenceCommunityCommentOf2ndBoardDto.replaceAll("\n", "<br>");
+                residenceCommunityCommentOf2ndBoardDto.setContent(contentOfResidenceCommunityCommentOf2ndBoardDto);
+                
+            }
+            
+            model.addAttribute("infosAboutCommentsOnBoardList", infosAboutCommentsOn2ndBoardList); // List --- Map --- Dto
 
         } else if (boardId == 3) {
 
-            ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto = new ResidenceCommunityArticleOf3rdBoardDto();
-            residenceCommunityArticleOf3rdBoardDto = residenceCommunityService.getArticleFrom3rdBoardByArticleId(articleId);
-            model.addAttribute("residenceCommunityArticleOf3rdBoardDto", residenceCommunityArticleOf3rdBoardDto); // Dto
+            ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOfBoardDto = new ResidenceCommunityArticleOf3rdBoardDto();
+            residenceCommunityArticleOfBoardDto = residenceCommunityService.getArticleFrom3rdBoardByArticleId(articleId);
+            model.addAttribute("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOfBoardDto); // Dto
 
             Map<String, Object> infosAboutArticleOn3rdBoard = new HashMap<>();
             infosAboutArticleOn3rdBoard = residenceCommunityService.getWriterInfoAndArticleInfoFrom3rdBoardByArticleId(articleId);
-            model.addAttribute("infosAboutArticleOn3rdBoard", infosAboutArticleOn3rdBoard); // Map --- Dto
+            
+            ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto = 
+            (ResidenceCommunityArticleOf3rdBoardDto)infosAboutArticleOn3rdBoard.get("residenceCommunityArticleOfBoardDto");
+            
+            String contentOfResidenceCommunityArticleOf3rdBoardDto = residenceCommunityArticleOf3rdBoardDto.getContent();
+            contentOfResidenceCommunityArticleOf3rdBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityArticleOf3rdBoardDto);
+            contentOfResidenceCommunityArticleOf3rdBoardDto = contentOfResidenceCommunityArticleOf3rdBoardDto.replaceAll("\n", "<br>");
+            residenceCommunityArticleOf3rdBoardDto.setContent(contentOfResidenceCommunityArticleOf3rdBoardDto);
+            
+            model.addAttribute("infosAboutArticleOnBoard", infosAboutArticleOn3rdBoard); // Map --- Dto
 
             int totalCommentCountForArticleOn3rdBoard = residenceCommunityService.totalCommentCountForArticleOn3rdBoard(articleId);
-            model.addAttribute("totalCommentCountForArticleOn3rdBoard", totalCommentCountForArticleOn3rdBoard);
+            model.addAttribute("totalCommentCountForArticleOnBoard", totalCommentCountForArticleOn3rdBoard);
 
             ResidenceCommunityArticleOf3rdBoardDto previousResidenceCommunityArticleOf3rdBoardDto =
             new ResidenceCommunityArticleOf3rdBoardDto();
             previousResidenceCommunityArticleOf3rdBoardDto = residenceCommunityService.getPreviousArticleOn3rdBoardByArticleId(articleId);
-            model.addAttribute("previousResidenceCommunityArticleOf3rdBoardDto", previousResidenceCommunityArticleOf3rdBoardDto); // Dto
+            model.addAttribute("previousResidenceCommunityArticleOfBoardDto", previousResidenceCommunityArticleOf3rdBoardDto); // Dto
 
             Map<String, Object> infosAboutPreviousArticleOn3rdBoard = new HashMap<>();
             infosAboutPreviousArticleOn3rdBoard = residenceCommunityService.getWriterAndArticleInfosAboutPreviousArticleOn3rdBoardByArticleId(articleId);
-            model.addAttribute("infosAboutPreviousArticleOn3rdBoard", infosAboutPreviousArticleOn3rdBoard); // Map --- Dto
-
+            model.addAttribute("infosAboutPreviousArticleOnBoard", infosAboutPreviousArticleOn3rdBoard); // Map --- Dto
 
             ResidenceCommunityArticleOf3rdBoardDto nextResidenceCommunityArticleOf3rdBoardDto =
             new ResidenceCommunityArticleOf3rdBoardDto();
             nextResidenceCommunityArticleOf3rdBoardDto = residenceCommunityService.getNextArticleOn3rdBoardByArticleId(articleId);
-            model.addAttribute("nextResidenceCommunityArticleOf3rdBoardDto", nextResidenceCommunityArticleOf3rdBoardDto); // Dto
+            model.addAttribute("nextResidenceCommunityArticleOfBoardDto", nextResidenceCommunityArticleOf3rdBoardDto); // Dto
 
             Map<String, Object> infosAboutNextArticleOn3rdBoard = new HashMap<>();
             infosAboutNextArticleOn3rdBoard = residenceCommunityService.getWriterAndArticleInfosAboutNextArticleOn3rdBoardByArticleId(articleId);
-            model.addAttribute("infosAboutNextArticleOn3rdBoard", infosAboutNextArticleOn3rdBoard); // Map --- Dto
+            model.addAttribute("infosAboutNextArticleOnBoard", infosAboutNextArticleOn3rdBoard); // Map --- Dto
 
 
             List<ResidenceCommunityCommentOf3rdBoardDto> residenceCommunityCommentOf3rdBoardDtoList =
             residenceCommunityService.get3rdBoardCommentListOnArticle(articleId);
-            model.addAttribute("residenceCommunityCommentOf3rdBoardDtoList", residenceCommunityCommentOf3rdBoardDtoList); // Dto + List
+            model.addAttribute("residenceCommunityCommentOfBoardDtoList", residenceCommunityCommentOf3rdBoardDtoList); // Dto + List
 
 
             List<Map<String, Object>> infosAboutCommentsOn3rdBoardList = new ArrayList<>();
             infosAboutCommentsOn3rdBoardList = residenceCommunityService.get3rdBoardCommentInfoAndWriterInfoListOnArticle(articleId);
-            model.addAttribute("infosAboutCommentsOn3rdBoardList", infosAboutCommentsOn3rdBoardList); // List --- Map --- Dto
+            
+            for (Map<String, Object> infosMap : infosAboutCommentsOn3rdBoardList) {
+                
+                ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto 
+                = (ResidenceCommunityCommentOf3rdBoardDto) infosMap.get("residenceCommunityCommentOfBoardDto");
+                
+                String contentOfResidenceCommunityCommentOf3rdBoardDto = residenceCommunityCommentOf3rdBoardDto.getContent();
+                contentOfResidenceCommunityCommentOf3rdBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityCommentOf3rdBoardDto);
+                contentOfResidenceCommunityCommentOf3rdBoardDto = contentOfResidenceCommunityCommentOf3rdBoardDto.replaceAll("\n", "<br>");
+                residenceCommunityCommentOf3rdBoardDto.setContent(contentOfResidenceCommunityCommentOf3rdBoardDto);
+                
+            }
+            
+            model.addAttribute("infosAboutCommentsOnBoardList", infosAboutCommentsOn3rdBoardList); // List --- Map --- Dto
 
         }
 
@@ -781,19 +849,19 @@ public class ResidenceCommunityController {
 
             ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto = new ResidenceCommunityArticleOf1stBoardDto();
             residenceCommunityArticleOf1stBoardDto = residenceCommunityService.getArticleFrom1stBoardByArticleId(articleId);
-            model.addAttribute("residenceCommunityArticleOf1stBoardDto", residenceCommunityArticleOf1stBoardDto); // Dto
+            model.addAttribute("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOf1stBoardDto); // Dto
 
         } else if (boardId == 2) {
 
             ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto = new ResidenceCommunityArticleOf2ndBoardDto();
             residenceCommunityArticleOf2ndBoardDto = residenceCommunityService.getArticleFrom2ndBoardByArticleId(articleId);
-            model.addAttribute("residenceCommunityArticleOf2ndBoardDto", residenceCommunityArticleOf2ndBoardDto); // Dto
+            model.addAttribute("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOf2ndBoardDto); // Dto
 
         } else if (boardId == 3) {
 
             ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto = new ResidenceCommunityArticleOf3rdBoardDto();
             residenceCommunityArticleOf3rdBoardDto = residenceCommunityService.getArticleFrom3rdBoardByArticleId(articleId);
-            model.addAttribute("residenceCommunityArticleOf3rdBoardDto", residenceCommunityArticleOf3rdBoardDto); // Dto
+            model.addAttribute("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOf3rdBoardDto); // Dto
 
         } 
         
@@ -1304,14 +1372,24 @@ public class ResidenceCommunityController {
             }
 
         }
+        
+        ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
+        
+        residenceCommunityBoardDto = residenceCommunityService.findBoardInfo(boardId);
 
         if (boardId == 1) {
 
             ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto = new ResidenceCommunityCommentOf1stBoardDto();
             residenceCommunityCommentOf1stBoardDto = 
             residenceCommunityService.getCommentDtoOn1stBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+            
+            Map<String, Object> infosAboutCommentsOn1stBoard = new HashMap<>();
+            infosAboutCommentsOn1stBoard = 
+            residenceCommunityService.getInfosAbotCommentOn1stBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
 
             model.addAttribute("residenceCommunityCommentOf1stBoardDto", residenceCommunityCommentOf1stBoardDto);
+            
+            model.addAttribute("infosAboutCommentsOnBoard", infosAboutCommentsOn1stBoard);
 
         } else if (boardId == 2) {
 
@@ -1319,7 +1397,13 @@ public class ResidenceCommunityController {
             residenceCommunityCommentOf2ndBoardDto =
             residenceCommunityService.getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
 
+            Map<String, Object> infosAboutCommentsOn2ndBoard = new HashMap<>();
+            infosAboutCommentsOn2ndBoard = 
+            residenceCommunityService.getInfosAbotCommentOn2ndBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+            
             model.addAttribute("residenceCommunityCommentOf2ndBoardDto", residenceCommunityCommentOf2ndBoardDto);
+            
+            model.addAttribute("infosAboutCommentsOnBoard", infosAboutCommentsOn2ndBoard);
 
         } else if (boardId == 3) {
 
@@ -1327,12 +1411,20 @@ public class ResidenceCommunityController {
             residenceCommunityCommentOf3rdBoardDto =
             residenceCommunityService.getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
 
+            Map<String, Object> infosAboutCommentsOn3rdBoard = new HashMap<>();
+            infosAboutCommentsOn3rdBoard = 
+            residenceCommunityService.getInfosAbotCommentOn3rdBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
             model.addAttribute("residenceCommunityCommentOf3rdBoardDto", residenceCommunityCommentOf3rdBoardDto);
         
+            model.addAttribute("infosAboutCommentsOnBoard", infosAboutCommentsOn3rdBoard);
+            
         }
 
         model.addAttribute("accessPermitted", accessPermitted);
         model.addAttribute("registerPermitted", registerPermitted);
+        
+        model.addAttribute("residenceCommunityBoardDto", residenceCommunityBoardDto); // Dto
 
         model.addAttribute("boardId", boardId);
         model.addAttribute("articleId", articleId);
@@ -1444,7 +1536,6 @@ public class ResidenceCommunityController {
         int accessPermitted = 0;
         int registerPermitted = 0;
         int residenceCommunityUserId = 0;
-        ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
 
         if (session != null) {
 
@@ -1483,12 +1574,62 @@ public class ResidenceCommunityController {
             }
 
         }
+        
+        ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
+        
+        residenceCommunityBoardDto = residenceCommunityService.findBoardInfo(boardId);
 
+        if (boardId == 1) {
+
+            ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto = new ResidenceCommunityCommentOf1stBoardDto();
+            residenceCommunityCommentOf1stBoardDto = 
+            residenceCommunityService.getCommentDtoOn1stBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+            
+            Map<String, Object> infosAboutCommentsOn1stBoard = new HashMap<>();
+            infosAboutCommentsOn1stBoard = 
+            residenceCommunityService.getInfosAbotCommentOn1stBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+            model.addAttribute("residenceCommunityCommentOf1stBoardDto", residenceCommunityCommentOf1stBoardDto);
+            
+            model.addAttribute("infosAboutCommentsOnBoard", infosAboutCommentsOn1stBoard);
+
+        } else if (boardId == 2) {
+
+            ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto = new ResidenceCommunityCommentOf2ndBoardDto();
+            residenceCommunityCommentOf2ndBoardDto =
+            residenceCommunityService.getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+            Map<String, Object> infosAboutCommentsOn2ndBoard = new HashMap<>();
+            infosAboutCommentsOn2ndBoard = 
+            residenceCommunityService.getInfosAbotCommentOn2ndBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+            
+            model.addAttribute("residenceCommunityCommentOf2ndBoardDto", residenceCommunityCommentOf2ndBoardDto);
+            
+            model.addAttribute("infosAboutCommentsOnBoard", infosAboutCommentsOn2ndBoard);
+
+        } else if (boardId == 3) {
+
+            ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto = new ResidenceCommunityCommentOf3rdBoardDto();
+            residenceCommunityCommentOf3rdBoardDto =
+            residenceCommunityService.getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+            Map<String, Object> infosAboutCommentsOn3rdBoard = new HashMap<>();
+            infosAboutCommentsOn3rdBoard = 
+            residenceCommunityService.getInfosAbotCommentOn3rdBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+            model.addAttribute("residenceCommunityCommentOf3rdBoardDto", residenceCommunityCommentOf3rdBoardDto);
+        
+            model.addAttribute("infosAboutCommentsOnBoard", infosAboutCommentsOn3rdBoard);
+            
+        }
+        
         // if 조건으로 대댓글이 가능한지 불가능한지 검토하기
 
         model.addAttribute("accessPermitted", accessPermitted);
         model.addAttribute("registerPermitted", registerPermitted);
         model.addAttribute("residenceCommunityUserId", residenceCommunityUserId);
+        
+        model.addAttribute("residenceCommunityBoardDto", residenceCommunityBoardDto); // Dto
 
         model.addAttribute("boardId", boardId);
         model.addAttribute("articleId", articleId);
@@ -1511,6 +1652,8 @@ public class ResidenceCommunityController {
         @RequestParam("isProfileOfCommentWriterPublic") String isProfileOfCommentWriterPublic,
         @RequestParam("isCommentOfCommentId") String isCommentOfCommentId
     ) {
+        
+        System.out.println(isCommentOfCommentId);
 
         if (boardId == 1) {
 

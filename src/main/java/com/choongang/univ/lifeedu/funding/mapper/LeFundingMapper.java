@@ -1,6 +1,7 @@
 package com.choongang.univ.lifeedu.funding.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 
@@ -25,7 +26,8 @@ public interface LeFundingMapper {
     public int selectParticipantCountByFundingId(int fundingId);
 
     // 키워드(제목 등)로 펀딩 검색
-    public List<LeFundingDto> selectFundingListByKeyword(String keyword);
+  // ✅ 수정된 방식
+    public List<LeFundingDto> selectFundingListByKeyword(Map<String, Object> params);
 
     // 특정 펀딩 상세 정보 조회
     public LeFundingDto selectFundingDetailById(int id);

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<!-- 대시보드 (추가 기능) -->
+
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+
+    <title>barrierFreeAdminPage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+
+    <style>
+            .side-menu {
+        width: 100%;
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .side-menu .fw-bold {
+        font-size: 15px;
+        margin-top: 1px;
+        margin-bottom: 4px;
+        text-indent: 6px;
+    }
+
+    .side-menu a {
+        font-size: 14px;
+        padding: 4px 8px;
+        display: block;
+        text-decoration: none;
+        color: #212529;
+        border-radius: 4px;
+    }
+
+    .side-menu a:hover {
+        background-color: #e9ecef;
+    }
+
+    .side-menu a.active {
+        background-color: #0d6efd;
+        color: white !important;
+        font-weight: bold;
+    }
+    body {
+        font-family: 'Noto Sans KR', sans-serif;
+    }
+    </style>
+
+
+        <!-- <!— session 확인용: 인터셉터 설정전 임시 스니펫 —> -->
+    <script>
+    window.addEventListener("DOMContentLoaded", () => {
+    fetch("/api/portal/auth/adminSessionCheck")
+        .then(res => res.json())
+        .then(data => {
+            const {login} = data;
+
+            if (!login) {
+                location.href = "/portal/adminLoginPage";
+            }
+        });
+    });
+    </script>
+
+</head>
+
+<body>
+  <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+    <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
+        <!-- Topbar -->
+        <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
+
+        <!-- Body -->
+        <div class="row gx-0">
+            <!-- Sidebar -->
+            <div class="col-2">
+                <div th:replace="~{barrierfree/common/new_admin_side::sideNavi}"></div>
+            </div>
+
+            <!-- Main content -->
+            <div class="col-10 p-4" style="background-color: #eef1f9;">
+                <!-- 상단 제목 -->
+                <div class="row">
+                    <div class="col">
+                        <h4 class="fw-bold mb-0">
+                            <span style="color: #3495ac;" class="fw-bold">|</span> 장애학생 관련 차트
+                        </h4>
+                        <hr class="mb-3" style="opacity: 0.1;">
+                        <p class="text-muted">장애학생 관련 차트를 볼 수 있습니다.</p>
+                    </div>
+                </div>
+
+                <!-- 테이블 카드 -->
+                <div class="row g-4">
+                    <div class="col-12">
+                    <div class="bg-white border rounded-4 shadow-sm p-3">
+                        <div class="row">
+                            <div class="col-md-6 my-5">
+                                <canvas id="disabilityChart"></canvas>
+                            </div>
+                            <div class="col-md-6 my-5">
+                                <canvas id="majorChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+
+    <!-- Chart.js CDN (필수) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- 차트 데이터 바인딩 및 렌더링 -->
+<script th:inline="javascript">
+  // ✅ 장애유형별 바 차트 데이터 처리
+  let disabilityChartData = /*[[${disabilityChartData}]]*/ [];
+
+  let disabilityLabels = [];
+  let disabilityCounts = [];
+
+  disabilityChartData.forEach(item => {
+    disabilityLabels.push(item.disability_name);
+    disabilityCounts.push(item.count);
+  });
+
+  const disabilityCtx = document.getElementById('disabilityChart').getContext('2d');
+  new Chart(disabilityCtx, {
+    type: 'bar',
+    data: {
+      labels: disabilityLabels,
+      datasets: [{
+        label: '장애유형별 학생 수',
+        data: disabilityCounts,
+        backgroundColor: [
+          '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'
+        ],
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        title: {
+          display: true,
+          text: '장애유형별 통계',
+          font: { size: 24 },
+          padding: { top: 10, bottom: 30 }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { stepSize: 1 }
+        }
+      }
+    }
+  });
+</script>
+
+<script th:inline="javascript">
+  // ✅ 학과별 파이 차트 데이터 처리
+  let majorChartData = /*[[${majorChartData}]]*/ [];
+
+  let majorLabels = [];
+  let majorCounts = [];
+
+  majorChartData.forEach(item => {
+    majorLabels.push(item.major_name);
+    majorCounts.push(item.count);
+  });
+
+  // ✅ 동적으로 색상 생성
+  function generateColors(length) {
+    const colors = [];
+    for (let i = 0; i < length; i++) {
+      const hue = Math.floor((360 / length) * i);
+      colors.push(`hsl(${hue}, 70%, 60%)`);
+    }
+    return colors;
+  }
+
+  const majorColors = generateColors(majorLabels.length);
+
+  const majorCtx = document.getElementById('majorChart').getContext('2d');
+  new Chart(majorCtx, {
+    type: 'pie',
+    data: {
+      labels: majorLabels,
+      datasets: [{
+        data: majorCounts,
+        backgroundColor: majorColors,
+        borderColor: '#ffffff',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'right'
+        },
+        title: {
+          display: true,
+          text: '장애학생 학과별 분포',
+          font: { size: 24 },
+          padding: { top: 10, bottom: 30 }
+        }
+      }
+    }
+  });
+</script>
+</body>
+
+</html>

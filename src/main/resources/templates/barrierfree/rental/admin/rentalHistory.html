@@ -43,9 +43,8 @@
     }
 
     .side-menu a.active {
-        background-color: #0d6efd;
-        color: white !important;
-        font-weight: bold;
+            color: #3495ac !important;
+            font-weight: bold;
     }
 
     /* 탭 버튼 공통 */
@@ -63,12 +62,35 @@
         border-radius: 8px 8px 0 0;
     }
 
-    /* style 태그 또는 CSS 파일에 추가 */
-    .badge-status {
-        min-width: 60px;         /* 버튼 너비 고정 */
-        display: inline-block;   /* inline 요소인데 크기 설정 가능하게 */
+    .badge-status,
+    .badge-student {
+        width: 47px;
+        height: 24px;
+        display: inline-flex;     /* 글자 세로 가운데 정렬용 */
+        justify-content: center; /* 가운데 정렬 */
+        align-items: center;     /* 가운데 정렬 */
         text-align: center;
+        vertical-align: middle;
+        border-radius: 13px;
+        font-size: 13px;
+        font-weight: 500;
+        color: white;
+        padding: 8px;
     }
+
+    /* 연체 상태 */
+    .badge-status.overdue,
+    .badge-student.overdue {
+        background-color: rgb(255, 126, 126);
+    }
+
+    /* 대여중 상태 */
+    .badge-status.rent,
+    .badge-student.rent {
+        background-color: rgb(103, 160, 242);
+    }
+
+
 
     .btn-darkblue {
         background-color: #1c2d5a;
@@ -92,7 +114,7 @@
 
     /* 현재 페이지 (활성 상태) */
     .pagination .page-item.active .page-link {
-        background-color: #557a95; /* 진한 네이비 */
+        background-color: #557a95;
         border-color: #557a95;
         color: #fff;
         font-weight: bold;
@@ -100,7 +122,7 @@
 
     /* 마우스 올렸을 때 (hover) */
     .pagination .page-link:hover {
-        background-color: #557a95; /* 포인트 컬러 */
+        background-color: #557a95;
         color: white;
         border-color: #557a95;
     }
@@ -220,18 +242,18 @@
                             <!-- 대여 기록 관리 -->
                             <div class="tab-pane fade" id="rental-tab-pane" role="tabpanel" aria-labelledby="rental-tab" tabindex="0" th:classappend="${tab} == 'rental' ? ' show active' : ''">
                                 <p class="mb-0">대여 기록</p><br>
-                                <table class="table table-bordered text-center align-middle">
+                                <table class="table table-bordered text-center align-middle" style="table-layout: fixed; width: 100%;">
                                     <thead class="table-light">
                                         <tr>
-                                            <th>대여번호</th>
-                                            <th>이름</th>
-                                            <th>학번</th>
-                                            <th>대여일</th>
-                                            <!-- <th>반납일</th> -->
-                                            <th>장애 유형</th>
-                                            <th>기기 카테고리</th>
-                                            <th>기기번호</th>
-                                            <th>제재 여부</th>
+                                            <th style="width: 10%;">대여번호</th>
+                                            <th style="width: 15%;">이름</th>
+                                            <th style="width: 15%;">학번</th>
+                                            <th style="width: 15%;">대여일</th>
+                                            <th style="width: 15%;">장애 유형</th>
+                                            <th style="width: 20%;">기기 카테고리</th>
+                                            <th style="width: 10%;">기기번호</th>
+                                            <th style="width: 10%;">제재 여부</th>
+
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -306,8 +328,8 @@
                                         <tbody>
                                             <tr th:each="rental : ${deviceList}">
                                                 <td>
-                                                    <span class="badge badge-status bg-primary" th:if="${rental.status == '대여중'}">대여중</span>
-                                                    <span class="badge badge-status bg-danger" th:if="${rental.status == '연체'}">연체</span>
+                                                    <span class="badge badge-status rent" th:if="${rental.status == '대여중'}">대여중</span>
+                                                    <span class="badge badge-status overdue" th:if="${rental.status == '연체'}">연체</span>
                                                 </td>
                                                 <td th:text="${rental.rental_id}">1</td>
                                                 <td th:text="${rental.disabled_name}">청각보조</td>
@@ -315,7 +337,7 @@
                                                 <td th:text="${rental.category_name}">스마트워치</td>
                                                 <td th:text="${rental.student_name}">홍길동</td>
                                                 <td th:text="${rental.start_date}">2025-06-01</td>
-                                                <td th:text="${rental.end_date}" style="color: #e2253e;">2025-06-10</td>
+                                                <td th:text="${rental.end_date}" style="color: rgb(255, 126, 126);">2025-06-10</td>
                                                 <td>
                                                     <button type="button"
                                                             class="btn btn-sm btn-darkblue return-btn"
@@ -359,8 +381,8 @@
                                             <tr th:each="student : ${rentStudentList}">
                                                 <!-- 상태: 연체면 빨간색 -->
                                                 <td>
-                                                    <span class="badge bg-danger" th:if="${student.overdue_days > 0}">연체</span>
-                                                    <span class="badge bg-primary" th:unless="${student.overdue_days > 0}">대여중</span>
+                                                    <span class="badge badge-student overdue" th:if="${student.overdue_days > 0}">연체</span>
+                                                    <span class="badge badge-student rent" th:unless="${student.overdue_days > 0}">대여중</span>
                                                 </td>
                                                 <td th:text="${student.rental_id}">대여번호</td>
                                                 <td th:text="${student.student_name}">이름</td>
@@ -368,7 +390,7 @@
                                                 <td th:text="${student.student_no}">학번</td>
                                                 <td th:text="${student.phone}">전화번호</td>
                                                 <td th:text="${#temporals.format(student.start_date, 'yyyy-MM-dd')}">시작일</td>
-                                                <td th:text="${#temporals.format(student.end_date, 'yyyy-MM-dd')}" style="color: #e2253e;">반납예정일</td>
+                                                <td th:text="${#temporals.format(student.end_date, 'yyyy-MM-dd')}" style="color: rgb(255, 126, 126);">반납예정일</td>
                                                 <td>
                                                     <span th:if="${student.overdue_days > 0}" th:text="${student.overdue_days + '일'}"></span>
                                                     <span th:unless="${student.overdue_days > 0}">-</span>
@@ -545,7 +567,21 @@
             </div>
         </div>
     </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const currentPath = window.location.pathname;
+            const links = document.querySelectorAll(".side-menu a");
 
+            links.forEach(link => {
+                const href = link.getAttribute("href");
+
+                // 현재 경로가 메뉴의 href와 일치하거나, 서브경로를 포함하면 active 클래스 추가
+                if (currentPath === href || currentPath.startsWith(href + "/")) {
+                    link.classList.add("active");
+                }
+            });
+        });
+    </script>
 
     </body>
 

@@ -328,15 +328,16 @@
         </selectKey>
         INSERT INTO job_counselor(
             administration_id,
+            available_time_id,
+            counsel_type_id,
             short_intro,
             profile_image,
             career_detail,
             education,
-            available_time,
-            counsel_locaion,
+            counsel_location,
             interview
         )VALUES(
-            #{administrationId}, #{shortIntro}, #{profileImage}, #{careerDetail}, #{education}, #{availableTime}, #{counselLocation}, #{interview}
+            #{administrationId}, #{availableTimeId}, #{counselTypeId}, #{shortIntro}, #{profileImage}, #{careerDetail}, #{education}, #{counselLocation}, #{interview}
         )
     </insert>
 
@@ -349,10 +350,19 @@
         )
     </insert>
 
-    <select id="findAdminInfoByCounselor" resultType="com.choongang.univ.portal.dto.AdministrationDto">
-        SELECT a.id, a.name, a.gender, a.phone
-        FROM job_counselor c
-        INNER JOIN administration a ON c.administration_id = a.id
-        WHERE c.id = #{counselorId}
+    <select id="findAdminInfoByCounselor">
+        SELECT *
+        FROM administration
+        WHERE id = #{administrationId}
+    </select>
+
+    <select id="selectAllAvailableTimes" resultType="com.choongang.univ.job.consult.dto.AvailableTimeDto">
+        SELECT *
+        FROM available_time
+    </select>
+
+    <select id="selectAllCounselTypes" resultType="com.choongang.univ.job.consult.dto.CounselTypeDto">
+        SELECT *
+        FROM counsel_type
     </select>
 </mapper>

@@ -1,6 +1,6 @@
 package com.choongang.univ.internship.group.dto;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import lombok.Data;
 
@@ -13,6 +13,6 @@ public class GroupPrivateBoardDto {
     private String title;
     private String content;
     private int readCount;
-    private LocalDate createdAt;
+    private LocalDateTime createdAt;
 
 }
