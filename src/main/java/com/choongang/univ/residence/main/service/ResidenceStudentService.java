@@ -144,8 +144,16 @@ public class ResidenceStudentService {
         }
     }
 
-    public List<ResidenceApplicationHistoryDto> getApplicationHistoryByStudentId(Integer studentId) {
-        return residenceStudentMapper.findApplicationHistoryByStudentId(studentId);
+    public ResidencePageResponseDto<ResidenceApplicationHistoryDto> getApplicationHistoryByStudentId(
+            Integer studentId, ResidencePaginationParamsDto params) {
+        // 1. 전체 신청 내역 수 조회
+        int totalCount = residenceStudentMapper.countApplicationHistoryByStudentId(studentId);
+
+        // 2. 현재 페이지의 신청 내역 목록만 조회
+        List<ResidenceApplicationHistoryDto> paginatedHistory = residenceStudentMapper.findApplicationHistoryByStudentIdPaginated(
+                studentId, params.getPageSize(), params.getOffset());
+
+        return new ResidencePageResponseDto<>(paginatedHistory, totalCount, params.getPage(), params.getPageSize());
     }
 
     @Transactional

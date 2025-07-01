@@ -99,7 +99,7 @@
           AND application_passed != '취소'
     </select>
 
-    <select id="findApplicationHistoryByStudentId">
+    <select id="findApplicationHistoryByStudentIdPaginated">
         SELECT ra.id AS applicationId,
                ra.student_id AS studentId,
                ra.room_recruit_id AS roomRecruitId,
@@ -160,6 +160,13 @@
              residence_application_cancel rac ON ra.id = rac.application_id
         WHERE ra.student_id = #{studentId}
         ORDER BY ra.created_at DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+
+    <select id="countApplicationHistoryByStudentId">
+        SELECT COUNT(ra.id)
+        FROM residence_application ra
+        WHERE ra.student_id = #{studentId}
     </select>
 
     <select id="findApplicationHistoryById">
