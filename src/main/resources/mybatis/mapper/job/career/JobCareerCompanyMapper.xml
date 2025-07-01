@@ -362,7 +362,7 @@
         INNER JOIN job_career_industry_middle_sector jcims ON jcims.id = jcec.industry_middle_sector_id
         INNER JOIN job_career_industry_sector jcis ON jcis.id = jcims.sector_id
         INNER JOIN job_career_company_type jcct ON jcct.id = jcec.company_type_id
-        WHERE jcec.id = #{company_id}
+        WHERE jcec.id = #{companyId}
     </select>
 
 
@@ -378,9 +378,53 @@
         INNER JOIN job_career_industry_middle_sector jcims ON jcims.id = jcec.industry_middle_sector_id
         INNER JOIN job_career_industry_sector jcis ON jcis.id = jcims.sector_id
         INNER JOIN job_career_company_type jcct ON jcct.id = jcec.company_type_id
-        WHERE jcec.id = #{company_id}
+        WHERE jcec.id = #{companyId}
     </select>
 
+    <!-- 기업 메인 -->
+    <!-- 회사에 지원이 온 공고 최신TOP 5 -->
+    <select id="findTopLatestApplyFiveByCompanyId" resultType="map">
+        SELECT
+            jcrp.id,
+            jcrp.title,
+            jca.apply_result,
+	        jca.id AS apply_id,
+            jca.created_at,
+            jcmwc.name AS middle_cate_name
+        FROM job_career_application jca
+        INNER JOIN job_career_recruitment_posting jcrp ON jca.recruitment_id = jcrp.id
+        INNER JOIN job_career_external_company jcec ON jcec.id = jcrp.external_company_id
+        INNER JOIN job_career_recruitment_work_category jcrwc ON jcrwc.recruitment_id = jcrp.id
+        INNER JOIN job_career_middle_work_category jcmwc ON jcrwc.middle_work_category_id = jcmwc.id
+        WHERE jcec.id = #{companyId}
+        ORDER BY jca.id DESC
+        LIMIT 5
+    </select>
+
+    <!-- 오늘 회사에 지원한 지원자 수 -->
+    <select id="findApplyTodayCountByCompanyId" resultType="int">
+        SELECT COUNT(*) FROM job_career_application jca
+        INNER JOIN job_career_recruitment_posting jcrp ON jca.recruitment_id = jcrp.id
+        WHERE DATE(jca.created_at) = CURDATE() AND jcrp.external_company_id = #{companyId}
+    </select>
+
+    <!-- 특정 회사가 일주일간 올린 공고 개수 -->
+    <select id="findRecruitmentWeeklyCountByCompanyId" resultType="int">
+        SELECT COUNT(*)
+        FROM job_career_recruitment_posting
+        WHERE created_at &gt;= DATE_SUB(NOW(), INTERVAL 7 DAY) AND external_company_id = #{companyId}
+    </select>
+
+    <!-- 기업이 올린 진행 중 공고 중에서 가장 조회 수 높은 채용 공고 제목 -->
+    <select id="findTopReadCountTitle" resultType="map">
+        SELECT jcrp.title, jcrp.id, jcmwc.name
+        FROM job_career_recruitment_posting jcrp
+        INNER JOIN job_career_recruitment_work_category jcrwc ON jcrwc.recruitment_id = jcrp.id
+        INNER JOIN job_career_middle_work_category jcmwc ON jcrwc.middle_work_category_id = jcmwc.id
+        WHERE jcrp.external_company_id = #{companyId} AND (jcrp.is_end = 'N' OR jcrp.apply_deadline &gt;= CURDATE())
+        ORDER BY jcrp.read_count DESC
+        LIMIT 1
+    </select>
 
 
 
