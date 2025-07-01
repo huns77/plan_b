@@ -43,4 +43,7 @@ public interface ResidenceStudentMapper {
 
     // 신청 취소 내역 저장
     void insertApplicationCancel(ResidenceApplicationCancelDto cancelDto);
+
+    // '대기' 상태의 취소 요청 확인
+    ResidenceApplicationCancelDto findPendingCancellationRequestByApplicationId(@Param("applicationId") Integer applicationId);
 }
