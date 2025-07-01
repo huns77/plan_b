@@ -3,9 +3,11 @@ package com.choongang.univ.residence.main.service;
 import com.choongang.univ.residence.main.dto.common.ResidencePageResponseDto;
 import com.choongang.univ.residence.main.dto.student.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.student.ResidenceApplicationFormDto;
+import com.choongang.univ.residence.main.dto.student.ResidenceApplicationHistoryDto;
 import com.choongang.univ.residence.main.dto.student.ResidenceApplicationScheduleDto;
 import com.choongang.univ.residence.main.dto.student.ResidenceApplicationScheduleRoomTypeDto;
 import com.choongang.univ.residence.main.dto.student.ResidencePaginationParamsDto;
+import com.choongang.univ.residence.main.dto.student.ResidenceApplicationCancelDto;
 import com.choongang.univ.residence.main.mapper.ResidenceStudentMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -23,7 +25,8 @@ public class ResidenceStudentService {
     @Autowired
     private ResidenceStudentMapper residenceStudentMapper;
 
-    public ResidencePageResponseDto<Map<String, Object>> getAllSchedulesWithRoomTypes(ResidencePaginationParamsDto params) {
+    public ResidencePageResponseDto<Map<String, Object>> getAllSchedulesWithRoomTypes(
+            ResidencePaginationParamsDto params, Integer studentId, String studentGender) {
         // 1. 전체 모집 일정 수 조회
         int totalCount = residenceStudentMapper.countAllSchedules();
 
@@ -37,7 +40,7 @@ public class ResidenceStudentService {
 
         // 4. 추출된 ID 목록을 사용하여 해당 모집 일정들에 속하는 모든 방 종류 정보 조회
         List<ResidenceApplicationScheduleRoomTypeDto> allRoomRecruitsForPage = new ArrayList<>();
-        if (!scheduleIds.isEmpty()) { // ID 목록이 비어있지 않은 경우에만 쿼리 실행
+        if (!scheduleIds.isEmpty()) {
             allRoomRecruitsForPage = residenceStudentMapper.findRoomRecruitsByScheduleIds(scheduleIds);
         }
 
@@ -49,55 +52,137 @@ public class ResidenceStudentService {
         List<Map<String, Object>> finalResultContent = new ArrayList<>();
         for (ResidenceApplicationScheduleDto schedule : paginatedSchedules) {
             Map<String, Object> scheduleMap = new HashMap<>();
-            scheduleMap.put("schedule", schedule); // 모집 일정 정보
-            scheduleMap.put("roomTypes", groupedRoomRecruits.getOrDefault(schedule.getId(), new ArrayList<>())); // 해당 일정의 방 종류 리스트
+            scheduleMap.put("schedule", schedule);
+
+            List<Map<String, Object>> roomTypesWithFlags = new ArrayList<>();
+            List<ResidenceApplicationScheduleRoomTypeDto> currentScheduleRoomTypes = groupedRoomRecruits.getOrDefault(schedule.getId(), new ArrayList<>());
+
+            for (ResidenceApplicationScheduleRoomTypeDto roomType : currentScheduleRoomTypes) {
+                Map<String, Object> roomTypeMap = new HashMap<>();
+                roomTypeMap.put("id", roomType.getId());
+                roomTypeMap.put("scheduleId", roomType.getScheduleId());
+                roomTypeMap.put("scheduleName", roomType.getScheduleName());
+                roomTypeMap.put("year", roomType.getYear());
+                roomTypeMap.put("term", roomType.getTerm());
+                roomTypeMap.put("applicationStartDate", roomType.getApplicationStartDate());
+                roomTypeMap.put("applicationEndDate", roomType.getApplicationEndDate());
+                roomTypeMap.put("stayStartDate", roomType.getStayStartDate());
+                roomTypeMap.put("stayEndDate", roomType.getStayEndDate());
+                roomTypeMap.put("roomTypeId", roomType.getRoomTypeId());
+                roomTypeMap.put("capacity", roomType.getCapacity());
+                roomTypeMap.put("gender", roomType.getGender());
+                roomTypeMap.put("roomSize", roomType.getRoomSize());
+                roomTypeMap.put("roomContent", roomType.getRoomContent());
+                roomTypeMap.put("fee", roomType.getFee());
+
+                boolean genderMismatch = false;
+                if (studentGender != null && roomType.getGender() != null) {
+                    if (!roomType.getGender().equals("N/A") && !roomType.getGender().equals("null") && !roomType.getGender().equals(studentGender)) {
+                        genderMismatch = true;
+                    }
+                }
+                roomTypeMap.put("genderMismatch", genderMismatch);
+
+                boolean alreadyApplied = false;
+                if (studentId != null) {
+                    int existingApplicationCount = residenceStudentMapper.countExistingApplication(studentId, roomType.getId());
+                    if (existingApplicationCount > 0) {
+                        alreadyApplied = true;
+                    }
+                }
+                roomTypeMap.put("alreadyApplied", alreadyApplied);
+
+                roomTypesWithFlags.add(roomTypeMap);
+            }
+            scheduleMap.put("roomTypes", roomTypesWithFlags);
 
             finalResultContent.add(scheduleMap);
         }
 
-        // 7. 페이지 응답 DTO 생성 및 반환
         return new ResidencePageResponseDto<>(finalResultContent, totalCount, params.getPage(), params.getPageSize());
     }
 
-    /**
-     * 특정 모집 방(room_recruit)의 상세 정보를 조회합니다.
-     *
-     * @param roomRecruitId 모집 방 ID
-     * @return 모집 방 상세 정보 DTO
-     */
     public ResidenceApplicationScheduleRoomTypeDto getRoomRecruitDetail(Integer roomRecruitId) {
         return residenceStudentMapper.findRoomRecruitById(roomRecruitId);
     }
 
-    /**
-     * 학생의 기숙사 입사 신청을 처리합니다.
-     * 포트폴리오 목적상 모든 모집 일정에 대해 자유롭게 신청 가능합니다.
-     *
-     * @param roomRecruitId 신청할 모집 방 ID
-     * @param studentId     신청하는 학생 ID (로그인된 학생 정보에서 가져올 예정)
-     * @param formDto       신청 폼 데이터 (주소, 요구사항, GPA 등)
-     * @return 신청 성공 여부 (true: 성공, false: 실패 - 이 경우 유효하지 않은 roomRecruitId)
-     */
-    @Transactional // 트랜잭션 적용
+    @Transactional
     public boolean submitApplication(Integer roomRecruitId, Integer studentId, ResidenceApplicationFormDto formDto) {
-        // 유효한 roomRecruitId인지 확인
         ResidenceApplicationScheduleRoomTypeDto roomRecruitDetail = residenceStudentMapper.findRoomRecruitById(roomRecruitId);
         if (roomRecruitDetail == null) {
-            return false; // 유효하지 않은 모집 방 ID
+            return false;
         }
 
-        // 신청 정보 DTO 생성
         ResidenceApplicationDto application = new ResidenceApplicationDto();
         application.setStudentId(studentId);
         application.setRoomRecruitId(roomRecruitId);
         application.setAddress(formDto.getAddress());
         application.setRequirement(formDto.getRequirement());
         application.setGpa(formDto.getGpa());
-        // applicationStatus, applicationPassed, gpaScore 등은 DDL default 또는 로직에 따라 설정
+        application.setGpaScore(convertGpaToScore(formDto.getGpa()));
 
-        // 데이터베이스에 신청 정보 저장
         residenceStudentMapper.insertApplication(application);
 
-        return true; // 신청 성공
+        return true;
+    }
+
+    private Integer convertGpaToScore(Double gpa) {
+        if (gpa >= 4.0 && gpa <= 4.5) {
+            return 100;
+        } else if (gpa >= 3.5) {
+            return 90;
+        } else if (gpa >= 3.0) {
+            return 80;
+        } else if (gpa >= 2.5) {
+            return 70;
+        } else if (gpa >= 2.0) {
+            return 60;
+        } else if (gpa >= 1.5) {
+            return 50;
+        } else {
+            return 40;
+        }
+    }
+
+    public List<ResidenceApplicationHistoryDto> getApplicationHistoryByStudentId(Integer studentId) {
+        return residenceStudentMapper.findApplicationHistoryByStudentId(studentId);
+    }
+
+    @Transactional
+    public boolean cancelApplication(Integer applicationId, Integer studentId) {
+        // 1. 신청 정보 조회 (취소 검증을 위해 필요)
+        ResidenceApplicationHistoryDto application = residenceStudentMapper.findApplicationHistoryById(applicationId);
+
+        // 2. 신청이 유효한지, 그리고 요청한 학생의 신청인지 확인
+        if (application == null || !application.getStudentId().equals(studentId)) {
+            return false; // 신청이 존재하지 않거나, 다른 학생의 신청임
+        }
+
+        // 3. 취소 요청 가능 조건 확인
+        // - 이미 '취소' 상태가 아닐 것
+        // - '합격' 상태이더라도 납부가 'Y' (납부 완료) 상태가 아닐 것
+        boolean isAlreadyCanceled = "취소".equals(application.getApplicationPassed());
+        boolean isAcceptedAndPaid = "합격".equals(application.getApplicationPassed()) && "Y".equals(application.getPaid());
+
+        if (isAlreadyCanceled || isAcceptedAndPaid) {
+            return false; // 이미 취소되었거나, 합격 후 납부 완료 상태이므로 취소 불가
+        }
+
+        // 4. 이미 '대기' 상태의 취소 요청이 있는지 확인
+        ResidenceApplicationCancelDto existingPendingCancelRequest =
+                residenceStudentMapper.findPendingCancellationRequestByApplicationId(applicationId);
+
+        if (existingPendingCancelRequest != null) {
+            return false; // 이미 '대기' 상태의 취소 요청이 존재함 (중복 요청 방지)
+        }
+
+        // 5. 신청 취소 내역 기록 (상태는 '대기'로)
+        ResidenceApplicationCancelDto cancelDto = new ResidenceApplicationCancelDto();
+        cancelDto.setApplicationId(applicationId);
+        cancelDto.setStatus("대기"); // DDL 기본값이 '대기'이지만 명시적으로 설정
+        cancelDto.setReason("학생 요청에 의한 취소"); // 기본 취소 사유
+        residenceStudentMapper.insertApplicationCancel(cancelDto);
+
+        return true; // 취소 요청 성공
     }
 }
