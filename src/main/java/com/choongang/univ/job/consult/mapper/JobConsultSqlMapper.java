@@ -38,4 +38,5 @@ public interface JobConsultSqlMapper {
 
     public JobCounselorDto selectCounselorId(int id);
 
+    public void saveRequest(CounselRequestSaveDto dto);
 }
