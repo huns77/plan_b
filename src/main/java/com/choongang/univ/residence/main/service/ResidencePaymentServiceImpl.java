@@ -39,9 +39,9 @@ public class ResidencePaymentServiceImpl {
     //    private final String HOST_URL = "https://univ.null-pointer-exception.com"
     private final String SERVICE = "/residence/student";
 
-    private final String APPROVAL_URL = HOST_URL + SERVICE + "/residenceStudentPaymentApproveProcess";
-    private final String CANCEL_URL = HOST_URL + SERVICE + "/residenceStudentPaymentProcessCancelPage";
-    private final String FAIL_URL = HOST_URL + SERVICE + "/residenceStudentPaymentProcessFailPage";
+    private final String APPROVAL_URL = HOST_URL + SERVICE + "/payment/approve";
+    private final String CANCEL_URL = HOST_URL + SERVICE + "/payment/cancel";
+    private final String FAIL_URL = HOST_URL + SERVICE + "/payment/fail";
 
     public static final int PAGE_COUNT = 10;
 
@@ -111,7 +111,7 @@ public class ResidencePaymentServiceImpl {
 
         return response;
     }
-    
+
     @Transactional
     protected void registerStudent(ResidencePaymentHistoryDto payment) {
         // 학생 등록

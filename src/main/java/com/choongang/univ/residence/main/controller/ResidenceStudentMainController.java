@@ -1,10 +1,13 @@
 package com.choongang.univ.residence.main.controller;
 
+import com.choongang.univ.kakao.pay.dto.KakaoPayApproveResponseDto;
+import com.choongang.univ.kakao.pay.dto.KakaoPayReadyResponseDto;
 import com.choongang.univ.residence.main.dto.common.ResidencePageResponseDto;
 import com.choongang.univ.residence.main.dto.student.ResidenceApplicationFormDto;
 import com.choongang.univ.residence.main.dto.student.ResidenceApplicationHistoryDto;
 import com.choongang.univ.residence.main.dto.student.ResidenceApplicationScheduleRoomTypeDto;
 import com.choongang.univ.residence.main.dto.student.ResidencePaginationParamsDto;
+import com.choongang.univ.residence.main.service.ResidencePaymentServiceImpl;
 import com.choongang.univ.residence.main.service.ResidenceStudentService;
 import com.choongang.univ.portal.dto.StudentDto;
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,11 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
@@ -29,7 +28,10 @@ import java.util.Map;
 public class ResidenceStudentMainController {
 
     @Autowired
-    private ResidenceStudentService residenceStudentService;
+    private ResidenceStudentService studentService;
+
+    @Autowired
+    private ResidencePaymentServiceImpl paymentService;
 
     @GetMapping("/applicationList")
     public String getApplicationPage(
@@ -53,7 +55,7 @@ public class ResidenceStudentMainController {
         params.setPageSize(1);
 
         ResidencePageResponseDto<Map<String, Object>> pageResponse =
-                residenceStudentService.getAllSchedulesWithRoomTypes(params, student.getId(), student.getGender());
+                studentService.getAllSchedulesWithRoomTypes(params, student.getId(), student.getGender());
 
         model.addAttribute("currentUri", request.getRequestURI());
         model.addAttribute("pageResponse", pageResponse);
@@ -77,7 +79,7 @@ public class ResidenceStudentMainController {
             return "redirect:/portal/studentLoginPage?redirectUrl=" + request.getRequestURI();
         }
 
-        ResidenceApplicationScheduleRoomTypeDto roomDetail = residenceStudentService.getRoomRecruitDetail(roomRecruitId);
+        ResidenceApplicationScheduleRoomTypeDto roomDetail = studentService.getRoomRecruitDetail(roomRecruitId);
 
         if (roomDetail == null) {
             return "redirect:/residence/student/applicationList";
@@ -108,7 +110,7 @@ public class ResidenceStudentMainController {
         Integer studentId = student.getId();
         model.addAttribute("currentUri", request.getRequestURI());
 
-        boolean success = residenceStudentService.submitApplication(roomRecruitId, studentId, formDto);
+        boolean success = studentService.submitApplication(roomRecruitId, studentId, formDto);
 
         if (success) {
             redirectAttributes.addFlashAttribute("successMessage", "기숙사 신청이 완료되었습니다.");
@@ -134,7 +136,7 @@ public class ResidenceStudentMainController {
         }
 
         List<ResidenceApplicationHistoryDto> applicationHistory =
-                residenceStudentService.getApplicationHistoryByStudentId(student.getId());
+                studentService.getApplicationHistoryByStudentId(student.getId());
 
         model.addAttribute("applicationHistory", applicationHistory);
         model.addAttribute("currentUri", request.getRequestURI());
@@ -143,15 +145,7 @@ public class ResidenceStudentMainController {
         return "residence/student/applicationHistory";
     }
 
-    /**
-     * 학생의 기숙사 신청을 취소하는 요청을 처리합니다.
-     *
-     * @param applicationId      취소할 신청 ID
-     * @param session            HTTP 세션
-     * @param redirectAttributes 리다이렉트 속성
-     * @return 리다이렉트 경로
-     */
-    @PostMapping("/cancelApplication/{applicationId}") // 새로운 엔드포인트
+    @PostMapping("/cancelApplication/{applicationId}")
     public String cancelApplication(
             @PathVariable("applicationId") Integer applicationId,
             HttpSession session,
@@ -161,10 +155,10 @@ public class ResidenceStudentMainController {
 
         if (student == null) {
             redirectAttributes.addFlashAttribute("errorMessage", "로그인이 필요합니다.");
-            return "redirect:/portal/studentLoginPage"; // 로그인 페이지로 리다이렉트
+            return "redirect:/portal/studentLoginPage";
         }
 
-        boolean success = residenceStudentService.cancelApplication(applicationId, student.getId());
+        boolean success = studentService.cancelApplication(applicationId, student.getId());
 
         if (success) {
             redirectAttributes.addFlashAttribute("successMessage", "신청이 성공적으로 취소되었습니다.");
@@ -172,6 +166,41 @@ public class ResidenceStudentMainController {
             redirectAttributes.addFlashAttribute("errorMessage", "신청 취소에 실패했습니다. 이미 취소되었거나 납부 완료된 신청은 취소할 수 없습니다.");
         }
 
-        return "redirect:/residence/student/applicationHistory"; // 신청 내역 페이지로 리다이렉트
+        return "redirect:/residence/student/applicationHistory";
+    }
+
+    @GetMapping("/payment/{applicationId}")
+    public String getPayment(@PathVariable("applicationId") Integer applicationId) {
+        KakaoPayReadyResponseDto response = paymentService.kakaoPayReadyProcess(applicationId);
+
+        return "redirect:" + response.getNext_redirect_pc_url();
+    }
+
+    @GetMapping("/payment/approve")
+    public String getPaymentApprove(
+            @RequestParam("applicationId") Integer applicationId,
+            @RequestParam("pg_token") String pgToken,
+            RedirectAttributes redirectAttributes) {
+
+        KakaoPayApproveResponseDto response = paymentService.kakaoPayApproveProcess(applicationId, pgToken);
+
+        if (response != null) {
+            redirectAttributes.addFlashAttribute("successMessage", "결제에 성공했습니다.");
+        } else {
+            redirectAttributes.addFlashAttribute("errorMessage", "결제에 실패했습니다.");
+        }
+
+        return "redirect:/residence/student/applicationHistory";
+    }
+
+    // 취소는 구현하지 않음
+    @GetMapping("/payment/cancel")
+    public String getPaymentCancel() {
+        return "redirect:/residence/student/applicationHistory";
+    }
+
+    @GetMapping("/payment/fail")
+    public String getPaymentFail() {
+        return "redirect:/residence/student/applicationHistory";
     }
 }
