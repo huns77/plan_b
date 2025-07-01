@@ -119,15 +119,27 @@ public class JobKakaoPayRestController {
     public ResponseEntity<?> refund(@RequestBody RefundRequestDto request) {
         try {
             log.info("🔁 카카오 환불 요청 시작: {}", request);
-            Map<String, Object> result = kaKaoPayService.refund(request.getTid(), request.getCancelAmount());
 
+            Map<String, Object> statusResult = kaKaoPayService.checkPaymentStatus(request.getTid());
+            if (statusResult.containsKey("error")) {
+                return ResponseEntity.status(500).body(Map.of("error", "결제 상태 조회 실패"));
+            }
+
+            Map<String, Object> cancelAvailable = (Map<String, Object>) statusResult.get("cancel_available_amount");
+            int cancelableAmount = ((Number) cancelAvailable.get("total")).intValue();
+
+            if (cancelableAmount < request.getCancelAmount()) {
+                return ResponseEntity.status(400).body(Map.of("error", "환불 가능 금액 부족"));
+            }
+
+            Map<String, Object> result = kaKaoPayService.refund(request.getTid(), request.getCancelAmount());
             if (result.containsKey("error")) {
                 return ResponseEntity.status(500).body(Map.of("error", "환불 실패"));
             }
 
-            // ✅ 예: DB에 반영하거나, 프론트에 보여줄 데이터 구성
             String canceledAt = (String) result.get("canceled_at");
-            Integer canceledAmount = ((Map<String, Integer>) result.get("amount")).get("cancelled");
+            Map<String, Object> canceledAmountInfo = (Map<String, Object>) result.get("canceled_amount");
+            int canceledAmount = ((Number) canceledAmountInfo.get("total")).intValue();
 
             jobReserveAdminService.markAsRefunded(request.getReserveId());
 
@@ -140,5 +152,49 @@ public class JobKakaoPayRestController {
             return ResponseEntity.status(500).body(Map.of("error", "exception"));
         }
     }
+
+    // @PostMapping("refund")
+    // public ResponseEntity<?> refund(@RequestBody RefundRequestDto request) {
+    // try {
+    // log.info("🔁 카카오 환불 요청 시작: {}", request);
+    // // ✅ 1. 결제 상태 사전 조회 (추가된 부분)
+    // Map<String, Object> statusResult =
+    // kaKaoPayService.checkPaymentStatus(request.getTid());
+    // if (statusResult.containsKey("error")) {
+    // return ResponseEntity.status(500).body(Map.of("error", "결제 상태 조회 실패"));
+    // }
+
+    // Map<String, Object> amountInfo = (Map<String, Object>)
+    // statusResult.get("amount");
+    // Integer cancelableAmount = (Integer)
+    // amountInfo.get("cancel_available_amount");
+    // if (cancelableAmount == null || cancelableAmount < request.getCancelAmount())
+    // {
+    // return ResponseEntity.status(400).body(Map.of("error", "환불 가능 금액 부족"));
+    // }
+
+    // Map<String, Object> result = kaKaoPayService.refund(request.getTid(),
+    // request.getCancelAmount());
+
+    // if (result.containsKey("error")) {
+    // return ResponseEntity.status(500).body(Map.of("error", "환불 실패"));
+    // }
+
+    // // ✅ 예: DB에 반영하거나, 프론트에 보여줄 데이터 구성
+    // String canceledAt = (String) result.get("canceled_at");
+    // Integer canceledAmount = ((Map<String, Integer>)
+    // result.get("amount")).get("cancelled");
+
+    // jobReserveAdminService.markAsRefunded(request.getReserveId());
+
+    // return ResponseEntity.ok(Map.of(
+    // "result", "ok",
+    // "canceledAt", canceledAt,
+    // "canceledAmount", canceledAmount));
+    // } catch (Exception e) {
+    // log.error("❌ 카카오페이 환불 실패", e);
+    // return ResponseEntity.status(500).body(Map.of("error", "exception"));
+    // }
+    // }
 
 }

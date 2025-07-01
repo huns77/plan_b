@@ -78,10 +78,51 @@
     }
   </style>
   <script>
+    // 선택된 예약 정보를 담는 전역 변수
+    let selectedRefundInfo = null;
+
     window.addEventListener("DOMContentLoaded", () => {
 
       fetchReservationViewList("Y"); // 예약확정만 불러오기
       // initModal(); // 모달 초기화
+      document.getElementById("refundConfirmBtn").addEventListener("click", () => {
+        console.log("🐛 cancelAmount (from selectedRefundInfo):", selectedRefundInfo.cancelAmount);
+        if (!selectedRefundInfo) {
+          alert("선택된 예약 정보가 없습니다.");
+          return;
+        }
+        if (!selectedRefundInfo?.tid || selectedRefundInfo.cancelAmount === 0) {
+          alert("tid 또는 금액이 잘못되었습니다.");
+          return;
+        }
+        fetch("/api/job/pay/refund", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tid: selectedRefundInfo.tid,
+            cancelAmount: selectedRefundInfo.cancelAmount,
+            reserveId: selectedRefundInfo.id
+          })
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data.result === "ok") {
+              alert(`환불 완료!\n금액: ${data.canceledAmount}원\n시각: ${data.canceledAt}`);
+              bootstrap.Modal.getOrCreateInstance(document.getElementById("cancelDoneDetailModal")).hide();
+              selectedRefundInfo = null;
+              reloadReservationList(); // 리스트 다시 불러오는 함수 (네가 만든 거에 맞게 수정)
+            } else {
+              alert("환불 실패: " + (data.error ?? "알 수 없는 오류"));
+            }
+          })
+          .catch(err => {
+            console.error(err);
+            alert("환불 중 오류 발생");
+          });
+      });
+      document.getElementById("cancelDoneDetailModal").addEventListener("hidden.bs.modal", () => {
+        selectedRefundInfo = null;
+      });
     });
     function initModal() {
       cancelDetailModal = bootstrap.Modal.getOrCreateInstance("#cancelDoneDetailModal");
@@ -130,42 +171,61 @@
         clone.querySelector(".idxBox").textContent = idx + 1;
         clone.querySelector(".nameBox").textContent = reserve.studentName ?? "-";
         clone.querySelector(".roomBox").textContent = reserve.roomName ?? "-";
-        clone.querySelector(".dateBox").innerHTML = `${reserve.reserveDate ?? "-"}`;
-        clone.querySelector(".timeBox").innerHTML = `${reserve.reserveTime}` ?? "-";
+        clone.querySelector(".dateBox").innerHTML = reserve.reserveDate ?? "-";
+        clone.querySelector(".timeBox").innerHTML = reserve.reserveTime ?? "-";
         clone.querySelector(".cancelDateBox").textContent = reserve.cancelDate?.split("T")[0] ?? "-";
 
         const statusBox = clone.querySelector(".statusBox");
         const actionBox = clone.querySelector(".actionBox");
         actionBox.innerHTML = "";
 
-        // 🔴 취소완료 상태 강조 처리
         statusBox.textContent = "환불대기";
         statusBox.className = "col statusBox status-done fw-bold text-danger";
 
-        // const detailBtn = document.createElement("button");
-        // detailBtn.className = "btn btn-sm btn-secondary";
-        // detailBtn.textContent = "상세보기";
-        // detailBtn.dataset.reserveId = reserve.id;
-
-        // actionBox.appendChild(detailBtn);
         const detailBtn = document.createElement("button");
         detailBtn.className = "btn btn-sm btn-secondary no-radius";
         detailBtn.textContent = "환불처리";
         detailBtn.style.backgroundColor = "#002b88";
         detailBtn.dataset.reserveId = reserve.id;
 
-        // ✅ 클릭하면 모달 열기
         detailBtn.addEventListener("click", () => {
-          const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById("cancelDoneDetailModal"));
-          modal.show();
+          // ✅ 전역 변수에 저장
+          selectedRefundInfo = {
+            id: reserve.id,
+            studentName: reserve.studentName,
+            birth: reserve.birth,
+            phone: reserve.phone,
+            email: reserve.email,
+            roomName: reserve.roomName,
+            buildingName: reserve.buildingName,
+            reserveDate: reserve.reserveDate,
+            reserveTime: reserve.reserveTime,
+            cancelDate: reserve.cancelDate,
+            tid: reserve.tid,
+            cancelAmount: reserve.facilityFee
+            
+          };
+          console.log("🐛 reserve.facilityFee:", reserve.facilityFee); 
+          // ✅ 모달 내용 채우기
+          document.getElementById("cancelModalName").textContent = selectedRefundInfo.studentName ?? "-";
+          document.getElementById("cancelModalBirth").textContent = selectedRefundInfo.birth ?? "-";
+          document.getElementById("cancelModalPhone").textContent = selectedRefundInfo.phone ?? "-";
+          document.getElementById("cancelModalEmail").textContent = selectedRefundInfo.email ?? "-";
+          document.getElementById("cancelModalRoom").textContent = selectedRefundInfo.roomName ?? "-";
+          document.getElementById("cancelModalBuilding").textContent = selectedRefundInfo.buildingName ?? "-";
+          document.getElementById("cancelModalReserveDate").textContent = selectedRefundInfo.reserveDate ?? "-";
+          document.getElementById("cancelModalReserveTime").textContent = selectedRefundInfo.reserveTime ?? "-";
+          document.getElementById("cancelModalCancelDate").textContent = selectedRefundInfo.cancelDate?.split("T")[0] ?? "-";
+
+          // ✅ 모달 열기
+          console.log("📦 selectedRefundInfo", selectedRefundInfo);
+          bootstrap.Modal.getOrCreateInstance(document.getElementById("cancelDoneDetailModal")).show();
         });
 
         actionBox.appendChild(detailBtn);
-
         container.appendChild(clone);
       });
     }
-
 
   </script>
 </head>
@@ -377,7 +437,7 @@
             </div>
             <div class="row">
               <div class="col">
-                <button >환불하기</button>
+                <button id="refundConfirmBtn" class="btn btn-primary">환불하기</button>
               </div>
             </div>
           </div>
