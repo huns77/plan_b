@@ -140,6 +140,7 @@
                                     <th>납부 상태</th>
                                     <th>신청일</th>
                                     <th>상세</th>
+                                    <th>관리</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -292,6 +293,14 @@
                                             </div>
                                         </div>
                                     </td>
+                                    <td>
+                                        <button type="button"
+                                                class="btn btn-sm btn-danger cancel-button"
+                                                th:data-application-id="${app.applicationId}"
+                                                th:disabled="${app.applicationPassed == '취소' or (app.applicationPassed == '합격' and app.paid == 'Y')}">
+                                            취소하기
+                                        </button>
+                                    </td>
                                 </tr>
                                 </tbody>
                             </table>
@@ -320,6 +329,31 @@
             if (errorMessage && errorMessage !== "") {
                 alert(errorMessage);
             }
+
+            // 취소 버튼 클릭 이벤트 리스너
+            document.querySelectorAll(".cancel-button").forEach(button => {
+                button.addEventListener("click", function () {
+                    const applicationId = this.dataset.applicationId;
+                    if (confirm("정말로 이 신청을 취소하시겠습니까? 취소된 신청은 되돌릴 수 없습니다.")) {
+                        // POST 요청을 보낼 폼 생성
+                        const form = document.createElement("form");
+                        form.method = "POST";
+                        form.action = "/residence/student/cancelApplication/" + applicationId;
+
+                        // CSRF 토큰이 필요하다면 추가 (Spring Security 사용 시)
+                        // const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+                        // const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+                        // const hiddenInput = document.createElement('input');
+                        // hiddenInput.type = 'hidden';
+                        // hiddenInput.name = csrfHeader;
+                        // hiddenInput.value = csrfToken;
+                        // form.appendChild(hiddenInput);
+
+                        document.body.appendChild(form);
+                        form.submit();
+                    }
+                });
+            });
         });
     </script>
 </body>
