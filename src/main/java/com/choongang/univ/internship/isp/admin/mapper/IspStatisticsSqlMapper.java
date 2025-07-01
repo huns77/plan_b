@@ -16,6 +16,8 @@ public interface IspStatisticsSqlMapper {
     // 기관별 실습만족도 점수 평균
     public List<Map<String, Object>> getAvgScoreEachExRelation();
 
+    // 실습학과 모집 순위
+    public List<Map<String, Object>> getMajorRank();
 
 
 
