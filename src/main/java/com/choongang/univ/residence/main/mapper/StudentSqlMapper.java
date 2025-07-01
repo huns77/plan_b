@@ -17,25 +17,7 @@ public interface StudentSqlMapper {
 
     public List<ResidenceRoomDto> findAllRoomsByBuildingId(int buildingId);
 
-    public void createApplication(ResidenceApplicationDto residenceApplicationDto);
-
-
-
     public List<ResidenceRoomDto> findAllRoomsByBuildingIdStudent(int buildingId);
-
-
-
-
-
-    public Double findLatestGpaByStudentId(int studentId);
-
-    public List<Map<String, Object>> findAllRoomRecruits(int studentId);
-
-    public Map<String, Object> findRecentPayableApplicationByStudentId(int studentId);
-
-    public List<Map<String, Object>> findAllCancelableApplicationsByStudentId(int studentId);
-
-    public void createApplicationCancel(ResidenceApplicationCancelDto applicationCancel);
     
     public Map<String, Object> findStudentMyPageInfoByStudentId(int studentId);
 }

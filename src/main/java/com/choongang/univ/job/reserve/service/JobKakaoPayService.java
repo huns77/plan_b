@@ -98,17 +98,7 @@ public class JobKakaoPayService {
         // return response.getBody();
     }
 
-    public int insertReservation(int studentId, int roomId, String date, String timeStr, int fee) {
-        JobPaySelectDto dto = new JobPaySelectDto(); // ✅ 직접 생성
-        dto.setStudentId(studentId);
-        dto.setRoomId(roomId);
-        dto.setReserveDate(date);
-        dto.setReserveTimes(timeStr);
-        dto.setFacilityFee(fee);
 
-        jobPaymentSqlMapper.insertReservation(dto); // ✅ dto 넘기기
-        return jobPaymentSqlMapper.getLastInsertId();
-    }
 
     // 결제 승인
     public Map<String, Object> kakaoPayApprove(String tid, String pgToken, JobPaySelectDto dto) {
