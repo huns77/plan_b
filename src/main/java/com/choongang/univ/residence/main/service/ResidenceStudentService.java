@@ -119,10 +119,29 @@ public class ResidenceStudentService {
         application.setAddress(formDto.getAddress());
         application.setRequirement(formDto.getRequirement());
         application.setGpa(formDto.getGpa());
+        application.setGpaScore(convertGpaToScore(formDto.getGpa()));
 
         residenceStudentMapper.insertApplication(application);
 
         return true;
+    }
+
+    private Integer convertGpaToScore(Double gpa) {
+        if (gpa >= 4.0 && gpa <= 4.5) {
+            return 100;
+        } else if (gpa >= 3.5) {
+            return 90;
+        } else if (gpa >= 3.0) {
+            return 80;
+        } else if (gpa >= 2.5) {
+            return 70;
+        } else if (gpa >= 2.0) {
+            return 60;
+        } else if (gpa >= 1.5) {
+            return 50;
+        } else {
+            return 40;
+        }
     }
 
     public List<ResidenceApplicationHistoryDto> getApplicationHistoryByStudentId(Integer studentId) {
