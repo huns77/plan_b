@@ -33,6 +33,9 @@ public interface ResidenceCommunitySqlMapper {
     // registerCondition 은 VALUES 에 들어가는 세 번째 매개변수?? 인데, 기본값으로 1로 설정할 예정
     // (회원 가입 설정 테스트를 위함)
     // 중복 입력 방지 코드를 이중으로 걸어 놓았음
+    
+    public void applyResidenceCommunityUserInfoSettingChanged
+    (@Param("userId") int userId, @Param("registerCondition") int registerCondition);
 
     public void registerResidenceCommunityUserAndInsertUserInformation(ResidenceCommunityUserDto residenceCommunityUserDto);
 

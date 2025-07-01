@@ -5,16 +5,12 @@
     <title>신청 내역</title>
 
     <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-    />
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css"
           rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7"
-          crossorigin="anonymous"
-    />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap"
-          rel="stylesheet"
-    />
+          crossorigin="anonymous"/>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet"/>
 
     <style>
         body {
@@ -40,7 +36,7 @@
         }
 
         .table thead th {
-            background-color: #003366; /* Dark blue for table header */
+            background-color: #003366;
             color: white;
             vertical-align: middle;
             text-align: center;
@@ -52,56 +48,40 @@
         }
 
         .table-striped tbody tr:nth-of-type(odd) {
-            background-color: rgba(0, 51, 102, 0.05); /* Light stripe for rows */
+            background-color: rgba(0, 51, 102, 0.05);
         }
 
-        .status-badge {
-            padding: 0.4em 0.6em;
-            border-radius: 0.25rem;
-            font-weight: bold;
-            display: inline-block; /* 텍스트 줄바꿈 방지 */
-            margin: 2px;
-        }
-
+        /* 각 상태 텍스트 색상 변경 */
         .status-applied {
-            background-color: #007bff; /* Primary blue */
-            color: white;
+            color: #495057; /* 회색 계열 */
         }
 
         .status-confirmed {
-            background-color: #28a745; /* Success green */
-            color: white;
+            color: #003366; /* 진한 네이비 */
         }
 
         .status-rejected {
-            background-color: #dc3545; /* Danger red */
-            color: white;
+            color: #dc3545; /* 붉은색 (경고/부정) */
         }
 
         .status-canceled {
-            background-color: #6c757d; /* Secondary gray */
-            color: white;
+            color: #6c757d; /* 어두운 회색 */
         }
 
         .status-pending {
-            background-color: #ffc107; /* Warning yellow */
-            color: #343a40;
+            color: #17a2b8; /* 하늘색 (서류 미확인 - 정보/진행중) */
         }
 
         .status-paid {
-            background-color: #17a2b8; /* Info teal */
-            color: white;
+            color: #28a745; /* 녹색 (긍정) */
         }
 
         .status-not-paid {
-            background-color: #fd7e14; /* Orange */
-            color: white;
+            color: #dc3545; /* 붉은색 (미납 - 강한 경고) */
         }
 
-        /* 새로 추가: 취소 요청 대기 상태 배지 */
         .status-cancel-pending {
-            background-color: #ff8c00; /* Darker orange for emphasis */
-            color: white;
+            color: #dc3545; /* 붉은색 (취소 대기) */
         }
 
         .alert-info {
@@ -109,6 +89,46 @@
             margin-top: 20px;
             margin-bottom: 20px;
             border-radius: 5px;
+        }
+
+        /* 결제하기 버튼 스타일 */
+        .btn-payment {
+            background-color: #004080; /* 진한 파랑 */
+            color: white;
+            border-color: #004080;
+        }
+
+        .btn-payment:hover {
+            background-color: #002244; /* 마우스 오버 시 더 진한 파랑 */
+            border-color: #002244;
+            color: white;
+        }
+
+        .cancel-button:disabled {
+            background-color: #cccccc; /* 회색 배경 */
+            color: #666666; /* 어두운 글자색 */
+            border-color: #cccccc; /* 회색 테두리 */
+            cursor: not-allowed; /* 마우스 커서 변경 */
+        }
+
+        .pagination .page-item .page-link {
+            color: #003366;
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: #003366;
+            border-color: #003366;
+            color: white;
+        }
+
+        .pagination .page-item .page-link:hover {
+            background-color: #002244;
+            border-color: #002244;
+            color: white;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            color: #6c757d;
         }
     </style>
 </head>
@@ -120,14 +140,14 @@
         <img src="/common/img/visual.png" alt="visual banner"/>
 
         <div class="row">
-            <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+            <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem;">
                 <div th:replace="~{residence/common/studentSidebar::studentSidebar}"></div>
             </div>
 
             <div class="col ps-5 pe-5 pb-5">
                 <div class="row">
                     <div class="col">
-                        <h3 class="page-title pe-1">나의 신청 내역</h3>
+                        <h3 class="page-title pe-1">신청 내역</h3>
                         <div class="split-line"></div>
                     </div>
                 </div>
@@ -135,25 +155,25 @@
                 <div class="row">
                     <div class="col">
                         <div th:if="${not #lists.isEmpty(applicationHistory)}">
-                            <table class="table table-striped table-hover">
+                            <table class="table table-hover border shadow-sm">
                                 <thead>
                                 <tr>
-                                    <th>신청 ID</th>
                                     <th>모집명 (기간)</th>
                                     <th>방 종류</th>
-                                    <th>예상 비용</th>
                                     <th>신청 상태</th>
                                     <th>선발 결과</th>
-                                    <th>배정 정보</th>
                                     <th>납부 상태</th>
+                                    <th>배정 정보</th>
+                                    <th>예상 비용</th>
                                     <th>신청일</th>
-                                    <th>상세</th>
                                     <th>관리</th>
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <tr th:each="app : ${applicationHistory}">
-                                    <td th:text="${app.applicationId}"></td>
+                                <tr th:each="app : ${applicationHistory}"
+                                    class="application-row"
+                                    th:data-application-id="${app.applicationId}"
+                                    style="cursor: pointer;">
                                     <td>
                                         <span th:text="${app.scheduleName}"></span><br/>
                                         <small th:text="'(' + ${app.scheduleYear} + '년 ' + ${app.scheduleTerm} + ')'"></small>
@@ -162,181 +182,225 @@
                                         <span th:text="${app.gender == 'M' ? '남성' : (app.gender == 'F' ? '여성' : '혼성')}"></span>
                                         <span th:text="${app.capacity} + '인실'"></span>
                                     </td>
-                                    <td th:text="${#numbers.formatDecimal(app.fee, 0, 'COMMA', 0, 'POINT')} + '원'"></td>
                                     <td>
-                                    <span class="status-badge"
-                                          th:classappend="${app.applicationStatus == '서류확인' ? 'status-confirmed' : (app.applicationStatus == '서류부적합' ? 'status-rejected' : (app.applicationStatus == '취소' ? 'status-canceled' : 'status-pending'))}"
-                                          th:text="${app.applicationStatus}">
-                                    </span>
+                                        <span th:classappend="${app.applicationStatus == '서류확인' ? 'status-confirmed' : (app.applicationStatus == '서류부적합' ? 'status-rejected' : (app.applicationStatus == '취소' ? 'status-canceled' : 'status-pending'))}"
+                                              th:text="${app.applicationStatus}"></span>
                                     </td>
                                     <td>
                                         <div th:if="${app.cancelRequestStatus == '대기'}">
-                                        <span class="status-badge status-cancel-pending">
-                                            취소 요청 (대기중)
-                                        </span>
+                                            <span class="status-cancel-pending">취소 대기</span>
                                         </div>
                                         <div th:unless="${app.cancelRequestStatus == '대기'}">
-                                        <span class="status-badge"
-                                              th:classappend="${app.applicationPassed == '합격' ? 'status-confirmed' : (app.applicationPassed == '불합격' ? 'status-rejected' : (app.applicationPassed == '취소' ? 'status-canceled' : 'status-applied'))}"
-                                              th:text="${app.applicationPassed}">
-                                        </span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div th:if="${app.applicationPassed == '합격' and app.assignmentId != null}">
-                                            <strong th:text="${app.buildingName}"></strong>
-                                            <span th:text="${app.roomNumber} + '호 (' + ${app.roomFloor} + '층)'"></span><br/>
-                                            <small th:text="${#temporals.format(app.checkIn, 'yyyy-MM-dd')} + ' ~ ' + ${#temporals.format(app.checkOut, 'yyyy-MM-dd')}"></small>
-                                        </div>
-                                        <div th:unless="${app.applicationPassed == '합격' and app.assignmentId != null}">
-                                            -
+                                            <span th:classappend="${app.applicationPassed == '합격' ? 'status-confirmed' : (app.applicationPassed == '불합격' ? 'status-rejected' : (app.applicationPassed == '취소' ? 'status-canceled' : 'status-applied'))}"
+                                                  th:text="${app.applicationPassed}"></span>
                                         </div>
                                     </td>
                                     <td>
                                         <div th:if="${app.applicationPassed == '합격'}">
-                                        <span class="status-badge"
-                                              th:classappend="${app.paid == 'Y' ? 'status-paid' : 'status-not-paid'}"
-                                              th:text="${app.paid == 'Y' ? '납부완료' : '미납'}">
-                                        </span>
+                                            <span th:classappend="${app.paid == 'Y' ? 'status-paid' : 'status-not-paid'}"
+                                                  th:text="${app.paid == 'Y' ? '납부완료' : '미납'}"></span>
                                             <div th:if="${app.paid == 'Y'}">
                                                 <small th:text="${#temporals.format(app.paidAt, 'yyyy-MM-dd')}"></small><br/>
                                                 <small th:text="${#numbers.formatDecimal(app.amount, 0, 'COMMA', 0, 'POINT')} + '원'"></small>
                                             </div>
                                             <div th:unless="${app.paid == 'Y'}">
-                                                <button type="button" class="btn btn-sm btn-info mt-1">결제하기</button>
+                                                <button type="button" class="btn btn-sm mt-1 btn-payment"
+                                                        th:onclick="|location.href='@{/residence/student/payment/{applicationId}(applicationId=${app.applicationId})}'|">
+                                                    결제하기
+                                                </button>
                                             </div>
                                         </div>
-                                        <div th:unless="${app.applicationPassed == '합격'}">
+                                        <div th:unless="${app.applicationPassed == '합격'}">-</div>
+                                    </td>
+                                    <td>
+                                        <div th:if="${app.applicationPassed == '합격' and app.assignmentId != null}">
+                                            <span th:text="${app.buildingName}"></span>
+                                            <span th:text="|${app.roomNumber}호|"></span><br/>
+                                            <small th:text="${#temporals.format(app.stayStartDate, 'yyyy-MM-dd')} + ' ~ ' + ${#temporals.format(app.stayEndDate, 'yyyy-MM-dd')}"></small>
+                                        </div>
+                                        <div th:unless="${app.applicationPassed == '합격' and app.assignmentId != null}">
                                             -
                                         </div>
                                     </td>
+                                    <td th:text="${#numbers.formatDecimal(app.fee, 0, 'COMMA', 0, 'POINT')} + '원'"></td>
                                     <td th:text="${#temporals.format(app.applicationCreatedAt, 'yyyy-MM-dd HH:mm')}"></td>
                                     <td>
-                                        <button type="button" class="btn btn-sm btn-outline-primary"
-                                                data-bs-toggle="modal"
-                                                th:data-bs-target="'#detailModal' + ${app.applicationId}">
-                                            상세
-                                        </button>
-
-                                        <div class="modal fade" th:id="detailModal + ${app.applicationId}" tabindex="-1"
-                                             aria-labelledby="detailModalLabel" aria-hidden="true">
-                                            <div class="modal-dialog modal-dialog-centered modal-lg">
-                                                <div class="modal-content">
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title" id="detailModalLabel">신청 상세 내역 (ID:
-                                                            <span th:text="${app.applicationId}"></span>)</h5>
-                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                                aria-label="Close"></button>
-                                                    </div>
-                                                    <div class="modal-body text-start">
-                                                        <p><strong>모집명:</strong> <span
-                                                                th:text="${app.scheduleName} + ' (' + ${app.scheduleYear} + '년 ' + ${app.scheduleTerm} + ')'"></span>
-                                                        </p>
-                                                        <p><strong>신청 기간:</strong> <span
-                                                                th:text="${#temporals.format(app.applicationStartDate, 'yyyy-MM-dd HH:mm')} + ' ~ ' + ${#temporals.format(app.applicationEndDate, 'yyyy-MM-dd HH:mm')}"></span>
-                                                        </p>
-                                                        <p><strong>거주 기간:</strong> <span
-                                                                th:text="${#temporals.format(app.stayStartDate, 'yyyy-MM-dd')} + ' ~ ' + ${#temporals.format(app.stayEndDate, 'yyyy-MM-dd')}"></span>
-                                                        </p>
-                                                        <hr>
-                                                        <p><strong>신청 방 종류:</strong> <span
-                                                                th:text="${app.gender == 'M' ? '남성' : (app.gender == 'F' ? '여성' : '혼성')} + ' ' + ${app.capacity} + '인실'"></span>
-                                                        </p>
-                                                        <p><strong>방 크기:</strong> <span
-                                                                th:text="${app.roomSize} + 'm²'"></span></p>
-                                                        <p><strong>제공 설비:</strong> <span
-                                                                th:text="${app.roomContent}"></span></p>
-                                                        <p><strong>예상 비용:</strong> <span
-                                                                th:text="${#numbers.formatDecimal(app.fee, 0, 'COMMA', 0, 'POINT')} + '원'"></span>
-                                                        </p>
-                                                        <hr>
-                                                        <p><strong>제출 주소:</strong> <span
-                                                                th:text="${app.address}"></span></p>
-                                                        <p><strong>제출 요구사항:</strong> <span
-                                                                th:text="${app.requirement}"></span></p>
-                                                        <p><strong>제출 GPA:</strong> <span th:text="${app.gpa}"></span>
-                                                        </p>
-                                                        <hr>
-                                                        <p><strong>신청 상태:</strong> <span
-                                                                th:text="${app.applicationStatus}"></span></p>
-                                                        <p><strong>선발 결과:</strong> <span
-                                                                th:text="${app.applicationPassed}"></span></p>
-                                                        <div th:if="${app.cancelRequestStatus == '대기'}">
-                                                            <p><strong>취소 요청 상태:</strong> 취소 요청 (대기중)</p>
-                                                        </div>
-                                                        <div th:if="${app.cancelRequestStatus == '승인'}">
-                                                            <p><strong>취소 요청 상태:</strong> 취소 요청 (승인됨)</p>
-                                                        </div>
-                                                        <p><strong>신청일:</strong> <span
-                                                                th:text="${#temporals.format(app.applicationCreatedAt, 'yyyy-MM-dd HH:mm')}"></span>
-                                                        </p>
-
-                                                        <div th:if="${app.applicationPassed == '합격' and app.assignmentId != null}">
-                                                            <hr>
-                                                            <h5>배정 정보</h5>
-                                                            <p><strong>배정 건물:</strong> <span
-                                                                    th:text="${app.buildingName}"></span></p>
-                                                            <p><strong>배정 방:</strong> <span
-                                                                    th:text="${app.roomNumber} + '호 (' + ${app.roomFloor} + '층)'"></span>
-                                                            </p>
-                                                            <p><strong>입사일:</strong> <span
-                                                                    th:text="${#temporals.format(app.checkIn, 'yyyy-MM-dd HH:mm')}"></span>
-                                                            </p>
-                                                            <p><strong>퇴사일:</strong> <span
-                                                                    th:text="${#temporals.format(app.checkOut, 'yyyy-MM-dd HH:mm')}"></span>
-                                                            </p>
-                                                        </div>
-
-                                                        <div th:if="${app.applicationPassed == '합격'}">
-                                                            <hr>
-                                                            <h5>납부 정보</h5>
-                                                            <p><strong>납부 상태:</strong> <span
-                                                                    th:text="${app.paid == 'Y' ? '납부 완료' : '미납'}"></span>
-                                                            </p>
-                                                            <p th:if="${app.paid == 'Y'}"><strong>납부일:</strong> <span
-                                                                    th:text="${#temporals.format(app.paidAt, 'yyyy-MM-dd HH:mm')}"></span>
-                                                            </p>
-                                                            <p th:if="${app.paid == 'Y'}"><strong>납부 금액:</strong> <span
-                                                                    th:text="${#numbers.formatDecimal(app.amount, 0, 'COMMA', 0, 'POINT')} + '원'"></span>
-                                                            </p>
-                                                            <button th:unless="${app.paid == 'Y'}" type="button"
-                                                                    class="btn btn-info mt-2">결제하기
-                                                            </button>
-                                                        </div>
-
-                                                    </div>
-                                                    <div class="modal-footer">
-                                                        <button type="button" class="btn btn-secondary"
-                                                                data-bs-dismiss="modal">닫기
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
                                         <button type="button"
-                                                class="btn btn-sm btn-danger cancel-button"
+                                                class="btn btn-sm btn-outline-danger cancel-button"
                                                 th:data-application-id="${app.applicationId}"
-                                                th:disabled="${app.applicationPassed == '취소' or (app.applicationPassed == '합격' and app.paid == 'Y') or app.cancelRequestStatus == '대기'}">
+                                                th:disabled="${app.applicationPassed == '취소' or (app.applicationPassed == '합격' and app.paid == 'Y') or app.cancelRequestStatus == '대기' or app.applicationPassed == '불합격'}">
                                             취소하기
                                         </button>
                                     </td>
                                 </tr>
                                 </tbody>
                             </table>
+
+                            <div th:each="app : ${applicationHistory}">
+                                <div class="modal fade" th:id="'detailModal' + ${app.applicationId}"
+                                     tabindex="-1"
+                                     aria-labelledby="detailModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="detailModalLabel">
+                                                    신청 상세 내역
+                                                </h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                        aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body text-start">
+                                                <p>
+                                                    <strong>모집명:</strong>
+                                                    <span th:text="${app.scheduleName} + ' (' + ${app.scheduleYear} + '년 ' + ${app.scheduleTerm} + ')'"></span>
+                                                </p>
+                                                <p>
+                                                    <strong>신청 기간:</strong>
+                                                    <span th:text="${#temporals.format(app.applicationStartDate, 'yyyy-MM-dd HH:mm')} + ' ~ ' + ${#temporals.format(app.applicationEndDate, 'yyyy-MM-dd HH:mm')}"></span>
+                                                </p>
+                                                <p>
+                                                    <strong>거주 기간:</strong>
+                                                    <span th:text="${#temporals.format(app.stayStartDate, 'yyyy-MM-dd')} + ' ~ ' + ${#temporals.format(app.stayEndDate, 'yyyy-MM-dd')}"></span>
+                                                </p>
+                                                <hr>
+                                                <p>
+                                                    <strong>신청 방 종류:</strong>
+                                                    <span th:text="${app.gender == 'M' ? '남성' : (app.gender == 'F' ? '여성' : '혼성')} + ' ' + ${app.capacity} + '인실'"></span>
+                                                </p>
+                                                <p>
+                                                    <strong>방 크기:</strong>
+                                                    <span th:text="${app.roomSize} + 'm²'"></span>
+                                                </p>
+                                                <p>
+                                                    <strong>제공 설비:</strong>
+                                                    <span th:text="${app.roomContent}"></span></p>
+                                                <p>
+                                                    <strong>예상 비용:</strong>
+                                                    <span th:text="${#numbers.formatDecimal(app.fee, 0, 'COMMA', 0, 'POINT')} + '원'"></span>
+                                                </p>
+                                                <hr>
+                                                <p>
+                                                    <strong>신청 상태:</strong>
+                                                    <span th:text="${app.applicationStatus}"></span>
+                                                </p>
+                                                <p>
+                                                    <strong>선발 결과:</strong>
+                                                    <span th:text="${app.applicationPassed}"></span>
+                                                </p>
+                                                <div th:if="${app.cancelRequestStatus == '대기'}">
+                                                    <strong>취소 요청 상태:</strong>
+                                                    <span>대기중</span>
+                                                </div>
+                                                <div th:if="${app.cancelRequestStatus == '승인'}">
+                                                    <strong>취소 요청 상태:</strong>
+                                                    <span>승인됨</span>
+                                                </div>
+                                                <div th:if="${app.applicationPassed == '합격'}">
+                                                    <hr>
+                                                    <h5>납부 정보</h5>
+                                                    <p>
+                                                        <strong>납부 상태:</strong>
+                                                        <span th:text="${app.paid == 'Y' ? '납부 완료' : '미납'}"></span>
+                                                    </p>
+                                                    <p th:if="${app.paid == 'Y'}">
+                                                        <strong>납부일:</strong>
+                                                        <span th:text="${#temporals.format(app.paidAt, 'yyyy-MM-dd HH:mm')}"></span>
+                                                    </p>
+                                                    <p th:if="${app.paid == 'Y'}">
+                                                        <strong>납부 금액:</strong>
+                                                        <span th:text="${#numbers.formatDecimal(app.amount, 0, 'COMMA', 0, 'POINT')} + '원'"></span>
+                                                    </p>
+                                                </div>
+                                                <div th:if="${app.applicationPassed == '합격' and app.assignmentId != null}">
+                                                    <hr>
+                                                    <h5>배정 정보</h5>
+                                                    <p>
+                                                        <strong>배정 건물:</strong>
+                                                        <span th:text="${app.buildingName}"></span></p>
+                                                    <p>
+                                                        <strong>배정 방:</strong>
+                                                        <span th:text="|${app.roomNumber}호|"></span>
+                                                    </p>
+                                                    <p>
+                                                        <strong>입사일:</strong>
+                                                        <span th:text="${#temporals.format(app.checkIn, 'yyyy-MM-dd HH:mm')}"></span>
+                                                    </p>
+                                                    <p>
+                                                        <strong>퇴사일:</strong>
+                                                        <span th:text="${#temporals.format(app.checkOut, 'yyyy-MM-dd HH:mm')}"></span>
+                                                    </p>
+                                                </div>
+                                                <hr>
+                                                <p>
+                                                    <strong>신청일:</strong>
+                                                    <span th:text="${#temporals.format(app.applicationCreatedAt, 'yyyy-MM-dd HH:mm')}"></span>
+                                                </p>
+                                                <p>
+                                                    <strong>제출 주소:</strong>
+                                                    <span th:text="${app.address}"></span></p>
+                                                <p>
+                                                    <strong>제출 요구사항:</strong>
+                                                    <span th:text="${app.requirement}"></span>
+                                                </p>
+                                                <p>
+                                                    <strong>제출 GPA:</strong>
+                                                    <span th:text="${app.gpa}"></span>
+                                                </p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary"
+                                                        data-bs-dismiss="modal">닫기
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div th:unless="${not #lists.isEmpty(applicationHistory)}"
-                             class="alert alert-info text-center mt-5" role="alert">
+                             class="alert alert-warning py-5 text-center" role="alert">
                             신청 내역이 없습니다.
                         </div>
+                    </div>
+                </div>
+
+                <div th:if="${pageResponse.totalPages > 0}" class="row mt-5">
+                    <div class="col d-flex justify-content-center">
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination">
+                                <li class="page-item" th:classappend="${pageResponse.currentPage <= 1} ? 'disabled'">
+                                    <a class="page-link"
+                                       th:href="@{/residence/student/applicationHistory(page=${pageResponse.currentPage - 1}, pageSize=${pageResponse.pageSize})}"
+                                       aria-label="Previous">
+                                        <span aria-hidden="true">&laquo;</span>
+                                    </a>
+                                </li>
+
+                                <li class="page-item"
+                                    th:each="pageNum : ${#numbers.sequence(pageResponse.startPage, pageResponse.endPage)}"
+                                    th:classappend="${pageNum == pageResponse.currentPage} ? 'active'">
+                                    <a class="page-link"
+                                       th:href="@{/residence/student/applicationHistory(page=${pageNum}, pageSize=${pageResponse.pageSize})}"
+                                       th:text="${pageNum}">1</a>
+                                </li>
+
+                                <li class="page-item"
+                                    th:classappend="${pageResponse.currentPage >= pageResponse.totalPages} ? 'disabled'">
+                                    <a class="page-link"
+                                       th:href="@{/residence/student/applicationHistory(page=${pageResponse.currentPage + 1}, pageSize=${pageResponse.pageSize})}"
+                                       aria-label="Next">
+                                        <span aria-hidden="true">&raquo;</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
+    <div th:replace="~{common/studentFooter::studentFooter}" style="background: #e9ecef;"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
     <script>
@@ -351,28 +415,36 @@
                 alert(errorMessage);
             }
 
-            // 취소 버튼 클릭 이벤트 리스너
+            // 각 테이블 행에 클릭 이벤트 리스너 추가
+            document.querySelectorAll(".application-row").forEach(row => {
+                row.addEventListener("click", function (event) {
+                    // 클릭된 요소가 버튼(취소하기, 결제하기)이 아닌 경우에만 모달 열기
+                    if (!event.target.closest(".cancel-button") && !event.target.closest(".btn-payment")) {
+                        const applicationId = this.dataset.applicationId;
+                        const detailModal = new bootstrap.Modal(document.getElementById("detailModal" + applicationId));
+                        detailModal.show();
+                    }
+                });
+            });
+
+            // 취소하기 버튼 이벤트
             document.querySelectorAll(".cancel-button").forEach(button => {
-                button.addEventListener("click", function () {
+                button.addEventListener("click", function (event) {
+                    event.stopPropagation(); // 행 클릭 이벤트가 전파되지 않도록 방지
                     const applicationId = this.dataset.applicationId;
-                    if (confirm("정말로 이 신청을 취소하시겠습니까? 취소 요청은 관리자의 승인을 거쳐 최종 처리됩니다.")) {
-                        // POST 요청을 보낼 폼 생성
+                    if (confirm("정말로 입사신청을 취소하시겠습니까? 취소 요청은 관리자의 승인을 거쳐 최종 처리됩니다.")) {
                         const form = document.createElement("form");
                         form.method = "POST";
                         form.action = "/residence/student/cancelApplication/" + applicationId;
-
-                        // CSRF 토큰이 필요하다면 추가 (Spring Security 사용 시)
-                        // const csrfToken = document.querySelector('meta[name="_csrf"]').content;
-                        // const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
-                        // const hiddenInput = document.createElement('input');
-                        // hiddenInput.type = 'hidden';
-                        // hiddenInput.name = csrfHeader;
-                        // hiddenInput.value = csrfToken;
-                        // form.appendChild(hiddenInput);
-
                         document.body.appendChild(form);
                         form.submit();
                     }
+                });
+            });
+
+            document.querySelectorAll(".btn-payment").forEach(button => {
+                button.addEventListener("click", function (event) {
+                    event.stopPropagation();
                 });
             });
         });
