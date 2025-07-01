@@ -108,10 +108,25 @@
             background-color: #152346;
         }
         #reviewList {
-    padding-left: 0; 
-    list-style: none; 
-}
-
+            padding-left: 0; 
+            list-style: none; 
+        }
+        .btn-closetext {
+            --bs-btn-color: #fff;
+            --bs-btn-bg: #344b59;
+            --bs-btn-border-color: #344b59;
+            --bs-btn-hover-color: #fff;
+            --bs-btn-hover-bg: #5c636a;
+            --bs-btn-hover-border-color: #565e64;
+            --bs-btn-focus-shadow-rgb: 130, 138, 145;
+            --bs-btn-active-color: #fff;
+            --bs-btn-active-bg: #565e64;
+            --bs-btn-active-border-color: #51585e;
+            --bs-btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+            --bs-btn-disabled-color: #fff;
+            --bs-btn-disabled-bg: #6c757d;
+            --bs-btn-disabled-border-color: #6c757d;
+        }
 
     </style>
 
@@ -237,7 +252,7 @@
     <div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-scrollable modal-lg">
             <div class="modal-content">
-                <div class="modal-header" style="background-color: #d5dae5;">
+                <div class="modal-header" style="background-color: #112632; color: rgb(238, 238, 238);">
                     <h5 class="modal-title" id="reviewModalLabel">후기 목록</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
                 </div>
@@ -247,7 +262,7 @@
                     </ul>
                 </div>
                 <div class="modal-footer justify-content-center">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                    <button type="button" class="btn btn-closetext" data-bs-dismiss="modal">닫기</button>
                 </div>
             </div>
         </div>
@@ -298,6 +313,19 @@
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
+
+            function maskName(name) {
+                if (!name) return '';
+                return name.length <= 2 ? name[0] + '*' : name.substring(0, 2) + '**';
+            }
+
+            function maskStudentNo(no) {
+                if (!no) return '';
+                return no.substring(0, 5) + '*****';
+            }
+
+
+
             const reviewButtons = document.querySelectorAll(".review-btn");
 
             reviewButtons.forEach(btn => {
@@ -328,9 +356,9 @@
                                                 <!-- 이름 + 별점 (양쪽 정렬) -->
                                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                                     <div style="font-weight: 700; font-size: 1rem; color: #1c2d5a;">
-                                                        ${review.student_name} <span style="font-weight: 500; color: #666;">(${review.student_no})</span>
+                                                        ${maskName(review.student_name)} <span style="font-weight: 500; color: #666;">(${maskStudentNo(review.student_no)})</span>
                                                     </div>
-                                                    <div style="color: #b8860b; font-size: 0.95rem; font-weight: 500;">
+                                                    <div style="color: #224f5f; font-size: 0.95rem; font-weight: 500;">
                                                         ${stars}
                                                     </div>
                                                 </div>
@@ -357,7 +385,7 @@
                 });
             });
 
-                    const rentalButtons = document.querySelectorAll(".btn-myblue[data-equipment-id]");
+        const rentalButtons = document.querySelectorAll(".btn-myblue[data-equipment-id]");
         const hiddenInput = document.getElementById("modalEquipmentId");
         const form = document.querySelector("#confirmModal form");
         const submitBtn = form.querySelector("button[type='submit']");
