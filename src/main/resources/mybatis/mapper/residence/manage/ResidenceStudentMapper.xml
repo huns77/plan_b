@@ -96,6 +96,91 @@
         FROM residence_application
         WHERE student_id = #{studentId}
           AND room_recruit_id = #{roomRecruitId}
+          AND application_passed != '취소'
     </select>
+
+    <select id="findApplicationHistoryByStudentId">
+        SELECT ra.id AS applicationId,
+               ra.student_id AS studentId,
+               ra.room_recruit_id AS roomRecruitId,
+               ra.address,
+               ra.requirement,
+               ra.application_status AS applicationStatus,
+               ra.application_passed AS applicationPassed,
+               ra.gpa,
+               ra.gpa_score AS gpaScore,
+               ra.created_at AS applicationCreatedAt,
+               rrr.fee,
+               sas.name AS scheduleName,
+               sas.year AS scheduleYear,
+               sas.term AS scheduleTerm,
+               sas.application_start_date AS applicationStartDate,
+               sas.application_end_date AS applicationEndDate,
+               sas.stay_start_date AS stayStartDate,
+               sas.stay_end_date AS stayEndDate,
+               sas.application_result_start_date AS applicationResultStartDate,
+               sas.application_result_end_date AS applicationResultEndDate,
+               sas.assignment_result_start_date AS assignmentResultStartDate,
+               sas.assignment_result_end_date AS assignmentResultEndDate,
+               rrt.id AS roomTypeId,
+               rrt.capacity,
+               rrt.gender,
+               rrt.room_size AS roomSize,
+               rrt.room_content AS roomContent,
+               rra.id AS assignmentId,
+               rra.room_id AS roomId,
+               rra.check_in AS checkIn,
+               rra.check_out AS checkOut,
+               rr.number AS roomNumber,
+               rr.floors AS roomFloor,
+               rb.name AS buildingName,
+               rph.id AS paymentHistoryId,
+               rph.paid,
+               rph.paid_at AS paidAt,
+               rph.amount
+        FROM residence_application ra
+             JOIN
+             residence_room_recruit rrr ON ra.room_recruit_id = rrr.id
+             JOIN
+             residence_application_schedule sas ON rrr.application_schedule_id = sas.id
+             JOIN
+             residence_room_type rrt ON rrr.room_type_id = rrt.id
+             LEFT JOIN
+             residence_room_assignment rra ON ra.id = rra.application_id
+             LEFT JOIN
+             residence_room rr ON rra.room_id = rr.id
+             LEFT JOIN
+             residence_building rb ON rr.building_id = rb.id
+             LEFT JOIN
+             residence_payment_history rph ON ra.id = rph.application_id
+        WHERE ra.student_id = #{studentId}
+        ORDER BY ra.created_at DESC
+    </select>
+
+    <select id="findApplicationHistoryById">
+        SELECT ra.id AS applicationId,
+               ra.student_id AS studentId,
+               ra.room_recruit_id AS roomRecruitId,
+               ra.application_status AS applicationStatus,
+               ra.application_passed AS applicationPassed,
+               rph.paid AS paid
+        FROM residence_application ra
+             LEFT JOIN
+             residence_payment_history rph ON ra.id = rph.application_id
+        WHERE ra.id = #{applicationId}
+    </select>
+
+    <update id="updateApplicationStatusToCanceled">
+        UPDATE residence_application
+        SET application_status = '취소',
+            application_passed = '취소'
+        WHERE id = #{applicationId}
+    </update>
+
+    <insert id="insertApplicationCancel">
+        INSERT INTO residence_application_cancel
+            (application_id, status, reason)
+        VALUES (#{applicationId}, '대기', #{reason})
+    </insert>
 
 </mapper>
