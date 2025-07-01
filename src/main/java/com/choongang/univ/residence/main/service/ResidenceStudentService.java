@@ -23,7 +23,8 @@ public class ResidenceStudentService {
     @Autowired
     private ResidenceStudentMapper residenceStudentMapper;
 
-    public ResidencePageResponseDto<Map<String, Object>> getAllSchedulesWithRoomTypes(ResidencePaginationParamsDto params) {
+    public ResidencePageResponseDto<Map<String, Object>> getAllSchedulesWithRoomTypes(
+            ResidencePaginationParamsDto params, Integer studentId, String studentGender) { // studentId, studentGender 추가
         // 1. 전체 모집 일정 수 조회
         int totalCount = residenceStudentMapper.countAllSchedules();
 
@@ -50,7 +51,52 @@ public class ResidenceStudentService {
         for (ResidenceApplicationScheduleDto schedule : paginatedSchedules) {
             Map<String, Object> scheduleMap = new HashMap<>();
             scheduleMap.put("schedule", schedule); // 모집 일정 정보
-            scheduleMap.put("roomTypes", groupedRoomRecruits.getOrDefault(schedule.getId(), new ArrayList<>())); // 해당 일정의 방 종류 리스트
+
+            List<Map<String, Object>> roomTypesWithFlags = new ArrayList<>();
+            List<ResidenceApplicationScheduleRoomTypeDto> currentScheduleRoomTypes = groupedRoomRecruits.getOrDefault(schedule.getId(), new ArrayList<>());
+
+            for (ResidenceApplicationScheduleRoomTypeDto roomType : currentScheduleRoomTypes) {
+                Map<String, Object> roomTypeMap = new HashMap<>();
+                // DTO 필드를 Map으로 복사
+                roomTypeMap.put("id", roomType.getId());
+                roomTypeMap.put("scheduleId", roomType.getScheduleId());
+                roomTypeMap.put("scheduleName", roomType.getScheduleName());
+                roomTypeMap.put("year", roomType.getYear());
+                roomTypeMap.put("term", roomType.getTerm());
+                roomTypeMap.put("applicationStartDate", roomType.getApplicationStartDate());
+                roomTypeMap.put("applicationEndDate", roomType.getApplicationEndDate());
+                roomTypeMap.put("stayStartDate", roomType.getStayStartDate());
+                roomTypeMap.put("stayEndDate", roomType.getStayEndDate());
+                roomTypeMap.put("roomTypeId", roomType.getRoomTypeId());
+                roomTypeMap.put("capacity", roomType.getCapacity());
+                roomTypeMap.put("gender", roomType.getGender());
+                roomTypeMap.put("roomSize", roomType.getRoomSize());
+                roomTypeMap.put("roomContent", roomType.getRoomContent());
+                roomTypeMap.put("fee", roomType.getFee());
+
+                // 성별 불일치 확인
+                boolean genderMismatch = false;
+                if (studentGender != null && roomType.getGender() != null) {
+                    // Assuming 'M' for male, 'F' for female. 'null' or other for mixed/N/A.
+                    if (!roomType.getGender().equals("N/A") && !roomType.getGender().equals("null") && !roomType.getGender().equals(studentGender)) {
+                        genderMismatch = true;
+                    }
+                }
+                roomTypeMap.put("genderMismatch", genderMismatch);
+
+                // 이미 신청했는지 확인 (취소된 신청 제외)
+                boolean alreadyApplied = false;
+                if (studentId != null) {
+                    int existingApplicationCount = residenceStudentMapper.countExistingApplication(studentId, roomType.getId());
+                    if (existingApplicationCount > 0) {
+                        alreadyApplied = true;
+                    }
+                }
+                roomTypeMap.put("alreadyApplied", alreadyApplied);
+
+                roomTypesWithFlags.add(roomTypeMap);
+            }
+            scheduleMap.put("roomTypes", roomTypesWithFlags);
 
             finalResultContent.add(scheduleMap);
         }

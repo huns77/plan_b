@@ -73,6 +73,12 @@
             /* text-decoration: underline; */
             background-color: #d1e0ffa4;
         }
+
+        .ellipsis {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
     </style>
 
     <script>
@@ -181,29 +187,39 @@
                                     <tr>
                                         <th>No</th>
                                         <th>글 제목</th>
-                                        <th>멘토/멘티</th>
+                                        <th>작성자 유형</th>
                                         <th>이름</th>
                                         <th>보유 스킬</th>
                                         <th>희망 기간</th>
-                                        <th>신청 상태</th>
-                                        <th>매칭</th>
+                                        <th>매칭 상태</th>
+                                        <th>수락</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr th:each="row, iterStat : ${requestList}">
-                                        <td th:text="${iterStat.count}">1</td>
-                                        <td th:text="${row.title}">제목</td>
-                                        <td th:text="${row.writer_type}">mentor</td>
-                                        <td th:text="${row.applicant_name}">신청자이름</td>
-                                        <td th:text="${row.applicant_skills}">Java, Spring</td>
-                                        <td th:text="${row.prefer_day}">주말</td>
-                                        <td th:text="${row.matching_status}">N</td>
+                                        <td th:text="${iterStat.count}"></td>
+                                        <td class="ellipsis" th:text="${row.title}"></td>
+                                        <td class="ellipsis">
+                                            <span th:if="${row.writer_type == 'mentor'}">멘토</span>
+                                            <span th:if="${row.writer_type == 'mentee'}">멘티</span>
+                                        </td>
+                                        <td class="ellipsis" th:text="${row.applicant_name}"></td>
+                                        <td class="ellipsis" th:text="${row.applicant_skills}"></td>
+                                        <td class="ellipsis" th:text="${row.prefer_day}"></td>
+                                        <td th:text="${row.matching_status}"></td>
                                         <td>
-                                            <form action="/internship/mentoring/student/matchConfirmProcess"
-                                                method="post">
-                                                <input type="hidden" name="matchingId" th:value="${row.matching_id}" />
-                                                <button type="submit" class="btn btn-success btn-sm">매칭</button>
-                                            </form>
+                                            <div th:if="${row.matching_status == 'Y'}">
+                                                <button type="button" class="btn btn-secondary btn-sm"
+                                                    disabled>매칭완료</button>
+                                            </div>
+                                            <div th:if="${row.matching_status != 'Y'}">
+                                                <form action="/internship/mentoring/student/matchConfirmProcess"
+                                                    method="post">
+                                                    <input type="hidden" name="matchingId"
+                                                        th:value="${row.matching_id}" />
+                                                    <button type="submit" class="btn btn-success btn-sm">매칭하기</button>
+                                                </form>
+                                            </div>
                                         </td>
                                     </tr>
                                     <tr th:if="${#lists.isEmpty(requestList)}">

@@ -159,7 +159,7 @@
                             </div>
 
                             <!-- 제목 -->
-                            <div class="row mb-3">
+                            <div class="row mb-2">
                                 <div class="col">
                                     <div th:utext="|제목: ${groupArticleData.groupPrivateBoardDto.title}|" class="bg-light mt-3 fs-5 fw-bold">제목</div>
                                 </div>
@@ -168,9 +168,17 @@
                             <!-- 작성자 -->
                             <div class="row mb-2">
                                 <div class="col">
-                                    <div th:utext="|작성자: ${groupArticleData.studentDto.name}|" class="mt-1 bg-light fw-bold" style="min-height:120px;">작성자</div>
+                                    <div th:utext="|작성자: ${groupArticleData.studentDto.name}|" class="mt-1 bg-light fw-bold">작성자</div>
                                 </div>
-                            </div>                            
+                            </div>
+                            
+                            <!--작성-->                            
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div th:text="|작성일자: ${#temporals.format(groupArticleData.groupPrivateBoardDto.createdAt, 'yyyy-MM-dd HH:mm')}|" class="mt-1 bg-light"></div>
+                                </div>
+                            </div>            
+                                            
                             <!-- 내용 박스 -->
 
                             <div class="row mb-4">
@@ -248,11 +256,11 @@
                                             th:data-comment-content="${c.comment.content}">
                                         수정
                                     </button>                                    
-                                    <form method="post" th:action="@{/internship/group/internal/deleteCommentProcess}" onsubmit="return confirm('정말 삭제하시겠습니까?');">
+                                    <form method="post" th:action="@{/internship/group/internal/deleteCommentProcess}" class="d-inline" onsubmit="return confirm('정말 삭제하시겠습니까?');">
                                         <input type="hidden" name="id" th:value="${c.comment.id}" />
                                         <input type="hidden" name="groupPrivateBoardId" th:value="${groupArticleData['groupPrivateBoardDto'].id}" />
                                         <input type="hidden" name="groupId" th:value="${groupArticleData['groupPrivateBoardDto'].groupId}" />
-                                        <button type="submit" class="btn btn-sm btn-outline-danger mb-3">삭제</button>
+                                        <button type="submit" th:if="${studentLoginInfo != null and c.comment.studentId == studentLoginInfo.id}" class="btn btn-sm btn-outline-danger mb-3">삭제</button>
                                     </form>
                                 </div>
                             </div>   

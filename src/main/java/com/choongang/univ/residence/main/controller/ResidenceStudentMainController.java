@@ -1,21 +1,22 @@
 package com.choongang.univ.residence.main.controller;
 
 import com.choongang.univ.residence.main.dto.common.ResidencePageResponseDto;
-import com.choongang.univ.residence.main.dto.student.ResidenceApplicationFormDto; // 추가
-import com.choongang.univ.residence.main.dto.student.ResidenceApplicationScheduleRoomTypeDto; // 추가
+import com.choongang.univ.residence.main.dto.student.ResidenceApplicationFormDto;
+import com.choongang.univ.residence.main.dto.student.ResidenceApplicationScheduleRoomTypeDto;
 import com.choongang.univ.residence.main.dto.student.ResidencePaginationParamsDto;
 import com.choongang.univ.residence.main.service.ResidenceStudentService;
-import com.choongang.univ.portal.dto.StudentDto; // 학생 DTO import
-import jakarta.servlet.http.HttpSession; // HttpSession import
+import com.choongang.univ.portal.dto.StudentDto;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable; // 추가
-import org.springframework.web.bind.annotation.PostMapping; // 추가
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes; // 추가
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Map;
 
@@ -29,7 +30,9 @@ public class ResidenceStudentMainController {
     @GetMapping("/applicationList")
     public String getApplicationPage(
             @ModelAttribute ResidencePaginationParamsDto params,
-            Model model
+            Model model,
+            HttpServletRequest request,
+            HttpSession session // HttpSession 추가
     ) {
         if (params.getPage() <= 0) {
             params.setPage(1);
@@ -40,10 +43,17 @@ public class ResidenceStudentMainController {
 
         params.setPageSize(1);
 
-        ResidencePageResponseDto<Map<String, Object>> pageResponse =
-                residenceStudentService.getAllSchedulesWithRoomTypes(params);
+        // 세션에서 학생 정보 가져오기
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        Integer studentId = (student != null) ? student.getId() : null; // 학생 ID
+        String studentGender = (student != null) ? student.getGender() : null; // 학생 성별 (StudentDto에 gender 필드가 있다고 가정)
 
+        ResidencePageResponseDto<Map<String, Object>> pageResponse =
+                residenceStudentService.getAllSchedulesWithRoomTypes(params, studentId, studentGender); // studentId, studentGender 전달
+
+        model.addAttribute("currentUri", request.getRequestURI());
         model.addAttribute("pageResponse", pageResponse);
+        model.addAttribute("student", student); // 로그인 여부 및 성별을 위해 student 객체도 전달
 
         return "residence/student/applicationList";
     }
@@ -58,7 +68,8 @@ public class ResidenceStudentMainController {
     @GetMapping("/apply/{roomRecruitId}")
     public String getApplicationForm(
             @PathVariable("roomRecruitId") Integer roomRecruitId,
-            Model model
+            Model model,
+            HttpServletRequest request
     ) {
         // 1. roomRecruitId로 방 상세 정보 조회
         ResidenceApplicationScheduleRoomTypeDto roomDetail = residenceStudentService.getRoomRecruitDetail(roomRecruitId);
@@ -71,6 +82,7 @@ public class ResidenceStudentMainController {
 
         model.addAttribute("roomDetail", roomDetail);
         model.addAttribute("residenceApplicationFormDto", new ResidenceApplicationFormDto()); // 신청 폼 데이터 바인딩을 위한 빈 객체
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/student/applicationForm"; // 신청 폼 View 경로
     }
 
@@ -88,7 +100,9 @@ public class ResidenceStudentMainController {
             @PathVariable("roomRecruitId") Integer roomRecruitId,
             @ModelAttribute ResidenceApplicationFormDto formDto,
             HttpSession session,
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            Model model,
+            HttpServletRequest request
     ) {
         // 1. 세션에서 학생 정보 가져오기
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
@@ -96,10 +110,11 @@ public class ResidenceStudentMainController {
         if (student == null) {
             // 로그인 정보가 없으면 로그인 페이지로 리다이렉트
             redirectAttributes.addFlashAttribute("errorMessage", "로그인이 필요합니다.");
-            return "redirect:/login"; // 실제 로그인 페이지 경로로 변경 필요
+            return "redirect:/portal/studentLoginPage?redirectUrl=" + request.getRequestURI();
         }
 
         Integer studentId = student.getId(); // StudentDto에서 학생 ID를 가져옴 (필요에 따라 필드명 변경)
+        model.addAttribute("currentUri", request.getRequestURI());
 
         // 2. 서비스 계층으로 신청 처리 위임
         boolean success = residenceStudentService.submitApplication(roomRecruitId, studentId, formDto);

@@ -140,13 +140,13 @@ public class MentoringController {
         StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
 
         if (sessionStudentDto == null) {
-            return "portal/auth/login/studentLoginPage"; // 로그인 안 되어 있으면 로그인 페이지로
+            return "portal/auth/login/studentLoginPage";
         }
 
         InternshipMentoringInfoDto infoDto = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId());
 
         if (infoDto == null) {
-            return "redirect:/internship/mentoring/student/writeMentoringInfoPage"; // 추가정보가 없으면 작성 페이지로
+            return "redirect:/internship/mentoring/student/writeMentoringInfoPage";
         }
 
         return "internship/mentoring/writeFindMentorArticle"; // 통과 시 정상 페이지 이동
@@ -225,7 +225,13 @@ public class MentoringController {
         StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
 
         if (sessionStudentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/mentoring/student/myMentoringPage";
+            return "portal/auth/login/studentLoginPage";
+        }
+
+        InternshipMentoringInfoDto infoDtos = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId());
+
+        if (infoDtos == null) {
+            return "redirect:/internship/mentoring/student/writeMentoringInfoPage";
         }
 
         model.addAttribute("studentInfo", sessionStudentDto);
@@ -244,10 +250,20 @@ public class MentoringController {
         List<Map<String, Object>> ongoingMentoringList = mentoringService.getOngoingMentoringList(infoDto.getId());
         model.addAttribute("ongoingMentoringList", ongoingMentoringList);
 
+        // 최근 멘토 구인글 1개
+        List<InternshipMentoringDto> latestMentorArticle = mentoringService
+                .findLatestMentorArticleByInfoId(infoDto.getId());
+        model.addAttribute("latestMentorArticle", latestMentorArticle);
+
+        // 최근 멘티 구인글 1개
+        List<InternshipMentoringDto> latestMenteeArticle = mentoringService
+                .findLatestMenteeArticleByInfoId(infoDto.getId());
+        model.addAttribute("latestMenteeArticle", latestMenteeArticle);
+
         return "internship/mentoring/myMentoringPage";
     }
 
-    // 내가 쓴 '멘티구해요' 글목록 보는 페이지 -> @@@@
+    // 내가 쓴 '멘티구해요' 글목록 보는 페이지
     @RequestMapping("myFindMenteeArticlePage")
     public String myFindMenteeArticlePage(HttpSession session, Model model) {
 
@@ -266,7 +282,7 @@ public class MentoringController {
         return "internship/mentoring/myFindMenteeArticlePage";
     }
 
-    // 내가 쓴 '멘토구해요' 글목록 보는 페이지 -> @@@@
+    // 내가 쓴 '멘토구해요' 글목록 보는 페이지
     @RequestMapping("myFindMentorArticlePage")
     public String myFindMentorArticlePage(HttpSession session, Model model) {
 

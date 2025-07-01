@@ -78,6 +78,9 @@ public interface LeEduStudentSqlMapper {
     // 납부 id로 환부 정보 찾기
     public LeRefundDto findRefundByPaymentId(int paymentId);
 
+    // 게시글 id로 게시글 정보 찾기
+    public LeLectureArticleDto findLectureArticleById(int lectureArticleId);
+
     //////////////
 
     // 학생이 수강 중인 강의 목록 리스트 찾기
@@ -99,7 +102,19 @@ public interface LeEduStudentSqlMapper {
     public int findEnrollmentCompletedByStudent(int studentId);
     
     // 전체 수강 가능한 강의 목록 찾기
-    public List<LeLectureSectionDto> findLectureApplyList();
+    // public List<LeLectureSectionDto> findLectureApplyList(
+    //     @Param("condition") String condition, 
+    //     @Param("keyword") String keyword,
+    //     @Param("index") int index);
+
+    public List<LeLectureSectionDto> findLectureApplyList(
+        @Param("condition") String condition, 
+        @Param("keyword") String keyword);
+
+    // public int findLectureApplyListCount(
+    //     @Param("condition") String condition, 
+    //     @Param("keyword") String keyword
+    // );
 
     // 고지서 출력 정보 찾기
     public LePaymentDto findPaymentInfo();
@@ -179,15 +194,24 @@ public interface LeEduStudentSqlMapper {
     public List<LeAttendenceDto> findAttendenceByEnrollmentId(int enrollmentId);
 
     // 강의에 대한 과제 성적 리스트 출력
-    public List<LeAssignmentDto> findAssignmentScoreList(
+    // public List<LeAssignmentDto> findAssignmentScoreList(
+    //     @Param("studentId") int studentId,
+    //     @Param("enrollmentId") int enrollmentId);
+
+    public List<Map<String, Object>> findAssignmentScoreList(
         @Param("studentId") int studentId,
-        @Param("enrollmentId") int enrollmentId);
+        @Param("enrollmentId") int enrollmentId
+    );
 
     // 수강 id로 분반 정보 가져오기
     public LeLectureSectionDto findLectureSectionDataByEnrollmentId(int enrollmentId);
 
     // 강의에서 시험 성적 리스트 출력
-    public List<LeExamDto> findExamScoreList(@Param("enrollmentId") int enrollmentId);
+    // public List<LeExamDto> findExamScoreList(@Param("enrollmentId") int enrollmentId);
+    public List<Map<String, Object>> findExamScoreList(
+        @Param("studentId") int studentId,
+        @Param("enrollmentId") int enrollmentId
+    );
 
     // 분반 id로 게시글 리스트 가져오기
     public List<LeLectureArticleDto> findLectureArticleByEnrollmentId(int enrollmentId);
@@ -260,4 +284,7 @@ public interface LeEduStudentSqlMapper {
         @Param("studentId") int studentId,
         @Param("enrollmentId") int enrollmentId
     );
+
+    // 게시글에서 조회수 올리는 메소드
+    public void updateReadCountByArticleId(int lectureArticleId);
 }

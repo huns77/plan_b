@@ -135,6 +135,14 @@ public class IspAdminController {
         return "internship/isp/admin/detailInternshipInfo1";
     }
 
+    // 통계관리 페이지
+    @RequestMapping("internshipStatistics")
+    public String internshipStatistics(Model model){
+
+        return "internship/isp/admin/internshipStatistics";
+    }
+
+
 
 
     // //////////////////////////////// 프로세스 /////////////////////////////////////

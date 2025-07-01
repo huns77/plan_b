@@ -137,10 +137,30 @@
             </div>
 
             <div class="border-bottom border-2 border-light-subtle py-2 mb-3" th:if="${answer != null}">
-              <h5 class="mb-2 fw-bold">관리자 답변</h5>
-              <p class="text-muted small" th:text="${#temporals.format(answer.createdAt, 'yyyy-MM-dd HH:mm:ss')}">
-              </p>
-              <p th:utext="${answer.content}"></p>
+              <!-- 관리자 답변 출력 영역 -->
+              <th:block th:if="${answer != null}">
+                <div class="mb-2 py-2">
+                  <div class="p-4 border rounded-0 bg-light-subtle">
+                    <!-- 답변 상단: 제목 및 시간 -->
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                      <h5 class="fw-bold mb-0">
+                        <i class="bi bi-chat-dots-fill me-2" style="color: #105b91;"></i>관리자 답변
+                      </h5>
+                      <p class="text-muted small mb-0">
+                        <i class="bi bi-clock-history me-1"></i>
+                        <span th:text="${#temporals.format(answer.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></span>
+                      </p>
+                    </div>
+
+                    <!-- 구분선 -->
+                    <hr class="my-2">
+
+                    <!-- 답변 본문 -->
+                    <div class="pt-1 px-1" th:utext="${answer.content}"
+                      style="line-height: 1.7; font-size: 0.95rem; color: #333;"></div>
+                  </div>
+                </div>
+              </th:block>
 
               <div class="text-end mb-2">
                 <!-- 수정 버튼 -->
@@ -215,7 +235,7 @@
               <h5>답변 작성</h5>
               <form th:action="@{/admin/barrierFree/writeAnswer}" method="post">
                 <input type="hidden" name="feedbackId" th:value="${feedbackData.id}" />
-                <textarea id="editorAnswer" name="content" class="form-control" rows="5"></textarea>
+                <textarea id="editorAnswer" name="content" class="form-control" rows="5" placeholder="답변을 입력해 주세요."></textarea>
                 <div id="answerEmptyMessage" class="mt-1 text-danger" style="font-size: 0.9rem;"></div>
                 <div class="text-end mt-2">
                   <button type="submit" class="btn rounded-0 mt-2 mb-3"
