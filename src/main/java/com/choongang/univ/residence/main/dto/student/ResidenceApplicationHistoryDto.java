@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 
 @Data
 public class ResidenceApplicationHistoryDto {
-    // residence_application
     private Integer applicationId;
     private Integer studentId;
     private Integer roomRecruitId;
@@ -18,10 +17,8 @@ public class ResidenceApplicationHistoryDto {
     private Integer gpaScore;
     private LocalDateTime applicationCreatedAt;
 
-    // residence_room_recruit
+    // Room Recruit & Schedule Details
     private Integer fee;
-
-    // residence_application_schedule
     private String scheduleName;
     private Integer scheduleYear;
     private String scheduleTerm;
@@ -34,26 +31,30 @@ public class ResidenceApplicationHistoryDto {
     private LocalDateTime assignmentResultStartDate;
     private LocalDateTime assignmentResultEndDate;
 
-
-    // residence_room_type
+    // Room Type Details
     private Integer roomTypeId;
     private Integer capacity;
     private String gender;
     private String roomSize;
     private String roomContent;
 
-    // residence_room_assignment (조인될 경우만)
+    // Assignment Details
     private Integer assignmentId;
     private Integer roomId;
     private LocalDateTime checkIn;
     private LocalDateTime checkOut;
-    private String buildingName; // residence_building에서 가져올 수 있음
-    private Integer roomNumber; // residence_room에서 가져올 수 있음
-    private Integer roomFloor; // residence_room에서 가져올 수 있음
+    private Integer roomNumber;
+    private Integer roomFloor;
+    private String buildingName;
 
-    // residence_payment_history (조인될 경우만)
+    // Payment Details
     private Integer paymentHistoryId;
     private String paid; // 'Y', 'N'
     private LocalDateTime paidAt;
     private Integer amount;
+
+    // Cancellation Request Details - 새로 추가
+    private String cancelRequestStatus; // residence_application_cancel.status ('대기', '승인')
+    private String cancelRequestReason; // residence_application_cancel.reason
+    private LocalDateTime cancelRequestCreatedAt; // residence_application_cancel.created_at
 }
