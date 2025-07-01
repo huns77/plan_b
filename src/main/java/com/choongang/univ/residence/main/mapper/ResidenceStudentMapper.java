@@ -37,10 +37,7 @@ public interface ResidenceStudentMapper {
 
     // 특정 신청 ID에 대한 상세 내역 조회 (취소 로직 검증용)
     ResidenceApplicationHistoryDto findApplicationHistoryById(@Param("applicationId") Integer applicationId);
-
-    // 신청 상태를 '취소'로 업데이트
-    void updateApplicationStatusToCanceled(@Param("applicationId") Integer applicationId);
-
+    
     // 신청 취소 내역 저장
     void insertApplicationCancel(ResidenceApplicationCancelDto cancelDto);
 
