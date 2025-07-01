@@ -300,9 +300,11 @@
             SELECT item_id, MAX(created_at) AS max_created_at
             FROM residence_rental_apply
             GROUP BY item_id
-        ) latest_apply ON rra.item_id = latest_apply.item_id AND rra.created_at = latest_apply.max_created_at
-        WHERE rra.residence_student_id = 1
-        AND rri.status = '대여 중' or rri.status = '대여 신청'
+        ) latest_apply 
+            ON rra.item_id = latest_apply.item_id 
+            AND rra.created_at = latest_apply.max_created_at
+        WHERE rra.residence_student_id = #{residenceStudentId}
+        AND (rri.status = '대여 중' OR rri.status = '대여 신청')
         ORDER BY rra.created_at DESC;
     </select>
 
@@ -646,7 +648,7 @@
     </select>
     <select id="findRentalItemCount">
         select count(id) from residence_rental_item rri 
-        where rri.status = '대여 중'
+        where rri.status = '대여 중' or rri.status = '대여 신청' 
     </select>
     <select id="findAllRentalCount">
         select count(id) from residence_rental_apply
