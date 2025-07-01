@@ -187,7 +187,7 @@ public class BarrierfreeRentalController {
         if (tid == null) {
             // TID가 없는 경우, 에러 메시지를 모델에 담아 실패 페이지로 포워드
             model.addAttribute("error", "결제 준비가 선행되지 않았습니다.");
-            return "barrierfree/payDeposit/donationMain"; // 실제 실패/에러 페이지 경로로 변경
+            return "barrierfree/payDeposit/fail"; // 실제 실패/에러 페이지 경로로 변경
         }
 
         try {
@@ -212,7 +212,7 @@ public class BarrierfreeRentalController {
             if (studentDto == null || equipmentId == null) {
                 System.out.println("❌ 세션 정보 없음: student=" + studentDto + ", equipmentId=" + equipmentId);
                 model.addAttribute("error", "학생 또는 장비 정보가 세션에 없습니다.");
-                return "barrierfree/payDeposit/donationMain"; // 정보 누락 시 실패/에러 페이지로 포워드
+                return "barrierfree/payDeposit/fail"; // 정보 누락 시 실패/에러 페이지로 포워드
             }
 
             int studentId = studentDto.getId();
@@ -228,7 +228,7 @@ public class BarrierfreeRentalController {
             System.err.println("❌ 서버 오류 발생 (kakaoPaySuccess): " + e.getMessage());
             e.printStackTrace(); // 자세한 오류 스택 트레이스 출력
             model.addAttribute("error", "결제 및 대여 처리 중 오류 발생: " + e.getMessage());
-            return "barrierfree/payDeposit/donationMain"; // 오류 발생 시 실패/에러 페이지로 포워드
+            return "barrierfree/payDeposit/fail"; // 오류 발생 시 실패/에러 페이지로 포워드
         }
     }
 }
