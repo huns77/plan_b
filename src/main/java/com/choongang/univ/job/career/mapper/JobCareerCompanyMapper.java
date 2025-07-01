@@ -81,6 +81,13 @@ public interface JobCareerCompanyMapper {
     public Map<String,Object> findCompanyInfoById(int companyId);
     // 기업 정보 페이지 데이터 가져오기
     public Map<String,Object> findCompanyDataById(int companyId);
-
+    // 특정 회사가 일주일간 올린 공고 개수
+    public int findRecruitmentWeeklyCountByCompanyId(int companyId);
+    // 회사에 지원이 온 공고 최신 TOP 5
+    public List<Map<String,Object>> findTopLatestApplyFiveByCompanyId(int companyId);
+    // 오늘 회사에 지원한 지원자 수
+    public int findApplyTodayCountByCompanyId(int companyId);
+    // 기업이 올린 진행 중 공고 중에서 가장 조회 수 높은 채용 공고 제목
+    public Map<String,Object> findTopReadCountTitle(int companyId);
 
 }

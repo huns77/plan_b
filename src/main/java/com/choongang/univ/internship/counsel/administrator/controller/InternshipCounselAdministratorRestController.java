@@ -378,6 +378,17 @@ public Map<String, Object> registerChoicePlaceProcess(@RequestParam("counselId")
        Map<String,Object> map = internshipCounselStudentService.findStudentByStudentId(studentId);
        return map;
     }
+
+    @RequestMapping("starscoreProcess")
+    public Map<String,Object> starscoreProcess(HttpSession session) {
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        Double starScore =administratorService.starscoreService(administrationDto.getId());
+        Double starScore1 = Math.round(starScore * 10.0) / 10.0;
+        Map<String,Object> map = new HashMap<>();
+        map.put("starScore", starScore1);
+        return map;
+    }
+    
     
     
         
