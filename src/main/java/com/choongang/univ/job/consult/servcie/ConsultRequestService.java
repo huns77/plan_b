@@ -137,4 +137,8 @@ public class ConsultRequestService {
         return jobConsultSqlMapper.selectCounselorId(id);
     }
 
+    //상담사
+    public void insertRequest(CounselRequestSaveDto dto){
+        jobConsultSqlMapper.saveRequest(dto);
+    }
 }
