@@ -747,79 +747,6 @@
           alert("예약 중 오류가 발생했습니다.");
         });
     }
-            // 결제 함수 정의
-            // function payByKakao() {
-            //     fetch("/api/job/pay/reservation", {
-            //         method: "POST"
-            //     })
-            //     .then(async (response) => {
-            //         if (!response.ok) {
-            //             const errorText = await response.text();
-            //             console.error("카카오페이 로드 실패:", errorText);
-            //             alert("결제 요청을 실패했습니다: " + errorText);
-            //             return;
-            //         }
-
-            //         const data = await response.json();
-            //         if (data.next_redirect_pc_url) {
-            //             window.location.href = data.next_redirect_pc_url;
-            //         } else {
-            //             alert("결제 요청에 실패했습니다.");
-            //         }
-            //     })
-            //     .catch(error => {
-            //         console.error("결제 중 오류:", error);
-            //         alert("결제 중 오류가 발생했습니다.");
-            //     });
-            // }
-function payByKakao() {
-  // ✅ 사용자 선택 값 추출
-  const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
-    .map(slot => slot.dataset.time);
-  const qty = parseInt(document.querySelector(".qty-input")?.value || "1");
-  const unitFee = parseInt(document.getElementById("facilityFee")?.dataset.fee || "0");
-  const totalAmount = unitFee * selectedTimes.length;
-
-  if (!selectedDateStr || selectedTimes.length === 0) {
-    alert("날짜와 시간을 먼저 선택해주세요.");
-    return;
-  }
-
-  const payload = {
-    date: selectedDateStr,
-    times: selectedTimes,
-    roomId: roomId,
-    qty: qty,
-    totalAmount: totalAmount
-  };
-
-  fetch("/api/job/pay/reservation", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  })
-    .then(async (response) => {
-      if (!response.ok) {
-        // console.log(t);
-        const errorText = await response.text();
-        console.error("카카오페이 요청 실패:", errorText);
-        alert("결제 요청을 실패했습니다.");
-        return;
-      }
-
-      const data = await response.json();
-      if (data.next_redirect_pc_url) {
-        // ✅ 결제창으로 이동
-        window.location.href = data.next_redirect_pc_url;
-      } else {
-        alert("결제 요청에 실패했습니다.");
-      }
-    })
-    .catch(error => {
-      console.error("결제 중 오류:", error);
-      alert("결제 중 오류가 발생했습니다.");
-    });
-}
 
     window.addEventListener("DOMContentLoaded", () => {
       const qtyInput = document.querySelector(".qty-input");
@@ -858,15 +785,15 @@ function payByKakao() {
       // 모달 내부 버튼이 진짜 예약 처리
       document.getElementById("confirmReservation").addEventListener("click", () => {
         // 1. DB에 요청은 날림
-       
-          // submitReservation();  // return 없이 그냥 호출
+        submitReservation();  // return 없이 그냥 호출
 
         // 2. 모달1 닫고
         const confirmModal = bootstrap.Modal.getOrCreateInstance(document.getElementById("confirmModal"));
         confirmModal.hide();
-        
-          payByKakao();
 
+        // 3. 모달2 바로 띄움 (성공 여부 상관없이)
+        // const resultModal = new bootstrap.Modal(document.getElementById("resultModal"));
+        // resultModal.show();
       });
 
       // 달력 토글버튼 주석.. ㅠㅠ

@@ -13,6 +13,7 @@ import com.choongang.univ.job.reserve.dto.JobKakaoPayRequestDto;
 import com.choongang.univ.job.reserve.dto.JobPaySelectDto;
 import com.choongang.univ.job.reserve.service.JobKakaoPayService;
 import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.residence.rental.service.residenceRentalService;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -164,31 +165,78 @@ public class JobKakaoPayRestController {
 //     }
 // }
 
+    @Autowired
+    private residenceRentalService rentalService;
 
-    @GetMapping("success")
+    // 카카오페이 띄우기
+    @PostMapping("/payDeposit")
+    public ResponseEntity<?> payDeposit(HttpSession session) {
+        try {
+            Map<String, Object> response = rentalService.popKakao();
+            session.setAttribute("tid", response.get("tid")); // 결제 승인용 TID 저장
+            return ResponseEntity.ok(response);
+        } catch (HttpClientErrorException e) {
+            return ResponseEntity
+                .status(e.getStatusCode())
+                .body(Map.of("error", "카카오페이 준비 요청 실패", "message", e.getResponseBodyAsString()));
+        } catch (Exception e) {
+            return ResponseEntity
+                .internalServerError()
+                .body(Map.of("error", "서버 오류", "message", e.getMessage()));
+        }
+
+
+    }
+
+    // 카카오페이 결제 승인
+    
+    // 카카오페이 결제 성공 후 호출
+    @GetMapping("/success")
     public ResponseEntity<?> kakaoPaySuccess(@RequestParam("pg_token") String pgToken, HttpSession session) {
         String tid = (String) session.getAttribute("tid");
-        Integer selectionId = (Integer) session.getAttribute("selectionId");
-
-        if (tid == null || selectionId == null) {
+        if (tid == null) {
             return ResponseEntity
-                    .badRequest()
-                    .body(Map.of("error", "세션 정보 누락", "message", "결제 준비가 선행되지 않았습니다."));
+                .badRequest()
+                .body(Map.of("error", "TID 누락", "message", "결제 준비가 선행되지 않았습니다."));
         }
 
         try {
-            // ✅ 예약 정보 조회
-            JobPaySelectDto dto = jobKakaoPayService.getReservationById(selectionId);
-
-            // ✅ 결제 승인 요청 (tid, pg_token, 예약 정보)
-            Map<String, Object> response = jobKakaoPayService.kakaoPayApprove(tid, pgToken, dto);
-
-            // ✅ 예약 상태 업데이트 (선택)
-            jobKakaoPayService.updateStatus(selectionId, "SUCCESS");
-
+            Map<String, Object> response = rentalService.kakaoPayApprove(tid, pgToken);
             return ResponseEntity.ok(response);
+        } catch (HttpClientErrorException e) {
+            return ResponseEntity
+                .status(e.getStatusCode())
+                .body(Map.of("error", "카카오페이 승인 요청 실패", "message", e.getResponseBodyAsString()));
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body(Map.of("error", e.getMessage()));
+            return ResponseEntity
+                .internalServerError()
+                .body(Map.of("error", "서버 오류", "message", e.getMessage()));
         }
     }
+    // @GetMapping("success")
+    // public ResponseEntity<?> kakaoPaySuccess(@RequestParam("pg_token") String pgToken, HttpSession session) {
+    //     String tid = (String) session.getAttribute("tid");
+    //     Integer selectionId = (Integer) session.getAttribute("selectionId");
+
+    //     if (tid == null || selectionId == null) {
+    //         return ResponseEntity
+    //                 .badRequest()
+    //                 .body(Map.of("error", "세션 정보 누락", "message", "결제 준비가 선행되지 않았습니다."));
+    //     }
+
+    //     try {
+    //         // ✅ 예약 정보 조회
+    //         JobPaySelectDto dto = jobKakaoPayService.getReservationById(selectionId);
+
+    //         // ✅ 결제 승인 요청 (tid, pg_token, 예약 정보)
+    //         Map<String, Object> response = jobKakaoPayService.kakaoPayApprove(tid, pgToken, dto);
+
+    //         // ✅ 예약 상태 업데이트 (선택)
+    //         jobKakaoPayService.updateStatus(selectionId, "SUCCESS");
+
+    //         return ResponseEntity.ok(response);
+    //     } catch (Exception e) {
+    //         return ResponseEntity.internalServerError().body(Map.of("error", e.getMessage()));
+    //     }
+    // }
 }
