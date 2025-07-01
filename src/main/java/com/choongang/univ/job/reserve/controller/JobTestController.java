@@ -33,4 +33,10 @@ public class JobTestController {
     public String test0701(){
         return "job/reserve/test/0701test";
     }
+
+    @RequestMapping("success")
+    public String success(){
+
+        return "job/reserve/test/success";
+    }
 }

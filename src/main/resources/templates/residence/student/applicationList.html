@@ -74,10 +74,16 @@
 
         .room-type-item {
             padding: 15px 0; /* 세로 패딩 증가 */
-            border-bottom: 1px dashed #eee;
+            border-bottom: 1px dashed #6c757d;
             display: flex; /* Flexbox 추가 */
             justify-content: space-between; /* 내용과 버튼을 양 끝으로 배치 */
             align-items: center; /* 세로 중앙 정렬 */
+        }
+
+        .room-type-item .btn {
+            width: 100px;
+            text-align: center;
+            flex-shrink: 0;
         }
 
         .room-type-item:last-child {
@@ -108,6 +114,26 @@
         .btn-primary:hover {
             background-color: #002244;
             border-color: #002244;
+        }
+
+        .pagination .page-item .page-link {
+            color: #003366;
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: #003366;
+            border-color: #003366;
+            color: white;
+        }
+
+        .pagination .page-item .page-link:hover {
+            background-color: #002244;
+            border-color: #002244;
+            color: white;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            color: #6c757d;
         }
     </style>
 
@@ -153,30 +179,38 @@
                                         <span th:text="${#temporals.format(schedule.stayEndDate, 'yyyy-MM-dd')}"></span>
                                     </p>
 
-                                    <h5 class="mt-4 mb-3">모집 방 종류:</h5>
+                                    <h5 class="mt-4 mb-3">모집 중인 방:</h5>
                                     <div th:if="${not #lists.isEmpty(roomTypes)}">
                                         <div th:each="roomType : ${roomTypes}" class="room-type-item">
-                                            <div><p class="mb-1">
-                                                <strong>성별:</strong> <span
-                                                    th:text="${roomType.gender == 'M' ? '남성' : (roomType.gender == 'F' ? '여성' : '혼성/N/A')}"></span>
-                                                |
-                                                <strong>정원:</strong> <span th:text="${roomType.capacity}"></span>인실 |
-                                                <strong>방 크기:</strong> <span th:text="${roomType.roomSize}"></span>m² |
-                                                <strong>예상 비용:</strong> <span
-                                                    th:text="${#numbers.formatDecimal(roomType.fee, 0, 'COMMA', 0, 'POINT')} + '원'"></span>
-                                            </p>
+                                            <div>
+                                                <p class="mb-1">
+                                                    <strong>성별:</strong> <span
+                                                        th:text="${roomType.gender == 'M' ? '남성' : (roomType.gender == 'F' ? '여성' : '혼성/N/A')}"></span>
+                                                    |
+                                                    <strong>정원:</strong> <span th:text="${roomType.capacity}"></span>인실
+                                                    |
+                                                    <strong>방 크기:</strong> <span th:text="${roomType.roomSize}"></span>m²
+                                                    |
+                                                    <strong>예상 비용:</strong> <span
+                                                        th:text="${#numbers.formatDecimal(roomType.fee, 0, 'COMMA', 0, 'POINT')} + '원'"></span>
+                                                </p>
                                                 <p class="mb-0 small text-muted"><strong>제공 설비:</strong> <span
                                                         th:text="${roomType.roomContent}"></span></p>
                                             </div>
-                                            <div class="ms-auto"><a
-                                                    th:href="@{'/residence/student/apply/' + ${roomType.id}}"
-                                                    class="btn btn-primary btn-sm">신청하기</a>
+                                            <div class="ms-auto">
+                                                <a th:href="@{'/residence/student/apply/' + ${roomType.id}}"
+                                                   th:classappend="${roomType.genderMismatch} or ${roomType.alreadyApplied} ? 'disabled btn-secondary' : 'btn-primary'"
+                                                   th:text="${roomType.genderMismatch} ? '성별 불일치' : (${roomType.alreadyApplied} ? '이미 신청됨' : '신청하기')"
+                                                   class="btn btn-sm"
+                                                   th:attr="onclick=|${(roomType.genderMismatch or roomType.alreadyApplied) ? 'return false;' : ''}|">
+                                                    신청하기
+                                                </a>
                                             </div>
                                         </div>
                                     </div>
                                     <div th:unless="${not #lists.isEmpty(roomTypes)}"
                                          class="alert alert-warning mt-3 text-center" role="alert">
-                                        모집 방 종류가 없습니다.
+                                        모집 중인 방이 없습니다.
                                     </div>
                                 </div>
                             </div>
@@ -227,6 +261,19 @@
     <div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 메시지 표시 스크립트 (Controller에서 RedirectAttributes로 전달된 메시지)
+        document.addEventListener("DOMContentLoaded", function () {
+            const successMessage = "[[${successMessage}]]";
+            const errorMessage = "[[${errorMessage}]]";
 
+            if (successMessage && successMessage !== "") {
+                alert(successMessage);
+            }
+            if (errorMessage && errorMessage !== "") {
+                alert(errorMessage);
+            }
+        });
+    </script>
 </body>
 </html>

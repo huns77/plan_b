@@ -13,6 +13,7 @@ import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDeleteArti
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringInfoDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringMatchingDto;
+import com.choongang.univ.internship.mentoring.dto.InternshipMentoringReviewDto;
 import com.choongang.univ.internship.mentoring.student.mapper.MentoringSqlMapper;
 import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.DepartmentDto;
@@ -214,20 +215,28 @@ public class MentoringService {
         for (Map<String, Object> item : rawList) {
             LocalDate startDate = ((java.sql.Date) item.get("start_date")).toLocalDate();
             LocalDate endDate = ((java.sql.Date) item.get("end_date")).toLocalDate();
+            int mentoringId = (int) item.get("id");
+
+            int writerId = mentoringInfoId; // 현재 사용자 mentoringInfoId
+            int reviewCount = mentoringSqlMapper.countReviewByWriterAndMentoringId(writerId, mentoringId);
 
             String badgeStatus = "";
+
             if (today.isBefore(startDate)) {
                 badgeStatus = "예정";
             } else if ((today.isEqual(startDate) || today.isAfter(startDate)) && today.isBefore(endDate.plusDays(1))) {
                 badgeStatus = "진행중";
             } else {
-                badgeStatus = "리뷰쓰기";
+                // 종료일이 지난 후
+                if (reviewCount == 0) {
+                    badgeStatus = "리뷰쓰기";
+                } else {
+                    continue; // 리뷰 작성 완료 → 현재 사용자 화면에서는 제외
+                }
             }
 
-            String idPhotoLoc = (String) item.get("id_photo_loc");
-            item.put("id_photo_loc", idPhotoLoc);
-
-            item.put("badgeStatus", badgeStatus); // ✅ 추가
+            item.put("id_photo_loc", item.get("id_photo_loc"));
+            item.put("badgeStatus", badgeStatus);
             result.add(item);
         }
 
@@ -344,10 +353,89 @@ public class MentoringService {
 
     public List<InternshipMentoringDto> findLatestMentorArticleByInfoId(int mentoringInfoId) {
         return mentoringSqlMapper.findLatestMentorArticleByInfoId(mentoringInfoId);
-    }   
+    }
 
     public List<InternshipMentoringDto> findLatestMenteeArticleByInfoId(int mentoringInfoId) {
         return mentoringSqlMapper.findLatestMenteeArticleByInfoId(mentoringInfoId);
     }
 
+    public Map<String, Object> getReviewInfo(int mentoringId, int studentId) {
+        return mentoringSqlMapper.findTargetInfoForReview(mentoringId, studentId);
+    }
+
+    public void saveMentoringReview(InternshipMentoringReviewDto dto) {
+        mentoringSqlMapper.insertMentoringReview(dto);
+    }
+
+    public void insertReview(InternshipMentoringReviewDto reviewDto) {
+        mentoringSqlMapper.insertReview(reviewDto);
+    }
+
+    public List<Map<String, Object>> getMyReviewList(int writerId) {
+        List<Map<String, Object>> myReviews = mentoringSqlMapper.findMyReviewList(writerId);
+        for (Map<String, Object> review : myReviews) {
+            int targetId = (int) review.get("target");
+            int mentoringInfoId = (int) review.get("mentoring_info_id");
+
+            // 내가 받은 리뷰가 있는지 확인
+            InternshipMentoringReviewDto receivedReview = mentoringSqlMapper.findReviewByWriterAndTarget(targetId,
+                    writerId, mentoringInfoId);
+            if (receivedReview != null) {
+                review.put("received_review_score", receivedReview.getScore());
+                review.put("received_review_content", receivedReview.getContent());
+            } else {
+                review.put("received_review_score", null);
+                review.put("received_review_content", null);
+            }
+        }
+        return myReviews;
+    }
+
+    public Map<String, Object> getReviewByTarget(int targetId, int writerId, int mentoringInfoId) {
+        return mentoringSqlMapper.findReviewByTarget(targetId, writerId, mentoringInfoId);
+    }
+
+    public List<Map<String, Object>> getReviewWrittenToMe(int mentoringInfoId, int myStudentId) {
+        return mentoringSqlMapper.findReviewWrittenToMe(mentoringInfoId, myStudentId);
+    }
+
+    public List<Map<String, Object>> getOngoingMentoringList(int myMentoringInfoId, int myStudentId) {
+        List<Map<String, Object>> rawList = mentoringSqlMapper.getOngoingMentoringList(myMentoringInfoId);
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        LocalDate today = LocalDate.now();
+
+        for (Map<String, Object> item : rawList) {
+            LocalDate startDate = ((java.sql.Date) item.get("start_date")).toLocalDate();
+            LocalDate endDate = ((java.sql.Date) item.get("end_date")).toLocalDate();
+            int mentoringId = (int) item.get("id");
+
+            // 종료일 지났는가?
+            boolean isEnded = today.isAfter(endDate);
+
+            // 나의 리뷰 작성 여부 확인
+            boolean isMyReviewWritten = mentoringSqlMapper.countReviewByWriterAndMentoringId(myStudentId,
+                    mentoringId) > 0;
+
+            // 종료됐고 내가 리뷰 작성했으면 → 내 페이지에선 제외
+            if (isEnded && isMyReviewWritten) {
+                continue;
+            }
+
+            // 상태 뱃지
+            String badgeStatus = "";
+            if (today.isBefore(startDate)) {
+                badgeStatus = "예정";
+            } else if ((today.isEqual(startDate) || today.isAfter(startDate)) && today.isBefore(endDate.plusDays(1))) {
+                badgeStatus = "진행중";
+            } else {
+                badgeStatus = "리뷰쓰기";
+            }
+
+            item.put("badgeStatus", badgeStatus);
+            result.add(item);
+        }
+
+        return result;
+    }
 }

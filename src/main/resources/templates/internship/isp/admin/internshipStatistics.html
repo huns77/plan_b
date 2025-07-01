@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <!-- 글자 -->
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
-
+    <!-- chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
@@ -175,96 +176,74 @@
                                 <!-- <hr> -->
                             </div>
                         </div>
-                        <div class="row mb-5">
-                            <div class="col">
-                                <div class="card border-0 shadow-sm" style="background-color: #f8f9fa;">
-                                    <div class="card-body d-flex align-items-center">
-                                        <div class="me-4 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; background-color: #dee2e6; border-radius: 50%;">
-                                            <i class="bi bi-person-gear" style="font-size: 1.8rem; color: #495057;"></i>
-                                        </div>
-                                        <div>
-                                            <h5 class="mb-1" style="font-weight: bold; color: #343a40;">현장실습센터 관리자 페이지</h5>
-                                            <p class="mb-0 text-muted" style="font-size: 0.95rem;">
-                                                본 페이지는 관리자 전용 화면으로, 실습 운영과 관련된 모든 기능을 제공합니다.
-                                            </p>
-                                        </div>
+                        <div class="row">
+                            <div class="col p-2 me-4" style="color: #495057; background-color: #fff3f3;">
+                                <div class="row">
+                                    <div class="col" style="font-size: large;">
+                                        <span>총</span>
+                                        <span style="color: #b16e6e;" class="fw-bold">등록</span><span>된 실습 건 수</span>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col text-end">
+                                        <span style="font-size: xx-large;" class="fw-bold" th:text="${#numbers.formatInteger(totalRecruitCount, 0, 'COMMA')}"></span><span>건</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col p-2 me-4" style="color: #495057; background-color: #f1ede9;">
+                                <div class="row">
+                                    <div class="col" style="font-size: large;">
+                                        <span style="color: #ca8f54;" class="fw-bold">승인대기</span>
+                                        <span>중인 실습 건 수</span>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col text-end">
+                                        <span style="font-size: xx-large;" class="fw-bold" th:text="${#numbers.formatInteger(waitingRecruitCount, 0, 'COMMA')}"></span><span>건</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col p-2" style="color: #495057; background-color: #f2f4ff;">
+                                <div class="row">
+                                    <div class="col" style="font-size: large;">
+                                        <span>등록 건 수 대비 </span>
+                                        <span style="color: #5f6480;" class="fw-bold">실습 종료</span>
+                                        <span> 비율</span>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col text-end">
+                                        <span style="font-size: xx-large;" class="fw-bold" th:text="${getFinishedPercent}"></span><span>%</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
-
                         <div class="row mb-4">
+                            <div class="col text-end" style="font-size: small;">
+                                <i class="bi bi-asterisk text-danger"></i><span>비율은 소수점 첫째자리 절사</span>
+                            </div>
+                        </div>
+                        <div class="row">
                             <div class="col">
-                                <div class="card shadow-sm">
-                                    <div class="card-body">
-                                        <h6 class="mb-3" style="font-weight: 600; color: #495057;">
-                                            <!-- <i class="bi bi-card-checklist me-2" style="color: #0d6efd;"></i> -->
-                                            📌주요 업무 안내
-                                        </h6>
-                                        <ul class="mb-0" style="font-size: 0.95rem; color: #495057;">
-                                            <!-- <li>외부기관 실습 모집글 승인 및 반려 처리</li> -->
-                                            <li>현장실습 모집 공고 확인 및 검토</li>
-                                            <li>학생 신청서 열람 및 실습 배정 관리</li>
-                                            <!-- <li>실습 결과 및 만족도 통계 확인</li> -->
-                                            <li>전반적인 실습 운영 현황 관리</li>
-                                            <li>세미나 활동 관리 및 통계 확인</li>
-                                            <li>멘토링 프로그램 현황 관리</li>
-                                            <li>상담 지원 운영 및 지원</li>
-                                        </ul>
+                                <div class="row mb-4">
+                                    <div class="col p-2 me-4" style="border: #adadad solid 1px;">
+                                        <canvas id="recruitChart"></canvas>
+                                    </div>
+                                    <div class="col p-2" style="border: #adadad solid 1px;">
+                                        <canvas id="avgScoreChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col p-2 me-4" style="border: #adadad solid 1px;">
+                                        통계3
+                                    </div>
+                                    <div class="col p-2" style="border: #adadad solid 1px;">
+                                        통계4
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="row mb-5">
-                            <div class="col">
-                                <div class="card shadow-sm">
-                                    <div class="card-body">
-                                        <h6 class="mb-3" style="font-weight: 600; color: #495057;">
-                                            <!-- <i class="bi bi-journal-text me-2" style="color: #0d6efd;"></i> -->
-                                            🧭사용 가이드
-                                        </h6>
-                                        <p class="mb-2 text-muted" style="font-size: 0.9rem;">
-                                            좌측 메뉴를 통해 아래 항목들을 차례로 관리하실 수 있습니다.
-                                        </p>
-                                        <ul class="mb-0 small text-muted">
-                                            <li><strong>기관별 관리</strong> - 등록된 외부기관의 정보와 기관별 작성된 글을 확인합니다.</li>
-                                            <li><strong>승인 대기 목록</strong> - 기관이 등록한 실습 모집 글을 검토합니다.</li>
-                                            <li><strong>실습모집현황</strong> - 모든 실습 모집 글과 정보들을 열람합니다.</li>
-                                        </ul>
-                                        <ul class="mb-0 small text-muted mt-3">
-                                            <li><strong>등록 승인 목록</strong> - 기관이 등록한 세미나의 승인을 검토합니다.</li>
-                                            <li><strong>수정/삭제 요청</strong> - 세미나의 수정 및 삭제 요청들을 처리할 수 있습니다.</li>
-                                            <li><strong>세미나실 목록</strong> - 세미나실을 등록하거나 상세정보들을 관리합니다.</li>
-                                            <li><strong>출결 관리</strong> - 진행한 세미나에 대한 학생들의 출결을 처리합니다.</li>
-                                            <li><strong>통계 대시보드</strong> - 전반적인 세미나의 통계들을 확인할 수 있습니다.</li>
-                                        </ul>
-                                        <ul class="mb-0 small text-muted mt-3">
-                                            <li><strong>멘토구인글 목록</strong> - 학생들이 멘토를 구인하는 글들을 확인할 수 있습니다.</li>
-                                            <li><strong>멘티구인글 목록</strong> - 학생들이 멘티를 구인하는 글들을 확인할 수 있습니다.</li>
-                                            <li><strong>게시글 관리</strong> - 멘토링에 대한 모든 게시글들을 관리합니다.</li>
-                                        </ul>
-                                        <ul class="mb-0 small text-muted mt-3">
-                                            <li><strong>상담 정보</strong> - 관리자의 상담 공지, 나의 상담 일정들을 확인할 수 있습니다.</li>
-                                            <li><strong>상담 일정</strong> - 관리자의 상담일정을 등록할 수 있으며, 한달주기로 변경 가능합니다.</li>
-                                            <li><strong>대기중인 상담</strong> - 대기중인 상담 목록들을 확인할 수 있습니다.</li>
-                                            <li><strong>상담 이력</strong> - 진행된 상담들을 검토할 수 있습니다.</li>
-                                            <li><strong>후기 목록 확인</strong> - 학생들이 작성한 후기들을 열람 할 수 있습니다.</li>
-                                            <li><strong>상담장소관리</strong> - 상담이 진행되는 장소들을 관리합니다.</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-
-                        <div class="row mb-5">
-                            <div class="col">
-                                <div class="text-muted small text-end">
-                                    ⓒ 2025 Internship Center Admin System
-                                </div>
-                            </div>
-                        </div>
 
 
                         
@@ -288,7 +267,153 @@
 
 </div>
 
+<script>
+    // 통계1 (기관별 실습모집글 개수)
+    fetch('/api/internship/isp/admin/totalRecruitCount')
+        .then(response => response.json())
+        .then(data => {
+            const result = data.result;
 
+            const labels = result.map(item => item.name);
+            const counts = result.map(item => item.totalCount);
+
+            const ctx = document.getElementById('recruitChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '실습모집글 건 수',
+                        data: counts,
+                        backgroundColor: [
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)',
+                            'rgba(255, 159, 64, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)',
+                            'rgba(255, 159, 64, 1)'
+                        ],
+                        borderWidth: 1,
+                        barThickness: 40
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                font: {
+                                    size: 13
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(200,200,200,0.2)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: {
+                                    size: 13
+                                }
+                            }
+                        }
+                    },
+                    hover: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                }
+            });
+        })
+        .catch(error => {
+            console.error('데이터 로딩 실패:', error);
+        });
+
+
+    
+
+    // 통계2 (기관별 평균 만족도 점수)
+    fetch('/api/internship/isp/admin/getAvgScore')
+        .then(response => response.json())
+        .then(data => {
+            const result = data.result;
+
+            const labels = result.map(item => item.name);
+            const scores = result.map(item => item.avgScore);
+
+            const ctx = document.getElementById('avgScoreChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar', // 기본 방향: 세로 막대그래프
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '평균 만족도 점수',
+                        data: scores,
+                        backgroundColor: 'rgba(75, 192, 192, 0.7)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: {
+                                    size: 13
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y.toFixed(2);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        })
+        .catch(error => {
+            console.error('데이터 로딩 실패:', error);
+        });
+
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"

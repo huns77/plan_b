@@ -10,11 +10,22 @@ import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
+import com.choongang.univ.job.reserve.dto.JobPaySelectDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
 import com.choongang.univ.job.reserve.dto.ReservationCheckDto;
 
 @Mapper
 public interface JobReserveSqlMapper {
+
+    // 강의실 선택정보 임시저장
+    public void insertPreReserve(JobPaySelectDto jobPaySelectDto);
+
+    // 선택정보 임시저장 - tid 저장
+    public void updateTidById(@Param("id") int id, @Param("tid") String tid);
+
+    public int updateStatusToSuccess(@Param("id") int id);
+
+    public int getFacilityFee(int id);
 
     // 예약 일정 기반으로 예약 시간 조회 
     public List<LocalTime> getReservedTimes(@Param("roomId") int roomId, @Param("date") LocalDate date);

@@ -160,10 +160,12 @@ public class InternshipCounselStudentService {
         StudentDto studentDto = internshipCounselStudentMapper.findStudentDtoByStudentId(studentId);
         Map<String,Object> map = new HashMap<>();
         map.put("student", studentDto);
-        map.put("gpa",internshipCounselStudentMapper.findpartmentByMajorId(studentDto.getMajor()));
+        map.put("gpa",internshipCounselStudentMapper.findGpa(studentId));
         map.put("major", internshipCounselStudentMapper.findpartmentByMajorId(studentDto.getMajor()));
         return map;
     }
+
+    
 
    
 
