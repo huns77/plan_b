@@ -11,6 +11,7 @@
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
     <link rel="stylesheet" th:href="@{/job/career/css/jobCareer.css}" />
     <link rel="stylesheet" href="/job/common/css/std.css">
+    <link rel="stylesheet" href="/job/common/css/stdTitle.css">
 
     <title>취창업센터</title>
 
@@ -108,15 +109,7 @@
             margin-top: 0.75rem;
         }
 
-        a {
-            color: #36b6b0; /* 원하는 색상 */
-            text-decoration: none;
-        }
 
-        a:hover {
-            color: #2a8f8a; /* 호버 시 색상 (선택사항) */
-            text-decoration: underline;
-        }
 
 
     </style>
@@ -167,211 +160,222 @@
             </div>
             <div class="col">
 
-                <!-- <div class="row mx-auto mb-2">
-                    <div class="col">
-                        <span class="font-0-8 page-category-gray d-flex align-items-center gap-2">
-                            <span>공고지원내역</span>
-                            <span>&gt;</span>
-                            <i class="bi bi-clipboard-check"></i><span>지원내역관리</span>
-                        </span>
-                    </div>
-                </div> -->
-
                 <div class="row mx-auto mb-2 mt-4">
                     <div class="col">
-                    <span class="font-0-8 page-category-gray d-flex justify-content-end align-items-center gap-2">
-                        <a href="/job/center/jobStudentCenterIntro">
-                            <span>취업 창업 센터</span>
-                        </a>
-                        <span>&gt;</span>
-                        <span>지원내역관리</span>
-                    </span>
-                    </div>
-                </div>
-
-                <div class="row mx-auto mb-4">
-                    <div class="col mt-1">
                         <div class="d-flex align-items-center gap-2">
-                            <div style="width: 4px; height: 1.7rem; background-color: #d1d1d1fb;"></div>
+                            <div style="width: 4px; height: 1.7rem; background-color: #1c2c50;"></div>
                             <span class="fw-bold main-title">지원내역관리</span>
                         </div>
-                        <p class="description mt-2 mb-0 text-muted" style="font-size: 0.9rem;">
+                        <p class="description mt-2 mb-0 text-muted mb-4" style="font-size: 0.9rem;">
                         지원하신 채용 공고와 해당하는 이력서를 확인하실 수 있습니다.
                         </p>
                     </div>
+                    <div class="col">
+                        <span class="font-0-8 d-flex justify-content-end align-items-center gap-2">
+                            <a class="a-text" href="/job/center/jobStudentCenterIntro">
+                                <span>취업 창업 센터</span>
+                            </a>
+                            <span>&gt;</span>
+                            <span class="cate-gray-text a-text">지원내역관리</span>
+                        </span>
+                    </div>
                 </div>
+
+
 
 
                 <!-- 지원 내역 목록 -->
                 <div class="row mx-auto">
                     <div class="col">
 
-                        <div class="row mb-3">
+
+                        <!-- 지원 이력이 있을 때 -->
+                        <div class="row mx-auto mb-4 " th:unless="${applicationList.size() == 0}" style="border-top: 2px solid black !important;">
+                            <!-- <div class="row mb-3" > -->
                             <div class="col">
+
+                                <div class="row">
+                                    <div class="col-10"></div>
+                                </div>
+
+                                <div class="row mb-2">
+                                    <div class="col">
+                                        <!-- 테이블 헤더 -->
+                                        <div class="row border title-box">
+                                            <div class="col-2 text-center py-2">
+                                                <span class="font-0-8">지원일</span>
+                                            </div>
+                                            <div class="col-5 text-center py-2">
+                                                <span class="font-0-8">지원내역</span>
+                                            </div>
+                                            <div class="col-2 text-center py-2 px-1 ">
+                                                <span class="font-0-8">공고진행상태</span>
+                                            </div>
+                                            <div class="col-1 text-center py-2">
+                                                <span class="font-0-8">열람여부</span>
+                                            </div>
+                                            <div class="col-1 text-center py-2">
+                                                <span class="font-0-8">서합여부</span>
+                                            </div>
+                                            <div class="col-1 text-center py-2">
+                                                <span class="font-0-8">지원취소</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- 테이블 내용(반복) -->
+                                        <div class="row border-bottom border-start border-end resumeListRow" th:each="applicationData : ${applicationList}">
+
+                                            <div class="col-2 p-3 d-flex text-center flex-column justify-content-center">
+                                                <span class="font-0-9" th:text="${applicationData.created_at}"></span>
+                                            </div>
+
+                                            <div class="col-5 py-3 d-flex flex-column justify-content-center" th:onclick="'moveApplicationDetailPage(' + ${applicationData.id} + ')'">
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <span class="font-0-9" th:text="${applicationData.company_name}"></span>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <span class="fw-bold font-0-9" th:text="${applicationData.recruitment_title}"></span>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-">
+                                                        <span class="font-0-8 font-gray-818181 pe-2" th:text="${applicationData.full_region_name}"></span>
+                                                        <span class="font-0-8 font-gray-818181" th:text="${applicationData.major_category_name + ' > ' +  applicationData.middle_category_name}"></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-2 py-3 px-1 text-center d-flex flex-column justify-content-center">
+                                                <!-- <span th:text="${applicationData.recruitment_status + '(~' + applicationData.apply_deadline + ')'}"></span> -->
+                                                    <span class="font-0-8 font-my-gray" th:text="${applicationData.recruitment_status + ' (~' +
+                                                (applicationData.apply_deadline != null ? #strings.substring(#dates.format(applicationData.apply_deadline, 'yyyy-MM-dd'), 5) : '') + ')'}"></span>
+                                            </div>
+
+                                            <div class="col-1 py-3 text-center d-flex flex-column justify-content-center">
+                                                <span class="font-0-8 font-my-gray" th:text="${applicationData.is_read}"></span>
+                                            </div>
+
+                                            <div class="col-1 py-3 text-center d-flex flex-column justify-content-center">
+                                                <span class="font-0-8 font-my-gray" th:text="${applicationData.is_resume_pass}"></span>
+                                            </div>
+
+
+                                            <div class="col-1 py-3 align-content-center text-center d-flex flex-column justify-content-center" th:if="${applicationData.is_read == '열람'}">
+                                                <span class="font-0-8 font-my-gray">취소불가</span>
+                                            </div>
+
+                                            <div class="col-1 py-3 align-content-center text-center d-flex flex-column justify-content-center align-items-center" th:if="${applicationData.is_read == '미열람'}">
+                                                <span class="btn font-0-8 fw-bold rounded-0 border text-danger px-2" th:onclick="'openCancleApplyModal(' + ${applicationData.id} + ')'" style="max-width: 100px;">지원취소</span>
+                                            </div>
+
+
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- <div class="row">
+                                    <div class="col p-3" style="background-color: #f8f9fa;">
+                                        <span class="font-0-8 table-font-color">입사지원을 한 후 해당하는 이력서의 삭제가 불가능하오니 신중하게 작성 부탁드립니다.</span>
+                                    </div>
+                                </div> -->
+
+                            </div>
+                        </div>
+
+
+                        <!-- 지원 이력이 없을 때 -->
+                        <div class="row mb-4 mx-auto border-bottom border-start border-end" th:if="${applicationList.size() == 0}"  style="border-top: 2px solid black !important;">
+                            <!-- <div class="row mb-3" > -->
                             <div class="col">
 
-
-                                <!-- 지원 이력이 있을 때 -->
-                                <div class="row mb-3 " th:unless="${applicationList.size() == 0}" style="border-top: 2px solid black !important;">
-                                    <!-- <div class="row mb-3" > -->
-                                    <div class="col">
-
-                                        <div class="row">
-                                            <div class="col-10"></div>
-                                        </div>
-
-                                        <div class="row mb-2">
-                                            <div class="col">
-                                                <!-- 테이블 헤더 -->
-                                                <div class="row border title-box">
-                                                    <div class="col-2 text-center py-2">
-                                                        <span class="font-0-8">지원일</span>
-                                                    </div>
-                                                    <div class="col-5 text-center py-2">
-                                                        <span class="font-0-8">지원내역</span>
-                                                    </div>
-                                                    <div class="col-2 text-center py-2 px-1 ">
-                                                        <span class="font-0-8">공고진행상태</span>
-                                                    </div>
-                                                    <div class="col-1 text-center py-2">
-                                                        <span class="font-0-8">열람여부</span>
-                                                    </div>
-                                                    <div class="col-1 text-center py-2">
-                                                        <span class="font-0-8">서합여부</span>
-                                                    </div>
-                                                    <div class="col-1 text-center py-2">
-                                                        <span class="font-0-8">지원취소</span>
-                                                    </div>
-                                                </div>
-
-                                                <!-- 테이블 내용(반복) -->
-                                                <div class="row border-bottom border-start border-end resumeListRow" th:each="applicationData : ${applicationList}">
-
-                                                    <div class="col-2 p-3 d-flex text-center flex-column justify-content-center">
-                                                        <span class="font-0-9" th:text="${applicationData.created_at}"></span>
-                                                    </div>
-
-                                                    <div class="col-5 py-3 d-flex flex-column justify-content-center" th:onclick="'moveApplicationDetailPage(' + ${applicationData.id} + ')'">
-                                                        <div class="row">
-                                                            <div class="col">
-                                                                <span class="font-0-9" th:text="${applicationData.company_name}"></span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col">
-                                                                <span class="fw-bold font-0-9" th:text="${applicationData.recruitment_title}"></span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-">
-                                                                <span class="font-0-8 font-gray-818181 pe-2" th:text="${applicationData.full_region_name}"></span>
-                                                                <span class="font-0-8 font-gray-818181" th:text="${applicationData.major_category_name + ' > ' +  applicationData.middle_category_name}"></span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-2 py-3 px-1 text-center d-flex flex-column justify-content-center">
-                                                        <!-- <span th:text="${applicationData.recruitment_status + '(~' + applicationData.apply_deadline + ')'}"></span> -->
-                                                         <span class="font-0-8 font-my-gray" th:text="${applicationData.recruitment_status + ' (~' +
-                                                        (applicationData.apply_deadline != null ? #strings.substring(#dates.format(applicationData.apply_deadline, 'yyyy-MM-dd'), 5) : '') + ')'}"></span>
-                                                    </div>
-
-                                                    <div class="col-1 py-3 text-center d-flex flex-column justify-content-center">
-                                                        <span class="font-0-8 font-my-gray" th:text="${applicationData.is_read}"></span>
-                                                    </div>
-
-                                                    <div class="col-1 py-3 text-center d-flex flex-column justify-content-center">
-                                                        <span class="font-0-8 font-my-gray" th:text="${applicationData.is_resume_pass}"></span>
-                                                    </div>
-
-
-                                                    <div class="col-1 py-3 align-content-center text-center d-flex flex-column justify-content-center" th:if="${applicationData.is_read == '열람'}">
-                                                        <span class="font-0-8 font-my-gray">취소불가</span>
-                                                    </div>
-
-                                                    <div class="col-1 py-3 align-content-center text-center d-flex flex-column justify-content-center align-items-center" th:if="${applicationData.is_read == '미열람'}">
-                                                        <span class="btn font-0-8 fw-bold rounded-0 border text-danger px-2" th:onclick="'openCancleApplyModal(' + ${applicationData.id} + ')'" style="max-width: 100px;">지원취소</span>
-                                                    </div>
-
-
-
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- <div class="row">
-                                            <div class="col p-3" style="background-color: #f8f9fa;">
-                                                <span class="font-0-8 table-font-color">입사지원을 한 후 해당하는 이력서의 삭제가 불가능하오니 신중하게 작성 부탁드립니다.</span>
-                                            </div>
-                                        </div> -->
-
-                                    </div>
-                                </div>
-
-
-                                <!-- 지원 이력이 없을 때 -->
-                                <div class="row mb-5" th:if="${applicationList.size() == 0}"  style="border-top: 2px solid black !important;">
-                                    <!-- <div class="row mb-3" > -->
-                                    <div class="col">
-
-                                        <div class="row mt-5">
+                                <div class="row mt-5">
+                                    <div class="col text-center">
+                                        <!-- <i class="bi bi-folder-x fs-1 text-secondary mb-3"></i> -->
+                                        <div class="row mb-2 align-items-center">
                                             <div class="col text-center">
-                                                <!-- <i class="bi bi-folder-x fs-1 text-secondary mb-3"></i> -->
-                                                <div class="row mb-2 align-items-center">
-                                                    <div class="col text-center">
-                                                        <img class="img-fluid" src="/job/career/image/no_resume.png" alt="이력서없음" style="max-width: 250px;">
-                                                    </div>
-                                                </div>
-                                                <h4 class="fw-bold">등록된 지원 이력이 없습니다.</h4>
-                                                <p class="mt-2 mb-0 font-my-gray font-0-9">
-                                                    지금 다양한 채용 공고가 여러분을 기다리고 있습니다.
-                                                </p>
-                                                <p class="mb-3 font-my-gray font-0-9">
-                                                    마음에 드는 분야를 찾아 첫 지원을 시작해보세요.
-                                                </p>
+                                                <img class="img-fluid" src="/job/career/image/no_resume.png" alt="이력서없음" style="max-width: 250px;">
                                             </div>
                                         </div>
-                                        <div class="row mb-2">
-                                            <div class="col text-center">
-                                                <a href="/job/career/student/recruitmentListPage" class="btn btn-outline-primary px-4 py-2 rounded-0 " style="text-decoration: none; background-color: #0066fffb; color: #ffffff;">
-                                                    채용공고 보러 가기
-                                                </a>
-                                            </div>
-                                        </div>
-
-
+                                        <h4 class="fw-bold">등록된 지원 이력이 없습니다.</h4>
+                                        <p class="mt-2 mb-0 font-my-gray font-0-9">
+                                            지금 다양한 채용 공고가 여러분을 기다리고 있습니다.
+                                        </p>
+                                        <p class="mb-3 font-my-gray font-0-9">
+                                            마음에 드는 분야를 찾아 첫 지원을 시작해보세요.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="row mb-5">
+                                    <div class="col text-center">
+                                        <a href="/job/career/student/recruitmentListPage" class="btn btn-outline-primary px-4 py-2 rounded-0 " style="text-decoration: none; background-color: #0066fffb; color: #ffffff;">
+                                            채용공고 보러 가기
+                                        </a>
                                     </div>
                                 </div>
 
 
-
-                                <div class="row mt-4">
-                                    <div class="col  rounded">
-
-                                        <!-- 하단부 남는 공간인데 뭐 넣을 게 없다;;; -->
+                            </div>
+                        </div>
 
 
 
-                                    </div>
-                                    <div class="col-auto"></div>
-                                    <div class="col  rounded " >
-                                        <div class="row">
-                                            <div class="col">
+                        <div class="row mt-2">
+                            <div class="col  rounded">
 
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                </div>
-
+                                <!-- 하단부 남는 공간인데 뭐 넣을 게 없다;;; -->
 
 
 
                             </div>
-                            <!-- <div class="col-2"></div> -->
+                            <div class="col-auto"></div>
+                            <div class="col  rounded " >
+                                <div class="row">
+                                    <div class="col">
+
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
 
 
+
+
+                    </div>
+
+                </div>
+
+
+                <div class="row mx-auto d-flex align-items-center justify-content-center">
+                    <div class="col-4 text-start">
+                        <a class="btn border rounded-0 gray-btn-border" style="text-decoration: none;" onclick="history.back()">이전</a>
+                    </div>
+                    <div class="col">
+                        <div class="paginationDiv">
+                            <div class="recruitmentListPaginationDiv d-flex justify-content-center gap-1">
+                                <!-- 항상 보이는 이전 버튼 -->
+                                <button class="btn rounded-0 px-2 py-1 border-0">
+                                    <i class="bi bi-chevron-left"></i>
+                                </button>
+
+                                <div class="btnDiv">
+                                    <!-- 숫자 버튼 -->
+                                    <button class="btn rounded-0 px-2 py-1 paginationBtn">1
+                                    </button>
+                                </div>
+
+                                <!-- 항상 보이는 다음 버튼 -->
+                                <button class="btn rounded-0 px-2 py-1 border-0">
+                                    <i class="bi bi-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
 
                     </div>
                 </div>

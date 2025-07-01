@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+
+    <title>모집 일정</title>
+
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .product-card img {
+            width: 100%;
+            border-radius: 15px 15px 0 0;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .page-title {
+            font-size: 35px;
+            margin-bottom: 38px;
+            margin-top: 45px;
+            font-weight: bold;
+        }
+
+        .split-line {
+            height: 3px;
+            width: calc(100% - 40px);
+            background: linear-gradient(to right, navy 160px, #f5f5f5 100px);
+            border-radius: 2px;
+            margin-bottom: 45px;
+            padding-right: 40px;
+            box-sizing: border-box;
+        }
+
+        .split-line-sub {
+            height: 3px;
+            width: calc(100% - 40px);
+            background: linear-gradient(to right, navy 110px, #f5f5f5 100px);
+            border-radius: 2px;
+            margin-bottom: 45px;
+            padding-right: 40px;
+            box-sizing: border-box;
+        }
+
+        /* 스타일 개선을 위한 추가/수정된 부분 */
+        .schedule-card {
+            margin-bottom: 30px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, .08); /* 그림자 더 강하게 */
+        }
+
+        .schedule-header {
+            background-color: #003366; /* Navy color */
+            color: white;
+            padding: 18px 25px; /* 패딩 증가 */
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            font-size: 1.35rem; /* 글자 크기 약간 증가 */
+            font-weight: bold;
+        }
+
+        .card-body {
+            padding: 25px; /* 내부 패딩 증가 */
+        }
+
+        .room-type-item {
+            padding: 15px 0; /* 세로 패딩 증가 */
+            border-bottom: 1px dashed #eee;
+            display: flex; /* Flexbox 추가 */
+            justify-content: space-between; /* 내용과 버튼을 양 끝으로 배치 */
+            align-items: center; /* 세로 중앙 정렬 */
+        }
+
+        .room-type-item:last-child {
+            border-bottom: none;
+        }
+
+        .room-type-item p {
+            margin-bottom: 5px; /* 문단 하단 마진 조정 */
+        }
+
+        .room-type-item p.small {
+            margin-top: 0; /* 작은 텍스트 마진 조정 */
+        }
+
+        .alert-warning {
+            padding: 15px; /* 알림 메시지 패딩 */
+            margin-top: 20px; /* 상단 마진 */
+            margin-bottom: 20px; /* 하단 마진 */
+            border-radius: 5px;
+        }
+
+        .btn-primary {
+            background-color: #003366;
+            border-color: #003366;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #002244;
+            border-color: #002244;
+        }
+    </style>
+
+</head>
+<body>
+
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+    <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
+
+        <img src="/common/img/visual.png" alt="visual banner"/>
+
+        <div class="row">
+            <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+                <div th:replace="~{residence/common/studentSidebar::studentSidebar}"></div>
+            </div>
+
+            <div class="col ps-5 pe-5 pb-5">
+                <div class="row">
+                    <div class="col">
+                        <h3 class="page-title pe-1">모집 일정</h3>
+                        <div class="split-line"></div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col">
+                        <div th:each="scheduleMap : ${pageResponse.content}" class="schedule-card">
+                            <div th:with="schedule=${scheduleMap.schedule}, roomTypes=${scheduleMap.roomTypes}">
+                                <div class="schedule-header">
+                                    <span th:text="${schedule.name} + ' (' + ${schedule.year} + '년 ' + ${schedule.term} + ')'"></span>
+                                </div>
+                                <div class="card-body">
+                                    <p class="mb-2"><strong>신청 기간:</strong> <span
+                                            th:text="${#temporals.format(schedule.applicationStartDate, 'yyyy-MM-dd HH:mm')}"></span>
+                                        ~
+                                        <span th:text="${#temporals.format(schedule.applicationEndDate, 'yyyy-MM-dd HH:mm')}"></span>
+                                    </p>
+                                    <p class="mb-3"><strong>거주 기간:</strong> <span
+                                            th:text="${#temporals.format(schedule.stayStartDate, 'yyyy-MM-dd')}"></span>
+                                        ~
+                                        <span th:text="${#temporals.format(schedule.stayEndDate, 'yyyy-MM-dd')}"></span>
+                                    </p>
+
+                                    <h5 class="mt-4 mb-3">모집 방 종류:</h5>
+                                    <div th:if="${not #lists.isEmpty(roomTypes)}">
+                                        <div th:each="roomType : ${roomTypes}" class="room-type-item">
+                                            <div>
+                                                <p class="mb-1">
+                                                    <strong>성별:</strong> <span
+                                                        th:text="${roomType.gender == 'M' ? '남성' : (roomType.gender == 'F' ? '여성' : '혼성/N/A')}"></span>
+                                                    |
+                                                    <strong>정원:</strong> <span th:text="${roomType.capacity}"></span>인실 |
+                                                    <strong>방 크기:</strong> <span th:text="${roomType.roomSize}"></span>m² |
+                                                    <strong>예상 비용:</strong> <span
+                                                        th:text="${#numbers.formatDecimal(roomType.fee, 0, 'COMMA', 0, 'POINT')} + '원'"></span>
+                                                </p>
+                                                <p class="mb-0 small text-muted"><strong>제공 설비:</strong> <span
+                                                        th:text="${roomType.roomContent}"></span></p>
+                                            </div>
+                                            <div class="ms-auto">
+                                                <a th:href="@{'/residence/student/apply/' + ${roomType.id}}"
+                                                   th:classappend="${roomType.genderMismatch} or ${roomType.alreadyApplied} ? 'disabled btn-secondary' : 'btn-primary'"
+                                                   th:text="${roomType.genderMismatch} ? '성별 불일치' : (${roomType.alreadyApplied} ? '이미 신청됨' : '신청하기')"
+                                                   class="btn btn-sm"
+                                                   th:attr="onclick=|${(roomType.genderMismatch or roomType.alreadyApplied) ? 'return false;' : ''}|">
+                                                    신청하기
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div th:unless="${not #lists.isEmpty(roomTypes)}"
+                                         class="alert alert-warning mt-3 text-center" role="alert">
+                                        모집 방 종류가 없습니다.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${pageResponse.content.isEmpty()}" class="alert alert-info text-center mt-5"
+                             role="alert">
+                            현재 모집 중인 일정이 없습니다.
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${pageResponse.totalPages > 0}" class="row mt-5">
+                    <div class="col d-flex justify-content-center">
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination">
+                                <li class="page-item" th:classappend="${pageResponse.currentPage <= 1} ? 'disabled'">
+                                    <a class="page-link"
+                                       th:href="@{/residence/student/applicationList(page=${pageResponse.currentPage - 1}, pageSize=${pageResponse.pageSize})}"
+                                       aria-label="Previous">
+                                        <span aria-hidden="true">&laquo;</span>
+                                    </a>
+                                </li>
+
+                                <li class="page-item"
+                                    th:each="pageNum : ${#numbers.sequence(pageResponse.startPage, pageResponse.endPage)}"
+                                    th:classappend="${pageNum == pageResponse.currentPage} ? 'active'">
+                                    <a class="page-link"
+                                       th:href="@{/residence/student/applicationList(page=${pageNum}, pageSize=${pageResponse.pageSize})}"
+                                       th:text="${pageNum}">1</a>
+                                </li>
+
+                                <li class="page-item"
+                                    th:classappend="${pageResponse.currentPage >= pageResponse.totalPages} ? 'disabled'">
+                                    <a class="page-link"
+                                       th:href="@{/residence/student/applicationList(page=${pageResponse.currentPage + 1}, pageSize=${pageResponse.pageSize})}"
+                                       aria-label="Next">
+                                        <span aria-hidden="true">&raquo;</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 메시지 표시 스크립트 (Controller에서 RedirectAttributes로 전달된 메시지)
+        document.addEventListener("DOMContentLoaded", function () {
+            const successMessage = "[[${successMessage}]]";
+            const errorMessage = "[[${errorMessage}]]";
+
+            if (successMessage && successMessage !== "") {
+                alert(successMessage);
+            }
+            if (errorMessage && errorMessage !== "") {
+                alert(errorMessage);
+            }
+        });
+    </script>
+</body>
+</html>

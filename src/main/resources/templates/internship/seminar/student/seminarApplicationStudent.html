@@ -22,6 +22,7 @@
         .active-menu {
             color: #3495ac !important;
             font-weight: bold;
+            color: #e6b7df;
         }
 
         .top-button {
@@ -131,6 +132,12 @@
             cursor: pointer;
         
         }
+        .fc-col-header-cell-cushion {
+        text-decoration: none !important;
+        }
+        .fc-daygrid-day-number {
+        text-decoration: none !important;
+        }
     </style>
     
     <script>
@@ -208,6 +215,41 @@
                         </div>
                         <div class="row">
                             <div class="col">
+                                <div class="d-flex flex-wrap align-items-center gap-3 my-3 justify-content-center">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="rounded-circle d-inline-block" style="width: 16px; height: 16px; background: #B3D7FF;"></span>
+                                        <span class="small">진로/취업</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="rounded-circle d-inline-block" style="width: 16px; height: 16px; background: #D6CCFF;"></span>
+                                        <span class="small">현장실습</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="rounded-circle d-inline-block" style="width: 16px; height: 16px; background: #C8F2E0;"></span>
+                                        <span class="small">직무소개</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="rounded-circle d-inline-block" style="width: 16px; height: 16px; background: #e6b7df;"></span>
+                                        <span class="small">기술/산업 트렌드</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="rounded-circle d-inline-block" style="width: 16px; height: 16px; background: #FFF2B2;"></span>
+                                        <span class="small">포트폴리오/자기소개서</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="rounded-circle d-inline-block" style="width: 16px; height: 16px; background: #E5D4B4;"></span>
+                                        <span class="small">IT</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="rounded-circle d-inline-block" style="width: 16px; height: 16px; background: #D5F2D5;"></span>
+                                        <span class="small">스킬역량</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="rounded-circle d-inline-block" style="width: 16px; height: 16px; background: #EAF2FA"></span>
+                                        <span class="small">기타</span>
+                                    </div>
+                                    <!-- 필요하면 추가 -->
+                                    </div>
                             </div>
                         </div>
                         <div class="row">
@@ -390,6 +432,35 @@
                  const seminarEvents = seminarHistory
                 .filter(seminar => seminar.start_date && seminar.end_date)
                 .map(seminar => {
+                    let color = "#cccccc";
+                    switch (seminar.categoryName) {
+                        case "진로/취업":
+                            color = "#B3D7FF"; // 파랑
+                            break;
+                        case "현장실습":
+                            color = "#D6CCFF"; // 보라
+                            break;
+                        case "직무소개":
+                            color = "#C8F2E0"; // 청록
+                            break;
+                        case "기술/산업 트렌드":
+                            color = "#e6b7df";
+                            break;
+                        case "포트폴리오/자기소개서":
+                            color = "#FFF2B2";
+                            break;
+                        case "IT":
+                            color = "#E5D4B4";
+                            break;
+                        case "스킬 역량":
+                            color = "#D5F2D5";
+                            break;
+                        case "기타":
+                            color ="#EAF2FA";
+                            break;
+                        default:
+                            color = "#EAF2FA"; // 기타
+                        }
                     const start = seminar.start_date.replace(' ', 'T');
                     const end = seminar.end_date.replace(' ', 'T');
                     return {
@@ -399,7 +470,7 @@
                         description: seminar.manager_name,
                         imageUrl: seminar.image,
                         seminarId: seminar.seminarId,
-                        color: '#D6E5FA',
+                        color: color,
                         textColor: '#333',
                         allDay: false
                     };
@@ -417,6 +488,7 @@
             }
                 // 캘린더
                 function renderCalendar(events) {
+                    
                     const calendarEl = document.getElementById('calendar');
                     calendar = new FullCalendar.Calendar(calendarEl, {
                     initialView: 'dayGridMonth',
@@ -425,8 +497,8 @@
                     height: 700,
                     eventDisplay: "block",
                     displayEventTime: true,
-                    dayMaxEvents: true,
-                    dayMaxEventRows: true,
+                    dayMaxEvents: false,
+                    dayMaxEventRows: false,
                     events: events,
                     headerToolbar: {
                         left: 'title',
@@ -542,6 +614,10 @@
                             info.el.style.backgroundColor = "#f0f5ff";
                             info.el.style.color = "#0053c7";
                         }
+                          const bottom = info.el.querySelector('.fc-daygrid-day-bottom');
+                            if (bottom) {
+                                bottom.remove();
+                            }
                             const dateStr = info.date.toISOString().split('T')[0];
                             const dayCell = info.el;
 
@@ -572,27 +648,27 @@
                             });
                     },
                     eventDidMount: function(info) {
-                        const event = info.event;
-                        info.el.style.border = "none";
-                        info.el.style.borderRadius = "8px";
-                        info.el.style.padding = "4px 8px";
-                        info.el.style.fontSize = "13px";
-                        info.el.style.lineHeight = "1.2";
-                        info.el.style.color = "#000";
-                        info.el.style.boxShadow = "0 1px 2px rgba(0,0,0,0.05)";
-                        info.el.title = info.event.extendedProps.description || "";
-                        if (info.event.extendedProps.description) {
-                            info.el.setAttribute("title", info.event.extendedProps.description);
-                            info.el.style.backgroundColor = "#E6CCFF";
-                            info.el.style.border = "none";
-                            info.el.style.borderRadius = "5px";
-                            info.el.style.color = "#333";
-                            info.el.style.fontSize = "13px";
-                            info.el.style.boxShadow = "0 1px 4px rgba(0,0,0,0.05)";
-                        }
-                        if (info.event.extendedProps.isMine) {
+                    const event = info.event;
 
+                    info.el.style.border = "none";
+                    info.el.style.borderRadius = "8px";
+                    info.el.style.padding = "4px 8px";
+                    info.el.style.fontSize = "13px";
+                    info.el.style.lineHeight = "1.2";
+                    info.el.style.boxShadow = "0 1px 2px rgba(0,0,0,0.05)";
+                    info.el.title = info.event.extendedProps.description || "";
+
+                    if (event.allDay) {
+                        if (event.extendedProps.isMine) {
+                        info.el.style.backgroundColor = "#ffe5b4"; // 기념일색
+                        info.el.style.color = "#000";
+                        } else {
+                        info.el.style.backgroundColor = "#ff7777"; // 공휴일색
+                        info.el.style.color = "#fff";
                         }
+                        return; 
+                    }
+
                     },
                     datesSet: function (info) {
                         const titleBtn = document.querySelector('.fc-customTitle-button');

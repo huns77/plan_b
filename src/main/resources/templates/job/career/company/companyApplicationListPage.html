@@ -73,12 +73,51 @@
             overflow: hidden;
         }
 
-
-
         .table-header-width .col {
             min-width: 100px;
         }
 
+        .table-header-color {
+            color: #464646;
+        }
+
+        .comp-navy-bg-btn:hover {
+            background-color: #314986 !important;
+            color: #ffffff;
+        }
+
+        .btn-close {
+            filter: invert(100%); /* 색상을 반전시킵니다. */
+        }
+
+        .ai-banner-div {
+            /* background: linear-gradient(90deg, #46c3f1, #9377f1); */
+            background: linear-gradient(200deg, #60e8ff, #b86bff);
+            width: 100%;
+            transition: transform 0.2s ease;
+            overflow: hidden;
+        }
+
+        .sparkle-icon {
+            animation: sparkle 1.8s infinite ease-in-out;
+        }
+
+        @keyframes sparkle {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .ai-banner-cursor {
+            color: white;
+            animation: cursor-bounce 1s infinite;
+        }
+
+        @keyframes cursor-bounce {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0); }
+        }
 
     </style>
     <script>
@@ -119,9 +158,9 @@
                             const tableRow = document.querySelector("#tableRowTemplate .tableRow").cloneNode(true);
                             tableRow.setAttribute("onclick", `moveApplicationDetailPage(${data.id}`);
                             let recruitment_title = data.recruitment_title;
-                            if (recruitment_title.length > 18) {
-                                recruitment_title = recruitment_title.substring(0, 18) + "...";
-                            }
+                            // if (recruitment_title.length > 18) {
+                            //     recruitment_title = recruitment_title.substring(0, 18) + "...";
+                            // }
                             tableRow.querySelector(".recruitmentTitleSpan").innerText = recruitment_title;
 
                             let dateString = data.created_at;
@@ -138,7 +177,7 @@
                             tableRow.querySelector(".createdAtSpan").innerText = formattedDate;
 
                             tableRow.querySelector(".salaryInfoSpan").innerText = data.salary_info;
-                            tableRow.querySelector(".cateNameSpan").innerText = data.major_cate_name + " > " + data.middle_cate_name;
+                            tableRow.querySelector(".cateNameSpan").innerText = data.middle_cate_name;
                             if(data.isRead == 'Y') {
                                 tableRow.querySelector(".isReadSpan").innerText = '열람';
                             } else {
@@ -156,11 +195,13 @@
                             //     resumeSelectRadioBtn.checked = true;
                             //     resumeSelectRadioBtn.click(); // 없으면 changeApplyModalContent 호출 안 됨
                             // });
+                            applicationTableDiv.classList.remove("scrollable-row");
 
                             applicationTableDiv.appendChild(tableRow);
                         }
                     } else {
                         const tableRow = document.querySelector("#tableNotRowTemplate .tableRow").cloneNode(true);
+                        applicationTableDiv.classList.remove("scrollable-row");
                         applicationTableDiv.appendChild(tableRow);
 
                     }
@@ -171,11 +212,11 @@
         }
 
         document.addEventListener("DOMContentLoaded", function () {
-            fetch(`/api/job/ai/getResumeScore`)
-                .then(response => response.json())
-                .then(json => {
-                    console.log(json.result);
-                });
+            // fetch(`/api/job/ai/getResumeScore`)
+            //     .then(response => response.json())
+            //     .then(json => {
+            //         console.log(json.result);
+            //     });
 
         });
 
@@ -205,15 +246,30 @@
                     </div>
                 </div>
 
-                <div class="row mt-4 w-100 mx-auto mb-3">
+
+
+                <div class="row mt-3 w-100 mx-auto mb-3">
                     <div class="col text-start ps-0">
-                        <a class="btn rounded-0 back-page-btn" onclick="goBack()">이전</a>
+                        <div class="row mb-1">
+                            <div class="col">
+                                <div class="ai-banner-div text-white d-flex justify-content-between align-items-center px-4 py-2 rounded-0 shadow-sm position-relative">
+
+                                    <div class="row w-100 d-flex justify-content-between align-items-center">
+                                        <div class="col-auto d-flex justify-content-between align-items-center text-center">
+                                            <img src="/job/career/image/openai_white.png" class="img-fluid" style="width: 1.4rem;"/>
+                                        </div>
+                                        <div class="col ps-0">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <span class=" fw-bold ls-m-003">AI 요약 기능을 통해 지원자의 이력서를 간편하게 열람 가능합니다.</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col text-end pe-0">
+                    <div class="col-auto text-end pe-0  d-flex justify-content-between align-items-center">
                         <div class="row">
-                            <div class="col"></div>
-                            <div class="col"></div>
-                            <div class="col"></div>
                             <div class="col">
                                 <!-- 카테고리 찾기 -->
                                 <select class="form-select rounded-0 isReadSelect" onchange="renderTable()">
@@ -229,7 +285,7 @@
 
                 <!-- 지원자 공고 목록 -->
                 <div class="row  min-width-table scrollable-container">
-                <!-- <div class="row"> -->
+                    <!-- <div class="row"> -->
                     <div class="col">
 
                         <div class="row gx-0 border-bottom table-header-width title-box" style="border-top: 2px solid #a3a3a3;">
@@ -269,7 +325,7 @@
                         <div class="scrollable-row applicationTableDiv" th:if="${dataList != null and !#lists.isEmpty(dataList)}">
                             <div class="row gx-0 py-2 align-items-center border-bottom table-content-wrapper" th:each="data : ${dataList}"  th:onclick="'moveApplicationDetailPage(' + ${data.id} + ')'">
                                 <div class="col-1 text-center px-0" style="max-width: 80px;">
-                                    <span class="text-overflow font-0-9-5 font-0-9-5" th:text="${data.id}"></span>
+                                    <span class="text-overflow font-0-9-5" th:text="${data.id}"></span>
                                 </div>
                                 <div class="col text-center px-2">
                                     <span class="text-overflow font-0-9-5 px-1" th:text="${data.person_name}"></span>
@@ -288,7 +344,7 @@
                                     <span class="text-overflow font-0-9-5" th:text="${data.salary_info}"></span>
                                 </div>
                                 <div class="col text-center px-2">
-                                    <span class="text-overflow font-0-9-5" th:text="${data.major_cate_name + ' > ' + data.middle_cate_name}"></span>
+                                    <span class="text-overflow font-0-9-5" th:text="${data.middle_cate_name}"></span>
                                 </div>
                                 <div class="col text-center px-2">
                                     <span class="text-overflow font-0-9-5" th:if="${data.isRead == 'Y'}" th:text="열람"></span>
@@ -298,7 +354,7 @@
                                     <span class="text-overflow font-0-9-5" th:text="${data.apply_result_status}"></span> <!-- 지원상태 -->
                                 </div>
                                 <div class="col text-center px-2" style="max-width: 50px;">
-                                    <span class="btn btn-dark rounded-0 text-overflow font-0-9-5" th:onclick="'moveApplicationDetailPage(' + ${data.id} + ')'">조회</span>
+                                    <span class="btn comp-navy-bg-btn rounded-0 font-0-9-5" th:onclick="'moveApplicationDetailPage(' + ${data.id} + ')'">조회</span>
                                 </div>
                             </div>
                             <!-- 반복될 부분 추가 가능 -->
@@ -333,7 +389,7 @@
                 <span class="text-overflow font-0-9-5 px-1 personNameSpan"></span>
             </div>
             <div class="col text-center px-2" style="min-width: 200px;">
-                <span class="font-0-9-5 recruitmentTitleSpan"></span>
+                <span class="text-overflow font-0-9-5 recruitmentTitleSpan"></span>
             </div>
             <div class="col text-center px-2">
                 <span class="text-overflow font-0-9-5 birthSpan"></span>
@@ -362,9 +418,9 @@
 
     <!-- 필터링 결과 없음 -->
     <div id="tableNotRowTemplate" class="d-none">
-        <div class="row gx-0 py-2 align-items-center tableRow p-5">
+        <div class="row gx-0 align-items-center tableRow p-5  border border-top-0">
             <div class="col text-center px-0">
-                <span class=" font-1-5 ">필터링 결과가 존재하지 않습니다.</span>
+                <span class="py-3">필터링 결과가 존재하지 않습니다.</span>
             </div>
         </div>
     </div>

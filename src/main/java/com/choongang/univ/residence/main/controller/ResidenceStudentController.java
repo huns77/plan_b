@@ -11,6 +11,7 @@ import com.choongang.univ.residence.main.dto.*;
 import com.choongang.univ.residence.main.service.ResidenceArticleServiceImpl;
 import com.choongang.univ.residence.main.service.ResidenceFacilityServiceImpl;
 import com.choongang.univ.residence.main.service.ResidencePaymentServiceImpl;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -39,7 +40,7 @@ public class ResidenceStudentController {
     private ResidencePaymentServiceImpl paymentService;
 
     @RequestMapping("residenceStudentMyPage")
-    public String residenceStudentmyPage(HttpSession session, Model model) {
+    public String residenceStudentmyPage(HttpSession session, Model model, HttpServletRequest request) {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
 
         model.addAttribute("student", student);
@@ -48,6 +49,8 @@ public class ResidenceStudentController {
             Map<String, Object> studentInfo = residenceStudentService.getStudentMyPageInfo(student.getId());
             model.addAttribute("studentInfo", studentInfo);
         }
+
+        model.addAttribute("currentUri", request.getRequestURI());
 
         return "residence/student/residenceStudentMyPage";
     }

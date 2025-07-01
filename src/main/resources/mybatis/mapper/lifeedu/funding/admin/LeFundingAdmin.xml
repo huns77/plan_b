@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.choongang.univ.lifeedu.funding.mapper.LeFundingAdminMapper">
+
+  <!-- 펀딩 리스트 -->
+  <select id="selectFundingList" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto">
+    SELECT * FROM le_funding <where>
+      <if test="status != null and status != ''"> AND status = #{status} </if>
+      <if
+        test="keyword != null and keyword != ''"> AND (title LIKE CONCAT('%', #{keyword}, '%')) </if>
+    </where>
+    ORDER BY created_at DESC </select>
+
+  <!-- 펀딩 상세 -->
+  <select id="selectFundingDetail" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto">
+    SELECT * FROM le_funding WHERE id = #{id} </select>
+
+  <!-- 상태 업데이트 -->
+  <update id="updateFundingStatus"> UPDATE le_funding SET status = #{status} WHERE id = #{id} </update>
+
+  <!-- 완전 삭제 -->
+  <delete id="deleteFunding"> DELETE FROM le_funding WHERE id = #{id} </delete>
+
+  <!-- 승인 후 자동 오픈 변경 -->
+  <update id="updateApprovedToOpened"> UPDATE le_funding SET status = 'OPENED' WHERE status =
+    'APPROVED' AND open_date &lt; NOW() </update>
+
+  <!-- 오픈 후 자동 마감 변경 -->
+  <update id="updateOpenedToClosed"> UPDATE le_funding SET status = 'CLOSED' WHERE status = 'OPENED'
+    AND close_date &lt; NOW() </update>
+
+  <!-- 마감된 펀딩 성공 여부 체크 및 상태 업데이트 -->
+  <update id="updateClosedToSuccess"> UPDATE le_funding f SET f.status = 'SUCCESS' WHERE f.status =
+    'CLOSED' AND ( SELECT COUNT(*) FROM le_funding_participants p WHERE p.funding_id = f.id ) &gt;=
+    f.goal_count </update>
+
+  <!-- 마감된 펀딩 실패 여부 체크 및 상태 업데이트 -->
+  <update id="updateClosedToFail"> UPDATE le_funding f SET f.status = 'FAIL' WHERE f.status =
+    'CLOSED' AND ( SELECT COUNT(*) FROM le_funding_participants p WHERE p.funding_id = f.id ) &lt;
+    f.goal_count </update>
+
+  <!-- 전체 상태별 카운트 -->
+  <select id="countFundingByStatus" resultType="map"> SELECT status, COUNT(*) as count FROM
+    le_funding GROUP BY status </select>
+
+</mapper>

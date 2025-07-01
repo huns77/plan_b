@@ -1,13 +1,21 @@
 package com.choongang.univ.lifeedu.market.mapper;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.choongang.univ.internship.group.dto.CommentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.market.dto.LeMarketCommentDto;
 import com.choongang.univ.lifeedu.market.dto.LeMarketTradeImageDto;
+import jakarta.servlet.http.HttpSession;
 import org.apache.ibatis.annotations.Mapper;
 
 import com.choongang.univ.lifeedu.market.dto.LeMarketTradeArticleDto;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 @Mapper
 public interface LeMarketTradeArticleSqlMapper {
@@ -61,4 +69,5 @@ public interface LeMarketTradeArticleSqlMapper {
     // 쪽지
 
         // 쪽지삭제
+
 }

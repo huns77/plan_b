@@ -61,7 +61,7 @@ public class JobProgramAdminController {
         
         // 2. html view에 전달
         model.addAttribute("departmentList", departmentList);
-        // model.addAttribute("currentMenu", "registerProgramPage");
+        model.addAttribute("currentMenu", "registerProgramPage");
 
         return "job/program/admin/registerProgramPage";
     }
@@ -110,6 +110,8 @@ public class JobProgramAdminController {
 
         model.addAttribute("program", program);
 
+        model.addAttribute("currentMenu", "adminRegisterProgramCompletePage");
+
         return "job/program/admin/adminRegisterProgramCompletePage";
     }
 
@@ -127,6 +129,8 @@ public class JobProgramAdminController {
 
         model.addAttribute("programDto", programDto);
         model.addAttribute("lectureList", lectureList);
+
+        model.addAttribute("currentMenu", "registerLecturePlanPage");
 
         return "job/program/admin/registerLecturePlanPage";
     }
@@ -155,6 +159,8 @@ public class JobProgramAdminController {
         model.addAttribute("categoryId", categoryId);
         model.addAttribute("applyStatus", applyStatus);
         model.addAttribute("runStatus", runStatus);
+
+        model.addAttribute("currentMenu", "showProgramListPage");
 
         return "job/program/admin/showProgramListPage";
         
@@ -203,6 +209,8 @@ public class JobProgramAdminController {
 
         System.out.println("상세 이미지 리스트: " + detailImageList);
 
+        model.addAttribute("currentMenu", "updateProgramPage");
+
         return "job/program/admin/updateProgramPage";
     }
     
@@ -247,6 +255,8 @@ public class JobProgramAdminController {
         List<JobProgramDto> programList = jobProgramAdminService.getAllPrograms();
         model.addAttribute("programList", programList);
 
+        model.addAttribute("currentMenu", "showAttendanceListPage");
+
         return "job/program/admin/showAttendanceListPage";
     }
 
@@ -280,7 +290,8 @@ public class JobProgramAdminController {
         model.addAttribute("applicantList", applicantList);
 
 
-
+        model.addAttribute("currentMenu", "showAttendanceDetailPage");
+        
         return "job/program/admin/showAttendanceDetailPage";
     }
 
@@ -388,6 +399,9 @@ public class JobProgramAdminController {
     public String adminAllProgramReviewListPage(Model model) {
         List<Map<String, Object>> programList = jobProgramAdminService.getAllProgramReviewList();
         model.addAttribute("programList", programList);
+
+        model.addAttribute("currentMenu", "adminAllProgramReviewListPage");
+
         return "job/program/admin/adminAllProgramReviewListPage";
     }
 
@@ -404,6 +418,8 @@ public class JobProgramAdminController {
         model.addAttribute("reviewCount", reviewCount);
         model.addAttribute("programId", programId);
 
+        model.addAttribute("currentMenu", "adminReviewListByProgramIdPage");
+
         return "job/program/admin/adminReviewListByProgramIdPage";
     }
 
@@ -412,8 +428,8 @@ public class JobProgramAdminController {
 
 
     // 9.[관리자] 대시보드
-    @RequestMapping("adminDashboard")
-    public String adminDashboard(Model model) {
+    @RequestMapping("programAdminDashboard")
+    public String programAdminDashboard(Model model) {
         
         // 1. 프로그램 통계 요약 카드 4개
         model.addAttribute("totalProgramCount", jobProgramAdminService.getTotalProgramCount());
@@ -458,9 +474,10 @@ public class JobProgramAdminController {
         List<Map<String, Object>> categoryProgramCount = jobProgramAdminService.getCategoryProgramCount();
         model.addAttribute("categoryProgramCount", categoryProgramCount);
 
+        model.addAttribute("currentMenu", "programAdminDashboard");
 
 
-        return "job/program/admin/adminDashboard";
+        return "job/program/admin/programAdminDashboard";
     }
 
 

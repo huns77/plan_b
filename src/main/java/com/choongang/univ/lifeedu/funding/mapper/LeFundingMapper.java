@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.funding.dto.LeFundingDto;
@@ -38,6 +37,9 @@ public interface LeFundingMapper {
 
     // 펀딩 만들기 (등록)
     public void insertFunding(LeFundingDto leFundingDto);
+
+    // 종료 된 펀딩 리스트 조회
+    public List<LeFundingDto> selectClosedFundingList();
 
 
 }

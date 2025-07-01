@@ -142,6 +142,10 @@ public class JobReserveAdminController {
     @RequestMapping("statistics")
     public String statistics(HttpSession session, Model model){
         model.addAttribute("currentMenu", "statistics");
+        int totalReserveCount = jobReserveAdminService.countReserveService();
+        int sum = jobReserveAdminService.countSumReserve();
+        model.addAttribute("totalReserveCount", totalReserveCount);
+        model.addAttribute("sum", sum);
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if(administrationDto != null){
             // 모델에 통계 기본적으로 뭐 가져올지 고려

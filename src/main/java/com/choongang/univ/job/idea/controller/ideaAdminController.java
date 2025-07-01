@@ -43,6 +43,7 @@
         public String adminIdeaList(Model model) {
             List<IdeaDto> ideaList = ideaAdminService.adminSelectIdeaList();
             model.addAttribute("ideaList", ideaList);
+            model.addAttribute("currentMenu", "adminIdeaListPage");
             return "job/idea/adminPage/ideaAdminPage"; // 관리자 아아디어 리스트
         }
 

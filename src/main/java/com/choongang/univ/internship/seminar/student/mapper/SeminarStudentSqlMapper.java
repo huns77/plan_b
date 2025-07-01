@@ -10,6 +10,7 @@ import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarReviewDto;
 import com.choongang.univ.portal.dto.ExRelationDto;
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
+import com.choongang.univ.internship.seminar.dto.CommonParamsDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarApplicationDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDetailDto;
 @Mapper
@@ -39,7 +40,9 @@ public interface SeminarStudentSqlMapper {
 
     public void statusStudentChange();
 
-    public List<Map<String,Object>> seminarHistoryStudent(int studentId);
+    public List<Map<String,Object>> seminarHistoryStudent(CommonParamsDto params);
+
+    public int countSeminarHistoryStudent(CommonParamsDto params);
 
     public void addReivewStudent(InternshipSeminarReviewDto internshipSeminarReviewDto);
 
@@ -50,6 +53,10 @@ public interface SeminarStudentSqlMapper {
     public int countSeminarListWithFilter(@Param("category") String category, @Param("keyword") String keyword, @Param("status")String status);
 
     public List<Map<String,Object>> findSeminarHistory(int id);
+
+    public int seminarTotalCount();
+
+    public List<InternshipSeminarDto> selectRecommendSeminarByKeywords(List<String> keyword);
 
 
 }

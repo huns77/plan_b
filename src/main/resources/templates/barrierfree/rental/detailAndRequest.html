@@ -256,13 +256,13 @@
 
                     <div class="text-center mb-5">
                         <!-- <button class="btn btn-darkblue" data-bs-toggle="modal" data-bs-target="#confirmModal">대여 신청하기</button> -->
-                        <button class="btn btn-darkblue" data-bs-toggle="modal" data-bs-target="#confirmModal">카카오로 보증금 결제</button>
+                        <button class="btn btn-darkblue" data-bs-toggle="modal" data-bs-target="#confirmModal">대여하기</button>
                     </div>
                 </div>
 
                 <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
                     <div class="modal-dialog">
-                            <input type="hidden" name="equipmentId" th:value="${equipment.equipment_id}" />
+                            <input type="hidden" id="equipmentId" name="equipmentId" th:value="${equipment.equipment_id}" />
                             <div class="modal-content">
                                 <div class="modal-header" style="background-color: #d5dae5;">
                                     <h5 class="modal-title">대여 신청하기</h5>
@@ -293,7 +293,7 @@
                                         - 기기를 고의적으로 <u>파손</u>한 경우에도 대여가 제한될 수 있습니다.<br><br>
 
                                         <strong>* 보증금 안내</strong><br>
-                                        - 보증금 <u>15,000원</u>이 <span style="color: #daa520;">카카오페이</span>로 결제되며, 반납시 환불처리됩니다.
+                                        - 보증금 <u>15,000원</u>이 <span style="color: #fd9b2c;">카카오페이</span>로 결제되며, 반납시 환불처리됩니다.
                                     </div>
 
                                 </div>
@@ -366,13 +366,18 @@
 
     <script>
         function payByKakao() {
+            const equipmentId = document.getElementById("equipmentId").value;
+
             fetch("/api/barrierFree/payDeposit", {
-                method: "POST"
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: new URLSearchParams({equipmentId})
             })
                 .then(async (response) => {
                     if(!response.ok) {
                         const errorText = await response.text();
-                        console.error("카카오페이 로드 실패:", errorText);
                         alert("결제 요청을 실패했습니다." + errorText);
                         return;
                     }

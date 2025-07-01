@@ -59,7 +59,7 @@
     </select> 
 
     <select id="findSeminarByid" resultType="com.choongang.univ.internship.seminar.dto.InternshipSeminarDetailDto">
-        select s.*, c.category_name as categoryName, r.room_name as roomName, e.ex_relation_name as exRelationName,e.phone, e.email, e.ceo_name as ceoName from isp_seminar s
+        select s.*, c.category_name as categoryName, r.room_name as roomName, e.ex_relation_name as exRelationName,e.phone, e.email, e.ceo_name as ceoName, e.logo_image from isp_seminar s
             join isp_seminar_category c on c.id = s.category_id
             join isp_seminar_room r on r.id = s.seminar_room_id
             join isp_ex_relation e on s.agency_id = e.ex_relation_id
@@ -131,8 +131,9 @@
     ]]>
     </update>
     <!-- history 리스트 -->
-    <select id="seminarHistoryStudent" resultType="map" parameterType="int">
+    <select id="seminarHistoryStudent" resultType="map" parameterType="com.choongang.univ.internship.seminar.dto.CommonParamsDto">
         SELECT 
+            s.id,
             s.title,
             s.start_date,
             s.end_date,
@@ -148,12 +149,70 @@
         JOIN isp_seminar s ON a.seminar_id = s.id
         LEFT JOIN isp_seminar_review r ON r.seminar_application_id = a.id
         join isp_seminar_category c on s.category_id = c.id
-        WHERE a.student_id = #{studentId}
-        AND (a.status = '출석확인중' OR a.status = '참석완료' or a.status = '보류' or a.status = '미참석')
-        ORDER BY s.start_date DESC;
+        <where>
+        a.student_id = #{studentId}
+        AND (a.status = '출석확인중' OR a.status = '참석완료' OR a.status = '보류' OR a.status = '미참석')
+
+        <if test="category != null and category != ''">
+            AND c.category_name = #{category}
+        </if>
+
+        <if test="keyword != null and keyword != ''">
+            AND s.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        </where>
+        ORDER BY s.start_date DESC
+        limit #{limitStart}, #{recordPerPage}
+    </select>
+    <select id="countSeminarHistoryStudent" resultType="int" parameterType="map">
+        SELECT COUNT(*)
+        FROM isp_seminar_application a
+        JOIN isp_seminar s ON a.seminar_id = s.id
+        JOIN isp_seminar_category c ON s.category_id = c.id
+        <where>
+            a.student_id = #{studentId}
+            AND (a.status = '출석확인중' OR a.status = '참석완료' OR a.status = '보류' OR a.status = '미참석')
+
+            <if test="category != null and category != ''">
+            AND c.category_name = #{category}
+            </if>
+
+            <if test="keyword != null and keyword != ''">
+            AND s.title LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
     </select>
     <insert id="addReivewStudent">
     insert into isp_seminar_review (seminar_application_id, score, status, seminar_content, manager_content) 
     values (#{seminarApplicationId}, #{score}, #{status},#{seminarContent},#{managerContent});
     </insert>
+<select id="seminarTotalCount" resultType="int">
+  SELECT COUNT(*)
+  FROM isp_seminar
+  WHERE 1 = 1
+  <if test="keyword != null and keyword != ''">
+    AND title LIKE CONCAT('%', #{keyword}, '%')
+  </if>
+  <if test="category != null and category != ''">
+    AND category = #{category}
+  </if>
+  <if test="status != null and status != ''">
+    AND status = #{status}
+  </if>
+</select>
+<select id="selectRecommendSeminarByKeywords" resultType="com.choongang.univ.internship.seminar.dto.InternshipSeminarDto">
+  SELECT s.*, c.category_name as categoryName
+  FROM isp_seminar s
+  join isp_seminar_category c on s.category_id = c.id
+  WHERE (
+    <foreach collection="list" item="kw" separator=" OR ">
+      title LIKE CONCAT('%', #{kw}, '%')
+      OR description LIKE CONCAT('%', #{kw}, '%')
+      OR category_name LIKE CONCAT('%', #{kw}, '%')
+    </foreach>
+  )
+  AND s.status IN ('접수중', '진행중','접수대기')
+  ORDER BY recruit_start_date DESC
+  LIMIT 3
+</select>
 </mapper>

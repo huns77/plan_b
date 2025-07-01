@@ -12,10 +12,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.lifeedu.edu.dto.LeAnswerSubmissionDto;
-import com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
-import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationAnswerDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
@@ -56,11 +54,48 @@ public class RestEduStudentController {
 
     // 수강 신청 목록들
     @RequestMapping("getLectureApplyList")
-    public List<Map<String, Object>> getLectureApplyList(@RequestParam("studentId") int studentId) {
-        List<Map<String, Object>> lectureApplyData = leEduStudentService.getLectureApplyList(studentId);
-
-        return lectureApplyData;
+    public List<Map<String, Object>> getLectureApplyList(
+        @RequestParam("studentId") int studentId,
+        @RequestParam(value = "condition", required = false) String condition,
+        @RequestParam(value = "keyword", required = false) String keyword
+    ) {
+        // System.out.println("fsdf - " + leEduStudentService.getLectureApplyList(studentId, condition, keyword)); 
+        return leEduStudentService.getLectureApplyList(studentId, condition, keyword);
     }
+    
+    // @RequestMapping("getLectureApplyList")
+    // public Map<String, Object> getLectureApplyList(
+    //     @RequestParam("studentId") int studentId,
+    //     @RequestParam(value = "condition", required = false) String condition,
+    //     @RequestParam(value = "keyword", required = false) String keyword,
+    //     @RequestParam(value = "page", defaultValue = "1") int page
+    // ) {
+        
+    //     // 페이징된 강의 목록
+    //     List<Map<String, Object>> dataList = leEduStudentService.getLectureApplyList(studentId, condition, keyword, page);
+
+    //     // 총 개수 → 페이지 수 계산
+    //     int totalCount = leEduStudentService.getLectureApplyListCount(condition, keyword);
+    //     int lastPage = (int) Math.ceil(totalCount / 10.0);
+    //     int startPage = ((page - 1) / 5) * 5 + 1;
+    //     int endPage = ((page-1)/5+1)*5;
+
+    //     if(endPage > lastPage) {
+    //         endPage = lastPage;
+    //     }
+
+    //     // 응답 구성
+    //     Map<String, Object> result = new HashMap<>();
+    //     result.put("lectures", dataList);
+    //     result.put("totalCount", totalCount);
+    //     result.put("currentPage", page);
+    //     result.put("lastPage", lastPage);
+    //     result.put("startPage", startPage);
+    //     result.put("endPage", endPage);
+
+    //     return result;
+    // }
+
 
     // 환불 신청할 때의 관련 자료
     @RequestMapping("showRefundInfo")
@@ -150,9 +185,15 @@ public class RestEduStudentController {
     }
 
     // 시험 목록들
+    // @RequestMapping("getLectureExam")
+    // public List<LeExamDto> getLectureExam(@RequestParam("enrollmentId") int enrollmentId) {
+    //     return leEduStudentService.getLectureExamList(enrollmentId);
+    // // }
     @RequestMapping("getLectureExam")
-    public List<LeExamDto> getLectureExam(@RequestParam("enrollmentId") int enrollmentId) {
-        return leEduStudentService.getLectureExamList(enrollmentId);
+    public List<Map<String, Object>> getLectureExam(
+            @RequestParam("enrollmentId") int enrollmentId,
+            @RequestParam("studentId") int studentId) {
+        return leEduStudentService.getExamScoreList(enrollmentId, studentId);
     }
     
     // 시험 문제들 
@@ -189,8 +230,10 @@ public class RestEduStudentController {
 
     // 과제 목록들
     @RequestMapping("getLectureAssignment")
-    public List<LeAssignmentDto> getLectureAssignment(@RequestParam("enrollmentId") int enrollmentId) {
-        return leEduStudentService.getLectureAssignmentList(enrollmentId);
+    public List<Map<String, Object>> getLectureAssignment(
+        @RequestParam("enrollmentId") int enrollmentId,
+        @RequestParam("studentId") int studentId) {
+        return leEduStudentService.getAssignmentScoreList(enrollmentId, studentId);
     }
 
     // 과제에 대한 정보들
@@ -247,6 +290,8 @@ public class RestEduStudentController {
         @RequestParam("studentId") int studentId,
         @RequestParam("enrollmentId") int enrollmentId
     ) {
+
+        // System.out.println("dsfds - " + leEduStudentService.getScoreAssignmentList(studentId, enrollmentId));
         return leEduStudentService.getScoreAssignmentList(studentId, enrollmentId);
     }
 
@@ -302,6 +347,30 @@ public class RestEduStudentController {
         Map<String, Object> getLectureData = leEduStudentService.getLectureData2(enrollmentId);
 
         return getLectureData;
+    }
+
+    // 성적 정보 가져오기
+    @RequestMapping("getScoreAttendance")
+    public Map<String, Object> getScoreAttendance(
+        @RequestParam("studentId") int studentId,
+        @RequestParam("enrollmentId") int enrollmentId
+    ) {
+        return leEduStudentService.getScoreAttendance(studentId, enrollmentId);
+    }
+
+    // 조회수 올리기
+    @RequestMapping("updateReadCount")
+    public Map<String, Object> updateReadCount(@RequestParam("lectureArticleId") int lectureArticleId) {
+        Map<String, Object> map = new HashMap<>();
+
+        leEduStudentService.updateReadCount(lectureArticleId);
+        
+        map.put("lectureArticleDto", leEduStudentService.getLectureArticleDto(lectureArticleId));
+        map.put("restult", "success");
+
+        System.out.println("lectureArticleDto - " + leEduStudentService.getLectureArticleDto(lectureArticleId));
+
+        return map;
     }
 
 }

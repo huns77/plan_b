@@ -95,42 +95,72 @@ public class JobReserveStudentController {
         return "job/reserve/student/reservePage";
     }
 
+    // @RequestMapping("paymentCompletePage")
+    // public String paymentCompletePage(
+    //         HttpSession session,
+    //         @RequestParam("date") String date,
+    //         @RequestParam("times") String times,
+    //         @RequestParam("roomId") int roomId,
+    //         Model model) {
+    //     StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
+    //     if (dto != null) {
+    //         // 파라미터 변환
+    //         int studentId = dto.getId();
+    //         LocalDate reserveDate = LocalDate.parse(date);
+    //         List<String> timeList = Arrays.asList(times.split(","));
+    //         // 예약 정보 조회
+    //         JobReservationViewDto reservationInfoList = jobReserveStdService.getReservationInfo(studentId, roomId, reserveDate);
+
+    //         // 모델에 추가
+    //         model.addAttribute("currentMenu", "reserveMainPage");
+    //         model.addAttribute("reservationInfoList", reservationInfoList);
+    //         model.addAttribute("date", date);
+    //         model.addAttribute("timeList", timeList);
+
+    //         return "job/reserve/student/paymentCompletePage";
+
+    //     }
+    //     // return "redirect:/portal/studentLoginPage?redirectUrl=/job/reserve/student/paymentCompletePage";
+    //     // ⛳ redirectUrl 생성 (URLEncoder로 안전하게 인코딩)
+    //     String encodedDate = URLEncoder.encode(date, StandardCharsets.UTF_8);
+    //     String encodedTimes = URLEncoder.encode(times, StandardCharsets.UTF_8);
+    //     String redirectUrl = String.format(
+    //         "/job/reserve/student/paymentCompletePage?roomId=%d&date=%s&times=%s",
+    //         roomId, encodedDate, encodedTimes
+    //     );
+    //     return "redirect:/portal/studentLoginPage?redirectUrl=" + URLEncoder.encode(redirectUrl, StandardCharsets.UTF_8);        
+    // }
     @RequestMapping("paymentCompletePage")
-    public String paymentCompletePage(
-            HttpSession session,
-            @RequestParam("date") String date,
-            @RequestParam("times") String times,
-            @RequestParam("roomId") int roomId,
-            Model model) {
+    public String paymentCompletePage(HttpSession session, Model model) {
         StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
         if (dto != null) {
-            // 파라미터 변환
+            String date = (String) session.getAttribute("reserveDate");
+            List<String> timeList = (List<String>) session.getAttribute("times");
+            int roomId = (int) session.getAttribute("roomId");
+
             int studentId = dto.getId();
             LocalDate reserveDate = LocalDate.parse(date);
-            List<String> timeList = Arrays.asList(times.split(","));
-            // 예약 정보 조회
-            JobReservationViewDto reservationInfoList = jobReserveStdService.getReservationInfo(studentId, roomId,
-                    reserveDate);
 
-            // 모델에 추가
+            JobReservationViewDto reservationInfoList =
+                jobReserveStdService.getReservationInfo(studentId, roomId, reserveDate);
+
             model.addAttribute("currentMenu", "reserveMainPage");
             model.addAttribute("reservationInfoList", reservationInfoList);
             model.addAttribute("date", date);
             model.addAttribute("timeList", timeList);
 
-            return "job/reserve/student/paymentCompletePage";
+            session.removeAttribute("reserveDate");
+            session.removeAttribute("times");
+            session.removeAttribute("roomId");
+            session.removeAttribute("tid");
 
+
+            return "job/reserve/student/paymentCompletePage";
         }
-        // return "redirect:/portal/studentLoginPage?redirectUrl=/job/reserve/student/paymentCompletePage";
-        // ⛳ redirectUrl 생성 (URLEncoder로 안전하게 인코딩)
-        String encodedDate = URLEncoder.encode(date, StandardCharsets.UTF_8);
-        String encodedTimes = URLEncoder.encode(times, StandardCharsets.UTF_8);
-        String redirectUrl = String.format(
-            "/job/reserve/student/paymentCompletePage?roomId=%d&date=%s&times=%s",
-            roomId, encodedDate, encodedTimes
-        );
-        return "redirect:/portal/studentLoginPage?redirectUrl=" + URLEncoder.encode(redirectUrl, StandardCharsets.UTF_8);        
+
+        return "redirect:/portal/studentLoginPage";
     }
+
 
     @RequestMapping("myPage")
     public String myPage(HttpSession session, Model model) {

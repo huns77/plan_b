@@ -3,216 +3,178 @@ window.addEventListener("DOMContentLoaded", () => {
     renderStudentChart();
 });
 
-const renderStudentChart = function () {
+const renderStudentChart = () => {
     fetch(`/api/hosp/std/studentChart`)
-        .then(response => response.json())
+        .then(res => res.json())
         .then(list => {
-
-            console.log(list.length);
+            const emptyChart = document.getElementById('emptyChartRow');
+            const existChart = document.getElementById('existChartRow');
+            const box = document.getElementById('colTreatHistoryListBox');
 
             if (list.length > 0) {
-
-                const emptyChartRow = document.getElementById('emptyChartRow');
-                emptyChartRow.classList.add('d-none');
-
-                const existChartRow = document.getElementById('existChartRow');
-                existChartRow.classList.remove('d-none');
-
-                const colTreatHistoryListBox = document.getElementById('colTreatHistoryListBox');
-                colTreatHistoryListBox.innerHTML = '';
-
-                for (let chart of list) {
-                    const rowEachTreat = document.querySelector('#template .rowEachTreat').cloneNode(true);
-
-                    const stdName = rowEachTreat.querySelector('.stdName');
-                    stdName.innerText = chart['name'];
-
-                    const stdNo = rowEachTreat.querySelector('.stdNo');
-                    stdNo.innerText = chart['studentNo'];
-
-                    const docName = rowEachTreat.querySelector('.docName');
-                    docName.innerText = chart['hospDocDto']['name'];
-
-                    const resDate = rowEachTreat.querySelector('.resDate');
-                    resDate.innerText = chart['hospDxDetailDto']['createdAt'].substring(0,10);
-
-                    const resTime = rowEachTreat.querySelector('.resTime');
-                    resTime.innerText = chart['hospDxDetailDto']['createdAt'].substring(11,16);
-
-                    const resComment = rowEachTreat.querySelector('.resComment');
-                    resComment.innerText = chart['comment'];
-
-                    const chartDetailBtn = rowEachTreat.querySelector('.chartDetailBtn');
-                    chartDetailBtn.onclick = () => {
-                        popupModal(chart);
-                    };
-
-                    colTreatHistoryListBox.appendChild(rowEachTreat);
-                }
+                emptyChart.classList.add('d-none');
+                existChart.classList.remove('d-none');
+                box.innerHTML = '';
+                list.forEach(chart => {
+                    const row = document.querySelector('#template .rowEachTreat').cloneNode(true);
+                    row.querySelector('.stdName').innerText = chart.name;
+                    row.querySelector('.stdNo').innerText   = chart.studentNo;
+                    row.querySelector('.docName').innerText = chart.hospDocDto.name;
+                    row.querySelector('.resDate').innerText = chart.hospDxDetailDto.createdAt.substr(0,10);
+                    row.querySelector('.resTime').innerText = chart.hospDxDetailDto.createdAt.substr(11,5);
+                    row.querySelector('.resComment').innerText = chart.comment;
+                    row.querySelector('.chartDetailBtn').onclick = () => popupModal(chart);
+                    box.append(row);
+                });
             } else {
-                const emptyChartRow = document.getElementById('emptyChartRow');
-                emptyChartRow.classList.remove('d-none');
-
-                const existChartRow = document.getElementById('existChartRow');
-                existChartRow.classList.add('d-none');
-
+                emptyChart.classList.remove('d-none');
+                existChart.classList.add('d-none');
             }
-
         });
 };
 
-const renderReservation = function () {
+const renderReservation = () => {
     fetch(`/api/hosp/std/reservationCheck`)
-        .then(response => response.json())
+        .then(res => res.json())
         .then(list => {
+            const emptyRes = document.getElementById('emptyReservationRow');
+            const existRes = document.getElementById('existReservationRow');
+            const box = document.getElementById('colReservationListBox');
 
-            console.log(list.length);
 
             if (list.length > 0) {
-
-                const emptyReservationRow = document.getElementById('emptyReservationRow');
-                emptyReservationRow.classList.add('d-none');
-
-                const existReservationRow = document.getElementById('existReservationRow');
-                existReservationRow.classList.remove('d-none');
-
-                const colReservationListBox = document.getElementById('colReservationListBox');
-                colReservationListBox.innerHTML = '';
-
-                for (let res of list) {
-                    const rowEachReservation = document.querySelector('#template .rowEachReservation').cloneNode(true);
-
-                    const stdName = rowEachReservation.querySelector('.stdName');
-                    stdName.innerText = res['name'];
-
-                    const stdNo = rowEachReservation.querySelector('.stdNo');
-                    stdNo.innerText = res['studentNo'];
-
-                    const docName = rowEachReservation.querySelector('.docName');
-                    docName.innerText = res['hospResTimeDetailDto']['hospDocDto']['name'];
-
-                    const resDate = rowEachReservation.querySelector('.resDate');
-                    resDate.innerText = res['hospResTimeDetailDto']['date'];
-
-                    const resTime = rowEachReservation.querySelector('.resTime');
-                    resTime.innerText = res['hospResTimeDetailDto']['time'].substring(0, 5);
-
-                    const resComment = rowEachReservation.querySelector('.resComment');
-                    resComment.innerText = res['comment'];
-
-                    const reservationCancelBtn = rowEachReservation.querySelector('.reservationCancelBtn');
-                    reservationCancelBtn.onclick = () => {
-                        if (confirm('정말 예약을 취소하시겠습니까?')) {
-                            cancelReservation(res['id']);
-                        }
+                emptyRes.classList.add('d-none');
+                existRes.classList.remove('d-none');
+                box.innerHTML = '';
+                list.forEach(resv => {
+                    const row = document.querySelector('#template .rowEachReservation').cloneNode(true);
+                    row.querySelector('.stdName').innerText = resv.name;
+                    row.querySelector('.stdNo').innerText   = resv.studentNo;
+                    row.querySelector('.docName').innerText = resv.hospResTimeDetailDto.hospDocDto.name;
+                    row.querySelector('.resDate').innerText = resv.hospResTimeDetailDto.date;
+                    row.querySelector('.resTime').innerText = resv.hospResTimeDetailDto.time.substr(0,5);
+                    row.querySelector('.resComment').innerText = resv.comment;
+                    row.querySelector('.reservationCancelBtn').onclick = () => {
+                        if (confirm('정말 예약을 취소하시겠습니까?')) cancelReservation(resv.id);
                     };
-
-                    colReservationListBox.appendChild(rowEachReservation);
-                }
+                    box.append(row);
+                });
             } else {
-                const emptyReservationRow = document.getElementById('emptyReservationRow');
-                emptyReservationRow.classList.remove('d-none');
-
-                const existReservationRow = document.getElementById('existReservationRow');
-                existReservationRow.classList.add('d-none');
-
+                emptyRes.classList.remove('d-none');
+                existRes.classList.add('d-none');
             }
-
         });
 };
 
 function popupModal(chart) {
-    // 1) 기본정보
+    // 기본정보
     document.getElementById('modalPatientName').innerText = chart.name;
     document.getElementById('modalDoctorName').innerText  = chart.hospDocDto.name;
-    document.getElementById('modalPatientTemp').innerText  = chart.temp;
+    document.getElementById('modalPatientTemp').innerText = chart.temp;
 
-    // 2) 진단부
+    // 진단 정보
     const dx = chart.hospDxDetailDto;
+    const dxSec = document.getElementById('modalDxSection');
     if (dx) {
-        document.getElementById('modalDxSection').classList.remove('d-none');
-        document.getElementById('modalSymptom').innerText    = dx.symptom || '-';
-        document.getElementById('modalHistory').innerText    = dx.history || '-';
-        document.getElementById('modalJudge').innerText      = dx.judge   || '-';
-        document.getElementById('modalDx').innerText         = dx.dx      || '-';
-        document.getElementById('modalGuide').innerText      = dx.guide   || '-';
-        document.getElementById('modalFollowPlan').innerText = dx.followPlan || '-';
-        document.getElementById('modalDxComment').innerText  = dx.comment || '-';
-    } else {
-        document.getElementById('modalDxSection').classList.add('d-none');
-    }
+        dxSec.classList.remove('d-none');
+        [
+            { key:'symptom',    grp:'modalSymptomGroup',    val:'modalSymptom' },
+            { key:'history',    grp:'modalHistoryGroup',    val:'modalHistory' },
+            { key:'judge',      grp:'modalJudgeGroup',      val:'modalJudge' },
+            { key:'dx',         grp:'modalDxGroup',         val:'modalDx' },
+            { key:'guide',      grp:'modalGuideGroup',      val:'modalGuide' },
+            { key:'followPlan', grp:'modalFollowPlanGroup', val:'modalFollowPlan' },
+            { key:'comment',    grp:'modalDxCommentGroup',  val:'modalDxComment' }
+        ].forEach(({key, grp, val}) => {
+            const v = dx[key];
+            const g = document.getElementById(grp);
+            const e = document.getElementById(val);
 
-    // 3) 처방부
-    const rx = dx && dx.hospRxDetailDto;
-    const rxSection = document.getElementById('modalRxSection');
-    const rxList    = document.getElementById('modalRxMeList');
-    if (rx) {
-        rxSection.classList.remove('d-none');
-        // document.getElementById('modalRxComment').innerText = rx.comment || '-';
-
-        // 목록 초기화
-        rxList.innerHTML = '';
-        rx.hospRxMeDetailDtoList.forEach(item => {
-            const med = item.hospMedicineDto;
-            const entry = document.createElement('div');
-            entry.className = 'list-group-item';
-            entry.innerHTML = `
-        <strong>${med.name}</strong>
-        <div>횟수: ${item.frequency} / 일일 ${item.count}회 / ${item.duration}일</div>
-        <div>주의사항: ${item.caution || '-'}</div>
-      `;
-            rxList.appendChild(entry);
+            // v가 null, 빈 문자열, 혹은 "null" 문자열이면 숨기고,
+            // 그렇지 않으면 보이도록 조건 강화
+            if (v != null && v !== '' && v.toLowerCase() !== 'null') {
+                g.classList.remove('d-none');
+                e.innerText = v;
+            } else {
+                g.classList.add('d-none');
+            }
         });
     } else {
-        rxSection.classList.add('d-none');
+        dxSec.classList.add('d-none');
     }
 
-    // 4) 영수증부
-    const rec = chart.hospDxDetailDto && chart.hospDxDetailDto.hospReceiptDetailDto;
-    const pay = rec && rec.hospPaymentDto;
-    const recSection = document.getElementById('modalReceiptSection');
-    if (rec) {
-        recSection.classList.remove('d-none');
-        document.getElementById('modalReceiptAmount').innerText   = rec.amount;
-        document.getElementById('modalPaymentMethod').innerText  = pay && pay.method ? pay.method : '–';
+    // 처방 정보
+    const rx = dx && dx.hospRxDetailDto;
+    const rxSec = document.getElementById('modalRxSection');
+    if (rx && Array.isArray(rx.hospRxMeDetailDtoList) && rx.hospRxMeDetailDtoList.length > 0) {
+        const list = document.getElementById('modalRxMeList');
+        list.innerHTML = '';
+
+        let hasValidMedicine = false;
+
+        rx.hospRxMeDetailDtoList.forEach(item => {
+            const med = item.hospMedicineDto;
+            const medName = med?.name?.toLowerCase();
+
+            // 유효한 약명인지 확인 (null, 빈 문자열, "null" 문자열 거름)
+            if (medName && medName !== 'null') {
+                hasValidMedicine = true;
+
+                const div = document.createElement('div');
+                div.className = 'list-group-item';
+                div.innerHTML = `
+                <strong>${med.name}</strong>
+                <div>횟수: ${item.frequency} / 일일 ${item.count}회 / ${item.duration}일</div>
+                <div>주의사항: ${item.caution || '-'}</div>`;
+                list.append(div);
+            }
+        });
+
+        if (hasValidMedicine) {
+            rxSec.classList.remove('d-none');
+        } else {
+            rxSec.classList.add('d-none');
+        }
     } else {
-        recSection.classList.add('d-none');
+        rxSec.classList.add('d-none');
     }
 
-    // 5) 마지막으로 모달 띄우기
+    // 영수증 정보
+    const rec = dx?.hospDxDetailDto?.hospReceiptDetailDto;
+    const recSec = document.getElementById('modalReceiptSection');
+
+    const amountValid = rec?.amount != null && rec.amount !== '' && rec.amount.toLowerCase?.() !== 'null';
+    const methodValid = rec?.hospPaymentDto?.method != null && rec.hospPaymentDto.method !== '' && rec.hospPaymentDto.method.toLowerCase?.() !== 'null';
+
+    if (rec && (amountValid || methodValid)) {
+        recSec.classList.remove('d-none');
+        document.getElementById('modalReceiptAmount').innerText  = amountValid ? rec.amount : '-';
+        document.getElementById('modalPaymentMethod').innerText = methodValid ? rec.hospPaymentDto.method : '-';
+    } else {
+        recSec.classList.add('d-none');
+    }
+
+    // 모달 보여주기
     bootstrap.Modal.getOrCreateInstance(
         document.getElementById('modalForStdReservation')
     ).show();
 }
 
-const cancelReservation = function (id) {
-    // console.log(id);
-
-
-
+const cancelReservation = id => {
     fetch(`/api/hosp/std/cancelReservation?id=${id}`)
-        .then(response => response.json())
-        .then(json => {
-            location.reload();
-        });
-
+        .then(r => r.json())
+        .then(() => location.reload());
 };
 
-
-// 9) 예약하기 클릭 → 모달 팝업 or 로그인
 async function reservationCheck() {
-    // if (!lastSelectedDate || !selectedBtn) return;
-    if (!await checkSession()) {
-        const cur = window.location.pathname + window.location.search;
+    if (!(await checkSession())) {
+        const cur = location.pathname + location.search;
         alert("로그인이 필요합니다.");
-        return window.location.href = `/portal/studentLoginPage?redirectUrl=${encodeURIComponent(cur)}`;
+        return location.href = `/portal/studentLoginPage?redirectUrl=${encodeURIComponent(cur)}`;
     }
-
     renderReservation();
-
 }
 
-// 11) 세션 검사
 async function checkSession() {
     try {
         const r = await fetch('/api/hosp/std/loginInfo');
@@ -221,5 +183,3 @@ async function checkSession() {
         return false;
     }
 }
-
-

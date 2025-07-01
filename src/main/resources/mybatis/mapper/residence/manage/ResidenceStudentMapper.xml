@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.choongang.univ.residence.main.mapper.ResidenceStudentMapper">
+
+    <select id="findAllSchedulesPaginated">
+        SELECT id,
+               name,
+               year,
+               term,
+               stay_start_date AS stayStartDate,
+               stay_end_date AS stayEndDate,
+               application_start_date AS applicationStartDate,
+               application_end_date AS applicationEndDate,
+               cancel_stay_start_date AS cancelStayStartDate,
+               cancel_stay_end_date AS cancelStayEndDate,
+               application_result_start_date AS applicationResultStartDate,
+               application_result_end_date AS applicationResultEndDate,
+               assignment_result_start_date AS assignmentResultStartDate,
+               assignment_result_end_date AS assignmentResultEndDate,
+               created_at AS createdAt
+        FROM residence_application_schedule
+        ORDER BY application_start_date ASC, term ASC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+
+    <select id="countAllSchedules">
+        SELECT COUNT(id)
+        FROM residence_application_schedule
+    </select>
+
+    <select id="findRoomRecruitsByScheduleIds">
+        SELECT
+        sas.id AS scheduleId,
+        sas.name AS scheduleName,
+        sas.year,
+        sas.term,
+        sas.application_start_date AS applicationStartDate,
+        sas.application_end_date AS applicationEndDate,
+        sas.stay_start_date AS stayStartDate,
+        sas.stay_end_date AS stayEndDate,
+        rrt.id AS roomTypeId,
+        rrt.capacity,
+        rrt.gender,
+        rrt.room_size AS roomSize,
+        rrt.room_content AS roomContent,
+        rrr.fee,
+        rrr.id AS id -- room_recruit_id를 위해 추가
+        FROM
+        residence_application_schedule sas
+        JOIN
+        residence_room_recruit rrr ON sas.id = rrr.application_schedule_id
+        JOIN
+        residence_room_type rrt ON rrr.room_type_id = rrt.id
+        WHERE
+        sas.id IN
+        <foreach item="scheduleId" collection="scheduleIds" open="(" separator="," close=")">
+            #{scheduleId}
+        </foreach>
+        ORDER BY
+        sas.application_start_date ASC, sas.term ASC, rrt.gender ASC, rrt.capacity ASC
+    </select>
+
+    <select id="findRoomRecruitById">
+        SELECT rrr.id AS id, -- room_recruit_id
+               sas.id AS scheduleId,
+               sas.name AS scheduleName,
+               sas.year,
+               sas.term,
+               sas.application_start_date AS applicationStartDate,
+               sas.application_end_date AS applicationEndDate,
+               sas.stay_start_date AS stayStartDate,
+               sas.stay_end_date AS stayEndDate,
+               rrt.id AS roomTypeId,
+               rrt.capacity,
+               rrt.gender,
+               rrt.room_size AS roomSize,
+               rrt.room_content AS roomContent,
+               rrr.fee
+        FROM residence_room_recruit rrr
+             JOIN
+             residence_application_schedule sas ON rrr.application_schedule_id = sas.id
+             JOIN
+             residence_room_type rrt ON rrr.room_type_id = rrt.id
+        WHERE rrr.id = #{roomRecruitId}
+    </select>
+
+    <insert id="insertApplication" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO residence_application
+            (student_id, room_recruit_id, address, requirement, gpa)
+        VALUES (#{studentId}, #{roomRecruitId}, #{address}, #{requirement}, #{gpa})
+    </insert>
+
+    <select id="countExistingApplication">
+        SELECT COUNT(id)
+        FROM residence_application
+        WHERE student_id = #{studentId}
+          AND room_recruit_id = #{roomRecruitId}
+          AND application_passed != '취소'
+    </select>
+
+    <select id="findApplicationHistoryByStudentId">
+        SELECT ra.id AS applicationId,
+               ra.student_id AS studentId,
+               ra.room_recruit_id AS roomRecruitId,
+               ra.address,
+               ra.requirement,
+               ra.application_status AS applicationStatus,
+               ra.application_passed AS applicationPassed,
+               ra.gpa,
+               ra.gpa_score AS gpaScore,
+               ra.created_at AS applicationCreatedAt,
+               rrr.fee,
+               sas.name AS scheduleName,
+               sas.year AS scheduleYear,
+               sas.term AS scheduleTerm,
+               sas.application_start_date AS applicationStartDate,
+               sas.application_end_date AS applicationEndDate,
+               sas.stay_start_date AS stayStartDate,
+               sas.stay_end_date AS stayEndDate,
+               sas.application_result_start_date AS applicationResultStartDate,
+               sas.application_result_end_date AS applicationResultEndDate,
+               sas.assignment_result_start_date AS assignmentResultStartDate,
+               sas.assignment_result_end_date AS assignmentResultEndDate,
+               rrt.id AS roomTypeId,
+               rrt.capacity,
+               rrt.gender,
+               rrt.room_size AS roomSize,
+               rrt.room_content AS roomContent,
+               rra.id AS assignmentId,
+               rra.room_id AS roomId,
+               rra.check_in AS checkIn,
+               rra.check_out AS checkOut,
+               rr.number AS roomNumber,
+               rr.floors AS roomFloor,
+               rb.name AS buildingName,
+               rph.id AS paymentHistoryId,
+               rph.paid,
+               rph.paid_at AS paidAt,
+               rph.amount
+        FROM residence_application ra
+             JOIN
+             residence_room_recruit rrr ON ra.room_recruit_id = rrr.id
+             JOIN
+             residence_application_schedule sas ON rrr.application_schedule_id = sas.id
+             JOIN
+             residence_room_type rrt ON rrr.room_type_id = rrt.id
+             LEFT JOIN
+             residence_room_assignment rra ON ra.id = rra.application_id
+             LEFT JOIN
+             residence_room rr ON rra.room_id = rr.id
+             LEFT JOIN
+             residence_building rb ON rr.building_id = rb.id
+             LEFT JOIN
+             residence_payment_history rph ON ra.id = rph.application_id
+        WHERE ra.student_id = #{studentId}
+        ORDER BY ra.created_at DESC
+    </select>
+
+    <select id="findApplicationHistoryById">
+        SELECT ra.id AS applicationId,
+               ra.student_id AS studentId,
+               ra.room_recruit_id AS roomRecruitId,
+               ra.application_status AS applicationStatus,
+               ra.application_passed AS applicationPassed,
+               rph.paid AS paid
+        FROM residence_application ra
+             LEFT JOIN
+             residence_payment_history rph ON ra.id = rph.application_id
+        WHERE ra.id = #{applicationId}
+    </select>
+
+    <update id="updateApplicationStatusToCanceled">
+        UPDATE residence_application
+        SET application_status = '취소',
+            application_passed = '취소'
+        WHERE id = #{applicationId}
+    </update>
+
+    <insert id="insertApplicationCancel">
+        INSERT INTO residence_application_cancel
+            (application_id, status, reason)
+        VALUES (#{applicationId}, '대기', #{reason})
+    </insert>
+
+</mapper>

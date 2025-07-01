@@ -149,6 +149,24 @@
             font-weight: bold;
         }
 
+        .ai-button-banner {
+            background: linear-gradient(90deg, #a26cf7, #48c7f7);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: fit-content;
+            max-width: 100%;
+            }
+
+            .sparkle-icon {
+            animation: sparkle 1.6s infinite ease-in-out;
+            }
+
+            @keyframes sparkle {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+            }
+
+
 
     </style>
     <script>
@@ -212,6 +230,9 @@
             // bootstrap.Modal.getOrCreateInstance(document.querySelector("#completeApplicationPassModal")).show();
         }
 
+        function goToDetailPage(recruitmentId){
+            window.location.href = `/job/career/company/recruitmentDetailPage?recruitmentId=${recruitmentId}`;
+        }
 
         function reloadPage() {
             location.reload();
@@ -274,9 +295,6 @@
         }
 
 
-
-
-
         window.addEventListener("DOMContentLoaded", () => {
             const urlParams = new URLSearchParams(window.location.search);
             const applicationId = urlParams.get('applicationId');
@@ -293,12 +311,17 @@
                         .then(response => response.json())
                         .then(json => {
                             function formatTextWithLineBreaks(text) {
-                                return text.replace(/\r\n|\n/g, '<br>'); // 줄바꿈을 <br>로 변환
+                                // return text.replace(/\r\n|\n/g, '<br>'); // 줄바꿈을 <br>로 변환
                             }
 
                             console.log(json.result);
                             const resumeSummary = document.querySelector(".resumeSummary");
-                            resumeSummary.innerText = json.result.replace(/\. /g, '.<br>');
+                            resumeSummary.innerText = "";
+                            let dotCount = 0;
+                            resumeSummary.innerHTML = json.result.replace(/\. /g, match => {
+                                dotCount++;
+                                return dotCount % 2 === 0 ? '.<br>' : match;
+                            });
 
                         });
 
@@ -307,8 +330,9 @@
                     }
 
                     // // 각 항목에 줄바꿈 처리된 값 넣기
-                    document.querySelector(".jobDescriptionSpan").innerHTML = formatTextWithLineBreaks(json.recruitmentDto.jobDescription);
-                    document.querySelector(".preferenceSpan").innerHTML = formatTextWithLineBreaks(json.recruitmentDto.preference);
+                    // document.querySelector(".jobDescriptionSpan").innerHTML = formatTextWithLineBreaks(json.recruitmentDto.jobDescription);
+                    document.querySelector(".recruitmentMoveSpan").setAttribute("onclick", `goToDetailPage(${json.applicationDto.recruitmentId})`);
+
                     // 주소 처리
                     if(json.majorData.detailAddress != '') {
                         document.querySelector(".addressSpan").innerHTML = formatTextWithLineBreaks(json.majorData.basicAddress + " " + json.majorData.detailAddress);
@@ -347,9 +371,11 @@
 
                     // resumeImg 이미지가 존재하는지???
                     if(resume.imageLink != null && resume.imageLink != '')  {
+                        // console.log(resume.imageLink);
+
                         document.querySelector(".resumeImg").src = "/uploadFiles/"+resume.imageLink;
                     } else {
-                        document.querySelector(".resumeImg").src = "/uploadFiles/std/"+studentDto.studentNo +"/"+ studentDto.idPhotoLoc;
+                        document.querySelector(".resumeImg").src = "/uploadFiles/std/"+json.studentDto.studentNo +"/"+ json.studentDto.idPhotoLoc;
                     }
 
                     // ✅ 여기에 아래 코드 삽입 (추천 위치)
@@ -406,7 +432,7 @@
                 </div>
 
                 <!-- 지원자 지원 내역 -->
-                <div class="row mx-auto mb-4 ms-3">
+                <div class="row mx-auto mb-4 ms-1">
                     <div class="col mt-1">
 
 
@@ -415,7 +441,7 @@
 
                                 <div class="row mb-2">
                                     <div class="col px-0">
-                                        <span class="fw-bold font-1-5">공고요약</span>
+                                        <span class="fw-bold font-1-5 font-color-414141">공고요약</span>
                                     </div>
                                 </div>
 
@@ -430,7 +456,8 @@
                                                 <span class="fw-bold ps-2 font-color-414141">공고제목</span>
                                             </div>
                                             <div class="col border-bottom-0 border d-flex align-items-center">
-                                                <span class="ps-2 recruitmentTitleSpan" th:text="${recruitmentDto.title}"></span>
+                                                <span class="ps-2 recruitmentTitleSpan table-content-color" th:text="${recruitmentDto.title}"></span>
+                                                <a class="btn rounded-0 font-0-8 border-0 recruitmentMoveSpan font-color-636363"><i class="bi bi-box-arrow-up-right"></i> 상세보기</a>
                                             </div>
                                         </div>
 
@@ -439,7 +466,7 @@
                                                 <span class="fw-bold ps-2 font-color-414141">지원마감일</span>
                                             </div>
                                             <div class="col border-bottom-0 border d-flex align-items-center">
-                                                <span class="ps-2 recruitmentDeadlineSpan" th:text="${recruitmentDto.applyDeadline}"></span>
+                                                <span class="ps-2 recruitmentDeadlineSpan table-content-color" th:text="${recruitmentDto.applyDeadline}"></span>
                                             </div>
                                         </div>
 
@@ -448,42 +475,32 @@
                                                 <span class="fw-bold ps-2 font-color-414141">모집직무</span>
                                             </div>
                                             <div class="col border-bottom-0 border d-flex align-items-center">
-                                                <span class="ps-2 recruitmentWorkCateSpan" th:text="${recruitmentDto2.jobCategory}"></span>
+                                                <span class="ps-2 recruitmentWorkCateSpan table-content-color" th:text="${recruitmentDto2.jobCategory}"></span>
                                             </div>
                                         </div>
 
-                                        <div class="row">
+                                        <!-- <div class="row">
                                             <div class="col-2 title-box p-2 border border-bottom-0 border-end-0">
                                                 <span class="fw-bold ps-2 font-color-414141">주요업무</span>
                                             </div>
                                             <div class="col border-bottom-0 border d-flex align-items-center">
-                                                <!-- <span class="px-2 jobDescriptionSpan py-3" th:text="${recruitmentDto.jobDescription}"></span> -->
                                                 <span class="px-2 jobDescriptionSpan py-3"></span>
                                             </div>
-                                        </div>
+                                        </div> -->
 
-                                        <div class="row">
-                                            <div class="col-2 title-box p-2 border border-bottom-0 border-end-0">
-                                                <span class="fw-bold ps-2 font-color-414141">우대사항</span>
-                                            </div>
-                                            <div class="col border-bottom-0 border d-flex align-items-center">
-                                                <!-- <span class="px-2 preferenceSpan py-3" th:utext="${recruitmentDto.preference}"></span> -->
-                                                <span class="px-2 preferenceSpan py-3" ></span>
-                                            </div>
-                                        </div>
 
                                         <div class="row">
                                             <div class="col-2 title-box p-2 border border-bottom-0 border-end-0">
                                                 <span class="fw-bold ps-2 font-color-414141 py-3">근무형태</span>
                                             </div>
                                             <div class="col border-bottom-0 border border-end-0 d-flex align-items-center">
-                                                <span class="px-2 employmentTypeSpan" th:text="${employmentTypeDto.name}"></span>
+                                                <span class="px-2 employmentTypeSpan table-content-color" th:text="${employmentTypeDto.name}"></span>
                                             </div>
                                             <div class="col-2 title-box p-2 border border-bottom-0 border-end-0 border-start">
                                                 <span class="fw-bold ps-2 font-color-414141 py-3">급여</span>
                                             </div>
                                             <div class="col border-bottom-0 border d-flex align-items-center">
-                                                <span class="px-2 salaryInfoSpan" th:text="${recruitmentDto2.salaryInfo}"></span>
+                                                <span class="px-2 salaryInfoSpan table-content-color" th:text="${recruitmentDto2.salaryInfo}"></span>
                                             </div>
                                         </div>
 
@@ -492,13 +509,13 @@
                                                 <span class="fw-bold ps-2 font-color-414141">주당근무일수</span>
                                             </div>
                                             <div class="col border d-flex align-items-center border-end-0">
-                                                <span class="ps-2 weeklyWorkDaysSpan" th:text="${'주 ' + recruitmentDto.weeklyWorkDays + '일'}"></span>
+                                                <span class="ps-2 weeklyWorkDaysSpan table-content-color" th:text="${'주 ' + recruitmentDto.weeklyWorkDays + '일'}"></span>
                                             </div>
                                             <div class="col-2 title-box p-2 border border-end-0 border-start">
                                                 <span class="fw-bold ps-2 font-color-414141">근무시간</span>
                                             </div>
                                             <div class="col border d-flex align-items-center">
-                                                <span class="ps-2 workTimeSpan" th:text="${recruitmentDto.workStartTime + '~' + recruitmentDto.workEndTime}"></span>
+                                                <span class="ps-2 workTimeSpan table-content-color" th:text="${recruitmentDto.workStartTime + '~' + recruitmentDto.workEndTime}"></span>
                                             </div>
                                         </div>
                                     </div>
@@ -506,25 +523,34 @@
 
                                 <div class="row mb-2 mt-5">
                                     <div class="col px-0">
-                                        <span class="fw-bold font-1-5">지원 이력서</span>
+                                        <span class="fw-bold font-1-5 font-color-414141"><i class="bi bi-openai"></i>지원 이력서</span>
                                     </div>
                                 </div>
                                 <div class="row mb-2 mt-2 mb-1">
-                                    <div class="col px-0">
-                                        <span class="fw-bold font-1-2"><span class="fw-bold badge text-bg-success" style="">AI</span> 이력서 요약</span>
+                                    <div class="col px-0 d-flex align-items-center">
+                                        <!-- 로고 이미지 너무 안어울려서 뺌... 알아보기도 힘들어 -->
+                                        <!-- <img src="/job/career/image/openai.png" class="img-fluid me-1" style="width: 1.2rem;"/>
+                                        <span class="fw-bold font-1-2 font-color-414141">AI </span> -->
+                                        <div class="ai-button-banner d-flex align-items-center gap-2 px-3 py-1 shadow-sm rounded-0">
+                                            <i class="bi bi-stars fs-5 sparkle-icon text-white"></i>
+                                            <span class="fw-bold text-white" style="letter-spacing: 0.3px;">AI 이력서 요약</span>
+                                        </div>
                                     </div>
                                 </div>
+
+
+
                                 <div class="row mb-2 mt-2 mb-4">
                                     <div class="col p-3 border">
-                                        <span class="resumeSummary">
-
+                                        <span class="resumeSummary table-content-color">
+                                            AI가 지원자의 이력서를 분석하고 있습니다. 곧 결과를 확인하실 수 있습니다.
                                         </span>
                                     </div>
                                 </div>
 
                                 <div class="row mb-2 mt-2 mb-1">
                                     <div class="col px-0">
-                                        <span class="fw-bold font-1-2">이력서 전문</span>
+                                        <span class="fw-bold font-1-2 font-color-414141">이력서 전문</span>
                                     </div>
                                 </div>
                                 <!-- 공고 요약 테이블 -->
@@ -538,15 +564,19 @@
                                                     </div>
                                                 </div>
                                             </div> -->
-                                            <div class="col-2 p-2 py-0 d-flex justify-content-center">
+                                            <div class="col-2 p-0 d-flex justify-content-center">
                                                 <div class="row w-100">
                                                     <div class="col p-0 position-relative"
-                                                        style="width: 100%; height: 246px; overflow: hidden;">
-                                                        <img id="profilePhoto"
+                                                        style="width: 100%; height: 246px; overflow: hidden; position: relative;">
+                                                        <!-- <img id="profilePhoto"
                                                             th:src="@{'/uploadFiles/std/' + ${studentDto.studentNo} + '/' + ${studentDto.idPhotoLoc}}"
                                                             alt="증명사진"
                                                             class="resumeImg"
-                                                            style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                                            style="position: absolute; top: 12px; left: 2px; transform: scale(1.1); width: 100%; height: 100%; object-fit: cover; display: block;"> -->
+                                                        <img id="profilePhoto"
+                                                            alt="증명사진"
+                                                            class="resumeImg"
+                                                            style="position: absolute; top: 12px; left: 2px; transform: scale(1.1); width: 100%; height: 100%; object-fit: cover; display: block;">
                                                     </div>
                                                 </div>
                                             </div>
@@ -556,18 +586,18 @@
                                                         <span class="fw-bold font-color-414141 ps-2">성명</span>
                                                     </div>
                                                     <div class="col border-bottom border-end d-flex align-items-center">
-                                                        <span class="studentNameSpan ps-2" th:text="${jobCareerResumeDto.name}"></span>
+                                                        <span class="studentNameSpan ps-2 table-content-color" th:text="${jobCareerResumeDto.name}"></span>
                                                     </div>
                                                     <div class="col-2 title-box p-2 border-bottom border-end">
                                                         <span class="fw-bold font-color-414141 ps-2">생년월일</span>
                                                     </div>
                                                     <div class="col border-bottom border-end  d-flex align-items-center">
-                                                        <span class="birthSpan ps-2" th:text="${jobCareerResumeDto.birth}"></span>
+                                                        <span class="birthSpan ps-2 table-content-color" th:text="${jobCareerResumeDto.birth}"></span>
                                                     </div>
                                                     <div class="col-2 title-box p-2 border-bottom border-end ">
                                                         <span class="fw-bold font-color-414141 ps-2">성별</span>
                                                     </div>
-                                                    <div class="col border-bottom d-flex align-items-center">
+                                                    <div class="col border-bottom d-flex align-items-center table-content-color">
                                                         <span class="genderSpan ps-2" th:if="${jobCareerResumeDto.gender == 'F'}">여</span>
                                                         <span class="ps-2" th:unless="${jobCareerResumeDto.gender == 'F'}">남</span>
                                                     </div>
@@ -577,13 +607,13 @@
                                                         <span class="fw-bold font-color-414141 ps-2">연락처</span>
                                                     </div>
                                                     <div class="col-2 border-bottom border-end d-flex align-items-center">
-                                                        <span class="phoneSpan ps-2" th:text="${jobCareerResumeDto.phone}"></span>
+                                                        <span class="phoneSpan ps-2 table-content-color" th:text="${jobCareerResumeDto.phone}"></span>
                                                     </div>
                                                     <div class="col-2 title-box p-2  border-bottom border-end">
                                                         <span class="fw-bold font-color-414141 ps-2">이메일</span>
                                                     </div>
                                                     <div class="col  border-bottom d-flex align-items-center">
-                                                        <span class="emailSpan ps-2" th:text="${jobCareerResumeDto.email}"></span>
+                                                        <span class="emailSpan ps-2 table-content-color" th:text="${jobCareerResumeDto.email}"></span>
                                                     </div>
                                                 </div>
                                                 <div class="row">
@@ -591,7 +621,7 @@
                                                         <span class="fw-bold font-color-414141 ps-2">주소</span>
                                                     </div>
                                                     <div class="col border-bottom d-flex align-items-center">
-                                                        <span class="addressSpan ps-2"></span>
+                                                        <span class="addressSpan ps-2 table-content-color"></span>
                                                     </div>
                                                 </div>
                                                 <div class="row">
@@ -599,19 +629,19 @@
                                                         <span class="fw-bold font-color-414141 ps-2">재학상태</span>
                                                     </div>
                                                     <div class="col-2 border-bottom border-end d-flex align-items-center">
-                                                        <span class="statusSpan ps-2"></span>
+                                                        <span class="statusSpan ps-2 table-content-color"></span>
                                                     </div>
                                                     <div class="col-2 title-box p-2 border-bottom border-end">
                                                         <span class="fw-bold font-color-414141 ps-2">주전공</span>
                                                     </div>
                                                     <div class="col border-bottom border-end d-flex align-items-center">
-                                                        <span class="departmentSpan ps-2" th:text="${majorData.department_name}"></span>
+                                                        <span class="departmentSpan ps-2 table-content-color" th:text="${majorData.department_name}"></span>
                                                     </div>
                                                     <div class="col-2 title-box p-2 border-bottom border-end" th:if="${majorData.sub_major != 0}">
                                                         <span class="fw-bold font-color-414141 ps-2">부전공</span>
                                                     </div>
                                                     <div class="col border-bottom d-flex align-items-center" th:if="${majorData.sub_major != 0}">
-                                                        <span class="department2Span ps-2" th:text="${majorData.department_name2}"></span>
+                                                        <span class="department2Span ps-2 table-content-color" th:text="${majorData.department_name2}"></span>
                                                     </div>
                                                 </div>
                                                 <div class="row">
@@ -619,19 +649,19 @@
                                                         <span class="fw-bold font-color-414141 ps-2">성적평점</span>
                                                     </div>
                                                     <div class="col-2 border-bottom border-end d-flex align-items-center">
-                                                        <span class="gradeAvgSpan ps-2" th:text="${ #numbers.formatDecimal(gradeAvg, 1, 2) + ' / ' + '4.5'}"></span>
+                                                        <span class="gradeAvgSpan ps-2 table-content-color" th:text="${ #numbers.formatDecimal(gradeAvg, 1, 2) + ' / ' + '4.5'}"></span>
                                                     </div>
                                                     <div class="col-2 title-box p-2 border-bottom border-end">
                                                         <span class="fw-bold font-color-414141 ps-2">입학일자</span>
                                                     </div>
                                                     <div class="col border-bottom border-end d-flex align-items-center">
-                                                        <span class="entranceSpan ps-2" th:text="${majorData.entrance_year}"></span>
+                                                        <span class="entranceSpan ps-2 table-content-color" th:text="${majorData.entrance_year}"></span>
                                                     </div>
                                                     <div class="col-2 title-box p-2 border-bottom border-end border" th:if="${majorData.status == 'grad'}">
                                                         <span class="fw-bold font-color-414141 ps-2">졸업일자</span>
                                                     </div>
                                                     <div class="col border-bottom d-flex align-items-center" th:if="${majorData.status == 'grad'}">
-                                                        <span class="gradDateSpan ps-2" th:text="${gradDate}"></span>
+                                                        <span class="gradDateSpan ps-2 table-content-color" th:text="${gradDate}"></span>
                                                     </div>
                                                 </div>
                                                 <div class="row">
@@ -639,12 +669,11 @@
                                                         <span class="fw-bold font-color-414141 ps-2">지원직무</span>
                                                     </div>
                                                     <div class="col border-bottom d-flex align-items-center">
-                                                        <span class="studentJobCategorySpan ps-2" th:text="${recruitmentDto2.jobCategory}"></span>
+                                                        <span class="studentJobCategorySpan ps-2 table-content-color" th:text="${recruitmentDto2.jobCategory}"></span>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
-                                        <!--  -->
 
 
 
@@ -653,7 +682,7 @@
                                                 <span class="fw-bold font-color-414141 ps-2">지원동기</span>
                                             </div>
                                             <div class="col border-bottom d-flex align-items-center">
-                                                <span class="motivationSpan py-3 px-2 ps-2"></span>
+                                                <span class="motivationSpan py-3 px-2 ps-2 table-content-color"></span>
                                             </div>
                                         </div>
                                         <div class="row">
@@ -661,7 +690,7 @@
                                                 <span class="fw-bold font-color-414141 ps-2">성격장단점</span>
                                             </div>
                                             <div class="col border-bottom d-flex align-items-center">
-                                                <span class="personalitySpan py-3 px-2 ps-2"></span>
+                                                <span class="personalitySpan py-3 px-2 ps-2 table-content-color"></span>
                                             </div>
                                         </div>
                                         <div class="row">
@@ -669,7 +698,7 @@
                                                 <span class="fw-bold font-color-414141 ps-2">업무스킬</span>
                                             </div>
                                             <div class="col border-bottom  d-flex align-items-center">
-                                                <span class="skillSpan py-3 px-2 ps-2"></span>
+                                                <span class="skillSpan py-3 px-2 ps-2 table-content-color"></span>
                                             </div>
                                         </div>
                                         <div class="row">
@@ -677,7 +706,7 @@
                                                 <span class="fw-bold font-color-414141 ps-2">활동내역</span>
                                             </div>
                                             <div class="col border-bottom  d-flex align-items-center">
-                                                <span class="careerActivitySpan py-3 ps-2"></span>
+                                                <span class="careerActivitySpan py-3 ps-2 table-content-color"></span>
                                             </div>
                                         </div>
                                         <div class="row">
@@ -685,7 +714,7 @@
                                                 <span class="fw-bold font-color-414141 ps-2">자격증내역</span>
                                             </div>
                                             <div class="col border-bottom  d-flex align-items-center">
-                                                <span class="licenseSpan py-3 ps-2"></span>
+                                                <span class="licenseSpan py-3 ps-2 table-content-color"></span>
                                             </div>
                                         </div>
                                         <div class="row">
@@ -693,7 +722,7 @@
                                                 <span class="fw-bold font-color-414141 ps-2">수상내역</span>
                                             </div>
                                             <div class="col border-bottom  d-flex align-items-center">
-                                                <span class="awardsLogSpan py-3 ps-2"></span>
+                                                <span class="awardsLogSpan py-3 ps-2 table-content-color"></span>
                                             </div>
                                         </div>
                                         <div class="row">
@@ -701,7 +730,7 @@
                                                 <span class="fw-bold font-color-414141 ps-2">경력</span>
                                             </div>
                                             <div class="col border-bottom  d-flex align-items-center">
-                                                <span class="workExperienceSpan py-3 ps-2"></span>
+                                                <span class="workExperienceSpan py-3 ps-2 table-content-color"></span>
                                             </div>
                                         </div>
                                         <div class="row">
@@ -709,7 +738,7 @@
                                                 <span class="fw-bold font-color-414141 ps-2">입사 후 포부</span>
                                             </div>
                                             <div class="col border-bottom  d-flex align-items-center">
-                                                <span class="careerPlanSpan py-3 ps-2"></span>
+                                                <span class="careerPlanSpan py-3 ps-2 table-content-color"></span>
                                             </div>
                                         </div>
                                         <div class="row etcCommentsWrapper">
@@ -717,7 +746,7 @@
                                                 <span class="fw-bold font-color-414141 ps-2">하고 싶은 말</span>
                                             </div>
                                             <div class="col border-bottom d-flex align-items-center">
-                                                <span class="etcCommentsSpan py-3 ps-2"></span>
+                                                <span class="etcCommentsSpan py-3 ps-2 table-content-color"></span>
                                             </div>
                                         </div>
                                         <div class="row uploadFilesWrapper">
@@ -744,9 +773,9 @@
                             </div>
                         </div>
 
-                        <div class="row my-4" style="background-color: #f7f7f7;">
+                        <div class="row my-4" style="background-color: #fbfbfb;">
                             <div class="col p-4 py-3 border">
-                                <div class="agreement ">
+                                <div class="agreement table-content-color font-0-7-5">
                                     <p>본인은 본 이력서에 기재한 모든 내용이 사실에 기반하며, 허위 또는 과장된 정보가 포함되어 있지 않음을 확인합니다.</p>
                                     <p>향후 사실과 다른 내용이 확인될 경우, 채용 진행 중단, 합격 취소, 입사 후 계약 해지 등 불이익이 발생할 수 있으며, 이에 대해 일체의 이의를 제기하지 않을 것임을 서약합니다. 위와 같은 정보를 확인한 후, 이력서 제출에 최종 동의합니다.</p>
 

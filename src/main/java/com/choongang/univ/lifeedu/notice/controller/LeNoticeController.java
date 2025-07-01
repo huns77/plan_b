@@ -57,6 +57,8 @@ public class LeNoticeController {
         Map<String, Object> leNoticeData = leNoticeService.getNotice(id);
         model.addAttribute("leNoticeData", leNoticeData);
 
+        leNoticeService.increaseReadCount(id);
+
         return "lifeedu/notice/admin/ReadNoticePage";
     }
 
@@ -87,5 +89,7 @@ public class LeNoticeController {
 
         return "redirect:/lifeEdu/admin/ReadNoticePage?id=" + params.getId();
     }
+
+    
 
 }

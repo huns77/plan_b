@@ -28,7 +28,7 @@ public class OpenAiService {
     @Value("${openai.haemin-api-url}")
     private String apiUrl;
 
-        @PostConstruct
+    @PostConstruct
     public void checkApiKey() {
         System.out.println("OpenAI API Key 확인: " + apiKey);
     }

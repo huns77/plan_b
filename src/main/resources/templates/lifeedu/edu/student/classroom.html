@@ -129,7 +129,6 @@
     <script>
         const urlParam = new URL(window.location.href).searchParams;
         const studentId = urlParam.get("studentId");
-        // const studentId = [[${sessionLeStudentDto.id}]];
         const enrollmentId = urlParam.get("enrollmentId");
         let lectureSectionId = null;
 
@@ -199,56 +198,105 @@
 
                     // 시간 정보 문자열로 가공
                     let timeListStr = '';
-                    if (Array.isArray(leLectureTime)) {
-                        timeListStr = leLectureTime.map(time => {
-                            return `${time.day} ${time.startTime} ~ ${time.endTime}`;
-                        }).join('\n');  // 줄바꿈으로 표시
-                    }
+                    leLectureTime.forEach(time => {
+                        const day = time.day || '-'; // 요일
+                        const start = time.startTime?.substring(0, 5) || '00:00'; // "HH:mm:ss" → "HH:mm"
+                        const end = time.endTime?.substring(0, 5) || '00:00';
+                        const room = time.classroomId|| '-'; // 사람이 읽을 수 있는 강의실 명칭
+                        timeListStr += `${day} ${start} ~ ${end} / 강의실 ${room}\n`;
+                    });
+
+                    const timeListStrWithBr = timeListStr.replace(/\n/g, '<br>');
 
                     const classInfoHTML = `
-                        <div class="border rounded-2 p-4 mt-4 bg-light shadow-s">
-                            <h5 class="fw-bold font-color mb-3">강사 정보</h5>
-                            <dl class="row mb-4">
-                                <dt class="col-sm-3 text-secondary">강사명</dt>
-                                <dd class="col-sm-9 text-dark fw-semibold">${leLecturerDto.name}</dd>
+                        <div class="border rounded-2 p-4 mt-4 bg-light shadow-sm">
+                            <!-- 강사 정보 -->
+                            <h5 class="fw-bold font-color mb-4">강사 정보</h5>
+                            <div class="row g-3 mb-2">
+                                <div class="col-md-3 text-secondary">강사명</div>
+                                <div class="col-md-9 text-dark fw-semibold">${leLecturerDto.name}</div>
+                            </div>
+                            <div class="row g-3 mb-2">
+                                <div class="col-md-3 text-secondary">이메일</div>
+                                <div class="col-md-9">${leLecturerDto.email || '-'}</div>
+                            </div>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-3 text-secondary">전화번호</div>
+                                <div class="col-md-9">${leLecturerDto.phone || '-'}</div>
+                            </div>
 
-                                <dt class="col-sm-3 text-secondary">이메일</dt>
-                                <dd class="col-sm-9">${leLecturerDto.email || '-'}</dd>
+                            <!-- 강의 정보 -->
+                            <h5 class="fw-bold font-color mb-4">강의 정보</h5>
 
-                                <dt class="col-sm-3 text-secondary">전화번호</dt>
-                                <dd class="col-sm-9">${leLecturerDto.phone || '-'}</dd>
-                            </dl>
+                            <!-- 강의명 / 분반 / 차시 -->
+                            <div class="row g-3 mb-2 align-items-center">
+                                <div class="col-md-6">
+                                    <div class="row">
+                                        <div class="col-md-6 text-secondary">강의명</div>
+                                        <div class="col-md-6">
+                                            <div class="d-flex flex-wrap align-items-center gap-3">
+                                                <span class="fw-semibold text-dark">${leLectureDto.title}</span>
+                                                <span class="text-secondary small">${leLectureSectionDto.classification || '-'}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="text-secondary">총 차시: </span>
+                                    <span class="fw-semibold text-dark">${leLectureSectionDto.totalSession || '-'}</span>
+                                </div>
+                            </div>
 
-                            <h5 class="fw-bold font-color mb-3">강의 정보</h5>
-                            <dl class="row mb-4">
-                                <dt class="col-sm-3 text-secondary">강의명</dt>
-                                <dd class="col-sm-9 text-dark fw-semibold">${leLectureDto.title}</dd>
+                            <!-- 강의계획서 -->
+                            <div class="row g-3 mb-2 align-items-center">
+                                <div class="col-md-3 text-secondary">강의계획서</div>
+                                <div class="col-md-9">
+                                    <a href="/uploadFiles${leLectureDto.syllabusAddress}" target="_blank" rel="noopener noreferrer" class="text-decoration-underline text-primary">
+                                        강의 계획서 보기
+                                    </a>
+                                </div>
+                            </div>
 
+                            <div class="row g-3 mb-2">
+                                <!-- 왼쪽: 시작일/종료일 -->
+                                <div class="col-md-6">
+                                    <div class="row g-3 mb-2">
+                                        <div class="col-md-6">
+                                            <span class="text-secondary">강의 시작일</span>
+                                        </div>
+                                        <div class="col">
+                                            <span class="text-dark">${leLectureSectionDto.startDate}</span>
+                                        </div>
+                                    </div>
+                                    <div class="row g-3 mb-2">
+                                        <div class="col-md-6">
+                                            <span class="text-secondary">강의 종료일</span>
+                                        </div>
+                                        <div class="col">
+                                            <span class="text-dark">${leLectureSectionDto.endDate}</span>
+                                        </div>
+                                    </div>
+                                    <!-- 시험/과제/출석 -->
+                                    <div class="row g-3 mb-2">
+                                        <div class="col-md-6 text-secondary">시험/과제/출석</div>
+                                        <div class="col-md-6">${leLectureDto.examRatio}% / ${leLectureDto.assignmentRatio}% / ${leLectureDto.attendenceRatio}%</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 align-self-start">
+                                    <div class="text-secondary">강의 요일/시간/강의실</div>
+                                    <div class="text-dark small" style="line-height: 2;">
+                                        ${timeListStrWithBr}
+                                    </div>
+                                </div>
                                 
+                            </div>
 
-                                <dt class="col-sm-3 text-secondary">시험/과제/출석</dt>
-                                <dd class="col-sm-9">${leLectureDto.examRatio}% / ${leLectureDto.assignmentRatio}% / ${leLectureDto.attendenceRatio}%</dd>
-
-                                <dt class="col-sm-3 text-secondary">강의 요일</dt>
-                                <dd class="col-sm-9"><pre class="mb-0 text-dark small" style="white-space: pre-line;">${timeListStr}</pre></dd>
-                            </dl>
-
-                            <h5 class="fw-bold font-color mb-3">강의 세부사항</h5>
-                            <dl class="row">
-                                <dt class="col-sm-3 text-secondary">분반</dt>
-                                <dd class="col-sm-9">${leLectureSectionDto.classification || '-'}</dd>
-
-                                <dt class="col-sm-3 text-secondary">총 차시</dt>
-                                <dd class="col-sm-9">${leLectureSectionDto.totalSession || '-'}</dd>
-
-                                <dt class="col-sm-3 text-secondary">강의 시작일</dt>
-                                <dd class="col-sm-9">${leLectureSectionDto.startDate}</dd>
-
-                                <dt class="col-sm-3 text-secondary">강의 종료일</dt>
-                                <dd class="col-sm-9">${leLectureSectionDto.endDate}</dd>
-                            </dl>
+                            
                         </div>
-                    `;
+                        `;
+
+
 
                     document.getElementById("classInfo").innerHTML = classInfoHTML;
                 });
@@ -326,12 +374,12 @@
                     <div class="row">
                         <div class="col">
                             <div class="row ms-2">
-                                <div class="col">
+                                <div class="col px-0">
                                     · 이 페이지는 수강 중인 강의의 주요 정보와 학습 활동을 관리할 수 있는 공간입니다.
                                 </div>
                             </div>
                             <div class="row ms-2">
-                                <div class="col">
+                                <div class="col px-0">
                                     · 상단 메뉴를 통해 게시글 확인, 출결 현황 조회, 과제 제출, 시험 응시, 성적 확인 등 다양한 학습 기능을 이용하실 수 있습니다.
                                 </div>
                             </div>
@@ -339,38 +387,38 @@
                     </div>
 
             
-                    <div class="row text-center g-2 mt-3">
-                        <div class="col-auto tab-item-select me-2" onclick="clickClassInfo()">
+                    <div class="row text-center g-2 mt-4">
+                        <div class="col-auto tab-item-select me-2 fs-6 ms-2" onclick="clickClassInfo()">
                             <span class="tab-item-color">
                                 <i class="bi bi-house"></i>
                             </span>홈
                         </div>
-                        <div class="col-auto tab-item me-2" onclick="clickArticle()">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickArticle()">
                             <span class="tab-item-color">
                                 <i class="bi bi-chat-left"></i>
                             </span>게시글
                         </div>
-                        <div class="col-auto tab-item me-2" onclick="clickAttendance()">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickAttendance()">
                             <span class="tab-item-color">
                                 <i class="bi bi-calendar-check"></i>
                             </span>출결
                         </div>
-                        <div class="col-auto tab-item me-2" onclick="clickAssignment()">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickAssignment()">
                             <span class="tab-item-color">
                                 <i class="bi bi-clipboard2-check"></i>
                             </span>과제
                         </div>
-                        <div class="col-auto tab-item me-2" onclick="clickExam()">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickExam()">
                             <span class="tab-item-color">
                                 <i class="bi bi-trophy"></i>
                             </span>시험
                         </div>
-                        <div class="col-auto tab-item me-2" onclick="clickScore()">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickScore()">
                             <span class="tab-item-color">
                                 <i class="bi bi-star"></i>
                             </span>성적
                         </div>
-                        <div class="col-auto tab-item me-2" onclick="clickEvaluation()">
+                        <div class="col-auto tab-item me-2 fs-6 ms-2" onclick="clickEvaluation()">
                             <span class="tab-item-color">
                                 <i class="bi bi-file-text"></i>
                             </span>설문
@@ -378,8 +426,8 @@
                     </div>
 
                     <!-- 과목 정보 -->
-                    <div class="row mt-2">
-                        <div class="col" id="classInfo"></div>
+                    <div class="row mt-2 ms-2">
+                        <div class="col px-0" id="classInfo"></div>
                     </div>
 
                     

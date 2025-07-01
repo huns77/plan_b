@@ -21,6 +21,10 @@
             margin: 0;          /* 필요 시 마진도 제거 */
         }
 
+        .font-color {
+            color: #1e64c8;
+        }
+
         .btn-color {
             background-color: #1e64c8;
             color: white;
@@ -125,99 +129,60 @@
         });
 
         function showLectureApplyList() {
-            fetch(`/api/exRelation/lifeEduStudent/getLectureApplyList?studentId=${studentId}`)
+            const condition = document.getElementById('searchCondition')?.value || '';
+            const keyword = document.getElementById('searchKeyword')?.value.trim() || '';
+
+            const query = `/api/exRelation/lifeEduStudent/getLectureApplyList?studentId=${studentId}&condition=${condition}&keyword=${encodeURIComponent(keyword)}`;
+            console.log("sdfd - " + condition);
+
+            fetch(query)
                 .then(response => response.json())
                 .then(json => {
                     const lectureApplyList = document.getElementById("lectureApplyList");
                     lectureApplyList.innerHTML = "";
 
-                    for(lectureApplyData of json) {
+                    for (const lectureApplyData of json) {
                         const template = document.getElementById("templete");
                         const lectureListWrapper = template.content.querySelector(".lectureListWrapper").cloneNode(true);
-
 
                         const lectureName = lectureListWrapper.querySelector(".lectureName");
                         lectureName.innerText = lectureApplyData.leLectureDto.title;
                         lectureName.setAttribute("onclick", `showLectureDetailInfo(${lectureApplyData.leLectureSectionDto.id})`);
 
-                        // const lectureSectionId = lectureListWrapper.querySelector(".lectureSectionId");
-                        // lectureSectionId.innerText = lectureApplyData.leLectureSectionDto.id;
+                        lectureListWrapper.querySelector(".lectureSectionClass").innerText = lectureApplyData.leLectureSectionDto.classification;
+                        lectureListWrapper.querySelector(".lecturerName").innerText = lectureApplyData.leLecturerDto.name;
+                        lectureListWrapper.querySelector(".lectureMaxPeople").innerText = lectureApplyData.leLectureSectionDto.maxEnrollment;
+                        lectureListWrapper.querySelector(".lecturAppliedPeople").innerText = lectureApplyData.lectureAppliedPeople;
 
-                        const lectureSectionClass = lectureListWrapper.querySelector(".lectureSectionClass");
-                        lectureSectionClass.innerText = lectureApplyData.leLectureSectionDto.classification;
+                        const start = new Date(lectureApplyData.leLectureSectionDto.startDate);
+                        lectureListWrapper.querySelector(".lecturerSectionStartDate").innerText =
+                            `${String(start.getFullYear()).slice(2)}.${String(start.getMonth() + 1).padStart(2, '0')}.${String(start.getDate()).padStart(2, '0')}`;
 
-                        const lecturerName = lectureListWrapper.querySelector(".lecturerName");
-                        lecturerName.innerText = lectureApplyData.leLecturerDto.name;
+                        const end = new Date(lectureApplyData.leLectureSectionDto.endDate);
+                        lectureListWrapper.querySelector(".lecturerSectionEndDate").innerText =
+                            `${String(end.getFullYear()).slice(2)}.${String(end.getMonth() + 1).padStart(2, '0')}.${String(end.getDate()).padStart(2, '0')}`;
 
-                        const lectureMaxPeople = lectureListWrapper.querySelector(".lectureMaxPeople");
-                        lectureMaxPeople.innerText = lectureApplyData.leLectureSectionDto.maxEnrollment;
-
-                        const lecturAppliedPeople = lectureListWrapper.querySelector(".lecturAppliedPeople");
-                        lecturAppliedPeople.innerText = lectureApplyData.lectureAppliedPeople;
-
-                        const lecturerSectionStartDate = lectureListWrapper.querySelector(".lecturerSectionStartDate");
-                        const StartDateCreatedAt = new Date(lectureApplyData.leLectureSectionDto.startDate);
-
-                        const startFormattedDate = `${String(StartDateCreatedAt.getFullYear()).slice(2)}.${String(StartDateCreatedAt.getMonth() + 1)
-                            .padStart(2, '0')}.${String(StartDateCreatedAt.getDate()).padStart(2, '0')}`;
-                            
-                        lecturerSectionStartDate.innerText = startFormattedDate;
-
-                        const lecturerSectionEndDate = lectureListWrapper.querySelector(".lecturerSectionEndDate");
-                        const EndDateCreatedAt = new Date(lectureApplyData.leLectureSectionDto.endDate);
-
-                        const endFormattedDate = `${String(EndDateCreatedAt.getFullYear()).slice(2)}.${String(EndDateCreatedAt.getMonth() + 1)
-                            .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
-                        lecturerSectionEndDate.innerText = endFormattedDate;
-
-                        // const lectureTime = lectureListWrapper.querySelector(".lectureTimeList");
-                        // const lectureTimeList = lectureApplyData.leLectureTime;
-
-                        // if (lectureTimeList && lectureTimeList.length > 0) {
-                        //     const timeStrList = lectureTimeList.map(time => {
-                        //         const start = time.startTime?.slice(0, 5) ?? "00:00";
-                        //         const end = time.endTime?.slice(0, 5) ?? "00:00";
-                        //         return `${time.day} ${start}~${end}`;
-                        //     });
-                        //     lectureTime.innerText = timeStrList.join(', ');
-                        // } else {
-                        //     lectureTime.innerText = '시간 미정';
-                        // }
-
-                        // 강의 신청
-                        const enrollInLectureButton = lectureListWrapper.querySelector(".enrollInLectureButton");
-
-                        // 신청 완료 상태
-
+                        const enrollBtn = lectureListWrapper.querySelector(".enrollInLectureButton");
                         if (lectureApplyData.enrollmentLectureStatus === true) {
-                            enrollInLectureButton.innerText = "신청 완료";
-                            enrollInLectureButton.className = "btn btn-sm btn-outline-secondary enrollInLectureButton";
-                            enrollInLectureButton.disabled = true;
+                            enrollBtn.innerText = "신청 완료";
+                            enrollBtn.className = "btn btn-sm btn-outline-secondary enrollInLectureButton";
+                            enrollBtn.disabled = true;
+                        } else if (lectureApplyData.lecturePeopleCount === true) {
+                            enrollBtn.innerText = "신청 마감";
+                            enrollBtn.className = "btn btn-sm btn-danger enrollInLectureButton";
+                            enrollBtn.disabled = true;
+                        } else {
+                            enrollBtn.innerText = "수강 신청";
+                            enrollBtn.className = "btn btn-sm btn-color enrollInLectureButton";
+                            enrollBtn.disabled = false;
+                            enrollBtn.setAttribute("onclick", `showEnrollmentAgreeInfo(${studentId}, ${lectureApplyData.leLectureSectionDto.id})`);
                         }
 
-                        // 신청 마감 상태
-                        else if (lectureApplyData.lecturePeopleCount === true) {
-                            enrollInLectureButton.innerText = "신청 마감";
-                            enrollInLectureButton.className = "btn btn-sm btn-danger enrollInLectureButton";
-                            enrollInLectureButton.style.cursor = "not-allowed";
-                            enrollInLectureButton.disabled = true;
-                        }
-
-                        // 신청 가능 상태
-                        else {
-                            enrollInLectureButton.innerText = "수강 신청";
-                            enrollInLectureButton.className = "btn btn-sm btn-color enrollInLectureButton";
-                            enrollInLectureButton.disabled = false;
-                            enrollInLectureButton.setAttribute("onclick", `showEnrollmentAgreeInfo(${studentId}, ${lectureApplyData.leLectureSectionDto.id})`);
-                        }
-
-
-                        
                         lectureApplyList.appendChild(lectureListWrapper);
                     }
-                })
-            ;
+                });
         }
+
 
         function showEnrollmentAgreeInfo(studentId, lectureSectionId) {
             fetch(`/api/exRelation/lifeEduStudent/showEnrollmentAgreeInfo?studentId=${studentId}&lectureSectionId=${lectureSectionId}`)
@@ -299,9 +264,6 @@
                     const institutionAttendenceRatio = document.getElementById("institutionAttendenceRatio");
                     institutionAttendenceRatio.innerText = leLectureDto.attendenceRatio;
 
-                    // const syllabusLink = document.getElementById('syllabusLink');
-                    // const noSyllabusText = document.getElementById('noSyllabusText');
-
                     const syllabusLink = document.getElementById('syllabusLink');
                     const noSyllabusText = document.getElementById('noSyllabusText');
 
@@ -357,6 +319,11 @@
                 })
             ;
         }
+
+        function searchLecture() {
+            showLectureApplyList();
+        }
+
         
 
     </script>
@@ -388,7 +355,7 @@
                 <div class="col">
                     <div class="row mt-4">
                         <div class="col" style="border-left: 4px solid #3495ac;">
-                            <h2 class="fw-bold">강의 목록</h2>
+                            <h2 class="fw-bold">강의 신청</h2>
                         </div>
                     </div>
 
@@ -492,7 +459,7 @@
                     </div>
 
                     <!-- ✅ 유의사항 안내 박스 (페이징 바로 아래) -->
-                    <div class="alert alert-light border mt-3 mb-5 px-4 py-3" role="alert">
+                    <div class="alert alert-light border mt-3 mb-2 px-4 py-3" role="alert">
                         <h6 class="fw-bold mb-2"><i class="bi bi-exclamation-octagon"></i> &nbsp;강의 신청 유의사항</h6>
                         <ul class="mb-0 small">
                             <li>강의 신청은 <strong>선착순 마감</strong>입니다.</li>
@@ -503,9 +470,9 @@
                     </div>
 
 
-                    <div class="row mb-2">
+                    <!-- <div class="row mb-2">
                         <div class="col"></div>
-                    </div>
+                    </div> -->
 
 
                 </div>
@@ -570,14 +537,11 @@
       <!-- Footer -->
       <div class="modal-footer bg-white">
         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">취소</button>
-        <button type="button" class="btn btn-primary" onclick="enrollmentInLecture()">수강 신청</button>
+        <button type="button" class="btn btn-color" onclick="enrollmentInLecture()">수강 신청</button>
       </div>
     </div>
   </div>
 </div>
-
-
-
 
 <!-- 수강 신청 확정하는 모달 -->
 <!-- <div class="modal fade" id="enrollmentDecidedModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -691,13 +655,12 @@
 
       <!-- 하단 버튼 -->
       <div class="modal-footer border-0 pt-0">
-        <button type="button" class="btn btn-primary px-4" data-bs-dismiss="modal">확인</button>
+        <button type="button" class="btn btn-color px-4" data-bs-dismiss="modal">확인</button>
       </div>
 
     </div>
   </div>
 </div>
-
 
 </body>
 </html>
