@@ -30,10 +30,11 @@ public class KaKaoPayService {
     @Value("${job.kakao.api.fail-url}")
     private String failUrl;
 
+    private final RestTemplate restTemplate = new RestTemplate();
 
     // 카카오 페이
     public Map<String, Object> popKakao() {
-        RestTemplate restTemplate = new RestTemplate();
+        // RestTemplate restTemplate = new RestTemplate();
 
         // 1. Header
         HttpHeaders headers = new HttpHeaders();
@@ -64,7 +65,7 @@ public class KaKaoPayService {
 
     // 결제 승인
     public Map<String, Object> kakaoPayApprove(String tid, String pgToken) {
-        RestTemplate restTemplate = new RestTemplate();
+        // RestTemplate restTemplate = new RestTemplate();
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", "SECRET_KEY " + secretKey);
@@ -89,7 +90,7 @@ public class KaKaoPayService {
 
     private HttpHeaders getHeaders() {
         HttpHeaders headers = new HttpHeaders();
-        headers.set("Authorization", "DEV6DF05D37373617CF7D68AB44DF0D9DD3DCCE0");
+        headers.set("Authorization", "DEV9B33DE734B8A86016D30998EBC3236202A8D3");
         headers.set("Content-type", "application/json");
 
         return headers;

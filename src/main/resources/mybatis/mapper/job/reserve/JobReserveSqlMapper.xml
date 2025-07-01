@@ -29,8 +29,8 @@
     WHERE jri.room_id=#{roomId}    
     </select>
     <insert id="lectureReserve">
-    INSERT INTO job_lecture_reserve (room_id,student_id,reserve_date,reserve_time,human_count)
-    VALUES (#{roomId},#{studentId},#{reserveDate},#{reserveTime},#{humanCount})
+    INSERT INTO job_lecture_reserve (room_id,student_id,reserve_date,reserve_time,human_count,tid)
+    VALUES (#{roomId},#{studentId},#{reserveDate},#{reserveTime},#{humanCount},#{tid})
     </insert>
     <select id="countReservationByUser">
         SELECT COUNT(*) 
@@ -40,5 +40,25 @@
         AND reserve_date = #{date}
         AND is_cancel IN ('N', 'R')
     </select>
+    <insert id="insertPreReserve">
+        <selectKey keyProperty="id" resultType="int" order="AFTER">
+        SELECT MAX(id) FROM job_selection
+        </selectKey>
+        INSERT INTO job_selection
+            (student_id, room_id, facility_fee, qty, reserve_date, reserve_times, total_amount, status)
+        VALUES
+            (#{studentId}, #{roomId}, #{facilityFee}, #{qty}, #{reserveDate}, #{reserveTimes}, #{totalAmount}, #{status})
+    </insert>    
+    <update id="updateTidById">
+        UPDATE job_selection
+        SET tid = #{tid}
+        WHERE id = #{id}
+    </update>    
+    <update id="updateStatusToSuccess">
+        UPDATE job_selection
+        SET status = 'S',
+        sucess_at = NOW()
+        WHERE id = #{id}
+    </update>    
 
 </mapper>
