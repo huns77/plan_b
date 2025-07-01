@@ -25,6 +25,7 @@ public class JobReservationViewDto {
     private String tid;
     private LocalDate reserveDate;
     private LocalTime reserveTime;
+    private LocalDateTime refundDate;
     private LocalDateTime registerDate;
     private String isCancel;
     private int humanCount;

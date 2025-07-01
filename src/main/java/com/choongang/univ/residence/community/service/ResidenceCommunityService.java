@@ -17,6 +17,9 @@ import com.choongang.univ.residence.community.dto.ResidenceCommunityBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf3rdBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityUserDto;
 import com.choongang.univ.residence.community.mapper.ResidenceCommunitySqlMapper;
 
@@ -207,8 +210,11 @@ public class ResidenceCommunityService {
             Map<String, Object> map = new HashMap<>();
             ResidenceCommunityUserDto residenceCommunityUserDto = 
             residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf1stBoardDto.getResidenceCommunityUserId());
+            int commentCount = residenceCommunitySqlMapper.totalCommentCountForArticleOn1stBoard(residenceCommunityArticleOf1stBoardDto.getId());
+            
             map.put("residenceCommunityUserDto", residenceCommunityUserDto);
             map.put("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOf1stBoardDto);
+            map.put("commentCount", commentCount);
             infoListOn1stBoard.add(map);
 
         }
@@ -231,8 +237,11 @@ public class ResidenceCommunityService {
             Map<String, Object> map = new HashMap<>();
             ResidenceCommunityUserDto residenceCommunityUserDto = 
             residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf2ndBoardDto.getResidenceCommunityUserId());
+            int commentCount = residenceCommunitySqlMapper.totalCommentCountForArticleOn2ndBoard(residenceCommunityArticleOf2ndBoardDto.getId());
+            
             map.put("residenceCommunityUserDto", residenceCommunityUserDto);
             map.put("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOf2ndBoardDto);
+            map.put("commentCount", commentCount);
             infoListOn2ndBoard.add(map);
 
         }
@@ -255,8 +264,11 @@ public class ResidenceCommunityService {
             Map<String, Object> map = new HashMap<>();
             ResidenceCommunityUserDto residenceCommunityUserDto = 
             residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf3rdBoardDto.getResidenceCommunityUserId());
+            int commentCount = residenceCommunitySqlMapper.totalCommentCountForArticleOn3rdBoard(residenceCommunityArticleOf3rdBoardDto.getId());
+            
             map.put("residenceCommunityUserDto", residenceCommunityUserDto);
             map.put("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOf3rdBoardDto);
+            map.put("commentCount", commentCount);
             infoListOn3rdBoard.add(map);
 
         }
@@ -335,9 +347,11 @@ public class ResidenceCommunityService {
 
         ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto = residenceCommunitySqlMapper.getArticleFrom1stBoardByArticleId(articleId);
         ResidenceCommunityUserDto residenceCommunityUserDto = residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf1stBoardDto.getResidenceCommunityUserId());
-
+        int commentCount = residenceCommunitySqlMapper.totalCommentCountForArticleOn1stBoard(residenceCommunityArticleOf1stBoardDto.getId());
+        
         infosAboutArticleOnBoard.put("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOf1stBoardDto);
         infosAboutArticleOnBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+        infosAboutArticleOnBoard.put("commentCount", commentCount);
 
         return infosAboutArticleOnBoard;
 
@@ -361,9 +375,11 @@ public class ResidenceCommunityService {
 
         ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto = residenceCommunitySqlMapper.getArticleFrom2ndBoardByArticleId(articleId);
         ResidenceCommunityUserDto residenceCommunityUserDto = residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf2ndBoardDto.getResidenceCommunityUserId());
-
+        int commentCount = residenceCommunitySqlMapper.totalCommentCountForArticleOn2ndBoard(residenceCommunityArticleOf2ndBoardDto.getId());
+        
         infosAboutArticleOn2ndBoard.put("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOf2ndBoardDto);
         infosAboutArticleOn2ndBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+        infosAboutArticleOn2ndBoard.put("commentCount", commentCount);
 
         return infosAboutArticleOn2ndBoard;
 
@@ -387,9 +403,12 @@ public class ResidenceCommunityService {
 
         ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto = residenceCommunitySqlMapper.getArticleFrom3rdBoardByArticleId(articleId);
         ResidenceCommunityUserDto residenceCommunityUserDto = residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf3rdBoardDto.getResidenceCommunityUserId());
-
+        int commentCount = residenceCommunitySqlMapper.totalCommentCountForArticleOn3rdBoard(residenceCommunityArticleOf3rdBoardDto.getId());
+        
         infosAboutArticleOn3rdBoard.put("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOf3rdBoardDto);
         infosAboutArticleOn3rdBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+        infosAboutArticleOn3rdBoard.put("commentCount", commentCount);
+        
 
         return infosAboutArticleOn3rdBoard;
 
@@ -419,8 +438,10 @@ public class ResidenceCommunityService {
 
             ResidenceCommunityUserDto residenceCommunityUserDto = 
             residenceCommunitySqlMapper.findUserInformationByUserId(previousResidenceCommunityArticleOf1stBoardDto.getResidenceCommunityUserId());
+            int commentCount = residenceCommunitySqlMapper.totalCommentCountForArticleOn1stBoard(previousResidenceCommunityArticleOf1stBoardDto.getId());
 
             infosAboutPreviousArticleOn1stBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+            infosAboutPreviousArticleOn1stBoard.put("commentCount", commentCount);
 
         } 
 
@@ -448,8 +469,10 @@ public class ResidenceCommunityService {
 
             ResidenceCommunityUserDto residenceCommunityUserDto = 
             residenceCommunitySqlMapper.findUserInformationByUserId(nextResidenceCommunityArticleOf1stBoardDto.getResidenceCommunityUserId());
+            int commentCount = residenceCommunitySqlMapper.totalCommentCountForArticleOn1stBoard(nextResidenceCommunityArticleOf1stBoardDto.getId());
 
             infosAboutNextArticleOn1stBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+            infosAboutNextArticleOn1stBoard.put("commentCount", commentCount);
 
         } 
 
@@ -475,8 +498,10 @@ public class ResidenceCommunityService {
 
             ResidenceCommunityUserDto residenceCommunityUserDto = 
             residenceCommunitySqlMapper.findUserInformationByUserId(previousResidenceCommunityArticleOf2ndBoardDto.getResidenceCommunityUserId());
+            int commentCount = residenceCommunitySqlMapper.totalCommentCountForArticleOn2ndBoard(previousResidenceCommunityArticleOf2ndBoardDto.getId());
 
             infosAboutPreviousArticleOn2ndBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+            infosAboutPreviousArticleOn2ndBoard.put("commentCount", commentCount);
 
         } 
 
@@ -502,8 +527,10 @@ public class ResidenceCommunityService {
 
             ResidenceCommunityUserDto residenceCommunityUserDto = 
             residenceCommunitySqlMapper.findUserInformationByUserId(nextResidenceCommunityArticleOf2ndBoardDto.getResidenceCommunityUserId());
+            int commentCount = residenceCommunitySqlMapper.totalCommentCountForArticleOn2ndBoard(nextResidenceCommunityArticleOf2ndBoardDto.getId());
 
             infosAboutNextArticleOn2ndBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+            infosAboutNextArticleOn2ndBoard.put("commentCount", commentCount);
 
         } 
 
@@ -529,8 +556,11 @@ public class ResidenceCommunityService {
 
             ResidenceCommunityUserDto residenceCommunityUserDto = 
             residenceCommunitySqlMapper.findUserInformationByUserId(previousResidenceCommunityArticleOf3rdBoardDto.getResidenceCommunityUserId());
+            int commentCount = residenceCommunitySqlMapper.totalCommentCountForArticleOn3rdBoard(previousResidenceCommunityArticleOf3rdBoardDto.getId());
 
             infosAboutPreviousArticleOn3rdBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+            infosAboutPreviousArticleOn3rdBoard.put("commentCount", commentCount);
+
 
         } 
 
@@ -556,8 +586,10 @@ public class ResidenceCommunityService {
 
             ResidenceCommunityUserDto residenceCommunityUserDto = 
             residenceCommunitySqlMapper.findUserInformationByUserId(nextResidenceCommunityArticleOf3rdBoardDto.getResidenceCommunityUserId());
+            int commentCount = residenceCommunitySqlMapper.totalCommentCountForArticleOn3rdBoard(nextResidenceCommunityArticleOf3rdBoardDto.getId());
 
             infosAboutNextArticleOn3rdBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+            infosAboutNextArticleOn3rdBoard.put("commentCount", commentCount);
 
         } 
 
@@ -624,6 +656,120 @@ public class ResidenceCommunityService {
         residenceCommunitySqlMapper.writeLogAboutCommentOnArticle(residenceCommunityAllCommentOnArticleLogDto);
 
     }
+    
+    public int checkUserOrderOfCommentExistsOn1stBoard(int articleId) {
+        
+        return residenceCommunitySqlMapper.checkUserOrderOfCommentExistsOn1stBoard(articleId);
+        
+    }
+    
+    public int checkMyUserOrderOfCommentExistsOn1stBoard(int articleId, int userId) {
+        
+        return residenceCommunitySqlMapper.checkMyUserOrderOfCommentExistsOn1stBoard(articleId, userId);
+        
+    }
+    
+    public int findMaxUserOrderOfCommentIdOn1stArticle(int articleId) {
+        
+        return residenceCommunitySqlMapper.findMaxUserOrderOfCommentIdOn1stArticle(articleId);
+        
+    }
+    
+    public void createNewCommentUserOrderIdAndWriteUserOrderLogOn1stArticle
+    (ResidenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto) {
+        
+        residenceCommunitySqlMapper.createNewCommentUserOrderIdAndWriteUserOrderLogOn1stArticle(residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto);
+        
+    }
+    
+    public int findMyUserOrderOfCommentIdOn1stArticle(int articleId, int userId) {
+        
+        return residenceCommunitySqlMapper.findMyUserOrderOfCommentIdOn1stArticle(articleId, userId);
+        
+    }
+    
+    public void useMyCommentUserOrderIdAndWriteUserOrderLogOn1stArticle
+    (ResidenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto) {
+        
+        residenceCommunitySqlMapper.useMyCommentUserOrderIdAndWriteUserOrderLogOn1stArticle(residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto);
+        
+    }
+
+    public int checkUserOrderOfCommentExistsOn2ndBoard(int articleId) {
+        
+        return residenceCommunitySqlMapper.checkUserOrderOfCommentExistsOn2ndBoard(articleId);
+        
+    }
+    
+    public int checkMyUserOrderOfCommentExistsOn2ndBoard(int articleId, int userId) {
+        
+        return residenceCommunitySqlMapper.checkMyUserOrderOfCommentExistsOn2ndBoard(articleId, userId);
+        
+    }
+    
+    public int findMaxUserOrderOfCommentIdOn2ndArticle(int articleId) {
+        
+        return residenceCommunitySqlMapper.findMaxUserOrderOfCommentIdOn2ndArticle(articleId);
+        
+    }
+    
+    public void createNewCommentUserOrderIdAndWriteUserOrderLogOn2ndArticle
+    (ResidenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto) {
+        
+        residenceCommunitySqlMapper.createNewCommentUserOrderIdAndWriteUserOrderLogOn2ndArticle(residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto);
+        
+    }
+    
+    public int findMyUserOrderOfCommentIdOn2ndArticle(int articleId, int userId) {
+        
+        return residenceCommunitySqlMapper.findMyUserOrderOfCommentIdOn2ndArticle(articleId, userId);
+        
+    }
+    
+    public void useMyCommentUserOrderIdAndWriteUserOrderLogOn2ndArticle
+    (ResidenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto) {
+        
+        residenceCommunitySqlMapper.useMyCommentUserOrderIdAndWriteUserOrderLogOn2ndArticle(residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto);
+        
+    }
+    
+    public int checkUserOrderOfCommentExistsOn3rdBoard(int articleId) {
+        
+        return residenceCommunitySqlMapper.checkUserOrderOfCommentExistsOn3rdBoard(articleId);
+        
+    }
+    
+    public int checkMyUserOrderOfCommentExistsOn3rdBoard(int articleId, int userId) {
+        
+        return residenceCommunitySqlMapper.checkMyUserOrderOfCommentExistsOn3rdBoard(articleId, userId);
+        
+    }
+    
+    public int findMaxUserOrderOfCommentIdOn3rdArticle(int articleId) {
+        
+        return residenceCommunitySqlMapper.findMaxUserOrderOfCommentIdOn3rdArticle(articleId);
+        
+    }
+    
+    public void createNewCommentUserOrderIdAndWriteUserOrderLogOn3rdArticle
+    (ResidenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto) {
+        
+        residenceCommunitySqlMapper.createNewCommentUserOrderIdAndWriteUserOrderLogOn3rdArticle(residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto);
+        
+    }
+    
+    public int findMyUserOrderOfCommentIdOn3rdArticle(int articleId, int userId) {
+        
+        return residenceCommunitySqlMapper.findMyUserOrderOfCommentIdOn3rdArticle(articleId, userId);
+        
+    }
+    
+    public void useMyCommentUserOrderIdAndWriteUserOrderLogOn3rdArticle
+    (ResidenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto) {
+        
+        residenceCommunitySqlMapper.useMyCommentUserOrderIdAndWriteUserOrderLogOn3rdArticle(residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto);
+        
+    }
 
     public void updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsMainComment(int id) {
 
@@ -679,8 +825,12 @@ public class ResidenceCommunityService {
             Map<String, Object> map = new HashMap<>();
             ResidenceCommunityUserDto residenceCommunityUserDto = 
             residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityCommentOf1stBoardDto.getResidenceCommunityUserId());
+            int userOrderOfCommentOn1stBoard 
+            = residenceCommunitySqlMapper.findMyUserOrderOfCommentIdOn1stArticle(articleId, residenceCommunityCommentOf1stBoardDto.getResidenceCommunityUserId());
+            
             map.put("residenceCommunityCommentOfBoardDto", residenceCommunityCommentOf1stBoardDto);
             map.put("residenceCommunityUserDto", residenceCommunityUserDto);
+            map.put("userOrderOfCommentOnBoard", userOrderOfCommentOn1stBoard);
             infosAboutCommentListOn1stBoard.add(map);
 
         }
@@ -706,8 +856,12 @@ public class ResidenceCommunityService {
             Map<String, Object> map = new HashMap<>();
             ResidenceCommunityUserDto residenceCommunityUserDto = 
             residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityUserId());
+            int userOrderOfCommentOn2ndBoard 
+            = residenceCommunitySqlMapper.findMyUserOrderOfCommentIdOn2ndArticle(articleId, residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityUserId());
+            
             map.put("residenceCommunityCommentOfBoardDto", residenceCommunityCommentOf2ndBoardDto);
             map.put("residenceCommunityUserDto", residenceCommunityUserDto);
+            map.put("userOrderOfCommentOnBoard", userOrderOfCommentOn2ndBoard);
             infosAboutCommentListOn2ndBoard.add(map);
 
         }
@@ -733,8 +887,12 @@ public class ResidenceCommunityService {
             Map<String, Object> map = new HashMap<>();
             ResidenceCommunityUserDto residenceCommunityUserDto = 
             residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityUserId());
+            int userOrderOfCommentOn3rdBoard 
+            = residenceCommunitySqlMapper.findMyUserOrderOfCommentIdOn3rdArticle(articleId, residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityUserId());
+            
             map.put("residenceCommunityCommentOfBoardDto", residenceCommunityCommentOf3rdBoardDto);
             map.put("residenceCommunityUserDto", residenceCommunityUserDto);
+            map.put("userOrderOfCommentOnBoard", userOrderOfCommentOn3rdBoard);
             infosAboutCommentListOn3rdBoard.add(map);
 
         }

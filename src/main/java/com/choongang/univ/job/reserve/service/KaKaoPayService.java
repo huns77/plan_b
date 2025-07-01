@@ -9,8 +9,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
 import com.choongang.univ.portal.dto.StudentDto;
@@ -124,15 +122,16 @@ public class KaKaoPayService {
         try {
             HttpHeaders headers = new HttpHeaders();
             headers.set("Authorization", "SECRET_KEY " + secretKey);
-            headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+            headers.setContentType(MediaType.APPLICATION_JSON);
 
-            MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
-            body.add("cid", cid);
-            body.add("tid", tid);
-            body.add("cancel_amount", String.valueOf(cancelAmount));
-            body.add("cancel_tax_free_amount", "0");
+            Map<String, Object> body = new HashMap<>();
+            body.put("cid", cid); // 예: TC0ONETIME
+            body.put("tid", tid);
+            body.put("cancel_amount", cancelAmount);
+            body.put("cancel_tax_free_amount", 0);
+            body.put("cancel_reason", "사용자 요청"); // (선택)
 
-            HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(body, headers);
+            HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
 
             ResponseEntity<Map> response = restTemplate.postForEntity(
                     "https://open-api.kakaopay.com/online/v1/payment/cancel",
@@ -148,31 +147,32 @@ public class KaKaoPayService {
             return Map.of("error", "exception");
         }
     }
-    // public boolean refund(String tid, int cancelAmount) {
-    // try {
-    // HttpHeaders headers = new HttpHeaders();
-    // headers.set("Authorization", "SECRET_KEY " + secretKey);
-    // headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
 
-    // MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
-    // body.add("cid", cid); // 테스트: "TCSUBSCRIP" 또는 일반 결제 "TC0ONETIME"
-    // body.add("tid", tid);
-    // body.add("cancel_amount", String.valueOf(cancelAmount));
-    // body.add("cancel_tax_free_amount", "0");
+    public Map<String, Object> checkPaymentStatus(String tid) {
+        String url = "https://open-api.kakaopay.com/online/v1/payment/order";
 
-    // HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(body,
-    // headers);
+        // 1. 헤더 구성
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "SECRET_KEY " + secretKey); // ✅ SECRET_KEY 방식
+        headers.setContentType(MediaType.APPLICATION_JSON); // ✅ JSON 방식
 
-    // ResponseEntity<Map> response = restTemplate.postForEntity(
-    // "https://open-api.kakaopay.com/online/v1/payment/cancel",
-    // request,
-    // Map.class);
+        // 2. 요청 바디 구성 (JSON)
+        Map<String, Object> body = new HashMap<>();
+        body.put("cid", cid); // "TC0ONETIME"
+        body.put("tid", tid);
 
-    // return response.getStatusCode().is2xxSuccessful();
-    // } catch (Exception e) {
-    // log.error("카카오페이 환불 실패", e);
-    // return false;
-    // }
-    // }
+        HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+
+        try {
+            ResponseEntity<Map> response = restTemplate.postForEntity(url, request, Map.class);
+            Map<String, Object> responseBody = response.getBody();
+            log.info("📦 결제 조회 결과: {}", responseBody);
+            return responseBody;
+        } catch (Exception e) {
+            log.error("❌ 결제 상태 조회 실패", e);
+            return Map.of("error", "조회 실패");
+        }
+    }
+
 
 }
