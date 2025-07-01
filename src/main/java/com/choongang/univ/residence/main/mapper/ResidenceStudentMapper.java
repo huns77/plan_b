@@ -32,9 +32,6 @@ public interface ResidenceStudentMapper {
     // 특정 학생이 특정 roomRecruitId에 대해 이미 신청했는지 확인
     int countExistingApplication(@Param("studentId") Integer studentId, @Param("roomRecruitId") Integer roomRecruitId);
 
-    // 학생의 신청 내역 조회
-    List<ResidenceApplicationHistoryDto> findApplicationHistoryByStudentId(@Param("studentId") Integer studentId);
-
     // 페이지네이션 적용된 학생의 신청 내역 조회
     List<ResidenceApplicationHistoryDto> findApplicationHistoryByStudentIdPaginated(
             @Param("studentId") Integer studentId,
