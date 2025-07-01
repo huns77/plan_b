@@ -287,24 +287,8 @@
               tmpl.querySelector(".result").innerText = d.result.content;
             }
             
-            if(!(d.review) || !(d.review.review)){
-              const reviewButton = tmpl.querySelector(".reviewButton");
-              reviewButton.classList.remove("d-none");
-              const viewButton = tmpl.querySelector(".viewButton");
-              viewButton.classList.add("d-none");
-              tmpl.querySelector(".reviewBtn").addEventListener("click", (e) => reviewCounsel(e.currentTarget));
-              tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
-            }else{
-               tmpl.querySelector(".viewReview").value=d.review.review;
-               tmpl.querySelector(".viewScore").value=d.review.score;
-               
-              const reviewButton = tmpl.querySelector(".reviewButton");
-              reviewButton.classList.add("d-none");
-              const viewButton = tmpl.querySelector(".viewButton");
-              viewButton.classList.remove("d-none");
-              tmpl.querySelector(".viewBtn").addEventListener("click", (e) => viewCounsel(e.currentTarget));
               tmpl.querySelector(".closeBtn1").addEventListener("click", (e) => closeCounsel(e.currentTarget));
-            }
+            
 
             group.appendChild(tmpl);
 
@@ -314,56 +298,7 @@
       });
     }
 
-     function viewCounsel(btn){
-      const container = btn.closest(".accordion-item3");
-      const counselId = container.querySelector(".counselId").value;
-      const viewModal = bootstrap.Modal.getOrCreateInstance("#viewModal");
-      viewModal.show();
-      const writeReview = document.getElementById("writeReview");
-      writeReview.innerText = container.querySelector(".viewReview").value;
-      const writeScore = document.getElementById("writeScore");
-      // writeScore.innerText = container.querySelector(".viewScore").value;
-      if(container.querySelector(".viewScore").value==1){
-        writeScore.innerText="★☆☆☆☆ (1점)";
-      }else if(container.querySelector(".viewScore").value==2){
-        writeScore.innerText="★★☆☆☆ (2점)";
-      }else if(container.querySelector(".viewScore").value==3){
-       writeScore.innerText="★★★☆☆ (3점)";
-      }else if(container.querySelector(".viewScore").value==4){
-       writeScore.innerText="★★★★☆ (4점)";
-      }else if(container.querySelector(".viewScore").value==5){
-        writeScore.innerText="★★★★★ (5점)";
-      }
- 
-    }
-
-     function reviewCounsel(btn){
-      const container = btn.closest(".accordion-item3");
-      const counselId = container.querySelector(".counselId").value;
-      const completeModal = bootstrap.Modal.getOrCreateInstance("#completeModal");
-      completeModal.show();
-      const conformBtn1 = document.getElementById("conformBtn1");
-      conformBtn1.addEventListener("click",()=>{
-        // conformBtn1.classList.add("d-none");
-        const review = document.getElementById("review").value;
-        const score = document.getElementById("score").value;
-        registerReview(counselId,review,score);
-      })
-    }
-
-    function registerReview(counselId,review,score){
-      fetch("/api/internship/counsel/student/registerReview",{
-          method:"POST",
-          headers:{
-              "Content-Type": "application/x-www-form-urlencoded"
-          },body:`counselId=${counselId}&review=${review}&score=${score}`
-        }).then(response => response.json())
-          .then(json=>{
-            const completeModal = bootstrap.Modal.getOrCreateInstance("#completeModal");
-            completeModal.hide();
-            renderCounsel();
-          });
-    }
+    
 
     function renderStudent(){
         fetch(`/api/internship/counsel/admin/studentProcess?studentId=${studentId}`)
@@ -373,16 +308,6 @@
         })
     } 
 
-       function closeCounsel(btn){
-      const collapseElement = btn.closest(".accordion-collapse");
-      if (collapseElement) {
-        const bsCollapse = new bootstrap.Collapse(collapseElement, {
-        toggle: false
-        });
-        bsCollapse.hide();
-      }
-      setTimeout(() => renderCounsel(), 300); // 0.3초 후 다시 렌더링
-    }
 
       function closeCounsel1(btn){
       const collapseElement = btn.closest(".accordion-collapse");
@@ -641,19 +566,15 @@
               
                     
 
-                        <div class="row reviewButton pt-3 pb-3 text-end p-0 m-0">
-                            <div class="col  pe-1">
-                                <button class="btn btn-primary reviewBtn" style="  border-radius: 0; border: none; background-color: rgb(0, 0, 0)">후기작성</button>
-                                <button class="btn btn-primary closeBtn applyBtn" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0)">닫기</button>
+                        <div clss="row pt-2 text-end">
+                            <div class="col">
+                                <button class="btn btn-primary closeBtn1 applyBtn" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0)">닫기</button>
                             </div>
                         </div>
 
-                        <div class="row viewButton pt-3 pb-3 text-end p-0 m-0 d-none">
-                        <div class="col  pe-1">
-                            <button class="btn btn-primary viewBtn" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0)">작성한 후기 보기</button>
-                            <button class="btn btn-primary closeBtn1 applyBtn" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0)">닫기</button>
-                        </div>
-                        </div>
+                      
+                            
+                        
 
                     </div>
                 </div>
@@ -661,74 +582,7 @@
         </div>
     </div>
     
-    <div class="modal fade" id="completeModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content ">
-          <div class="modal-body">
-            <div class="row">
-                <div class="col fs-5 fw-bold pb-4">
-                    상담 후기 작성
-                </div>
-            </div>
-            <div class="row pb-3 ">
-              <div class="col ps-0">
-                  <textarea  class="form-control" style="height: 15em; resize: none;" id="review" placeholder="상담후기를 작성해주세요~ 후기 작성시 삭제 및 수정이 불가능합니다!" ></textarea>
-              </div>
-            </div>
-            <div class="row">
-              <div class="col">
-                  <select  name="score" id="score" class="form-select " style=" border-radius: 0;">
-                      <option value="5">★★★★★ (5점)</option>
-                      <option value="4">★★★★☆ (4점)</option>
-                      <option value="3">★★★☆☆ (3점)</option>
-                      <option value="2">★★☆☆☆ (2점)</option>
-                      <option value="1">★☆☆☆☆ (1점)</option>
-                      </select>
-              </div>  
-            </div>
     
-          </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-primary " id="conformBtn1" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0)">완료</button>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="  border-radius: 0; border: none; background-color: rgb(0, 0, 0)">닫기</button>
-            </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal fade" id="viewModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content ">
-          <div class="modal-body">
-            <div class="row">
-                <div class="col fs-5 fw-bold pb-4">
-                  내가 작성한 후기 보기
-                </div>
-            </div>
-            <div class="row ps-3 pe-3">
-                <div class="col py-2 border">내가 작성한 후기 </div>
-            </div>
-
-            <div class="row ps-3 pe-3  ">
-                <div class ="col border  px-2" id="writeReview" style="height: 15em;"></div>
-            </div>
-            <div class="row ps-3 pe-3">
-              <div class="col border">
-                별점
-              </div>
-              <div class="col  border" id="writeScore">
-
-              </div>
-            </div>
-
-    
-          </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="  border-radius: 0; border: none; background-color: rgb(0, 0, 0)">닫기</button>
-            </div>
-        </div>
-      </div>
-    </div>
 
 <!-- 하단버튼 푸터 안가리게 -->
 <script>
