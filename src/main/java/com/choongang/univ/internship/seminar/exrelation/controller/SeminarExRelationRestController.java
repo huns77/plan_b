@@ -273,7 +273,7 @@ public class SeminarExRelationRestController {
         //삭제 상태변경
         //seminarExRelationServiceImpl.updateStatusToDelete(internshipSeminarDeleteDto.getSeminarId());
         //삭제테이블 생성
-        internshipSeminarDeleteDto.setStatus("삭제대기");
+        internshipSeminarDeleteDto.setStatus("대기");
         seminarExRelationServiceImpl.addDeleteTable(internshipSeminarDeleteDto);
         return map; 
     }

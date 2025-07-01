@@ -47,22 +47,39 @@
                         const lectures = await $.get('/api/exRelation/lifeEduStudent/instructor/getAllLectureList', { lecturerId });
                         const validLectures = [];
 
+                        // const checks = lectures.map(async (lec) => {
+                        //     const sections = await $.get('/api/exRelation/lifeEduStudent/admin/getAllLectureSectionListByLectureId', { lectureId: lec.id });
+                        //     if (sections.length === 0) return;
+
+                        //     const hasFutureSection = sections.some(sec => {
+                        //         if (!sec.endDate) return false;
+                        //         return new Date(sec.endDate) >= today;
+                        //     });
+
+                        //     if (hasFutureSection) {
+                        //         lec.sections = sections.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+                        //         validLectures.push(lec);
+                        //     }
+                        // });
+
                         const checks = lectures.map(async (lec) => {
                             const sections = await $.get('/api/exRelation/lifeEduStudent/admin/getAllLectureSectionListByLectureId', { lectureId: lec.id });
                             if (sections.length === 0) return;
 
-                            const hasFutureSection = sections.some(sec => {
-                                if (!sec.endDate) return false;
+                            // 끝나지 않은 분반만 필터링
+                            const ongoingSections = sections.filter(sec => {
+                                if (!sec.endDate) return false; // endDate 없으면 제외
                                 return new Date(sec.endDate) >= today;
                             });
 
-                            if (hasFutureSection) {
-                                lec.sections = sections;
+                            if (ongoingSections.length > 0) {
+                                lec.sections = ongoingSections.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
                                 validLectures.push(lec);
                             }
                         });
 
                         await Promise.all(checks);
+                        validLectures.sort((a, b) => a.title.localeCompare(b.title));
 
                         if (validLectures.length === 0) {
                             accordion.append(`<div class="text-center text-muted">표시할 강의가 없습니다.</div>`);
