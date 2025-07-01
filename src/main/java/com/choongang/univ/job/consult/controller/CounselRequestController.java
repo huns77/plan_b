@@ -203,8 +203,23 @@ public class CounselRequestController {
     }
 
     @RequestMapping("counselRequestPage")
-    public String counselRequestPage(Model model){
+    public String counselRequestPage(HttpSession session, Model model, @RequestParam("id") int id, @ModelAttribute CounselRequestSaveDto dto){
+        StudentDto student = (StudentDto)session.getAttribute("studentLoginInfo");
+        System.out.println(student);
+        if(student == null){
+            return "redirect:/portal/studentLoginPage";
+        }
+        model.addAttribute("student", student); //이름,학번용
+        JobCounselorDto counselor = consultRequestService.findByCounselorId(id);
+        model.addAttribute("counselor", counselor);
+        System.out.println(counselor);
         model.addAttribute("currentMenu", "counselRequestPage");
+
+        //상담신청 폼
+        dto.setStudentId(student.getId());
+        dto.setStudentName(student.getName());
+        dto.setStudentNo(student.getStudentNo());
+        consultRequestService.insertRequest(dto);
         return "job/consult/counselRequestPage";
     }
 

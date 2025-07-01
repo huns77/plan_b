@@ -154,6 +154,22 @@ public class RestIspAdminController {
         return map;
     }
 
+    // 2번 통계(각 실습기관별 만족도 점수 평균)
+    @RequestMapping("getAvgScore")
+    public Map<String, Object> getAvgScore(Model model){
+        
+        Map<String, Object> map = new HashMap<>();
+        List<Map<String, Object>> result = ispStatisticsService.getAvgScore();
+        map.put("result", result);
+
+        return map;
+
+    }
+
+
+
+
+
 
 
 
