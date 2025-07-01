@@ -186,9 +186,12 @@
                             }
 
                             tableRow.querySelector(".applyResultStatus").innerText = data.apply_result_status;
-                            // if(apply_result_status == "지원완료") {
-                            //     tableRow.querySelector(".applyResultStatus").classList.add("text-success");
-                            // }
+                            if(data.apply_result_status == "지원완료") {
+                                tableRow.querySelector(".applyResultStatus").classList.add("text-success");
+                            } else if(data.apply_result_status == "서류합격") {
+                                tableRow.querySelector(".applyResultStatus").classList.add("team-blue-text");
+                                tableRow.querySelector(".applyResultStatus").classList.add("fw-bold");
+                            }
 
 
                             // tableRow.addEventListener("click", function () {
@@ -250,8 +253,8 @@
 
 
 
-                <div class="row mt-3 w-100 mx-auto mb-3">
-                    <div class="col text-start ps-0">
+                <div class="row mt-3 w-100 mx-auto mb-2 ">
+                    <div class="col text-start px-0">
                         <div class="row mb-1">
                             <div class="col">
                                 <div class="ai-banner-div text-white d-flex justify-content-between align-items-center px-4 py-2 rounded-0 shadow-sm position-relative">
@@ -270,15 +273,22 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-auto text-end pe-0  d-flex justify-content-between align-items-center">
+                    <div class="col-3 text-end pe-0  d-flex justify-content-end align-items-start" style="max-width: 15.8rem;">
                         <div class="row">
-                            <div class="col">
+                            <div class="col d-flex">
                                 <!-- 카테고리 찾기 -->
-                                <select class="form-select rounded-0 isReadSelect" onchange="renderTable()">
+                                <select class="form-select rounded-0 isReadSelect border-end-0" onchange="renderTable()" style="min-width: 7.5rem;height: 40px;">
                                     <option value="">열람여부</option>
                                     <option value="all">전체</option>
                                     <option value="notRead">미열람</option>
                                     <option value="yesRead">열람</option>
+                                </select>
+
+                                <select class="form-select rounded-0 applyStatusSelect" onchange="renderTable2()" style="min-width: 7.5rem;height: 40px;">
+                                    <option value="">지원상태</option>
+                                    <option value="all">지원완료</option>
+                                    <option value="notPass">불합격</option>
+                                    <option value="yesPass">서류합격</option>
                                 </select>
                             </div>
                         </div>
@@ -353,7 +363,9 @@
                                     <span class="text-overflow font-0-9-5 text-danger" th:if="${data.isRead == 'N'}" th:text="미열람"></span>
                                 </div>
                                 <div class="col text-center px-2">
-                                    <span class="text-overflow font-0-9-5" th:text="${data.apply_result_status}"></span> <!-- 지원상태 -->
+                                    <span class="text-overflow font-0-9-5 fw-bold team-blue-text" th:if="${data.apply_result_status == '서류합격'}" th:text="${data.apply_result_status}"></span>
+                                    <span class="text-overflow font-0-9-5 text-success" th:if="${data.apply_result_status == '지원완료'}" th:text="${data.apply_result_status}"></span>
+                                    <span class="text-overflow font-0-9-5" th:if="${data.apply_result_status == '불합격'}" th:text="${data.apply_result_status}"></span>
                                 </div>
                                 <div class="col text-center px-2" style="max-width: 50px;">
                                     <span class="btn comp-navy-bg-btn rounded-0 font-0-9-5" th:onclick="'moveApplicationDetailPage(' + ${data.id} + ')'">조회</span>
