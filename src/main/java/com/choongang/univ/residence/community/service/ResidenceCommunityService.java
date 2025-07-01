@@ -54,6 +54,12 @@ public class ResidenceCommunityService {
         residenceCommunitySqlMapper.residenceCommunityUserInfoSettings(userId, registerCondition);
 
     }
+    
+    public void applyResidenceCommunityUserInfoSettingChanged(int userId, int registerCondition) {
+        
+        residenceCommunitySqlMapper.applyResidenceCommunityUserInfoSettingChanged(userId, registerCondition);
+        
+    }
 
     public void registerResidenceCommunityUserAndInsertUserInformation(ResidenceCommunityUserDto residenceCommunityUserDto) {
 

@@ -336,4 +336,10 @@ public class residenceRentalRestController {
         }
         return map;
     }
+
+    // 차트
+    @RequestMapping("renderCategoryItemsChart")
+    public List<Map<String, Object>> renderCategoryItemsChart(){
+        return residenceRentalService.categoryItemsChart();
+    }
 }

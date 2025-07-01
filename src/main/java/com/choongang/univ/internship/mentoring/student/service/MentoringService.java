@@ -342,4 +342,12 @@ public class MentoringService {
         return mentoringSqlMapper.selectDeletedMentorList(writerType);
     }
 
+    public List<InternshipMentoringDto> findLatestMentorArticleByInfoId(int mentoringInfoId) {
+        return mentoringSqlMapper.findLatestMentorArticleByInfoId(mentoringInfoId);
+    }   
+
+    public List<InternshipMentoringDto> findLatestMenteeArticleByInfoId(int mentoringInfoId) {
+        return mentoringSqlMapper.findLatestMenteeArticleByInfoId(mentoringInfoId);
+    }
+
 }
