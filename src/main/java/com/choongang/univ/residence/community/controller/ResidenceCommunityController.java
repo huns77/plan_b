@@ -70,6 +70,18 @@ public class ResidenceCommunityController {
 
                     residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
 
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
                 }
 
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
@@ -134,8 +146,6 @@ public class ResidenceCommunityController {
     public String registerResidenceCommunityUserPage(
         Model model, HttpSession session) {
 
-        if (session != null) {
-
         int accessPermitted = 0;
         int registerPermitted = 0;
 
@@ -157,6 +167,18 @@ public class ResidenceCommunityController {
 
                     residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
 
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
                 }
 
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
@@ -177,8 +199,6 @@ public class ResidenceCommunityController {
 
         model.addAttribute("accessPermitted", accessPermitted);
         model.addAttribute("registerPermitted", registerPermitted);
-
-        }
 
         return "residence/community/residenceCommunityRegisterUserPage";
 
@@ -204,6 +224,33 @@ public class ResidenceCommunityController {
             if (session.getAttribute("studentLoginInfo") != null) {
 
                 StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+                
+                if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) == 0) {
+
+                    int registerCondition = 0;
+
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+
+                    residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
+
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
+                }
+                
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
                 registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
 
@@ -257,6 +304,7 @@ public class ResidenceCommunityController {
 
         int accessPermitted = 0;
         int registerPermitted = 0;
+        
         int boardCount = 0;
         ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
         List<ResidenceCommunityBoardDto> residenceCommunityBoardDtoList = new ArrayList<>();
@@ -301,6 +349,18 @@ public class ResidenceCommunityController {
 
                     residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
 
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
                 }
 
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
@@ -480,6 +540,18 @@ public class ResidenceCommunityController {
 
                     residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
 
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
                 }
 
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
@@ -565,6 +637,18 @@ public class ResidenceCommunityController {
 
                     residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
 
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
                 }
 
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
@@ -871,6 +955,18 @@ public class ResidenceCommunityController {
 
                     residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
 
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
                 }
 
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
@@ -1401,6 +1497,18 @@ public class ResidenceCommunityController {
 
                     residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
 
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
                 }
 
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
@@ -1637,6 +1745,18 @@ public class ResidenceCommunityController {
 
                     residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
 
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
                 }
 
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
