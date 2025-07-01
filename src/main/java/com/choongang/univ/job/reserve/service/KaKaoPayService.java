@@ -9,12 +9,16 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 public class KaKaoPayService {
 
@@ -110,9 +114,65 @@ public class KaKaoPayService {
 
     private HttpHeaders getHeaders() {
         HttpHeaders headers = new HttpHeaders();
-        headers.set("Authorization", "DEV9B33DE734B8A86016D30998EBC3236202A8D3");
+        headers.set("Authorization", "SECRET_KEY " + secretKey);
         headers.set("Content-type", "application/json");
 
         return headers;
     }
+
+    public Map<String, Object> refund(String tid, int cancelAmount) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("Authorization", "SECRET_KEY " + secretKey);
+            headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+
+            MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
+            body.add("cid", cid);
+            body.add("tid", tid);
+            body.add("cancel_amount", String.valueOf(cancelAmount));
+            body.add("cancel_tax_free_amount", "0");
+
+            HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(body, headers);
+
+            ResponseEntity<Map> response = restTemplate.postForEntity(
+                    "https://open-api.kakaopay.com/online/v1/payment/cancel",
+                    request,
+                    Map.class);
+
+            Map<String, Object> responseBody = response.getBody();
+            log.info("카카오 환불 응답: {}", responseBody); // ✅ 로그로 보기
+
+            return responseBody;
+        } catch (Exception e) {
+            log.error("카카오페이 환불 실패", e);
+            return Map.of("error", "exception");
+        }
+    }
+    // public boolean refund(String tid, int cancelAmount) {
+    // try {
+    // HttpHeaders headers = new HttpHeaders();
+    // headers.set("Authorization", "SECRET_KEY " + secretKey);
+    // headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+
+    // MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
+    // body.add("cid", cid); // 테스트: "TCSUBSCRIP" 또는 일반 결제 "TC0ONETIME"
+    // body.add("tid", tid);
+    // body.add("cancel_amount", String.valueOf(cancelAmount));
+    // body.add("cancel_tax_free_amount", "0");
+
+    // HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(body,
+    // headers);
+
+    // ResponseEntity<Map> response = restTemplate.postForEntity(
+    // "https://open-api.kakaopay.com/online/v1/payment/cancel",
+    // request,
+    // Map.class);
+
+    // return response.getStatusCode().is2xxSuccessful();
+    // } catch (Exception e) {
+    // log.error("카카오페이 환불 실패", e);
+    // return false;
+    // }
+    // }
+
 }

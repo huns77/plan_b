@@ -40,6 +40,5 @@ public interface HospExRelService {
     void cancelReservationTimes(List<HospResTimeDto> dtoList);
 
     void cancelReservationById(int id);
-
-
+    void enterReservation(HospResDto dto);
 }
