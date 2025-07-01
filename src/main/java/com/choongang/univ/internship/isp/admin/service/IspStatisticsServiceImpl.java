@@ -18,6 +18,34 @@ public class IspStatisticsServiceImpl {
         return ispStatisticsSqlMapper.getTotalRecruitCountEachExRelation();
     }
 
+    // 기관별 실습만족도 점수 평균
+    public List<Map<String, Object>> getAvgScore(){
+        return ispStatisticsSqlMapper.getAvgScoreEachExRelation();
+    }
+
+
+
+
+
+
+
+    // ////////////
+
+    // 총 등록된 실습 건수
+    public int getTotalRecruitCount(){
+        return ispStatisticsSqlMapper.getTotalRecruitCount();
+    }
+
+    // 승인 대기 중인 실습 건수
+    public int getWaitingRecruitCount(){
+        return ispStatisticsSqlMapper.getWaitingRecruitCount();
+    }
+
+    // 실습 종료 퍼센트
+    public double getFinishedPercent(){
+        return ispStatisticsSqlMapper.getFinishedPercent();
+    }
+
 
 
 }

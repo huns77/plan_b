@@ -38,7 +38,23 @@ public class RestJobCareerCompanyController {
             map.put("result", "fail");
             return map;
         }
-        map.put("result", jobCareerCompanyService.findExternalCompanyByRelationId(exRelationDto.getId()));
+        // 기업 정보 가져오기
+        JobCareerExternalCompanyDto companyDto = jobCareerCompanyService.findExternalCompanyByRelationId(exRelationDto.getId());
+        map.put("result", companyDto);
+        // 기업 아이디 가지고 오늘자로 통계 내기
+        int WeeklyUploadRecruitmentCount = jobCareerCompanyService.findRecruitmentWeeklyCountByCompanyId(companyDto.getId());
+        map.put("WeeklyUploadRecruitmentCount", WeeklyUploadRecruitmentCount);
+        // 해당 기업의 공고에 오늘 지원한 모든 지원자들 수 통계내기
+        int todayApplyCount = jobCareerCompanyService.findApplyTodayCountByCompanyId(companyDto.getId());
+        map.put("todayApplyCount", todayApplyCount);
+        // 회사에 지원이 온 공고 최신TOP 5
+        List<Map<String,Object>> fiveRecruitment = jobCareerCompanyService.findTopLatestApplyFiveByCompanyId(companyDto.getId());
+        map.put("fiveRecruitment", fiveRecruitment);
+        // 기업이 올린 진행 중 공고 중에서 가장 조회 수 높은 채용 공고 제목
+        Map<String,Object> topReadCountTitle = jobCareerCompanyService.findTopReadCountTitle(companyDto.getId());
+
+        map.put("topReadCountTitle", topReadCountTitle);
+
 
 
         return map;

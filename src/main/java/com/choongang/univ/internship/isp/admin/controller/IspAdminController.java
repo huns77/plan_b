@@ -142,6 +142,14 @@ public class IspAdminController {
     @RequestMapping("internshipStatistics")
     public String internshipStatistics(Model model){
 
+        int totalRecruitCount = ispStatisticsService.getTotalRecruitCount();
+        int waitingRecruitCount = ispStatisticsService.getWaitingRecruitCount();
+        double getFinishedPercent = ispStatisticsService.getFinishedPercent();
+
+        model.addAttribute("totalRecruitCount", totalRecruitCount);
+        model.addAttribute("waitingRecruitCount", waitingRecruitCount);
+        model.addAttribute("getFinishedPercent", getFinishedPercent);
+
         return "internship/isp/admin/internshipStatistics";
     }
 
