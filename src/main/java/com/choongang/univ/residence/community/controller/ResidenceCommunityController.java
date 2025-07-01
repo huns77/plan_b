@@ -1385,43 +1385,79 @@ public class ResidenceCommunityController {
 
         if (boardId == 1) {
 
-            ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto = new ResidenceCommunityCommentOf1stBoardDto();
-            residenceCommunityCommentOf1stBoardDto = 
+            ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOfBoardDto = new ResidenceCommunityCommentOf1stBoardDto();
+            residenceCommunityCommentOfBoardDto = 
             residenceCommunityService.getCommentDtoOn1stBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
             
             Map<String, Object> infosAboutCommentsOn1stBoard = new HashMap<>();
             infosAboutCommentsOn1stBoard = 
             residenceCommunityService.getInfosAbotCommentOn1stBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+            
+            ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto = 
+            (ResidenceCommunityCommentOf1stBoardDto)infosAboutCommentsOn1stBoard.get("residenceCommunityCommentOfBoardDto");
+            
+            String contentOfResidenceCommunityCommentOf1stBoardDto = residenceCommunityCommentOf1stBoardDto.getContent();
+            String residenceCommunityCommentOf1stBoardOnJava = residenceCommunityCommentOf1stBoardDto.getContent();
+            
+            contentOfResidenceCommunityCommentOf1stBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityCommentOf1stBoardDto);
+            contentOfResidenceCommunityCommentOf1stBoardDto = contentOfResidenceCommunityCommentOf1stBoardDto.replaceAll(System.lineSeparator(), "\n");
+            contentOfResidenceCommunityCommentOf1stBoardDto = contentOfResidenceCommunityCommentOf1stBoardDto.replaceAll("\n", "<br>");
+            residenceCommunityCommentOf1stBoardDto.setContent(contentOfResidenceCommunityCommentOf1stBoardDto);
 
-            model.addAttribute("residenceCommunityCommentOf1stBoardDto", residenceCommunityCommentOf1stBoardDto);
+            model.addAttribute("residenceCommunityCommentOf1stBoardDto", residenceCommunityCommentOfBoardDto);
+            model.addAttribute("residenceCommunityCommentOnJava", residenceCommunityCommentOf1stBoardOnJava);
             
             model.addAttribute("infosAboutCommentsOnBoard", infosAboutCommentsOn1stBoard);
 
         } else if (boardId == 2) {
 
-            ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto = new ResidenceCommunityCommentOf2ndBoardDto();
-            residenceCommunityCommentOf2ndBoardDto =
+            ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOfBoardDto = new ResidenceCommunityCommentOf2ndBoardDto();
+            residenceCommunityCommentOfBoardDto =
             residenceCommunityService.getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
 
             Map<String, Object> infosAboutCommentsOn2ndBoard = new HashMap<>();
             infosAboutCommentsOn2ndBoard = 
             residenceCommunityService.getInfosAbotCommentOn2ndBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
             
-            model.addAttribute("residenceCommunityCommentOf2ndBoardDto", residenceCommunityCommentOf2ndBoardDto);
+            ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto = 
+            (ResidenceCommunityCommentOf2ndBoardDto)infosAboutCommentsOn2ndBoard.get("residenceCommunityCommentOfBoardDto");
+            
+            String contentOfResidenceCommunityCommentOf2ndBoardDto = residenceCommunityCommentOf2ndBoardDto.getContent();
+            String residenceCommunityCommentOf2ndBoardOnJava = residenceCommunityCommentOf2ndBoardDto.getContent();
+            
+            contentOfResidenceCommunityCommentOf2ndBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityCommentOf2ndBoardDto);
+            contentOfResidenceCommunityCommentOf2ndBoardDto = contentOfResidenceCommunityCommentOf2ndBoardDto.replaceAll(System.lineSeparator(), "\n");
+            contentOfResidenceCommunityCommentOf2ndBoardDto = contentOfResidenceCommunityCommentOf2ndBoardDto.replaceAll("\n", "<br>");
+            residenceCommunityCommentOf2ndBoardDto.setContent(contentOfResidenceCommunityCommentOf2ndBoardDto);
+            
+            model.addAttribute("residenceCommunityCommentOf2ndBoardDto", residenceCommunityCommentOfBoardDto);
+            model.addAttribute("residenceCommunityCommentOnJava", residenceCommunityCommentOf2ndBoardOnJava);
             
             model.addAttribute("infosAboutCommentsOnBoard", infosAboutCommentsOn2ndBoard);
 
         } else if (boardId == 3) {
 
-            ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto = new ResidenceCommunityCommentOf3rdBoardDto();
-            residenceCommunityCommentOf3rdBoardDto =
+            ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOfBoardDto = new ResidenceCommunityCommentOf3rdBoardDto();
+            residenceCommunityCommentOfBoardDto =
             residenceCommunityService.getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
 
             Map<String, Object> infosAboutCommentsOn3rdBoard = new HashMap<>();
             infosAboutCommentsOn3rdBoard = 
             residenceCommunityService.getInfosAbotCommentOn3rdBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+            
+            ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto = 
+            (ResidenceCommunityCommentOf3rdBoardDto)infosAboutCommentsOn3rdBoard.get("residenceCommunityCommentOfBoardDto");
+            
+            String contentOfResidenceCommunityCommentOf3rdBoardDto = residenceCommunityCommentOf3rdBoardDto.getContent();
+            String residenceCommunityCommentOf3rdBoardOnJava = residenceCommunityCommentOf3rdBoardDto.getContent();
+            
+            contentOfResidenceCommunityCommentOf3rdBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityCommentOf3rdBoardDto);
+            contentOfResidenceCommunityCommentOf3rdBoardDto = contentOfResidenceCommunityCommentOf3rdBoardDto.replaceAll(System.lineSeparator(), "\n");
+            contentOfResidenceCommunityCommentOf3rdBoardDto = contentOfResidenceCommunityCommentOf3rdBoardDto.replaceAll("\n", "<br>");
+            residenceCommunityCommentOf3rdBoardDto.setContent(contentOfResidenceCommunityCommentOf3rdBoardDto);
 
-            model.addAttribute("residenceCommunityCommentOf3rdBoardDto", residenceCommunityCommentOf3rdBoardDto);
+            model.addAttribute("residenceCommunityCommentOf3rdBoardDto", residenceCommunityCommentOfBoardDto);
+            model.addAttribute("residenceCommunityCommentOnJava", residenceCommunityCommentOf3rdBoardOnJava);
         
             model.addAttribute("infosAboutCommentsOnBoard", infosAboutCommentsOn3rdBoard);
             
