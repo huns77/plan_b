@@ -106,82 +106,6 @@ function initDatePicker() {
 }
 
 
-// // 2) 개인 순서(대기/진료/수납) 리스트
-// function personalSequence(date) {
-//     fetch(`/api/hosp/exrelation/personalSequence?date=${date}`)
-//         .then(r => r.json())
-//         .then(list => {
-//             const countEl = document.getElementById('ptStatusCount');
-//             countEl.innerText = '총 ' + list.length + '건';
-//             const box = document.getElementById('colPersonalSequenceListBox');
-//             box.innerHTML = '';
-//
-//             let paidCount = 0, paidAmount = 0;
-//             list.forEach((item, idx) => {
-//                 const row = document.querySelector('#template .rowEachPersonalSequence').cloneNode(true);
-//                 row.querySelector('.colPersonalName').innerText    = item.name;
-//                 row.querySelector('.colPersonalStdNo').innerText   = item.studentNo;
-//                 row.querySelector('.colPersonalBirth').innerText   = item.birth;
-//                 row.querySelector('.colPersonalComment').innerText = item.comment;
-//                 row.querySelector('.colPersonalDoc').innerText     = item.hospDocDto.name;
-//
-//                 const statusEl = row.querySelector('.spanPersonalStatus');
-//                 const timeEl   = row.querySelector('.spanPersonalStatusTime');
-//                 if (!item.enter) {
-//                     // — 대기중 클릭 시 진료전환 모달
-//                     statusEl.innerText = '대기 중 ';
-//                     statusEl.style.cursor = 'pointer';
-//                     statusEl.onclick = () => {
-//                         if (treatingExists) {
-//                             alert('이미 진료중인 환자가 있습니다.');
-//                         } else {
-//                             openTreatModal(item);
-//                         }
-//                     };
-//                     timeEl.innerText = '(' + item.createdAt.substring(11,16) + ')';
-//
-//                 } else if (item.hospDxDetailDto.id === 0) {
-//                     statusEl.innerText = '진료 중';
-//                     // 클릭 금지
-//
-//                 } else if (item.hospDxDetailDto.hospRxDetailDto?.print === false) {
-//                     // — 처방전 대기 클릭 시 발급 모달
-//                     statusEl.innerText = '처방전 대기 ';
-//                     statusEl.style.cursor = 'pointer';
-//                     statusEl.onclick = () => renderRx(item);
-//                     timeEl.innerText = '(' + item.hospDxDetailDto.hospRxDetailDto.createdAt.substring(11,16) + ')';
-//
-//                 } else if (item.hospDxDetailDto.hospReceiptDetailDto.hospPaymentDto.id === 0) {
-//                     // — 수납 대기 클릭 시 결제
-//                     statusEl.innerText = '수납 대기 ';
-//                     statusEl.style.cursor = 'pointer';
-//                     const receipt = item.hospDxDetailDto.hospReceiptDetailDto;
-//                     statusEl.onclick = () => startKakaoPay(receipt.id, receipt.amount, item.name, item.studentNo);
-//                     timeEl.innerText = '(' + receipt.createdAt.substring(11,16) + ')';
-//
-//                 } else {
-//                     statusEl.innerText = '수납 완료 ';
-//                     paidCount++;
-//                     paidAmount += item.hospDxDetailDto.hospReceiptDetailDto.amount;
-//                     timeEl.innerText = '(' + item.hospDxDetailDto.hospReceiptDetailDto.hospPaymentDto.createdAt.substring(11, 16) + ')';
-//                 }
-//
-//                 box.appendChild(row);
-//                 if (idx < list.length - 1) {
-//                     box.appendChild(document.querySelector('#template .rowBorder').cloneNode(true));
-//                 }
-//             });
-//
-//             document.getElementById('spanPaymentCompleteCount').innerText     = paidCount + '건';
-//             document.getElementById('colPaymentCompleteAmount').innerText   = paidAmount.toLocaleString('ko-KR') + '원';
-//
-//             if (list.length === 0) {
-//                 box.style.textAlign = 'center';
-//                 box.innerText       = '해당일의 환자가 없습니다';
-//             }
-//         });
-// }
-
 // ▶ 정렬 방향 토글용 플래그
 let statusAsc = true;
 
@@ -263,31 +187,39 @@ function renderPersonalSequence(list) {
         const timeEl   = row.querySelector('.spanPersonalStatusTime');
         if (!item.enter) {
             statusEl.innerText = '대기 중 ';
+            statusEl.classList.add('fw-bold');
             statusEl.style.cursor = 'pointer';
             statusEl.onclick = () => openTreatModal(item);
             timeEl.innerText = '(' + item.createdAt.substring(11,16) + ')';
-
+            timeEl.classList.add('text-secondary');
         } else if (item.hospDxDetailDto.id === 0) {
+            statusEl.classList.add('fw-bold');
             statusEl.innerText = '진료 중';
 
         } else if (item.hospDxDetailDto.hospRxDetailDto?.print === false) {
             statusEl.innerText = '처방전 대기 ';
+            statusEl.classList.add('fw-bold');
             statusEl.style.cursor = 'pointer';
             statusEl.onclick = () => renderRx(item);
             timeEl.innerText = '(' + item.hospDxDetailDto.hospRxDetailDto.createdAt.substring(11,16) + ')';
+            timeEl.classList.add('text-secondary');
 
         } else if (item.hospDxDetailDto.hospReceiptDetailDto.hospPaymentDto.id === 0) {
             statusEl.innerText = '수납 대기 ';
+            statusEl.classList.add('fw-bold');
             statusEl.style.cursor = 'pointer';
             const receipt = item.hospDxDetailDto.hospReceiptDetailDto;
             statusEl.onclick = () => startKakaoPay(receipt.id, receipt.amount, item.name, item.studentNo);
             timeEl.innerText = '(' + receipt.createdAt.substring(11,16) + ')';
+            timeEl.classList.add('text-secondary');
 
         } else {
+            statusEl.classList.add('fw-bold');
             statusEl.innerText = '수납 완료 ';
             // paidCount++;
             // paidAmount += item.hospDxDetailDto.hospReceiptDetailDto.amount;
             timeEl.innerText = '(' + item.hospDxDetailDto.hospReceiptDetailDto.hospPaymentDto.createdAt.substring(11, 16) + ')';
+            timeEl.classList.add('text-secondary');
         }
 
         box.appendChild(row);
@@ -302,61 +234,42 @@ function renderPersonalSequence(list) {
     }
 }
 
-//d
-// 전역 키
-const RECENTLY_RECEIVED_KEY = 'recentlyReceived';
-// sessionStorage 에 저장된 예약 ID 배열
-let recentlyReceived = JSON.parse(sessionStorage.getItem(RECENTLY_RECEIVED_KEY) || '[]');
-
 // ── 예약 리스트 렌더링 ──
 function reservationByDate(date) {
-    // 최신화
-    recentlyReceived = JSON.parse(sessionStorage.getItem(RECENTLY_RECEIVED_KEY) || '[]');
-    const receivedSet = new Set(recentlyReceived);
-
     fetch(`/api/hosp/exrelation/reservationList?date=${date}`)
-        .then(r => r.json())
+        .then(res => res.json())
         .then(list => {
+            currentSequenceList = list; // also preserve for dropdown
             const box = document.getElementById('colReservationDateListBox');
             box.innerHTML = '';
 
             list.forEach((resv, idx) => {
                 const row = document.querySelector('#template .rowEachReservation').cloneNode(true);
-                // ▶ DOM 에 예약 고유 ID 저장
                 row.dataset.reservationId = resv.id;
-
-                // 데이터 세팅
-                row.querySelector('.spanReservationName').innerText   = resv.name;
-                row.querySelector('.spanReservationStdNo').innerText  = `(${resv.studentNo})`;
-                row.querySelector('.colReservationTime').innerText    = resv.hospResTimeDetailDto.time.substring(0,5);
-                row.querySelector('.colReservationDoc').innerText     = resv.hospResTimeDetailDto.hospDocDto.name;
-                row.querySelector('.colReservationComment').innerText = resv.comment;
+                row.querySelector('.spanReservationName').innerText  = resv.name;
+                row.querySelector('.spanReservationStdNo').innerText = `(${resv.studentNo})`;
+                row.querySelector('.colReservationTime').innerText   = resv.hospResTimeDetailDto.time.substring(0,5);
+                row.querySelector('.colReservationDoc').innerText    = resv.hospResTimeDetailDto.hospDocDto.name;
+                row.querySelector('.colReservationComment').innerText= resv.comment;
 
                 const btn = row.querySelector('.receiveBtn');
-                if (receivedSet.has(resv.id)) {
-                    // 이미 접수된 경우
+                if (resv.enter) {
+                    // already entered: remove button, gray out text
                     btn.remove();
-                    ['.spanReservationName', '.spanReservationStdNo',
-                        '.colReservationTime', '.colReservationDoc',
-                        '.colReservationComment']
-                        .forEach(sel => row.querySelector(sel).classList.add('text-secondary'));
-
+                    ['.spanReservationName','.spanReservationStdNo','.colReservationTime','.colReservationDoc','.colReservationComment']
+                        .forEach(sel=>{
+                            const el = row.querySelector(sel);
+                            if(el) el.classList.add('text-secondary');
+                        });
                 } else {
-                    // 미접수: 모달 연결
-                    btn.onclick = () => openReceiveModal(resv, row);
+                    // not entered: attach handler
+                    btn.onclick = () => openReceiveModal(resv);
                 }
 
                 box.appendChild(row);
-                if (idx < list.length - 1) {
-                    box.appendChild(document.querySelector('#template .rowBorder').cloneNode(true));
-                }
+                if (idx < list.length -1) box.appendChild(document.querySelector('#template .rowBorder').cloneNode(true));
             });
 
-            if (list.length === 0) {
-                box.style.textAlign = 'center';
-                box.innerText = '해당일의 예약자가 없습니다';
-            }
-            // 통계
             document.getElementById('spanReservationCountDate').innerText  = `${list.length}건`;
             document.getElementById('spanTotalReservationCount').innerText = list.length;
         });
@@ -406,69 +319,66 @@ function cancelReservation(id) {
 }
 
 // ── 접수 모달 열기 & 처리 ──
-function openReceiveModal(reservation, row) {
-    // 모달 초기화
-    document.getElementById('recvName').innerText     = reservation.name;
-    document.getElementById('recvStdNo').innerText    = reservation.studentNo;
-    document.getElementById('recvDateTime').innerText =
-        `${reservation.hospResTimeDetailDto.date} ${reservation.hospResTimeDetailDto.time.substring(0,5)}`;
-    document.getElementById('inputTemp').value       = '';
+
+// === 모달 열기 & 처리 ===
+function openReceiveModal(reservation) {
+    document.getElementById('recvName').innerText  = reservation.name;
+    document.getElementById('recvStdNo').innerText = reservation.studentNo;
+    document.getElementById('recvDateTime').innerText = `${reservation.hospResTimeDetailDto.date} ${reservation.hospResTimeDetailDto.time.substring(0,5)}`;
+    document.getElementById('inputTemp').value = '';
     document.getElementById('inputEmergency').checked = false;
 
-    // 버튼 교체 후 핸들러 등록
     const oldBtn = document.getElementById('btnReceiveConfirm');
     const newBtn = oldBtn.cloneNode(true);
     oldBtn.replaceWith(newBtn);
 
-    newBtn.addEventListener('click', async () => {
+    newBtn.onclick = async () => {
         const temp = parseFloat(document.getElementById('inputTemp').value);
-        if (isNaN(temp)) {
-            alert('정확한 체온을 입력해주세요.');
-            return;
-        }
-        const isEmergency = document.getElementById('inputEmergency').checked;
+        if (isNaN(temp)) { alert('체온을 정확히 입력하세요'); return; }
+        const isEr = document.getElementById('inputEmergency').checked;
+
+        // update enter flag via API
+        await fetch('/api/hosp/exrelation/enterReservation', {
+            method: 'PATCH',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({
+                id: reservation.id,
+                enter: true
+            })
+        });
 
         const payload = {
             stdId: reservation.stdId,
             temp,
-            isEr: isEmergency,
+            isEr: isEr,
             comment: reservation.comment,
             docId: reservation.hospResTimeDetailDto.docId
+
         };
 
         try {
             const resp = await fetch('/api/hosp/exrelation/reservationPtComing', {
-                method:  'POST',
-                headers: {'Content-Type':'application/json'},
-                body:    JSON.stringify(payload)
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
             });
             if (!resp.ok) throw new Error(resp.status);
 
             alert('접수가 완료되었습니다.');
             bootstrap.Modal.getInstance(document.getElementById('modalReceive')).hide();
 
-            // ▶ sessionStorage 에 예약 ID 추가
-            recentlyReceived.push(reservation.id);
-            sessionStorage.setItem(RECENTLY_RECEIVED_KEY, JSON.stringify(recentlyReceived));
-
-            // ▶ 해당 row만 버튼 제거 & 회색 텍스트
-            const btn = row.querySelector('.receiveBtn');
-            if (btn) btn.remove();
-            ['.spanReservationName', '.spanReservationStdNo',
-                '.colReservationTime', '.colReservationDoc',
-                '.colReservationComment']
-                .forEach(sel => {
-                    const el = row.querySelector(sel);
-                    if (el) el.classList.add('text-secondary');
-                });
-
+            // close modal and rerender list
+            const date = document.getElementById('datePicker').value;
+            reservationByDate(date);
+            personalSequence(date);
         } catch (e) {
             console.error(e);
             alert('접수 처리 중 오류가 발생했습니다.');
         }
-    });
-
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalReceive')).show();
+    }
+    bootstrap.Modal
+        .getOrCreateInstance(document.getElementById('modalReceive'))
+        .show();
 }
 
 // ────────── 유틸리티 ──────────
