@@ -169,6 +169,7 @@ create table hosp_res
     std_id     int,
     time_id    int,
     comment    varchar(200),
+    enter      boolean default false,
     created_at datetime default now()
 );
 
