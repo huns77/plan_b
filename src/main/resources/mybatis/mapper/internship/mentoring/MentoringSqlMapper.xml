@@ -70,12 +70,14 @@
     <select id="getMyFindMenteeArticleListByMentoringId">
         SELECT * FROM isp_mentoring
         WHERE mentoring_info_id = #{id} AND writer_type = 'mentor'
+        ORDER BY id DESC
     </select>
 
     <!-- 멘토링 추가정보 ID로 멘토구해요 글 목록 가져오기 -->
     <select id="getMyFindMentorArticleListByMentoringId">
         SELECT * FROM isp_mentoring
         WHERE mentoring_info_id = #{id} AND writer_type = 'mentee'
+        ORDER BY id DESC
     </select>
 
     <!-- 내 정보 수정하기 -->
@@ -171,12 +173,12 @@
             s.id_photo_loc,
             d.name AS major_name
         FROM isp_mentoring_matching mm
-        INNER JOIN isp_mentoring m ON mm.mentoring_id = m.id
-        INNER JOIN isp_mentoring_info mi ON mm.mentoring_info_id = mi.id
-        INNER JOIN student s ON mi.student_id = s.id
-        INNER JOIN department d ON s.major = d.id
+        JOIN isp_mentoring m ON mm.mentoring_id = m.id
+        JOIN isp_mentoring_info mi ON mm.mentoring_info_id = mi.id
+        JOIN student s ON mi.student_id = s.id
+        LEFT JOIN department d ON s.major = d.id
         WHERE mm.matching_status = 'Y'
-        AND m.mentoring_info_id = #{mentoringInfoId}
+        AND (m.mentoring_info_id = #{mentoringInfoId} OR mm.mentoring_info_id = #{mentoringInfoId})
     </select>
 
     <!-- 특정 멘토링 글 1개 조회 -->
@@ -267,7 +269,6 @@
         WHERE m.writer_type = 'mentee' AND m.delete_status = 'Y'
     </select>
 
-    <!-- 새로: writerType에 따라 필터링 -->
     <select id="selectDeletedMentorList" parameterType="string" resultType="map">
         SELECT 
             m.*, 
@@ -275,6 +276,7 @@
             s.grade,
             s.phone,
             s.email,
+            s.id_photo_loc, <!-- ✅ 추가됨 -->
             i.skills,
             i.prefer_day,
             d.name AS department_name,
@@ -286,6 +288,28 @@
         LEFT JOIN department d ON s.major = d.id
         JOIN isp_delete_article da ON m.id = da.mentoring_id
         WHERE m.writer_type = #{writerType} AND m.delete_status = 'Y'
+    </select>
+
+    <!-- 멘토로 작성한 최신 글 1개 -->
+    <select id="findLatestMentorArticleByInfoId" resultType="com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto">
+        SELECT *
+        FROM isp_mentoring
+        WHERE writer_type = 'mentee'
+        AND delete_status = 'N'
+        AND mentoring_info_id = #{mentoringInfoId}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <!-- 멘티로 작성한 최신 글 1개 -->
+    <select id="findLatestMenteeArticleByInfoId" resultType="com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto">
+        SELECT *
+        FROM isp_mentoring
+        WHERE writer_type = 'mentor'
+        AND delete_status = 'N'
+        AND mentoring_info_id = #{mentoringInfoId}
+        ORDER BY id DESC
+        LIMIT 1
     </select>
 
 </mapper>
