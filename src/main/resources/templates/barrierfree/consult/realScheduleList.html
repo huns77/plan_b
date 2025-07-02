@@ -125,24 +125,11 @@
                 scheduleWrapper.querySelector(".scheduleType").innerText = scData.counselorTypeDto.name;
 
                 if (scData.hasReservation) {
-                    // 예약이 있을 때, 삭제/수정 버튼 대신 텍스트 출력
-
-                    // 삭제 버튼 td, 수정 버튼 td 찾기
                     const deleteTd = scheduleWrapper.querySelector(".scheduleDelete").parentElement;
                     const updateTd = scheduleWrapper.querySelector(".scheduleUpdate").parentElement;
 
-                    // 두 td 제거
-                    deleteTd.remove();
-                    updateTd.remove();
-
-                    // 새로운 td 생성해서 colspan=2로 설정
-                    const td = document.createElement("td");
-                    td.colSpan = 2;
-                    td.style.color = "red";
-                    td.style.fontWeight = "bold";
-                    td.innerText = "예약 있음 삭제 및 수정 불가";
-
-                    scheduleWrapper.appendChild(td);
+                    deleteTd.innerText = "-";
+                    updateTd.innerText = "-";
                 } else {
                     // 예약 없을 때, 버튼 이벤트 연결
                     scheduleWrapper.querySelector(".scheduleDelete").addEventListener("click", () => {
@@ -184,6 +171,7 @@
 
             renderPagination(totalPages);
         }
+
 
 
 
@@ -330,6 +318,7 @@
                         </h4>
                         <hr class="mb-3" style="opacity: 0.1;">
                     </div>
+
                 </div>
 
 
@@ -412,9 +401,15 @@
                         </div>
 
 
-                        <div>
-                            <button id="btnAll" class="btn btn-outline-dark me-2 active">전체일정</button>
-                            <button id="btnRepeat" class="btn btn-outline-secondary">반복일정</button>
+                        <div class="d-flex align-items-center mb-3">
+                            <div>
+                                <button id="btnAll" class="btn btn-outline-dark me-2 active">전체일정</button>
+                                <button id="btnRepeat" class="btn btn-outline-secondary">반복일정</button>
+                            </div>
+                            <div class="alert alert-warning py-2 px-3 mb-0 ms-auto" role="alert"
+                                style="font-size: 14px; white-space: nowrap;">
+                                ⚠ 예약이 있는 일정은 삭제 및 수정할 수 없습니다.
+                            </div>
                         </div>
                         <table class="table align-middle text-center mt-3">
                             <thead class="table-light">
@@ -456,7 +451,8 @@
                         </div>
                         <div class="mb-3">
                             <label for="updateTime" class="form-label">시간</label>
-                            <input type="time" class="form-control" id="updateTime" required min="09:00" max="19:00" step="3600">
+                            <input type="time" class="form-control" id="updateTime" required min="09:00" max="19:00"
+                                step="3600">
                         </div>
                     </div>
                     <div class="modal-footer">
