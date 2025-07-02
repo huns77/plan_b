@@ -30,7 +30,6 @@ public class StatisticsOpenAiService {
 
     @PostConstruct
     public void checkApiKey() {
-        System.out.println("OpenAI API Key 확인(통계 요약): " + apiKey);
     }
 
     /**
