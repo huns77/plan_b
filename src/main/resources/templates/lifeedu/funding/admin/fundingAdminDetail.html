@@ -132,65 +132,80 @@
                     <div th:text="${funding.reward}">리워드 예시</div>
                   </div>
                 </div>
-                <div
-                  class="mt-4 d-flex flex-wrap gap-2 justify-content-between"
-                >
+                <div class="mt-4 d-flex gap-2 justify-content-start">
                   <form
                     th:action="@{/lifeedu/admin/funding/update-status}"
                     method="post"
-                    class="d-flex flex-wrap gap-2 flex-grow-1"
+                    style="flex: 1 1 0; max-width: 150px"
                   >
                     <input type="hidden" name="id" th:value="${funding.id}" />
                     <select
                       name="status"
                       class="form-select"
-                      style="max-width: 150px"
+                      onchange="handleStatusChange(this)"
+                      th:attr="data-current-status=${funding.status}"
                     >
-                      <option value="APPROVED">승인</option>
-                      <option value="REJECTED">반려</option>
-                      <option value="OPENED">오픈</option>
-                      <option value="CLOSED">마감</option>
+                      <option value="APPROVED" th:selected="${funding.status == 'APPROVED'}">승인</option>
+                      <option value="REJECTED" th:selected="${funding.status == 'REJECTED'}">반려</option>
                     </select>
-                    <button
-                      type="submit"
-                      class="btn btn-primary"
-                      style="flex: 1 1 0; min-width: 100px"
-                    >
-                      상태 변경
-                    </button>
                   </form>
+
                   <form
                     th:action="@{/lifeedu/admin/funding/delete}"
                     method="post"
                     onsubmit="return confirm('정말 삭제하시겠습니까?')"
+                    style="flex: 1 1 0; max-width: 150px"
                   >
                     <input type="hidden" name="id" th:value="${funding.id}" />
                     <button
                       type="submit"
-                      class="btn btn-danger"
-                      style="flex: 1 1 0; min-width: 100px"
+                      class="btn btn-danger w-100"
                     >
                       삭제
                     </button>
                   </form>
+
                   <a
                     th:href="@{/lifeedu/admin/funding}"
                     class="btn btn-secondary"
-                    style="flex: 1 1 0; min-width: 100px"
-                    >목록으로</a
+                    style="flex: 1 1 0; max-width: 150px"
                   >
+                    목록으로
+                  </a>
                 </div>
+    <!-- 반려 사유 입력 모달 -->
+    <div class="modal fade" th:id="'rejectModal__' + ${funding.id}" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <form th:action="@{/lifeedu/admin/funding/rejectReason}" method="post">
+            <div class="modal-header">
+              <h5 class="modal-title" id="rejectModalLabel">반려 사유 입력</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+            </div>
+            <div class="modal-body">
+              <input type="hidden" name="fundingId" th:value="${funding.id}" />
+              <input type="hidden" name="redirect" value="detail" />
+              <textarea name="reason" class="form-control" placeholder="반려 사유를 입력하세요." required></textarea>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+              <button type="submit" class="btn btn-danger">반려 등록</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
               </div>
             </div>
 
             <div class="card p-4 mt-4 shadow-sm">
               <h5>펀딩 소개 내용</h5>
-              <div th:text="${funding.content}">펀딩 소개 내용 예시입니다.</div>
+              <div th:text="${funding.content}" style="white-space: pre-wrap;">펀딩 소개 내용 예시입니다.</div>
               <div th:each="img : ${imagesList}">
                 <img
                   th:src="@{${img.imageUrl}}"
                   alt="펀딩 이미지"
-                  style="width: 200px; height: auto"
+                  style="max-width: 600px; aspect-ratio: 4 / 3; object-fit: contain;"
                 />
               </div>
             </div>
@@ -200,11 +215,47 @@
       </div>
     </div>
 
+</div>
     <script
       src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
       integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
       crossorigin="anonymous"
     ></script>
+
+    <script>
+      function handleStatusChange(selectElement) {
+        const selectedValue = selectElement.value;
+        const form = selectElement.closest("form");
+        const fundingId = form.querySelector("input[name='id']").value;
+        const currentStatus = selectElement.getAttribute("data-current-status");
+
+        if (selectedValue === "REJECTED") {
+          const modalId = `rejectModal__${fundingId}`;
+          const modalElement = document.getElementById(modalId);
+          if (modalElement) {
+            const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+            modal.show();
+          }
+          // 복구
+          Array.from(selectElement.options).forEach((opt, i) => {
+            if (opt.value === currentStatus) {
+              selectElement.selectedIndex = i;
+            }
+          });
+        } else {
+          const confirmText = `[승인] 상태로 변경하시겠습니까?`;
+          if (confirm(confirmText)) {
+            form.submit();
+          } else {
+            Array.from(selectElement.options).forEach((opt, i) => {
+              if (opt.value === currentStatus) {
+                selectElement.selectedIndex = i;
+              }
+            });
+          }
+        }
+      }
+    </script>
 </body>
 
 </html>
