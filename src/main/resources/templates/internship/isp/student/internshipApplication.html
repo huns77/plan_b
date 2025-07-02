@@ -178,7 +178,11 @@
                 return;
             }
 
-            submitBtn.addEventListener('click', function () {
+            // 이전 이벤트 리스너 제거
+            const newSubmitBtn = submitBtn.cloneNode(true);
+            submitBtn.parentNode.replaceChild(newSubmitBtn, submitBtn);
+
+            newSubmitBtn.addEventListener('click', function () {
                 const selectedRadio = document.querySelector('input[name="id"]:checked');
                 if (!selectedRadio) {
                     alert("신청서를 선택해주세요.");
@@ -194,35 +198,29 @@
                     },
                     body: `recruitId=${encodeURIComponent(globalRecruitId)}&studentApplicationId=${encodeURIComponent(studentApplicationId)}`
                 })
-                        .then(response => response.json())
-                    .then(data => {
-                        if (data.result === "success") {
-                            alert("신청이 완료되었습니다.");
-                            const modal = bootstrap.Modal.getInstance(document.getElementById('applicationModal'));
-                            modal.hide();
-                            // location.reload();
+                .then(response => response.json())
+                .then(data => {
+                    if (data.result === "success") {
+                        alert("신청이 완료되었습니다.");
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('applicationModal'));
+                        modal.hide();
 
-                            // 신청하기 버튼 상태 변경
-                            const applyButtons = document.querySelectorAll('button[data-recruit-id]');
-                            applyButtons.forEach(btn => {
-                                if (btn.getAttribute('data-recruit-id') === globalRecruitId) {
-                                    btn.textContent = "신청완료";
-                                    btn.disabled = true;
-                                    // 필요하면 색상 클래스 바꾸기
-                                    btn.classList.add("btn-secondary");
-                                }
-                            });
-                            
-                        } else {
-                            console.log("globalRecruitId:", globalRecruitId);
-                            console.log("studentApplicationId:", studentApplicationId);
-                            alert("신청에 실패했습니다.");
-                        }
-                    })
-                    .catch(error => {
-                        console.error("오류:", error);
-                        alert("서버 오류가 발생했습니다.");
-                    });
+                        const applyButtons = document.querySelectorAll('button[data-recruit-id]');
+                        applyButtons.forEach(btn => {
+                            if (btn.getAttribute('data-recruit-id') === globalRecruitId) {
+                                btn.textContent = "신청완료";
+                                btn.disabled = true;
+                                btn.classList.add("btn-secondary");
+                            }
+                        });
+                    } else {
+                        alert("신청에 실패했습니다.");
+                    }
+                })
+                .catch(error => {
+                    console.error("오류:", error);
+                    alert("서버 오류가 발생했습니다.");
+                });
             });
         }
 
@@ -428,9 +426,16 @@
                                             </a>
                                         </td>
                                         <td>
-                                            <button onclick="applyRecruit(this)" th:data-recruit-id="${info[ispRecruitDto].id}" class="btn btn-sm" style="border-radius: 0; background-color: #002c87; color: white;">
-                                                신청하기
-                                            </button>
+                                            <div th:if="${info[count] == 0}">
+                                                <button onclick="applyRecruit(this)" th:data-recruit-id="${info[ispRecruitDto].id}" class="btn btn-sm" style="border-radius: 0; background-color: #002c87; color: white;">
+                                                    신청하기
+                                                </button>
+                                            </div>
+                                            <div th:if="${info[count] != 0}">
+                                                <button th:data-recruit-id="${info[ispRecruitDto].id}" class="btn btn-sm" style="border-radius: 0; background-color: #002c87; color: white; border: #002c87 1px solid;" disabled>
+                                                    신청완료
+                                                </button>
+                                            </div>
                                         </td>
                                         <!-- <td>
                                             <button
