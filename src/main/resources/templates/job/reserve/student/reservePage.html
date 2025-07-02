@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/job/common/css/std.css">
   <link rel="stylesheet" th:href="@{/job/common/css/color.css}" />
+  <link rel="stylesheet" href="/job/common/css/stdTitle.css">
   <title>취창업센터</title>
   <style>
     .payment-option.selected {
@@ -124,6 +125,7 @@
     body {
       overflow-x: hidden;
       font-family: 'Noto Sans KR', sans-serif;
+      color: #030725;
     }
 
     .sticky-box {
@@ -687,89 +689,89 @@
         }
       });
     }
-  async function submitReserveIntent(payload) {
-  const res = await fetch("/api/job/pay/submit-reserve-intent", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
+    async function submitReserveIntent(payload) {
+      const res = await fetch("/api/job/pay/submit-reserve-intent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
 
-  const data = await res.json();
-  if (data.result === "ok") {
-    console.log("예약 저장 성공");
-    return true;
-  } else {
-    console.log(JSON.stringify(data));
-    alert("❗ 예약 저장 실패: " + JSON.stringify(data));
-    
-    return false;
-  }
-}
-async function startKakaoPayment(payload) {
-  const res = await fetch("/api/job/pay/float", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
+      const data = await res.json();
+      if (data.result === "ok") {
+        console.log("예약 저장 성공");
+        return true;
+      } else {
+        console.log(JSON.stringify(data));
+        alert("❗ 예약 저장 실패: " + JSON.stringify(data));
 
-  const data = await res.json();
-  if (!data || !data.next_redirect_pc_url) {
-    console.error("카카오 응답 오류:", data);
-    alert("❌ 카카오페이 준비 실패");
-    return null;
-  }
+        return false;
+      }
+    }
+    async function startKakaoPayment(payload) {
+      const res = await fetch("/api/job/pay/float", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
 
-  console.log("카카오 결제 준비 완료:", data.next_redirect_pc_url);
-  return data;
-}
+      const data = await res.json();
+      if (!data || !data.next_redirect_pc_url) {
+        console.error("카카오 응답 오류:", data);
+        alert("❌ 카카오페이 준비 실패");
+        return null;
+      }
 
-async function submitReservation() {
-  if (!selectedDateStr) {
-    alert("날짜를 선택해주세요.");
-    return;
-  }
-
-  const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
-    .map(slot => slot.dataset.time);
-
-  if (selectedTimes.length === 0) {
-    alert("시간을 선택해주세요.");
-    return;
-  }
-
-  const qty = parseInt(document.querySelector(".qty-input")?.value || "1");
-
-  const payload = {
-    date: selectedDateStr,
-    times: selectedTimes,
-    roomId: roomId,
-    qty: qty
-  };
-
-  try {
-    // ✅ 1. 중복 확인
-    const exists = await checkUserReservation(payload.date, payload.roomId);
-    if (exists) {
-      alert("❗ 이미 해당 날짜에 예약이 존재합니다.");
-      return;
+      console.log("카카오 결제 준비 완료:", data.next_redirect_pc_url);
+      return data;
     }
 
-    // ✅ 2. 예약 정보 저장
-    const saveResult = await submitReserveIntent(payload);
-    if (!saveResult) return;
+    async function submitReservation() {
+      if (!selectedDateStr) {
+        alert("날짜를 선택해주세요.");
+        return;
+      }
 
-    // ✅ 3. 카카오페이 결제 준비
-    const kakaoResult = await startKakaoPayment(payload);
-    if (kakaoResult?.next_redirect_pc_url) {
-      window.location.href = kakaoResult.next_redirect_pc_url;
-    } else {
-      alert("❌ 결제 준비 실패");
+      const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
+        .map(slot => slot.dataset.time);
+
+      if (selectedTimes.length === 0) {
+        alert("시간을 선택해주세요.");
+        return;
+      }
+
+      const qty = parseInt(document.querySelector(".qty-input")?.value || "1");
+
+      const payload = {
+        date: selectedDateStr,
+        times: selectedTimes,
+        roomId: roomId,
+        qty: qty
+      };
+
+      try {
+        // ✅ 1. 중복 확인
+        const exists = await checkUserReservation(payload.date, payload.roomId);
+        if (exists) {
+          alert("❗ 이미 해당 날짜에 예약이 존재합니다.");
+          return;
+        }
+
+        // ✅ 2. 예약 정보 저장
+        const saveResult = await submitReserveIntent(payload);
+        if (!saveResult) return;
+
+        // ✅ 3. 카카오페이 결제 준비
+        const kakaoResult = await startKakaoPayment(payload);
+        if (kakaoResult?.next_redirect_pc_url) {
+          window.location.href = kakaoResult.next_redirect_pc_url;
+        } else {
+          alert("❌ 결제 준비 실패");
+        }
+      } catch (err) {
+        console.error("예약 중 오류:", err);
+        alert("예약 중 오류가 발생했습니다.");
+      }
     }
-  } catch (err) {
-    console.error("예약 중 오류:", err);
-    alert("예약 중 오류가 발생했습니다.");
-  }
-}
 
     // function submitReservation() {
     //   if (!selectedDateStr) {
@@ -968,11 +970,11 @@ async function submitReservation() {
 </head>
 
 <body>
-  <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+
   <!-- student common start -->
+  <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
   <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
   <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
-    <!-- studentTopbar & sideNavi -->
     <img src="/common/img/visual.png" />
     <div class="row">
       <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
@@ -980,34 +982,41 @@ async function submitReservation() {
         </div>
       </div>
 
-      <!-- current page path -->
-      <div class="col ms-1 mt-4">
-        <div class="row mx-auto mb-2">
+      <div class="col">
+
+        <!-- page path & main title 한 줄에 정렬 -->
+        <div class="row mx-auto mb-2 mt-4">
+
+          <!-- 1. main title start -->
+          <div class="col">
+            <div class="d-flex align-items-center gap-2">
+              <div style="width: 4px; height: 1.7rem; background-color: #d1d1d1fb; margin-top: 0.25em;">
+              </div>
+              <span class="fw-bold main-title">강의실 안내 내역</span>
+            </div>
+            <p class="description mt-2 mb-0 text-muted ps-3" style="font-size: 0.9rem;">
+              강의실 예약 신청 전에 절차 및 사용 유의사항을 확인해주세요.
+            </p>
+          </div>
+          <!-- main title end -->
+
+          <!-- 2. page path start -->
           <div class="col">
             <span class="font-0-8 page-category-gray d-flex justify-content-end align-items-center gap-2">
-              <a href="/job/center/jobStudentCenterIntro">
+              <!-- <a class="a-text" href="/job/center/jobStudentCenterIntro">
+                                <span>취업 창업 센터</span>
+                            </a>
+                            <span>&gt;</span> -->
+              <a class="a-text" href="/job/career/student/resumeListPage">
                 <span>취업 창업 센터</span>
               </a>
               <span>&gt;</span>
-              <span>취업 지원 프로그램</span>
+              <span>창업 강의실 대여</span>
               <span>&gt;</span>
-              <span>프로그램 신청 내역</span>
+              <span>강의실 대여 소개</span>
             </span>
           </div>
-        </div>
-
-        <!-- main title & description -->
-        <div class="row mx-auto mb-4">
-          <div class="col mt-4">
-
-            <div class="d-flex align-items-center gap-2">
-              <div style="width: 4px; height: 1.7rem; background-color: #d1d1d1fb;"></div>
-              <span class="fw-bold main-title">강의실 예약 신청</span>
-            </div>
-            <p class="description mt-2 mb-0 text-muted" style="font-size: 0.9rem;">
-              원하는 날짜를 선택하고 신청 정보를 입력해 주세요.
-            </p>
-          </div>
+          <!-- page path end -->
         </div>
 
         <!-- student common end -->
@@ -1030,9 +1039,11 @@ async function submitReservation() {
           <div class="col-7 ">
 
             <!-- <h2><span th:text="${jobRoomDto.name}"></span> <span th:text="|${roomInfo.roomFloor}층 |"></span><span th:text="${roomInfo.status}"></span></h2> -->
-            <div style="font-size: 2rem;"><span th:text="${jobRoomDto.name}"></span><span
+            <div style="font-size: 2rem;"><span th:text="|${jobRoomDto.name} |"></span><span
                 th:text="|${roomInfo.roomFloor}층 |"></span><span th:text="${roomInfo.status}"></span></div>
-            <div style="font-size: 1.2rem; color: #3f3f3f; margin-bottom: 0.25;"><span th:text="|${roomInfo.collegeName}-|"></span><span style="font-size: 1.2rem;" th:text="${roomInfo.buildingName}"></span></div>                
+            <div style="font-size: 1.2rem; color: #3f3f3f; margin-bottom: 0.25;"><span
+                th:text="|${roomInfo.collegeName}-|"></span><span style="font-size: 1.2rem;"
+                th:text="${roomInfo.buildingName}"></span></div>
             <p class="text-muted"><i class="bi bi-geo-alt-fill"></i><span
                 th:text="${roomInfo.buildingAddress}"></span>서울 동대문구</p>
 
@@ -1048,13 +1059,27 @@ async function submitReservation() {
             <!--  -->
             <!-- 공간 정보 -->
             <div class="section-title">공간 정보</div>
-            <p>책과 대화 공간을 벗어나면 멋진 관경 연출이 가능합니다...</p>
+            <!-- <p>책과 대화 공간을 벗어나면 멋진 관경 연출이 가능합니다...</p> -->
+            <div class="space-info">
+              <div class="space-description">
+                이 공간은 <span style="font-weight: bold;" th:text="|${roomInfo.capacity}명|">12</span>까지 수용 가능한 소규모 <span style="font-weight: bold;" th:text="${roomInfo.status}">실습실</span>용도의 강의실입니다.
+              </div>
+              <div class="space-feature">
+                프로젝터와 기본적인 실습 장비가 구비되어 있으며, 주로 팀별 프로젝트,                
+              </div>
+              <div>
+                 코딩 실습, 발표 연습 등의 목적으로 활용됩니다.
+              </div>
+              <div class="space-environment">
+                실내는 방음 처리가 되어 있어 조용한 환경에서 집중할 수 있습니다.
+              </div>
+            </div>
 
             <!-- 시설 정보 -->
             <div class="section-title">시설 정보</div>
             <table class="table table-bordered mt-2">
               <tbody>
-                
+
                 <tr>
                   <th class="table-light">면적</th>
                   <!-- <td>100평 = 약 330.5㎡</td> -->
@@ -1104,7 +1129,7 @@ async function submitReservation() {
               <li>이용일 기준 30일 전까지 취소 시 : 환불 불가</li>
             </ul> -->
             <ul class="font-0-9">
-              
+
               <li>이용일 기준 <strong>7일 전</strong>까지 취소: <strong>전액 환불</strong></li>
               <li>이용일 기준 <strong>3일 전</strong>까지 취소: <strong>50% 환불</strong></li>
               <li>천재지변 등 <strong>불가항력적 사유</strong> 발생 시: <strong>전액 환불</strong></li>

@@ -29,7 +29,7 @@ public class BarrierfreeNoticeServiceImpl {
     private String fileRootPath;
 
     public void writeNotice(BarrierfreeNoticeDto noticeDto) {
-        noticeSqlMapper.createNotice(noticeDto);
+        noticeSqlMapper.insertNotice(noticeDto);
 
         int generatedId = noticeDto.getId();
         System.out.println("생성된 공지사항 ID: " + generatedId);
@@ -90,8 +90,6 @@ public class BarrierfreeNoticeServiceImpl {
     public int getNoticeTotalCount(String searchOption, String searchWord) {
         return noticeSqlMapper.countNotice(searchOption, searchWord);
     }
-
-    /////////////////////// wqweqweqweqwe//////////////////qweqweqwe////////////////////////
 
     // 파일 저장 폴더 생성 및 파일명 설정
     public String makeFileLocation(byte[] buffer, String originalFilename) {
