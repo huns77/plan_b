@@ -6,23 +6,33 @@ let closeTargets = []; // 예약 닫기 대상
 
 // 페이지 로드 후 실행
 window.addEventListener("DOMContentLoaded", () => {
-    setTodayAsMinDate();
+    const today = new Date().toISOString().split('T')[0];  // "YYYY-MM-DD"
 
-    // ID를 제거했으므로 이 부분의 addEventListener는 주석 처리하거나 삭제
-    // document.getElementById("openReservationDate").addEventListener("change", () => {
-    //     showTimeSection();
-    //     generateTimeButtons();
-    // });
-    document.getElementById("openReservationDate")?.addEventListener("change", () => {
+    // 1) 오늘 이전 날짜 선택 못하도록 제한
+    const openInput   = document.getElementById("openReservationDate");
+    const searchInput = document.getElementById("searchReservationDate");
+    if (openInput)   openInput.min   = today;
+    if (searchInput) searchInput.min = today;
+
+    // 2) 기본값으로 오늘 날짜 세팅
+    if (openInput)   openInput.value   = today;
+    if (searchInput) searchInput.value = today;
+
+    // 3) 오늘 날짜 기준으로 초기 UI 그리기
+    // — 예약 시간 개방 섹션
+    showTimeSection();
+    generateTimeButtons();
+
+    // — 예약자 목록 조회
+    loadReservationList();
+
+    // 4) 기존 이벤트 바인딩
+    openInput?.addEventListener("change", () => {
         showTimeSection();
         generateTimeButtons();
     });
-
-    document.getElementById("confirmReservationBtn")?.addEventListener("click", submitReservationToServer);
-
-    // HTML에서 onclick을 사용하므로, 이 addEventListener 코드는 필요 없음
-    // document.getElementById("selectAllOpenableTimesBtn").addEventListener("click", selectAllOpenableTimes);
-    // document.getElementById("selectAllClosableTimesBtn").addEventListener("click", selectAllClosableTimes);
+    document.getElementById("confirmReservationBtn")
+        ?.addEventListener("click", submitReservationToServer);
 });
 
 // 오늘 이전 날짜 선택 못하도록 제한

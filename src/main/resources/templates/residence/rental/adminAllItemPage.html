@@ -108,6 +108,14 @@
             loadCategoryTabs();
             renderItemTable(); // 이 자체가 page=1부터 불러옴
 
+            // 이름 검색 시 테이블 다시 렌더링
+            const searchInput = document.getElementById("searchItemInput");
+            if (searchInput) {
+                searchInput.addEventListener("input", () => {
+                    renderItemTable();
+                });
+            }
+
             // 상태 선택 라디오 변경 시 상세입력창 toggle
             document.querySelectorAll('input[name="returnStatus"]').forEach(el => {
                 el.addEventListener("change", () => {
@@ -230,6 +238,11 @@
                     const totalCount = json.totalCount || 0;
                     const itemListBox = document.getElementById("itemListBox");
 
+                    const searchValue = document.getElementById("searchItemInput")?.value.trim().toLowerCase() || "";
+                    const filteredItems = items.filter(item =>
+                        item.itemDto.name.toLowerCase().includes(searchValue)
+                    );
+
                     // 기존 자식 요소 모두 제거
                     while (itemListBox.firstChild) {
                         itemListBox.removeChild(itemListBox.firstChild);
@@ -246,7 +259,7 @@
                         return;
                     }
 
-                    items.forEach((item, index) => {
+                    filteredItems.forEach((item, index) => {
                         const template = document.getElementById("itemTemplete");
                         const clone = template.content.firstElementChild.cloneNode(true);
                         clone.classList.remove("d-none");
@@ -414,7 +427,7 @@
                     btn.textContent = "접기";
                     btn.style.backgroundColor = "#ddd";  // 연한 회색 예시
                     btn.style.display = "inline-block";
-                    btn.style.setProperty("width", "69.53px", "important");
+                    btn.style.setProperty("width", "69.72px", "important");
                 } else {
                     slideUp(nextRow);
                     btn.textContent = "상세보기";
@@ -433,7 +446,7 @@
                     btn.textContent = "접기";
                     btn.style.backgroundColor = "#ddd";
                     btn.style.display = "inline-block";
-                    btn.style.setProperty("width", "69.53px", "important");
+                    btn.style.setProperty("width", "69.72px", "important");
                 });
         }
 
@@ -576,12 +589,11 @@
                         const hh = String(rentalDate.getHours()).padStart(2, '0');
                         const min = String(rentalDate.getMinutes()).padStart(2, '0');
 
-                        const baseTimeStr = `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+                        const baseTimeStr = `${mm}-${dd} ${hh}:${min}`;
                         // 대여 중일때 남은 or 초과된 시간
 
                         if(subItem.itemDto.status === '대여 신청'  || subItem.itemDto.status === '대여 중'){
                             const date = new Date(subItem.rentalRecord);
-                            const yyyy = date.getFullYear();
                             const mm = String(date.getMonth() + 1).padStart(2, '0');
                             const dd = String(date.getDate()).padStart(2, '0');
                             const hh = String(date.getHours()).padStart(2, '0');
@@ -625,7 +637,7 @@
                                     tdStatus.style.color = '#244568'; // 남색
                                 }
 
-                                tdRecord.textContent = baseTimeStr + ' ~' + infoStr;
+                                tdRecord.textContent =  infoStr + ' '+baseTimeStr + ' ~';
                             }
                         }else if(subItem.itemDto.status === '대여 가능'){
                             const rentalDate = new Date(subItem.rentalRecord);
@@ -649,7 +661,7 @@
                                 const dd = String(date.getDate()).padStart(2, '0');
                                 const hh = String(date.getHours()).padStart(2, '0');
                                 const min = String(date.getMinutes()).padStart(2, '0');
-                                tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`+'~';
+                                tdRecord.textContent = `${mm}-${dd} ${hh}:${min}`+'~';
                                 //tdRecord.style.color = '#3ca57b';
                                 // tdRecord.style.fontWeight = 'bold';  // 초록
                                 tdStatus.style.color = '#3ca57b';
@@ -883,9 +895,15 @@
             <div class="row mt-3 mb-4">
                 <div class="col">
 
-                    <div class="row">
+                    <div class="row align-items-center">
                         <div class="col">
                             <span class="fs-5 fw-bold border-start border-2 ps-2">전체 물품 목록</span>
+                        </div>
+                        <div class="col-auto px-0">
+                            <i class="bi bi-search"></i>
+                        </div>
+                        <div class="col-auto">
+                            <input type="text" id="searchItemInput" class="form-control form-control-sm" placeholder="물품 이름으로 검색" style="width: 200px;">
                         </div>
                     </div>
 

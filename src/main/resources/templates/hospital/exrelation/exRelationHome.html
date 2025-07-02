@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
 
@@ -12,17 +12,104 @@
     <script src="/hospital/js/exrelation/ExRelHome.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
-    <style>
+    <link rel="stylesheet" href="/hospital/css/ExRelSidebar.css">
 
+
+<!--    <style>-->
+
+<!--        body {-->
+<!--            font-family: 'Noto Sans KR', sans-serif;-->
+<!--        }-->
+
+
+<!--         .receiptWaitingName,-->
+<!--         .receiptWaitingAmount {-->
+<!--             cursor: pointer;-->
+<!--         }-->
+<!--    </style>-->
+
+    <!-- CSS Variables & Global Styles -->
+    <style>
+        /* CSS 변수 정의 */
+        :root {
+            --brand-primary: #2d7efc;
+            --card-bg: #fff;
+            --bg-light-gray: #f5f7fa;
+            --text-muted: #6c757d;
+            --card-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
         body {
             font-family: 'Noto Sans KR', sans-serif;
+            /*background-color: var(--bg-light-gray);*/
+            overflow-x: hidden;
+            color: #333;
         }
-
-
-         .receiptWaitingName,
-         .receiptWaitingAmount {
-             cursor: pointer;
-         }
+        .summary-card {
+            background-color: var(--card-bg);
+            /*border-radius: .5rem;*/
+            box-shadow: var(--card-shadow);
+            transition: transform .2s;
+        }
+        /*.summary-card:hover {*/
+        /*    transform: translateY(-3px);*/
+        /*}*/
+        .summary-card .icon {
+            font-size: 2rem;
+            color: var(--brand-primary);
+        }
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 2rem 0;
+            background-color: var(--card-bg);
+            padding: 1rem;
+            border-radius: .5rem;
+            box-shadow: var(--card-shadow);
+        }
+        .step {
+            text-align: center;
+            flex: 1;
+            position: relative;
+        }
+        .step:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            top: 50%; right: 0;
+            width: calc(100% - 3rem);
+            height: 2px;
+            background: var(--text-muted);
+            z-index: -1;
+        }
+        .step .icon {
+            font-size: 1.75rem;
+            margin-bottom: .5rem;
+            color: var(--brand-primary);
+        }
+        .step.active .icon,
+        .step.completed .icon {
+            color: var(--brand-primary);
+        }
+        .step .label {
+            font-weight: 500;
+            color: #555;
+        }
+        .step.active .label {
+            color: #000;
+        }
+        .data-table {
+            background-color: var(--card-bg);
+            border-radius: .5rem;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+        .data-table table {
+            margin-bottom: 0;
+        }
+        tr.clickable:hover {
+            background-color: #f1f1f1;
+            cursor: pointer;
+        }
     </style>
 
 </head>
@@ -35,7 +122,7 @@
     <div class="row">
         <div class="col">
             <div class="row">
-                <div class="col-1 border-2 border-end">
+                <div class="col-1 border-2 border-end pe-0">
                     <div th:replace="~{hospital/exrelation/common/exrelationSidebar::exrelationSidebar}"></div>
                 </div>
 
@@ -53,80 +140,57 @@
                     <div class="row">
                         <div class="col">
 
-<!--                            <div class="row mt-5 mx-5 border border-2 rounded align-items-center" style="background-color: rgb(255, 255, 255)">-->
-                            <div class="row mt-5 mx-5 border border-2 align-items-center" style="background-color: rgb(255, 255, 255)">
-                                <div class="col-2 py-3 text-center" style="background-color: rgb(223,225,229);">
-                                    <div class="row">
-                                        <div class="col">
-                                            오늘
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div id="localDateTime" class="col">
-                                            <!-- 날짜 -->
-                                        </div>
-                                    </div>
+                            <div class="row mx-5 mt-4">
+                                <div class="col" style="font-size: 1.5rem; border-left: 4px solid #6c757d; ">
+                                     홈- 대시보드
                                 </div>
-                                <div class="col" >
-                                    <div class="row">
-                                        <div class="col-3 mx-auto text-center fw-bold" style="font-size: 2rem;">
-                                            <i class="bi bi-clipboard-check"></i>
-                                        </div>
-                                        <div class="col">
-                                            <div id="order" class="row">
-                                                <div class="col">
-                                                    예약
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div id="totalOrderPrice" class="col">
-                                                    0 / <span id="spanTotalReservationCount"><!--2--></span>건
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                            </div>
 
-                                <div class="col border-2 border-start">
-                                    <div class="row">
-                                        <div class="col-3 mx-auto text-center fw-bold " style="font-size: 2rem;">
-                                            <i class="bi bi-database-check"></i>
+                            <div class="row g-3  mt-2 mx-5 align-items-center">
+                                <div class="col-md-3 ps-0 pe-2">
+                                    <div class="summary-card p-3 text-center border border-2">
+<!--                                        <i class="bi bi-calendar-event icon" style="color: black"></i>-->
+                                        <div style="font-size: 1.4rem;">오늘
+<!--                                        <span class="localDateTime fw-bold mt-1"></span>-->
                                         </div>
-                                        <div class="col">
-                                            <div id="register" class="row">
-                                                <div class="col">
-                                                    당일 방문
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div id="totalRegisterCount" class="col">
-                                                   <span id="spanTotalRegisterCount"><!--2--></span>건
-                                                </div>
-                                            </div>
+                                        <div class="localDateTime  mt-1 col-auto fw-bold" style="font-size: 1.35rem"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 px-2">
+                                    <div class="summary-card p-3 text-center border border-2">
+<!--                                        <i class="bi bi-clipboard-check icon" style="color: black"></i>-->
+                                        <div  style="font-size: 1.4rem; color: #2d7efc;">예약
+<!--                                        <span id="spanTotalReservationCount" class="fw-bold mt-1">0 / 0건</span>건-->
+                                        </div>
+                                        <div class=" mt-1 col-auto fw-bold" style="font-size: 1.35rem">
+                                            <span id="spanTotalReservationCount" class="fw-bold"></span>
+                                            <span style="font-size: 1.2rem">건</span>
                                         </div>
                                     </div>
                                 </div>
-
-                                <div class="col border-2 border-start">
-                                    <div class="row">
-                                        <div class="col-3 mx-auto text-center fw-bold " style="font-size: 2rem;">
-                                            <i class="bi bi-database-check"></i>
+                                <div class="col-md-3 px-2">
+                                    <div class="summary-card p-3 text-center border border-2">
+<!--                                        <i class="bi bi-database-check icon" style="color: black"></i>-->
+                                        <div style="font-size: 1.4rem; color: #2d7efc;">당일 방문 접수
+<!--                                        <span id="spanTotalRegisterCount" class="fw-bold mt-1">0건</span>건-->
                                         </div>
-                                        <div class="col">
-                                            <div id="payment" class="row">
-                                                <div class="col">
-                                                    납부 <span id="spanPayedCount"><!--(0건)--></span>
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div id="totalPaymentPrice" class="col">
-                                                    0원
-                                                </div>
-                                            </div>
+                                        <div class=" mt-1 col-auto fw-bold" style="font-size: 1.35rem">
+                                            <span id="spanTotalRegisterCount" class="fw-bold"></span>
+                                            <span style="font-size: 1.2rem">건</span>
                                         </div>
                                     </div>
                                 </div>
-
+                                <div class="col-md-3 ps-2 pe-0">
+                                    <div class="summary-card p-3 text-center border border-2">
+<!--                                        <i class="bi bi-coin icon" style="color: black"></i>-->
+                                        <div style="font-size: 1.4rem; color: #2d7efc;">납부
+<!--                                        <span id="totalPaymentPrice" class="fw-bold mt-1">0원</span>-->
+                                        </div>
+                                        <div class="fw-bold mt-1 col-auto fw-bold" style="font-size: 1.2rem">
+                                            <span id="totalPaymentPrice">0</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- 진료 현황 -->
@@ -134,11 +198,8 @@
                             <div class="row mt-5 mx-5 border border-2 align-items-center" style="background-color: rgb(255, 255, 255)">
                                 <div class="col-12">
                                     <div class="row py-3 align-items-center">
-                                        <div class="col-auto text-center" style="font-size: 1.2rem;">
-                                            진료 현황
-                                        </div>
-                                        <div class="col-auto">
-                                            진료 현황
+                                        <div class="col-auto ms-3 text-center" style="font-size: 1.2rem; border-left: 4px solid #2d7efc;">
+                                            <span class="fw-bold">진료 현황</span> <span style="font-size: 0.8rem">(</span><span class="localDateTime" style="font-size: 0.8rem"></span><span style="font-size: 0.8rem">)</span>
                                         </div>
                                     </div>
                                     <div class="row border-1 border-top">
@@ -148,17 +209,20 @@
                                         <div class="col">
                                             <div class="row">
                                                 <div class="col text-center" style="font-size: 2rem">
-                                                    <i class="bi bi-hourglass-split"></i>
+                                                    <i class="bi bi-hourglass-split" style="color: #2d7efc;"></i>
                                                 </div>
                                             </div>
+                                            <div class="row mt-1"></div>
                                             <div class="row">
                                                 <div class="col text-center">
                                                     진료 대기
                                                 </div>
                                             </div>
                                             <div class="row">
-                                                <div id="colWaitingCount" class="col text-center">
+                                                <div  class="col text-center " >
                                                     <!--0-->
+                                                    <span id="colWaitingCount" class="fw-bold" style="font-size: 1.3rem"></span>
+                                                    <span>명</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -170,16 +234,17 @@
                                         <div class="col">
                                             <div class="row">
                                                 <div class="col text-center" style="font-size: 2rem">
-                                                    <i class="bi bi-activity"></i>
+                                                    <i class="bi bi-activity" style="color: #2d7efc;"></i>
                                                 </div>
                                             </div>
+                                            <div class="row mt-1"></div>
                                             <div class="row">
                                                 <div class="col text-center">
 <!--                                                    진료 중-->
                                                 </div>
                                             </div>
                                             <div class="row">
-                                                <div id="treatingStdName" class="col text-center">
+                                                <div id="treatingStdName" class="col text-center fw-bold" style="font-size: 1rem">
 
                                                 </div>
                                             </div>
@@ -196,17 +261,19 @@
                                         <div class="col">
                                             <div class="row">
                                                 <div class="col text-center" style="font-size: 2rem">
-                                                    <i class="bi bi-check-circle"></i>
+                                                    <i class="bi bi-check-circle" style="color: #2d7efc;"></i>
                                                 </div>
                                             </div>
+                                            <div class="row mt-1"></div>
                                             <div class="row">
                                                 <div class=" text-center">
                                                     처방전 발급 대기
                                                 </div>
                                             </div>
                                             <div class="row">
-                                                <div id="colRxWaitCount" class=" col text-center">
-
+                                                <div class=" col text-center">
+                                                    <span id="colRxWaitCount" class="fw-bold" style="font-size: 1.3rem"></span>
+                                                    <span>명</span>
                                                 </div>
                                             </div>
                                             <div class="row">
@@ -224,17 +291,19 @@
                                         <div class="col">
                                             <div class="row">
                                                 <div class="col text-center" style="font-size: 2rem">
-                                                    <i class="bi bi-credit-card"></i>
+                                                    <i class="bi bi-credit-card" style="color: #2d7efc;"></i>
                                                 </div>
                                             </div>
+                                            <div class="row mt-1"></div>
                                             <div class="row">
                                                 <div class="col text-center">
                                                     납부 대기
                                                 </div>
                                             </div>
                                             <div class="row">
-                                                <div id="colReceiptWaitCount" class=" col text-center">
-
+                                                <div class=" col text-center">
+                                                    <span id="colReceiptWaitCount"   class="fw-bold" style="font-size: 1.3rem"></span>
+                                                    <span>명</span>
                                                 </div>
                                             </div>
                                             <div class="row">
@@ -260,17 +329,17 @@
                                             <div class="row py-2 mx-1">
                                                 <div class="col">
                                                     <div class="row">
-                                                        <div class="col">
-                                                            진료 대기
+                                                        <div class="col" style="border-left: 4px solid #2d7efc;">
+                                                            <span class="fw-bold">진료 대기</span> <span id="waitingCountSpan" style="font-size: 0.8rem"></span>
                                                         </div>
                                                     </div>
 
-                                                    <div class="row mt-2 align-items-center">
+                                                    <div class="row mt-2 align-items-center text-secondary">
                                                         <div class="col">
-                                                            <span class="spanWaitingStdName">이름</span><span class="spanWaitingStdNo" style="font-size: 0.8rem">(학번)</span><span class="spanEr" style="font-size: 0.8rem"></span>
+                                                            <span style="font-size: 0.8rem">이름</span><span style="font-size: 0.8rem">(학번)</span><span style="font-size: 0.8rem"></span>
                                                         </div>
                                                         <div class="col-auto"></div>
-                                                        <div class="waitingStdDoc col-auto">
+                                                        <div class=" col-auto" style="font-size: 0.9rem">
                                                             담당의사
                                                         </div>
                                                     </div>
@@ -282,7 +351,7 @@
                                             <div class="row py-1 mx-1">
                                                 <div id="colWaitingListBox"
                                                      class="col overflow-auto"
-                                                     style="max-height:20rem; min-height:7rem;">
+                                                     style="max-height:9.5rem; min-height:9.5rem;">
 
                                                 </div>
                                             </div>
@@ -301,17 +370,17 @@
                                             <div class="row py-2 mx-1">
                                                 <div class="col">
                                                     <div class="row">
-                                                        <div class="col">
-                                                            처방전 발급 대기
+                                                        <div class="col" style="border-left: 4px solid #2d7efc;">
+                                                            <span class="fw-bold">처방전 발급 대기</span> <span id="rxCountSpan" style="font-size: 0.8rem"></span>
                                                         </div>
                                                     </div>
 
-                                                    <div class="row mt-2 align-items-center">
-                                                        <div class="col">
+                                                    <div class="row mt-2 align-items-center text-secondary" >
+                                                        <div class="col" style="font-size: 0.8rem">
                                                             이름 <span style="font-size: 0.8rem">(학번)</span>
                                                         </div>
                                                         <div class="col-auto"></div>
-                                                        <div class="col-auto">
+                                                        <div class="col-auto" style="font-size: 0.9rem">
                                                             발급
                                                         </div>
                                                     </div>
@@ -324,7 +393,7 @@
                                             <div class="row py-1 mx-1">
                                                 <div id="colRxWaitListBox"
                                                      class="col overflow-auto"
-                                                     style="max-height:20rem; min-height:7rem;">
+                                                     style="max-height:9.5rem; min-height:9.5rem;">
 
                                                 </div>
                                             </div>
@@ -344,17 +413,17 @@
                                             <div class="row py-2 mx-1">
                                                 <div class="col">
                                                     <div class="row">
-                                                        <div class="col">
-                                                            납부 대기
+                                                        <div class="col" style="border-left: 4px solid #2d7efc;">
+                                                            <span class="fw-bold">납부 대기</span> <span id="receiptCountSpan" style="font-size: 0.8rem"></span>
                                                         </div>
                                                     </div>
 
-                                                    <div class="row mt-2 align-items-center">
-                                                        <div class="col">
+                                                    <div class="row mt-2 align-items-center text-secondary">
+                                                        <div class="col" style="font-size: 0.8rem">
                                                             이름 <span style="font-size: 0.8rem">(학번)</span>
                                                         </div>
                                                         <div class="col-auto"></div>
-                                                        <div class="col-auto">
+                                                        <div class="col-auto" style="font-size: 0.9rem">
                                                             금액
                                                         </div>
                                                     </div>
@@ -367,7 +436,7 @@
                                             <div class="row py-1 mx-1">
                                                 <div id="colReceiptWaitingListBox"
                                                      class="col overflow-auto"
-                                                     style="max-height:20rem; min-height:7rem;">
+                                                     style="max-height:9.5rem; min-height:9.5rem;">
 
 
                                                 </div>
@@ -464,7 +533,7 @@
     </div>
 
     <div class="rowEachWaiting row mt-1 py-1 align-items-center">
-        <div class="colWaitingNameStdNo col">
+        <div class="colWaitingNameStdNo col" >
             <span class="spanWaitingStdName"><!--이름--></span> <span class="spanWaitingStdNo" style="font-size: 0.8rem"><!--(학번)--></span> <span class="spanWaitingTime" style="font-size: 0.8rem"></span> <span class="badgeWaitingEr badge text-bg-danger"></span>
         </div>
         <div class="col-auto"></div>
@@ -476,10 +545,10 @@
     <div class="rowBorderBottomLine row border-1 border-bottom"></div>
 
     <div class="rowEachRxWaiting row mt-1 py-1 align-items-center">
-        <div class="colRxWaitingNamespace col-auto">
+        <div class="colRxWaitingNamespace col" >
             <span class="rxWaitingName"><!--이름--></span> <span class="rxWaitingStdNo" style="font-size: 0.8rem"><!--(학번)--></span> - <span class="spanRxWaitingTime" style="font-size: 0.8rem"></span>
         </div>
-        <div class="col"></div>
+        <div class="col-auto"></div>
         <div class="rxPrinting col-auto">
             <!--담당의사-->
         </div>

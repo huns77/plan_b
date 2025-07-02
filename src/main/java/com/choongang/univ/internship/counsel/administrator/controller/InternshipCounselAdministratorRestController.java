@@ -11,6 +11,7 @@ import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,6 +38,11 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 
+// import com.openai.client.OpenAIClient;
+// import com.openai.client.okhttp.OpenAIOkHttpClient;
+// import com.openai.models.ChatCompletion;
+// import com.openai.models.ChatCompletionCreateParams;
+// import com.openai.models.ChatModel;
 
 
 
@@ -44,6 +50,8 @@ import org.springframework.web.bind.annotation.RequestPart;
 @RestController
 @RequestMapping("api/internship/counsel/admin")
 public class InternshipCounselAdministratorRestController {
+   
+
     @Autowired
     private InternshipCounselAdministratorService administratorService;
     @Autowired
@@ -352,7 +360,38 @@ public Map<String, Object> registerChoicePlaceProcess(@RequestParam("counselId")
     }
     
     
+    @RequestMapping("summary")
+    public String summary(HttpSession session) {
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        String result = administratorService.reviewSummary(administrationDto.getId());
+        return result;
+    }
+
+    @RequestMapping("findCounselByStudentIdProcess")
+    public List<Map<String,Object>> findCounselByStudentIdProcess(@RequestParam("studentId") int studentId) {
+        List<Map<String,Object>> dataList = internshipCounselStudentService.findCounselByStudentIdService(studentId);
+        return dataList;
+    }
+
+    @RequestMapping("studentProcess")
+    public  Map<String,Object> studentProcess(@RequestParam("studentId") int studentId) {
+       Map<String,Object> map = internshipCounselStudentService.findStudentByStudentId(studentId);
+       return map;
+    }
+
+    @RequestMapping("starscoreProcess")
+    public Map<String,Object> starscoreProcess(HttpSession session) {
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        Double starScore =administratorService.starscoreService(administrationDto.getId());
+        Double starScore1 = Math.round(starScore * 10.0) / 10.0;
+        Map<String,Object> map = new HashMap<>();
+        map.put("starScore", starScore1);
+        return map;
+    }
     
+    
+    
+        
     
     
     

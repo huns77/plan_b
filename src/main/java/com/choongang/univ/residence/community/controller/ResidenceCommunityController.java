@@ -13,6 +13,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.util.HtmlUtils;
 
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityAllArticleLogDto;
@@ -69,6 +70,18 @@ public class ResidenceCommunityController {
 
                     residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
 
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
                 }
 
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
@@ -78,7 +91,17 @@ public class ResidenceCommunityController {
 
                     ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
                     residenceCommunityUserDto = residenceCommunityService.findUserInformationByUserId(sessionStudentDto.getId()); // Dto
-
+                    
+                    String profileIntroductionOfResidenceCommunityUserDto = residenceCommunityUserDto.getProfileIntroduction();
+                    String residenceCommunityUserProfileIntroductionOnJava = residenceCommunityUserDto.getProfileIntroduction();
+                    
+                    profileIntroductionOfResidenceCommunityUserDto = HtmlUtils.htmlEscape(profileIntroductionOfResidenceCommunityUserDto);
+                    profileIntroductionOfResidenceCommunityUserDto = profileIntroductionOfResidenceCommunityUserDto.replaceAll(System.lineSeparator(), "\n");
+                    profileIntroductionOfResidenceCommunityUserDto = profileIntroductionOfResidenceCommunityUserDto.replaceAll("\n", "<br>");
+                    residenceCommunityUserDto.setProfileIntroduction(profileIntroductionOfResidenceCommunityUserDto);
+                    
+                    model.addAttribute("residenceCommunityUserProfileIntroductionOnJava", residenceCommunityUserProfileIntroductionOnJava);
+                    
                     model.addAttribute("residenceCommunityUserDto", residenceCommunityUserDto);
 
                 }
@@ -123,8 +146,6 @@ public class ResidenceCommunityController {
     public String registerResidenceCommunityUserPage(
         Model model, HttpSession session) {
 
-        if (session != null) {
-
         int accessPermitted = 0;
         int registerPermitted = 0;
 
@@ -146,6 +167,18 @@ public class ResidenceCommunityController {
 
                     residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
 
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
                 }
 
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
@@ -166,8 +199,6 @@ public class ResidenceCommunityController {
 
         model.addAttribute("accessPermitted", accessPermitted);
         model.addAttribute("registerPermitted", registerPermitted);
-
-        }
 
         return "residence/community/residenceCommunityRegisterUserPage";
 
@@ -193,6 +224,33 @@ public class ResidenceCommunityController {
             if (session.getAttribute("studentLoginInfo") != null) {
 
                 StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+                
+                if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) == 0) {
+
+                    int registerCondition = 0;
+
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+
+                    residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
+
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
+                }
+                
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
                 registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
 
@@ -200,7 +258,17 @@ public class ResidenceCommunityController {
 
                     ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
                     residenceCommunityUserDto = residenceCommunityService.findUserInformationByUserId(sessionStudentDto.getId()); // Dto
-
+                    
+                    String profileIntroductionOfResidenceCommunityUserDto = residenceCommunityUserDto.getProfileIntroduction();
+                    String residenceCommunityUserProfileIntroductionOnJava = residenceCommunityUserDto.getProfileIntroduction();
+                    
+                    profileIntroductionOfResidenceCommunityUserDto = HtmlUtils.htmlEscape(profileIntroductionOfResidenceCommunityUserDto);
+                    profileIntroductionOfResidenceCommunityUserDto = profileIntroductionOfResidenceCommunityUserDto.replaceAll(System.lineSeparator(), "\n");
+                    profileIntroductionOfResidenceCommunityUserDto = profileIntroductionOfResidenceCommunityUserDto.replaceAll("\n", "<br>");
+                    residenceCommunityUserDto.setProfileIntroduction(profileIntroductionOfResidenceCommunityUserDto);
+                    
+                    model.addAttribute("residenceCommunityUserProfileIntroductionOnJava", residenceCommunityUserProfileIntroductionOnJava);
+                    
                     model.addAttribute("residenceCommunityUserDto", residenceCommunityUserDto);
 
                 }
@@ -236,6 +304,7 @@ public class ResidenceCommunityController {
 
         int accessPermitted = 0;
         int registerPermitted = 0;
+        
         int boardCount = 0;
         ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
         List<ResidenceCommunityBoardDto> residenceCommunityBoardDtoList = new ArrayList<>();
@@ -280,6 +349,18 @@ public class ResidenceCommunityController {
 
                     residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
 
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
                 }
 
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
@@ -289,7 +370,17 @@ public class ResidenceCommunityController {
 
                     ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
                     residenceCommunityUserDto = residenceCommunityService.findUserInformationByUserId(sessionStudentDto.getId()); // Dto
-
+                    
+                    String profileIntroductionOfResidenceCommunityUserDto = residenceCommunityUserDto.getProfileIntroduction();
+                    String residenceCommunityUserProfileIntroductionOnJava = residenceCommunityUserDto.getProfileIntroduction();
+                    
+                    profileIntroductionOfResidenceCommunityUserDto = HtmlUtils.htmlEscape(profileIntroductionOfResidenceCommunityUserDto);
+                    profileIntroductionOfResidenceCommunityUserDto = profileIntroductionOfResidenceCommunityUserDto.replaceAll(System.lineSeparator(), "\n");
+                    profileIntroductionOfResidenceCommunityUserDto = profileIntroductionOfResidenceCommunityUserDto.replaceAll("\n", "<br>");
+                    residenceCommunityUserDto.setProfileIntroduction(profileIntroductionOfResidenceCommunityUserDto);
+                    
+                    model.addAttribute("residenceCommunityUserProfileIntroductionOnJava", residenceCommunityUserProfileIntroductionOnJava);
+                    
                     model.addAttribute("residenceCommunityUserDto", residenceCommunityUserDto);
 
                 }
@@ -449,6 +540,18 @@ public class ResidenceCommunityController {
 
                     residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
 
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
                 }
 
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
@@ -534,6 +637,18 @@ public class ResidenceCommunityController {
 
                     residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
 
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
                 }
 
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
@@ -544,7 +659,17 @@ public class ResidenceCommunityController {
 
                     ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
                     residenceCommunityUserDto = residenceCommunityService.findUserInformationByUserId(sessionStudentDto.getId()); // Dto
-
+                    
+                    String profileIntroductionOfResidenceCommunityUserDto = residenceCommunityUserDto.getProfileIntroduction();
+                    String residenceCommunityUserProfileIntroductionOnJava = residenceCommunityUserDto.getProfileIntroduction();
+                    
+                    profileIntroductionOfResidenceCommunityUserDto = HtmlUtils.htmlEscape(profileIntroductionOfResidenceCommunityUserDto);
+                    profileIntroductionOfResidenceCommunityUserDto = profileIntroductionOfResidenceCommunityUserDto.replaceAll(System.lineSeparator(), "\n");
+                    profileIntroductionOfResidenceCommunityUserDto = profileIntroductionOfResidenceCommunityUserDto.replaceAll("\n", "<br>");
+                    residenceCommunityUserDto.setProfileIntroduction(profileIntroductionOfResidenceCommunityUserDto);
+                    
+                    model.addAttribute("residenceCommunityUserProfileIntroductionOnJava", residenceCommunityUserProfileIntroductionOnJava);
+                    
                     model.addAttribute("residenceCommunityUserDto", residenceCommunityUserDto);
 
                 }
@@ -580,6 +705,18 @@ public class ResidenceCommunityController {
 
             Map<String, Object> infosAboutArticleOn1stBoard = new HashMap<>();
             infosAboutArticleOn1stBoard = residenceCommunityService.getWriterInfoAndArticleInfoFrom1stBoardByArticleId(articleId);
+            
+            ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto = 
+            (ResidenceCommunityArticleOf1stBoardDto)infosAboutArticleOn1stBoard.get("residenceCommunityArticleOfBoardDto");
+            
+            // 대충 해당 메모리에 있는 객체가 그대로 들어온 걸로 이해하기... (그래서 이 값을 수정하면, infosAboutArticleOn1stBoard 의 속성도 바뀜)
+            
+            String contentOfResidenceCommunityArticleOf1stBoardDto = residenceCommunityArticleOf1stBoardDto.getContent();
+            contentOfResidenceCommunityArticleOf1stBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityArticleOf1stBoardDto);
+            contentOfResidenceCommunityArticleOf1stBoardDto = contentOfResidenceCommunityArticleOf1stBoardDto.replaceAll(System.lineSeparator(), "\n");
+            contentOfResidenceCommunityArticleOf1stBoardDto = contentOfResidenceCommunityArticleOf1stBoardDto.replaceAll("\n", "<br>");
+            residenceCommunityArticleOf1stBoardDto.setContent(contentOfResidenceCommunityArticleOf1stBoardDto);
+            
             model.addAttribute("infosAboutArticleOnBoard", infosAboutArticleOn1stBoard); // Map --- Dto
 
             int totalCommentCountForArticleOn1stBoard = residenceCommunityService.totalCommentCountForArticleOn1stBoard(articleId);
@@ -609,17 +746,41 @@ public class ResidenceCommunityController {
 
             List<Map<String, Object>> infosAboutCommentsOn1stBoardList = new ArrayList<>();
             infosAboutCommentsOn1stBoardList = residenceCommunityService.get1stBoardCommentInfoAndWriterInfoListOnArticle(articleId);
+            
+            for (Map<String, Object> infosMap : infosAboutCommentsOn1stBoardList) {
+                
+                ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto 
+                = (ResidenceCommunityCommentOf1stBoardDto) infosMap.get("residenceCommunityCommentOfBoardDto");
+                
+                String contentOfResidenceCommunityCommentOf1stBoardDto = residenceCommunityCommentOf1stBoardDto.getContent();
+                contentOfResidenceCommunityCommentOf1stBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityCommentOf1stBoardDto);
+                contentOfResidenceCommunityCommentOf1stBoardDto = contentOfResidenceCommunityCommentOf1stBoardDto.replaceAll(System.lineSeparator(), "\n");
+                contentOfResidenceCommunityCommentOf1stBoardDto = contentOfResidenceCommunityCommentOf1stBoardDto.replaceAll("\n", "<br>");
+                residenceCommunityCommentOf1stBoardDto.setContent(contentOfResidenceCommunityCommentOf1stBoardDto);
+                
+            }
+            
             model.addAttribute("infosAboutCommentsOnBoardList", infosAboutCommentsOn1stBoardList); // List --- Map --- Dto
 
 
         } else if (boardId == 2) {
 
-            ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto = new ResidenceCommunityArticleOf2ndBoardDto();
-            residenceCommunityArticleOf2ndBoardDto = residenceCommunityService.getArticleFrom2ndBoardByArticleId(articleId);
-            model.addAttribute("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOf2ndBoardDto); // Dto
+            ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOfBoardDto = new ResidenceCommunityArticleOf2ndBoardDto();
+            residenceCommunityArticleOfBoardDto = residenceCommunityService.getArticleFrom2ndBoardByArticleId(articleId);
+            model.addAttribute("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOfBoardDto); // Dto
 
             Map<String, Object> infosAboutArticleOn2ndBoard = new HashMap<>();
             infosAboutArticleOn2ndBoard = residenceCommunityService.getWriterInfoAndArticleInfoFrom2ndBoardByArticleId(articleId);
+            
+            ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto = 
+            (ResidenceCommunityArticleOf2ndBoardDto)infosAboutArticleOn2ndBoard.get("residenceCommunityArticleOfBoardDto");
+            
+            String contentOfResidenceCommunityArticleOf2ndBoardDto = residenceCommunityArticleOf2ndBoardDto.getContent();
+            contentOfResidenceCommunityArticleOf2ndBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityArticleOf2ndBoardDto);
+            contentOfResidenceCommunityArticleOf2ndBoardDto = contentOfResidenceCommunityArticleOf2ndBoardDto.replaceAll(System.lineSeparator(), "\n");
+            contentOfResidenceCommunityArticleOf2ndBoardDto = contentOfResidenceCommunityArticleOf2ndBoardDto.replaceAll("\n", "<br>");
+            residenceCommunityArticleOf2ndBoardDto.setContent(contentOfResidenceCommunityArticleOf2ndBoardDto);
+            
             model.addAttribute("infosAboutArticleOnBoard", infosAboutArticleOn2ndBoard); // Map --- Dto
 
             int totalCommentCountForArticleOn2ndBoard = residenceCommunityService.totalCommentCountForArticleOn2ndBoard(articleId);
@@ -649,16 +810,40 @@ public class ResidenceCommunityController {
 
             List<Map<String, Object>> infosAboutCommentsOn2ndBoardList = new ArrayList<>();
             infosAboutCommentsOn2ndBoardList = residenceCommunityService.get2ndBoardCommentInfoAndWriterInfoListOnArticle(articleId);
+            
+            for (Map<String, Object> infosMap : infosAboutCommentsOn2ndBoardList) {
+                
+                ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto 
+                = (ResidenceCommunityCommentOf2ndBoardDto) infosMap.get("residenceCommunityCommentOfBoardDto");
+                
+                String contentOfResidenceCommunityCommentOf2ndBoardDto = residenceCommunityCommentOf2ndBoardDto.getContent();
+                contentOfResidenceCommunityCommentOf2ndBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityCommentOf2ndBoardDto);
+                contentOfResidenceCommunityCommentOf2ndBoardDto = contentOfResidenceCommunityCommentOf2ndBoardDto.replaceAll(System.lineSeparator(), "\n");
+                contentOfResidenceCommunityCommentOf2ndBoardDto = contentOfResidenceCommunityCommentOf2ndBoardDto.replaceAll("\n", "<br>");
+                residenceCommunityCommentOf2ndBoardDto.setContent(contentOfResidenceCommunityCommentOf2ndBoardDto);
+                
+            }
+            
             model.addAttribute("infosAboutCommentsOnBoardList", infosAboutCommentsOn2ndBoardList); // List --- Map --- Dto
 
         } else if (boardId == 3) {
 
-            ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto = new ResidenceCommunityArticleOf3rdBoardDto();
-            residenceCommunityArticleOf3rdBoardDto = residenceCommunityService.getArticleFrom3rdBoardByArticleId(articleId);
-            model.addAttribute("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOf3rdBoardDto); // Dto
+            ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOfBoardDto = new ResidenceCommunityArticleOf3rdBoardDto();
+            residenceCommunityArticleOfBoardDto = residenceCommunityService.getArticleFrom3rdBoardByArticleId(articleId);
+            model.addAttribute("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOfBoardDto); // Dto
 
             Map<String, Object> infosAboutArticleOn3rdBoard = new HashMap<>();
             infosAboutArticleOn3rdBoard = residenceCommunityService.getWriterInfoAndArticleInfoFrom3rdBoardByArticleId(articleId);
+            
+            ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto = 
+            (ResidenceCommunityArticleOf3rdBoardDto)infosAboutArticleOn3rdBoard.get("residenceCommunityArticleOfBoardDto");
+            
+            String contentOfResidenceCommunityArticleOf3rdBoardDto = residenceCommunityArticleOf3rdBoardDto.getContent();
+            contentOfResidenceCommunityArticleOf3rdBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityArticleOf3rdBoardDto);
+            contentOfResidenceCommunityArticleOf3rdBoardDto = contentOfResidenceCommunityArticleOf3rdBoardDto.replaceAll(System.lineSeparator(), "\n");
+            contentOfResidenceCommunityArticleOf3rdBoardDto = contentOfResidenceCommunityArticleOf3rdBoardDto.replaceAll("\n", "<br>");
+            residenceCommunityArticleOf3rdBoardDto.setContent(contentOfResidenceCommunityArticleOf3rdBoardDto);
+            
             model.addAttribute("infosAboutArticleOnBoard", infosAboutArticleOn3rdBoard); // Map --- Dto
 
             int totalCommentCountForArticleOn3rdBoard = residenceCommunityService.totalCommentCountForArticleOn3rdBoard(articleId);
@@ -672,7 +857,6 @@ public class ResidenceCommunityController {
             Map<String, Object> infosAboutPreviousArticleOn3rdBoard = new HashMap<>();
             infosAboutPreviousArticleOn3rdBoard = residenceCommunityService.getWriterAndArticleInfosAboutPreviousArticleOn3rdBoardByArticleId(articleId);
             model.addAttribute("infosAboutPreviousArticleOnBoard", infosAboutPreviousArticleOn3rdBoard); // Map --- Dto
-
 
             ResidenceCommunityArticleOf3rdBoardDto nextResidenceCommunityArticleOf3rdBoardDto =
             new ResidenceCommunityArticleOf3rdBoardDto();
@@ -691,6 +875,20 @@ public class ResidenceCommunityController {
 
             List<Map<String, Object>> infosAboutCommentsOn3rdBoardList = new ArrayList<>();
             infosAboutCommentsOn3rdBoardList = residenceCommunityService.get3rdBoardCommentInfoAndWriterInfoListOnArticle(articleId);
+            
+            for (Map<String, Object> infosMap : infosAboutCommentsOn3rdBoardList) {
+                
+                ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto 
+                = (ResidenceCommunityCommentOf3rdBoardDto) infosMap.get("residenceCommunityCommentOfBoardDto");
+                
+                String contentOfResidenceCommunityCommentOf3rdBoardDto = residenceCommunityCommentOf3rdBoardDto.getContent();
+                contentOfResidenceCommunityCommentOf3rdBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityCommentOf3rdBoardDto);
+                contentOfResidenceCommunityCommentOf3rdBoardDto = contentOfResidenceCommunityCommentOf3rdBoardDto.replaceAll(System.lineSeparator(), "\n");
+                contentOfResidenceCommunityCommentOf3rdBoardDto = contentOfResidenceCommunityCommentOf3rdBoardDto.replaceAll("\n", "<br>");
+                residenceCommunityCommentOf3rdBoardDto.setContent(contentOfResidenceCommunityCommentOf3rdBoardDto);
+                
+            }
+            
             model.addAttribute("infosAboutCommentsOnBoardList", infosAboutCommentsOn3rdBoardList); // List --- Map --- Dto
 
         }
@@ -757,6 +955,18 @@ public class ResidenceCommunityController {
 
                     residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
 
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
                 }
 
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
@@ -1287,6 +1497,18 @@ public class ResidenceCommunityController {
 
                     residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
 
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
                 }
 
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
@@ -1304,35 +1526,95 @@ public class ResidenceCommunityController {
             }
 
         }
+        
+        ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
+        
+        residenceCommunityBoardDto = residenceCommunityService.findBoardInfo(boardId);
 
         if (boardId == 1) {
 
-            ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto = new ResidenceCommunityCommentOf1stBoardDto();
-            residenceCommunityCommentOf1stBoardDto = 
+            ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOfBoardDto = new ResidenceCommunityCommentOf1stBoardDto();
+            residenceCommunityCommentOfBoardDto = 
             residenceCommunityService.getCommentDtoOn1stBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+            
+            Map<String, Object> infosAboutCommentsOn1stBoard = new HashMap<>();
+            infosAboutCommentsOn1stBoard = 
+            residenceCommunityService.getInfosAbotCommentOn1stBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+            
+            ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto = 
+            (ResidenceCommunityCommentOf1stBoardDto)infosAboutCommentsOn1stBoard.get("residenceCommunityCommentOfBoardDto");
+            
+            String contentOfResidenceCommunityCommentOf1stBoardDto = residenceCommunityCommentOf1stBoardDto.getContent();
+            String residenceCommunityCommentOf1stBoardOnJava = residenceCommunityCommentOf1stBoardDto.getContent();
+            
+            contentOfResidenceCommunityCommentOf1stBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityCommentOf1stBoardDto);
+            contentOfResidenceCommunityCommentOf1stBoardDto = contentOfResidenceCommunityCommentOf1stBoardDto.replaceAll(System.lineSeparator(), "\n");
+            contentOfResidenceCommunityCommentOf1stBoardDto = contentOfResidenceCommunityCommentOf1stBoardDto.replaceAll("\n", "<br>");
+            residenceCommunityCommentOf1stBoardDto.setContent(contentOfResidenceCommunityCommentOf1stBoardDto);
 
-            model.addAttribute("residenceCommunityCommentOf1stBoardDto", residenceCommunityCommentOf1stBoardDto);
+            model.addAttribute("residenceCommunityCommentOf1stBoardDto", residenceCommunityCommentOfBoardDto);
+            model.addAttribute("residenceCommunityCommentOnJava", residenceCommunityCommentOf1stBoardOnJava);
+            
+            model.addAttribute("infosAboutCommentsOnBoard", infosAboutCommentsOn1stBoard);
 
         } else if (boardId == 2) {
 
-            ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto = new ResidenceCommunityCommentOf2ndBoardDto();
-            residenceCommunityCommentOf2ndBoardDto =
+            ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOfBoardDto = new ResidenceCommunityCommentOf2ndBoardDto();
+            residenceCommunityCommentOfBoardDto =
             residenceCommunityService.getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
 
-            model.addAttribute("residenceCommunityCommentOf2ndBoardDto", residenceCommunityCommentOf2ndBoardDto);
+            Map<String, Object> infosAboutCommentsOn2ndBoard = new HashMap<>();
+            infosAboutCommentsOn2ndBoard = 
+            residenceCommunityService.getInfosAbotCommentOn2ndBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+            
+            ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto = 
+            (ResidenceCommunityCommentOf2ndBoardDto)infosAboutCommentsOn2ndBoard.get("residenceCommunityCommentOfBoardDto");
+            
+            String contentOfResidenceCommunityCommentOf2ndBoardDto = residenceCommunityCommentOf2ndBoardDto.getContent();
+            String residenceCommunityCommentOf2ndBoardOnJava = residenceCommunityCommentOf2ndBoardDto.getContent();
+            
+            contentOfResidenceCommunityCommentOf2ndBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityCommentOf2ndBoardDto);
+            contentOfResidenceCommunityCommentOf2ndBoardDto = contentOfResidenceCommunityCommentOf2ndBoardDto.replaceAll(System.lineSeparator(), "\n");
+            contentOfResidenceCommunityCommentOf2ndBoardDto = contentOfResidenceCommunityCommentOf2ndBoardDto.replaceAll("\n", "<br>");
+            residenceCommunityCommentOf2ndBoardDto.setContent(contentOfResidenceCommunityCommentOf2ndBoardDto);
+            
+            model.addAttribute("residenceCommunityCommentOf2ndBoardDto", residenceCommunityCommentOfBoardDto);
+            model.addAttribute("residenceCommunityCommentOnJava", residenceCommunityCommentOf2ndBoardOnJava);
+            
+            model.addAttribute("infosAboutCommentsOnBoard", infosAboutCommentsOn2ndBoard);
 
         } else if (boardId == 3) {
 
-            ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto = new ResidenceCommunityCommentOf3rdBoardDto();
-            residenceCommunityCommentOf3rdBoardDto =
+            ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOfBoardDto = new ResidenceCommunityCommentOf3rdBoardDto();
+            residenceCommunityCommentOfBoardDto =
             residenceCommunityService.getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
 
-            model.addAttribute("residenceCommunityCommentOf3rdBoardDto", residenceCommunityCommentOf3rdBoardDto);
+            Map<String, Object> infosAboutCommentsOn3rdBoard = new HashMap<>();
+            infosAboutCommentsOn3rdBoard = 
+            residenceCommunityService.getInfosAbotCommentOn3rdBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+            
+            ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto = 
+            (ResidenceCommunityCommentOf3rdBoardDto)infosAboutCommentsOn3rdBoard.get("residenceCommunityCommentOfBoardDto");
+            
+            String contentOfResidenceCommunityCommentOf3rdBoardDto = residenceCommunityCommentOf3rdBoardDto.getContent();
+            String residenceCommunityCommentOf3rdBoardOnJava = residenceCommunityCommentOf3rdBoardDto.getContent();
+            
+            contentOfResidenceCommunityCommentOf3rdBoardDto = HtmlUtils.htmlEscape(contentOfResidenceCommunityCommentOf3rdBoardDto);
+            contentOfResidenceCommunityCommentOf3rdBoardDto = contentOfResidenceCommunityCommentOf3rdBoardDto.replaceAll(System.lineSeparator(), "\n");
+            contentOfResidenceCommunityCommentOf3rdBoardDto = contentOfResidenceCommunityCommentOf3rdBoardDto.replaceAll("\n", "<br>");
+            residenceCommunityCommentOf3rdBoardDto.setContent(contentOfResidenceCommunityCommentOf3rdBoardDto);
+
+            model.addAttribute("residenceCommunityCommentOf3rdBoardDto", residenceCommunityCommentOfBoardDto);
+            model.addAttribute("residenceCommunityCommentOnJava", residenceCommunityCommentOf3rdBoardOnJava);
         
+            model.addAttribute("infosAboutCommentsOnBoard", infosAboutCommentsOn3rdBoard);
+            
         }
 
         model.addAttribute("accessPermitted", accessPermitted);
         model.addAttribute("registerPermitted", registerPermitted);
+        
+        model.addAttribute("residenceCommunityBoardDto", residenceCommunityBoardDto); // Dto
 
         model.addAttribute("boardId", boardId);
         model.addAttribute("articleId", articleId);
@@ -1444,7 +1726,6 @@ public class ResidenceCommunityController {
         int accessPermitted = 0;
         int registerPermitted = 0;
         int residenceCommunityUserId = 0;
-        ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
 
         if (session != null) {
 
@@ -1464,6 +1745,18 @@ public class ResidenceCommunityController {
 
                     residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
 
+                } else if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) >= 1) {
+                    
+                    int registerCondition = 0;
+                    
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+                        
+                    residenceCommunityService.applyResidenceCommunityUserInfoSettingChanged(sessionStudentDto.getId(), registerCondition);
+                    
                 }
 
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
@@ -1483,12 +1776,62 @@ public class ResidenceCommunityController {
             }
 
         }
+        
+        ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
+        
+        residenceCommunityBoardDto = residenceCommunityService.findBoardInfo(boardId);
 
+        if (boardId == 1) {
+
+            ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto = new ResidenceCommunityCommentOf1stBoardDto();
+            residenceCommunityCommentOf1stBoardDto = 
+            residenceCommunityService.getCommentDtoOn1stBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+            
+            Map<String, Object> infosAboutCommentsOn1stBoard = new HashMap<>();
+            infosAboutCommentsOn1stBoard = 
+            residenceCommunityService.getInfosAbotCommentOn1stBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+            model.addAttribute("residenceCommunityCommentOf1stBoardDto", residenceCommunityCommentOf1stBoardDto);
+            
+            model.addAttribute("infosAboutCommentsOnBoard", infosAboutCommentsOn1stBoard);
+
+        } else if (boardId == 2) {
+
+            ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto = new ResidenceCommunityCommentOf2ndBoardDto();
+            residenceCommunityCommentOf2ndBoardDto =
+            residenceCommunityService.getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+            Map<String, Object> infosAboutCommentsOn2ndBoard = new HashMap<>();
+            infosAboutCommentsOn2ndBoard = 
+            residenceCommunityService.getInfosAbotCommentOn2ndBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+            
+            model.addAttribute("residenceCommunityCommentOf2ndBoardDto", residenceCommunityCommentOf2ndBoardDto);
+            
+            model.addAttribute("infosAboutCommentsOnBoard", infosAboutCommentsOn2ndBoard);
+
+        } else if (boardId == 3) {
+
+            ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto = new ResidenceCommunityCommentOf3rdBoardDto();
+            residenceCommunityCommentOf3rdBoardDto =
+            residenceCommunityService.getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+            Map<String, Object> infosAboutCommentsOn3rdBoard = new HashMap<>();
+            infosAboutCommentsOn3rdBoard = 
+            residenceCommunityService.getInfosAbotCommentOn3rdBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+            model.addAttribute("residenceCommunityCommentOf3rdBoardDto", residenceCommunityCommentOf3rdBoardDto);
+        
+            model.addAttribute("infosAboutCommentsOnBoard", infosAboutCommentsOn3rdBoard);
+            
+        }
+        
         // if 조건으로 대댓글이 가능한지 불가능한지 검토하기
 
         model.addAttribute("accessPermitted", accessPermitted);
         model.addAttribute("registerPermitted", registerPermitted);
         model.addAttribute("residenceCommunityUserId", residenceCommunityUserId);
+        
+        model.addAttribute("residenceCommunityBoardDto", residenceCommunityBoardDto); // Dto
 
         model.addAttribute("boardId", boardId);
         model.addAttribute("articleId", articleId);
@@ -1511,6 +1854,8 @@ public class ResidenceCommunityController {
         @RequestParam("isProfileOfCommentWriterPublic") String isProfileOfCommentWriterPublic,
         @RequestParam("isCommentOfCommentId") String isCommentOfCommentId
     ) {
+        
+        System.out.println(isCommentOfCommentId);
 
         if (boardId == 1) {
 

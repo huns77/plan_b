@@ -18,6 +18,9 @@ import com.choongang.univ.residence.community.dto.ResidenceCommunityBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf3rdBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityUserDto;
 
 @Mapper
@@ -33,6 +36,9 @@ public interface ResidenceCommunitySqlMapper {
     // registerCondition 은 VALUES 에 들어가는 세 번째 매개변수?? 인데, 기본값으로 1로 설정할 예정
     // (회원 가입 설정 테스트를 위함)
     // 중복 입력 방지 코드를 이중으로 걸어 놓았음
+    
+    public void applyResidenceCommunityUserInfoSettingChanged
+    (@Param("userId") int userId, @Param("registerCondition") int registerCondition);
 
     public void registerResidenceCommunityUserAndInsertUserInformation(ResidenceCommunityUserDto residenceCommunityUserDto);
 
@@ -128,6 +134,55 @@ public interface ResidenceCommunitySqlMapper {
     public void writeCommentOnArticleOn2ndBoard(ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto);
 
     public void writeCommentOnArticleOn3rdBoard(ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto);
+    
+    public int checkUserOrderOfCommentExistsOn1stBoard(int articleId);
+    
+    public int checkMyUserOrderOfCommentExistsOn1stBoard
+    (@Param("articleId") int articleId, @Param("userId") int userId);
+    
+    public int findMaxUserOrderOfCommentIdOn1stArticle(int articleId);
+    
+    public void createNewCommentUserOrderIdAndWriteUserOrderLogOn1stArticle
+    (ResidenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto);
+    
+    public int findMyUserOrderOfCommentIdOn1stArticle
+    (@Param("articleId") int articleId, @Param("userId") int userId);
+    
+    public void useMyCommentUserOrderIdAndWriteUserOrderLogOn1stArticle
+    (ResidenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto);
+
+    
+    public int checkUserOrderOfCommentExistsOn2ndBoard(int articleId);
+    
+    public int checkMyUserOrderOfCommentExistsOn2ndBoard
+    (@Param("articleId") int articleId, @Param("userId") int userId);
+    
+    public int findMaxUserOrderOfCommentIdOn2ndArticle(int articleId);
+    
+    public void createNewCommentUserOrderIdAndWriteUserOrderLogOn2ndArticle
+    (ResidenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto);
+    
+    public int findMyUserOrderOfCommentIdOn2ndArticle
+    (@Param("articleId") int articleId, @Param("userId") int userId);
+    
+    public void useMyCommentUserOrderIdAndWriteUserOrderLogOn2ndArticle
+    (ResidenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto);
+
+    public int checkUserOrderOfCommentExistsOn3rdBoard(int articleId);
+    
+    public int checkMyUserOrderOfCommentExistsOn3rdBoard
+    (@Param("articleId") int articleId, @Param("userId") int userId);
+    
+    public int findMaxUserOrderOfCommentIdOn3rdArticle(int articleId);
+    
+    public void createNewCommentUserOrderIdAndWriteUserOrderLogOn3rdArticle
+    (ResidenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto);
+    
+    public int findMyUserOrderOfCommentIdOn3rdArticle
+    (@Param("articleId") int articleId, @Param("userId") int userId);
+    
+    public void useMyCommentUserOrderIdAndWriteUserOrderLogOn3rdArticle
+    (ResidenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto);
 
     public void writeLogAboutCommentOnArticle(ResidenceCommunityAllCommentOnArticleLogDto residenceCommunityAllCommentOnArticleLogDto);
 

@@ -2,6 +2,7 @@ package com.choongang.univ.internship.mentoring.admin.controller;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDeleteArticleDto;
+import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringMatchingDto;
 import com.choongang.univ.internship.mentoring.student.service.MentoringService;
 import com.choongang.univ.portal.dto.AdministrationDto;
@@ -102,6 +104,27 @@ public class MentoringAdminController {
             return "redirect:/internship/mentoring/admin/findMenteeListPageForAdmin";
         }
         return "redirect:/internship/mentoring/admin/findMentorListPageForAdmin";
+    }
+
+    @GetMapping("/mentoring/admin/deletedArticleList")
+    public String findDeletedMentorListPage(Model model) {
+        List<AdministrationDto> dataList = mentoringService.findDeletedMentorArticleList(); // 삭제된 글만 가져옴
+        model.addAttribute("dataList", dataList);
+        return "internship/admin/deletedMentorListPage";
+    }
+ 
+    @GetMapping("deletedMentorListPage")
+    public String deletedMentorListPage(Model model) {
+        List<Map<String, Object>> dataList = mentoringService.getDeletedMentoringList("mentee");
+        model.addAttribute("dataList", dataList);
+        return "internship/mentoring/admin/deletedMentorListPage";
+    }
+
+    @GetMapping("deletedMenteeListPage")
+    public String deletedMenteeListPage(Model model) {
+        List<Map<String, Object>> dataList = mentoringService.getDeletedMentoringList("mentor"); // ✅ 수정
+        model.addAttribute("dataList", dataList);
+        return "internship/mentoring/admin/deletedMenteeListPage";
     }
 
 }

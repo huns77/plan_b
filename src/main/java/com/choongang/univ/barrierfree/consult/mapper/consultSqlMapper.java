@@ -64,6 +64,7 @@ public interface consultSqlMapper {
     //일정 삭제 및 여부
     public int deleteSchedule(int scheduleId);
     public int isScheduleReserved(int scheduleId);
+    public int updateRealSchedule(RealScheduleDto dto);
 
     //예약 등록
     public void reservationRegisterById(ReservationDto reservationDto);

@@ -38,6 +38,7 @@
                type="com.choongang.univ.hospital.dto.HospResDetailDto">
         <id     property="id"        column="res_id"/>
         <result property="stdId"     column="std_id"/>
+        <result property="enter" column="res_enter"/>
         <result property="timeId"    column="time_id"/>
         <result property="comment"   column="res_comment"/>
         <result property="createdAt" column="res_created_at"/>
@@ -55,6 +56,7 @@
             r.id         AS res_id,
             r.std_id     AS std_id,
             r.time_id    AS time_id,
+            r.enter      AS res_enter,
             r.comment    AS res_comment,
             r.created_at AS res_created_at,
 
@@ -119,6 +121,7 @@
         <id property="id" column="res_id"/>
         <result property="stdId" column="std_id"/>
         <result property="timeId" column="res_time_id"/>
+        <result property="enter" column="res_enter"/>
         <result property="comment" column="res_comment"/>
         <result property="createdAt" column="res_created_at"/>
 
@@ -146,6 +149,7 @@
         SELECT r.id                AS res_id,
                r.std_id            AS std_id,
                r.time_id           AS res_time_id,
+               r.enter             AS res_enter,
                r.comment           AS res_comment,
                r.created_at        AS res_created_at,
 
@@ -182,9 +186,9 @@
                  INNER JOIN student std ON r.std_id = std.id
                  LEFT JOIN hosp_res_time t ON r.time_id = t.id
                  LEFT JOIN hosp_doc doc ON t.doc_id = doc.id
-        WHERE t.date >= CURDATE() and t.time &lt; CURTIME()
+        WHERE (t.date = CURDATE() and t.time >= CURTIME()) or t.date > curdate()
           and std.id = #{id}
-        ORDER BY t.date and t.time;
+        ORDER BY t.date ASC, t.time ASC;
 
     </select>
 

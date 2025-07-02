@@ -35,43 +35,56 @@
 
         /* 메뉴바 선택 부분 */
         .tab-item {
-            font-size: 0.9rem;
-            padding: 0.4rem 0.8rem;
-            border-radius: 0.375rem;
-            background-color: #f8f9fa;
-            cursor: pointer;
-            transition: background-color 0.2s ease-in-out;
-        }
+    font-size: 1rem;
+    font-weight: 500;
+    padding: 0.6rem 1.2rem;
+    border-radius: 1rem;
+    background-color: #f1f5f9;
+    color: #374151;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: inset 0 0 0 1px transparent;
+}
 
-        .tab-item-select {
-            font-size: 0.9rem;
-            padding: 0.4rem 0.8rem;
-            border-radius: 0.375rem;
-            background-color: #dbeafe;
-            color: #1d4ed8;
-            cursor: pointer;
-            transition: background-color 0.2s ease-in-out;
-        }
+.tab-item:hover {
+    background-color: #e2e8f0;
+    color: #1e40af;
+    box-shadow: inset 0 0 0 1px #cbd5e1;
+}
 
-        .tab-item:hover {
-            background-color: #e9ecef;
-        }
+.tab-item-select {
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 0.6rem 1.2rem;
+    border-radius: 1rem;
+    background-color: #dbeafe;
+    color: #1e3a8a;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
 
-        .tab-item-color {
-            color: #495057;
-            margin-right: 0.3rem;
-        }
+.tab-item-color {
+    color: inherit;
+    margin-right: 0.4rem;
+}
 
-        .tab-item.active {
-            background-color: #dbeafe;
-            color: #1d4ed8;
-            font-weight: 600;
-        }
+.tab-item i {
+    font-size: 1rem;
+    vertical-align: middle;
+}
 
-        .tab-item i {
-            font-size: 0.9rem;
-            vertical-align: middle;
-        }
+.tab-item.active {
+    background-color: #dbeafe;
+    color: #1e3a8a;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
 
 
         /* ✅ 테이블 헤더와 본문 공통 스타일 */
@@ -203,111 +216,115 @@
 
         // 시험
         function showExamList() {
-    fetch(`/api/exRelation/lifeEduStudent/getLectureExam?enrollmentId=${enrollmentId}&studentId=${studentId}`)
-        .then(response => response.json())
-        .then(json => {
-            const examList = document.getElementById("examList");
-            examList.innerHTML = "";
+            fetch(`/api/exRelation/lifeEduStudent/getLectureExam?enrollmentId=${enrollmentId}&studentId=${studentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const examList = document.getElementById("examList");
+                    examList.innerHTML = "";
 
-            console.log(json);
+                    console.log(json);
 
-            const noExamMessage = document.getElementById("noExamMessage");
+                    const noExamMessage = document.getElementById("noExamMessage");
 
-            if (json.length === 0) {
-                noExamMessage.classList.remove("d-none");
-            } else {
-                noExamMessage.classList.add("d-none");
+                    if (json.length === 0) {
+                        noExamMessage.classList.remove("d-none");
+                    } else {
+                        noExamMessage.classList.add("d-none");
 
-                for (const examData of json) {
-                    const examWrapper = document.querySelector("#templete1 .examWrapper").cloneNode(true);
+                        for (const examData of json) {
+                            const examWrapper = document.querySelector("#templete1 .examWrapper").cloneNode(true);
 
-                    // 제목
-                    examWrapper.querySelector(".examTitle").innerText = examData.title;
+                            // 제목
+                            examWrapper.querySelector(".examTitle").innerText = examData.title;
 
-                    // 날짜 포맷
-                    const examStart = new Date(examData.startTime);
-                    const examEnd = new Date(examData.endTime);
-                    const today = new Date();
-                    today.setHours(0, 0, 0, 0);
-                    examStart.setHours(0, 0, 0, 0);
-                    examEnd.setHours(0, 0, 0, 0);
+                            // 날짜 포맷
+                            const examStart = new Date(examData.startTime);
+                            const examEnd = new Date(examData.endTime);
+                            const today = new Date();
+                            today.setHours(0, 0, 0, 0);
+                            examStart.setHours(0, 0, 0, 0);
+                            examEnd.setHours(0, 0, 0, 0);
 
-                    const startFormatted = `${String(examStart.getFullYear()).slice(2)}.${String(examStart.getMonth() + 1).padStart(2, '0')}.${String(examStart.getDate()).padStart(2, '0')}`;
-                    const endFormatted = `${String(examEnd.getFullYear()).slice(2)}.${String(examEnd.getMonth() + 1).padStart(2, '0')}.${String(examEnd.getDate()).padStart(2, '0')}`;
+                            const startFormatted = `${String(examStart.getFullYear()).slice(2)}.${String(examStart.getMonth() + 1).padStart(2, '0')}.${String(examStart.getDate()).padStart(2, '0')}`;
+                            const endFormatted = `${String(examEnd.getFullYear()).slice(2)}.${String(examEnd.getMonth() + 1).padStart(2, '0')}.${String(examEnd.getDate()).padStart(2, '0')}`;
 
-                    examWrapper.querySelector(".examStartDate").innerText = startFormatted;
-                    examWrapper.querySelector(".examEndDate").innerText = endFormatted;
+                            examWrapper.querySelector(".examStartDate").innerText = startFormatted;
+                            examWrapper.querySelector(".examEndDate").innerText = endFormatted;
 
-                    // 마감 1일 전 표시
-                    const deadlineText = examWrapper.querySelector(".deadlineText");
-                    const diffDays = Math.ceil((examEnd - today) / (1000 * 60 * 60 * 24));
-                    if (diffDays === 1) {
-                        deadlineText.innerText = "마감 1일 전";
-                        deadlineText.classList.add("text-danger", "ms-2", "small");
-                    }
+                            // 마감 1일 전 표시
+                            const deadlineText = examWrapper.querySelector(".deadlineText");
+                            const diffDays = Math.ceil((examEnd - today) / (1000 * 60 * 60 * 24));
+                            if (diffDays === 1) {
+                                deadlineText.innerText = "마감 1일 전";
+                                deadlineText.classList.add("text-danger", "ms-2", "small");
+                            }
 
-                    // 점수 표시
-                    const examScore = examWrapper.querySelector(".examScore");
-                    if (examData.score !== undefined && examData.score !== null && examData.score !== -1) {
-                        examScore.innerText = `점수: ${examData.score}점`;
-                    }
-
-                    // 버튼 처리: 상태 가져오기 후 적용
-                    const examButton = examWrapper.querySelector(".examButton");
-
-                   fetch(`/api/exRelation/lifeEduStudent/lectureExamStatus?examId=${examData.examId}&studentId=${studentId}`)
-                        .then(response => response.json())
-                        .then(json => {
-                            const status = json.status;
-
+                            // 점수 표시
+                            const examScore = examWrapper.querySelector(".examScore");
                             if (examData.score !== undefined && examData.score !== null && examData.score !== -1) {
                                 examScore.innerText = `점수: ${examData.score}점`;
-                            } else if (status === "EXPIRED") {
-                                examScore.innerText = `점수: 0점`;
-                            } else {
-                                examScore.innerText = "";
                             }
 
-                            if (status === "SUBMITTED") {
-                                examButton.innerText = "제출 완료";
-                                examButton.disabled = true;
-                                examButton.classList.add("btn-secondary");
-                            } else if (status === "AVAILABLE") {
-                                examButton.innerText = "시험 응시";
-                                examButton.disabled = false;
-                                examButton.classList.add("btn-color");
+                            // 버튼 처리: 상태 가져오기 후 적용
+                            const examButton = examWrapper.querySelector(".examButton");
+                            // console.log("examData.examId:", examData.examId);
+                            // console.log(examData);
+                            // const examId = examData.examId;
 
-                                // 시험 응시일이 오늘 이후면 모달
-                                examButton.onclick = () => {
-                                    const now = new Date();
-                                    now.setHours(0, 0, 0, 0);
-                                    if (now < examStart) {
-                                        const modal = new bootstrap.Modal(document.getElementById("examNotYetModal"));
-                                        modal.show();
+
+                        fetch(`/api/exRelation/lifeEduStudent/lectureExamStatus?examId=${examData.examId}&studentId=${studentId}`)
+                                .then(response => response.json())
+                                .then(json => {
+                                    const status = json.status;
+
+                                    if (examData.score !== undefined && examData.score !== null && examData.score !== -1) {
+                                        examScore.innerText = `점수: ${examData.score}점`;
+                                    } else if (status === "EXPIRED") {
+                                        examScore.innerText = `점수: 0점`;
                                     } else {
-                                        showDetailExamPage(examData.id);
+                                        examScore.innerText = "";
                                     }
-                                };
-                            } else if (status === "EXPIRED") {
-                                examButton.innerText = "응시 마감";
-                                examButton.disabled = true;
-                                examButton.classList.add("btn-outline-secondary");
-                            } else if (status === "NO_QUESTION") {
-                                examButton.innerText = "문제 없음";
-                                examButton.disabled = true;
-                                examButton.classList.add("btn-warning");
-                            } else {
-                                examButton.innerText = "오류";
-                                examButton.disabled = true;
-                                examButton.classList.add("btn-dark");
-                            }
-                        });
 
-                    examList.appendChild(examWrapper);
-                }
-            }
-        });
-}
+                                    if (status === "SUBMITTED") {
+                                        examButton.innerText = "제출 완료";
+                                        examButton.disabled = true;
+                                        examButton.classList.add("btn-secondary");
+                                    } else if (status === "AVAILABLE") {
+                                        examButton.innerText = "시험 응시";
+                                        examButton.disabled = false;
+                                        examButton.classList.add("btn-color");
+
+                                        // 시험 응시일이 오늘 이후면 모달
+                                        examButton.onclick = () => {
+                                            const now = new Date();
+                                            now.setHours(0, 0, 0, 0);
+                                            if (now < examStart) {
+                                                const modal = new bootstrap.Modal(document.getElementById("examNotYetModal"));
+                                                modal.show();
+                                            } else {
+                                                showDetailExamPage(examData.examId);
+                                            }
+                                        };
+                                    } else if (status === "EXPIRED") {
+                                        examButton.innerText = "응시 마감";
+                                        examButton.disabled = true;
+                                        examButton.classList.add("btn-outline-secondary");
+                                    } else if (status === "NO_QUESTION") {
+                                        examButton.innerText = "문제 없음";
+                                        examButton.disabled = true;
+                                        examButton.classList.add("btn-warning");
+                                    } else {
+                                        examButton.innerText = "오류";
+                                        examButton.disabled = true;
+                                        examButton.classList.add("btn-dark");
+                                    }
+                                });
+
+                            examList.appendChild(examWrapper);
+                        }
+                    }
+                });
+        }
 
 
 

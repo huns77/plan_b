@@ -1,5 +1,6 @@
 package com.choongang.univ.internship.mentoring.student.service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -12,7 +13,9 @@ import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDeleteArti
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringInfoDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringMatchingDto;
+import com.choongang.univ.internship.mentoring.dto.InternshipMentoringReviewDto;
 import com.choongang.univ.internship.mentoring.student.mapper.MentoringSqlMapper;
+import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
@@ -204,7 +207,40 @@ public class MentoringService {
     }
 
     public List<Map<String, Object>> getOngoingMentoringList(int mentoringInfoId) {
-        return mentoringSqlMapper.getOngoingMentoringList(mentoringInfoId);
+        List<Map<String, Object>> rawList = mentoringSqlMapper.getOngoingMentoringList(mentoringInfoId);
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        LocalDate today = LocalDate.now();
+
+        for (Map<String, Object> item : rawList) {
+            LocalDate startDate = ((java.sql.Date) item.get("start_date")).toLocalDate();
+            LocalDate endDate = ((java.sql.Date) item.get("end_date")).toLocalDate();
+            int mentoringId = (int) item.get("id");
+
+            int writerId = mentoringInfoId; // 현재 사용자 mentoringInfoId
+            int reviewCount = mentoringSqlMapper.countReviewByWriterAndMentoringId(writerId, mentoringId);
+
+            String badgeStatus = "";
+
+            if (today.isBefore(startDate)) {
+                badgeStatus = "예정";
+            } else if ((today.isEqual(startDate) || today.isAfter(startDate)) && today.isBefore(endDate.plusDays(1))) {
+                badgeStatus = "진행중";
+            } else {
+                // 종료일이 지난 후
+                if (reviewCount == 0) {
+                    badgeStatus = "리뷰쓰기";
+                } else {
+                    continue; // 리뷰 작성 완료 → 현재 사용자 화면에서는 제외
+                }
+            }
+
+            item.put("id_photo_loc", item.get("id_photo_loc"));
+            item.put("badgeStatus", badgeStatus);
+            result.add(item);
+        }
+
+        return result;
     }
 
     // 관리자_멘토 구하는 글목록 가져오기
@@ -301,6 +337,134 @@ public class MentoringService {
         mentoringSqlMapper.markMentoringAsDeleted(dto.getMentoringId());
     }
 
-    
+    public List<AdministrationDto> findDeletedMentorArticleList() {
+        return mentoringSqlMapper.findDeletedMentorArticleList();
+    }
 
+    // 기존 메서드 수정 → 새로운 id 사용
+    public List<Map<String, Object>> getDeletedMentorList() {
+        return mentoringSqlMapper.selectDeletedMentorListFixed();
+    }
+
+    // 유지
+    public List<Map<String, Object>> getDeletedMentoringList(String writerType) {
+        return mentoringSqlMapper.selectDeletedMentorList(writerType);
+    }
+
+    public List<InternshipMentoringDto> findLatestMentorArticleByInfoId(int mentoringInfoId) {
+        return mentoringSqlMapper.findLatestMentorArticleByInfoId(mentoringInfoId);
+    }
+
+    public List<InternshipMentoringDto> findLatestMenteeArticleByInfoId(int mentoringInfoId) {
+        return mentoringSqlMapper.findLatestMenteeArticleByInfoId(mentoringInfoId);
+    }
+
+    public Map<String, Object> getReviewInfo(int mentoringId, int studentId) {
+        return mentoringSqlMapper.findTargetInfoForReview(mentoringId, studentId);
+    }
+
+    public void saveMentoringReview(InternshipMentoringReviewDto dto) {
+        mentoringSqlMapper.insertMentoringReview(dto);
+    }
+
+    public void insertReview(InternshipMentoringReviewDto reviewDto) {
+        mentoringSqlMapper.insertReview(reviewDto);
+    }
+
+    public List<Map<String, Object>> getMyReviewList(int writerId) {
+        List<Map<String, Object>> myReviews = mentoringSqlMapper.findMyReviewList(writerId);
+        for (Map<String, Object> review : myReviews) {
+            int targetId = (int) review.get("target");
+            int mentoringInfoId = (int) review.get("mentoring_info_id");
+
+            // 내가 받은 리뷰가 있는지 확인
+            InternshipMentoringReviewDto receivedReview = mentoringSqlMapper.findReviewByWriterAndTarget(targetId,
+                    writerId, mentoringInfoId);
+            if (receivedReview != null) {
+                review.put("received_review_score", receivedReview.getScore());
+                review.put("received_review_content", receivedReview.getContent());
+            } else {
+                review.put("received_review_score", null);
+                review.put("received_review_content", null);
+            }
+        }
+        return myReviews;
+    }
+
+    public Map<String, Object> getReviewByTarget(int targetId, int writerId, int mentoringInfoId) {
+        return mentoringSqlMapper.findReviewByTarget(targetId, writerId, mentoringInfoId);
+    }
+
+    public List<Map<String, Object>> getReviewWrittenToMe(int mentoringInfoId, int myStudentId) {
+        return mentoringSqlMapper.findReviewWrittenToMe(mentoringInfoId, myStudentId);
+    }
+
+    public List<Map<String, Object>> getOngoingMentoringList(int myMentoringInfoId, int myStudentId) {
+        List<Map<String, Object>> rawList = mentoringSqlMapper.getOngoingMentoringList(myMentoringInfoId);
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        LocalDate today = LocalDate.now();
+
+        for (Map<String, Object> item : rawList) {
+            LocalDate startDate = ((java.sql.Date) item.get("start_date")).toLocalDate();
+            LocalDate endDate = ((java.sql.Date) item.get("end_date")).toLocalDate();
+            int mentoringId = (int) item.get("id");
+
+            int writerStudentId = (int) item.get("writer_student_id");
+            int applicantStudentId = (int) item.get("applicant_student_id");
+
+            boolean isWriter = (writerStudentId == myStudentId);
+            boolean isApplicant = (applicantStudentId == myStudentId);
+
+            if (!isWriter && !isApplicant) {
+                continue; // 이상한 경우 skip
+            }
+
+            // 상태 뱃지
+            String badgeStatus;
+            if (today.isBefore(startDate)) {
+                badgeStatus = "예정";
+            } else if (!today.isAfter(endDate)) {
+                badgeStatus = "진행중";
+            } else {
+                int reviewCount = mentoringSqlMapper.countReviewByWriterAndMentoringId(myStudentId, mentoringId);
+                badgeStatus = (reviewCount == 0) ? "리뷰쓰기" : "리뷰완료";
+                if (badgeStatus.equals("리뷰완료"))
+                    continue; // 이미 쓴 리뷰는 진행중 목록에서 제외
+            }
+
+            item.put("badgeStatus", badgeStatus);
+
+            // 공통으로 쓸 작성자 정보
+            item.put("writerName", item.get("writer_name"));
+            item.put("writerPhoto", item.get("writer_photo"));
+            item.put("writerMajor", item.get("writer_major"));
+            item.put("applicantName", item.get("applicant_name"));
+            item.put("applicantPhoto", item.get("applicant_photo"));
+            item.put("applicantMajor", item.get("applicant_major"));
+
+            // 상대방 정보
+            if (isWriter) {
+                item.put("matchedName", item.get("applicant_name"));
+                item.put("matchedPhoto", item.get("applicant_photo"));
+                item.put("matchedRole", "멘티");
+
+                item.put("applicant_skills", item.get("applicant_skills"));
+                item.put("prefer_day", item.get("applicant_prefer_day"));
+                item.put("phone", item.get("applicant_phone")); // ✅ 전화번호 추가
+            } else {
+                item.put("matchedName", item.get("writer_name"));
+                item.put("matchedPhoto", item.get("writer_photo"));
+                item.put("matchedRole", "멘토");
+
+                item.put("applicant_skills", item.get("writer_skills"));
+                item.put("prefer_day", item.get("writer_prefer_day"));
+                item.put("phone", item.get("writer_phone")); 
+            }
+
+            result.add(item);
+        }
+
+        return result;
+    }
 }

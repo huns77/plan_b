@@ -2,6 +2,7 @@ package com.choongang.univ.internship.counsel.administrator.service;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import org.springframework.http.HttpHeaders;
 import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -19,9 +20,14 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cglib.core.Local;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.http.MediaType;
 
 import com.choongang.univ.internship.counsel.administrator.mapper.InternshipCounselAdministratorMapper;
 import com.choongang.univ.internship.counsel.dto.InternshipChoiceCounselPlaceDto;
@@ -40,8 +46,12 @@ import com.choongang.univ.portal.dto.StudentDto;
 
 import net.coobird.thumbnailator.Thumbnails;
 
+
 @Service
 public class InternshipCounselAdministratorService {
+    @Value("${openai.minji-api-key:default_api_key}")
+    private String OPENAI_MINJI_KEY;
+
     @Autowired
     private InternshipCounselAdministratorMapper administratorMapper;
     @Autowired
@@ -364,4 +374,53 @@ public void updateCounselSchduleService() {
     
     return map;
   }
+
+  private final RestTemplate restTemplate = new RestTemplate();
+  public String reviewSummary(int adminId){
+    // System.out.println("OpenAI KEY하얀: " + OPENAI_MINJI_KEY);
+    List<InternshipCounselReviewDto> reviewDtos = administratorMapper.allReviewByAdminId(adminId);
+   
+    
+    
+    List<Map<String,Object>> dataList = new ArrayList<>();
+    for(InternshipCounselReviewDto e : reviewDtos){
+      Map<String,Object> map = new HashMap<>();
+      map.put("review",e.getReview());
+      map.put("score", e.getScore());
+      dataList.add(map);
+    }
+
+    List<String> formattedList = dataList.stream()
+    .map(m -> "점수: " + m.get("score") + " / 내용: " + m.get("review"))
+    .toList();
+  
+    String prompt = "내가 보낸 상담후기의 점수와 내용을 참고하여 긍정적/부정적 요소를 모두 반영해 전체적인 평가를 요약해줘 보기 쉽게 문단을 나눠서 요약본을 만들어줘 단,순서 구분하지말고 숫자는 점수도 절대쓰지마 몇번째 후기인지도 절대 쓰지말아줘 그냥 후기중 일부는 이런식으로 써줘 한 500자 이상으로 단락나눠서  :\n\n"
+    + String.join("\n", formattedList);
+
+    Map<String, Object> body = new HashMap<>();
+    body.put("model", "gpt-3.5-turbo");
+    body.put("messages", List.of(
+            Map.of("role", "user", "content", prompt)
+    ));
+
+      HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setBearerAuth(OPENAI_MINJI_KEY);
+    
+        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
+
+        String url = "https://api.openai.com/v1/chat/completions";
+        ResponseEntity<Map> response = restTemplate.postForEntity(url, entity, Map.class);
+
+        List<Map<String, Object>> choices = (List<Map<String, Object>>) response.getBody().get("choices");
+        Map<String, Object> message = (Map<String, Object>) choices.get(0).get("message");
+
+        return message.get("content").toString().trim();
+  }
+
+  public Double starscoreService(int adminId){
+    return administratorMapper.starScore(adminId);
+
+}
+
 }

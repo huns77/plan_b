@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/residence/manage/css/common.css">
+    <!--달력-->
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
+    <script src="/residence/manage/js/common.js"></script>
+    <title>adminRentalMainPage</title>
+    <style>
+        /* 차트 컨테이너가 데이터 없을 때 메시지를 표시하기 위한 최소 높이 */
+        .chart-container-wrapper {
+            min-height: 200px; /* 차트 영역의 최소 높이 지정 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .no-data-message {
+            font-size: 1.2em;
+            color: #6c757d; /* text-muted 색상 */
+        }
+    </style>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            renderCategoryItemsChart();
+            renderDetailItemChart();
+            renderCategoryRentalChart();
+            renderDetailRentalChart();
+
+        });
+        
+        function renderCategoryItemsChart(){
+            fetch("/api/residence/rental/renderCategoryItemsChart") 
+                .then(res => res.json())
+                .then(data => {
+                    const categoryLabels = data.map(item => item.cateName); 
+                    const categoryData = data.map(item => item.cateCount);  
+
+                    const ctx = document.getElementById("categoryItemRental").getContext("2d");
+
+                    if (categoryData.length === 0) {
+                        document.querySelector("#applicationStatusChart").style.display = "none";
+                        document.querySelector("#applicationStatusChart").nextElementSibling.style.display = "block";
+                    } else {
+                        new Chart(ctx, {
+                            type: "bar",
+                            data: {
+                                labels: categoryLabels,
+                                datasets: [{
+                                    label: "물품 수",
+                                    data: categoryData,
+                                    backgroundColor: [
+                                        "#4B79A1", "#85C1E9", "#7FB3D5", "#76D7C4", "#F7DC6F", "#F1948A"
+                                    ],
+                                    borderRadius: 6,
+                                    barThickness: 30
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                plugins: {
+                                    legend: { display: false },
+                                    datalabels: false,  // 데이터 레이블 완전 제거
+                                    tooltip: {
+                                        callbacks: {
+                                            label: ctx => `물품 수: ${ctx.parsed.y}`
+                                        }
+                                    }
+                                },
+                                layout: {
+                                    padding: 10
+                                },
+                                scales: {
+                                    x: {
+                                        ticks: {
+                                            maxRotation: 0,
+                                            minRotation: 0,
+                                            font: {
+                                                size: 14
+                                            }
+                                        }
+                                    },
+                                    y: {
+                                        beginAtZero: true,
+                                        ticks: {
+                                            stepSize: 5
+                                        },
+                                        title: {
+                                            display: true,
+                                            text: "물품 수 (건)",
+                                            font: {
+                                                size: 14
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            plugins: [ChartDataLabels] 
+                        });
+                    }
+                });
+        }
+        function renderDetailItemChart(){
+
+        }
+        function renderCategoryRentalChart(){
+            
+        }
+        function renderDetailRentalChart(){
+
+        }
+    </script>
+</head>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<body>
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px">
+
+        <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
+
+        <div class="row">
+            <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
+
+            <div class="col custom-container">
+
+                <div class="row my-3">
+                    <div class="col">
+                        <div class="row">
+                            <div class="col">
+                                <span class="fs-5 fw-bold border-start border-2 ps-2">물품 대여 대시보드</span>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4" id="summaryStats">
+                            <div class="col-3">
+                                <div class="card text-center p-3 shadow-sm">
+                                    <h5 class="card-title text-muted">총 물품 수
+                                        <a href="/residence/rental/adminAllItemPage" class="ms-2 text-decoration-none"
+                                           title="대여 물품 목록 보기">
+                                            <i class="bi bi-box-arrow-up-right small"></i>
+                                        </a>
+                                    </h5>
+                                    <p class="card-text fs-3 fw-bold" th:text="${totalItems}">0</p>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="card text-center p-3 shadow-sm">
+                                    <h5 class="card-title text-muted">대여 중인 물품
+                                        <a href="/residence/rental/adminApproveRequestPage" class="ms-2 text-decoration-none"
+                                           title="대여 중인 물품 보기">
+                                            <i class="bi bi-box-arrow-up-right small"></i>
+                                        </a>
+                                    </h5>
+                                    <p class="card-text fs-3 fw-bold" id="rentalItems"th:text="${rentalItems}">0</p>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="card text-center p-3 shadow-sm">
+                                    <h5 class="card-title text-muted">연체 중인 물품
+                                        <a href="/residence/rental/adminApproveRequestPage"
+                                           class="ms-2 text-decoration-none" title="대여 중인 물품 보기">
+                                            <i class="bi bi-box-arrow-up-right small"></i>
+                                        </a>
+                                    </h5>
+                                    <p class="card-text fs-3 fw-bold" id="overdueRentalItems"th:text="${overdueItemsCount}">0</p>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="card text-center p-3 shadow-sm">
+                                    <h5 class="card-title text-muted">총 누적 대여
+                                        <a href="/residence/rental/adminRentalStatus" class="ms-2 text-decoration-none"
+                                           title="물품 사용 현황 보기">
+                                            <i class="bi bi-box-arrow-up-right small"></i>
+                                        </a>
+                                    </h5>
+                                    <p class="card-text fs-3 fw-bold" id="totalRentalRecords"th:text="${allRentalCount}">0</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-5" id="applicationStats">
+                            <div class="col-12 mb-3">
+                                <span class="fs-5 fw-bold border-start border-2 ps-2">물품 현황
+                                    <a href="/residence/rental/adminRentalStatus" class="ms-2 text-decoration-none"
+                                       title="물품 대여 현황 보기">
+                                        <i class="bi bi-box-arrow-up-right small"></i>
+                                    </a>
+                                </span>
+                            </div>
+                            <div class="col-6">
+                                <div class="card shadow-sm">
+                                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                        카테고리별 물품 현황
+                                    </div>
+                                    <div class="card-body chart-container-wrapper">
+                                        <canvas id="categoryItemRental"></canvas>
+                                        <div class="no-data-message text-muted" style="display: none;">데이터 없음</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="card shadow-sm">
+                                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                        물품별 상세 현황
+                                        <select class="form-select form-select-sm w-auto common-schedule-filter"
+                                                id="schedulePassedFilter">
+                                            <option value="all">생활용품</option>
+                                        </select>
+                                    </div>
+                                    <div class="card-body chart-container-wrapper">
+                                        <canvas id="applicationPassedChart"></canvas>
+                                        <div class="no-data-message text-muted" style="display: none;">데이터 없음</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-5" id="applicationStats">
+                            <div class="col-12 mb-3">
+                                <span class="fs-5 fw-bold border-start border-2 ps-2">대여 현황
+                                    <a href="/residence/rental/adminRentalStatus" class="ms-2 text-decoration-none"
+                                       title="물품 대여 현황 보기">
+                                        <i class="bi bi-box-arrow-up-right small"></i>
+                                    </a>
+                                </span>
+                            </div>
+                            <div class="col-6">
+                                <div class="card shadow-sm">
+                                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                        카테고리별 물품 대여 현황
+                                    </div>
+                                    <div class="card-body chart-container-wrapper">
+                                        <canvas id="applicationStatusChart"></canvas>
+                                        <div class="no-data-message text-muted" style="display: none;">데이터 없음</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="card shadow-sm">
+                                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                        물품별 대여 현황
+                                        <select class="form-select form-select-sm w-auto common-schedule-filter"
+                                                id="schedulePassedFilter">
+                                            <option value="all">생활용품</option>
+                                        </select>
+                                    </div>
+                                    <div class="card-body chart-container-wrapper">
+                                        <canvas id="applicationPassedChart"></canvas>
+                                        <div class="no-data-message text-muted" style="display: none;">데이터 없음</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <div class="card shadow-sm">
+                                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                        건물별 대여 현황
+                                    </div>
+                                    <div class="card-body chart-container-wrapper">
+                                        <canvas id="genderApplicationChart"></canvas>
+                                        <div class="no-data-message text-muted" style="display: none;">데이터 없음</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="card shadow-sm">
+                                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                        대여자 성별
+                                    </div>
+                                    <div class="card-body chart-container-wrapper">
+                                        <canvas id="genderApplicationChart"></canvas>
+                                        <div class="no-data-message text-muted" style="display: none;">데이터 없음</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

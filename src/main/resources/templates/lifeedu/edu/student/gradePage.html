@@ -26,43 +26,55 @@
 
         /* 메뉴바 선택 부분 */
         .tab-item {
-            font-size: 0.9rem;
-            padding: 0.4rem 0.8rem;
-            border-radius: 0.375rem;
-            background-color: #f8f9fa;
-            cursor: pointer;
-            transition: background-color 0.2s ease-in-out;
-        }
+    font-size: 1rem;
+    font-weight: 500;
+    padding: 0.6rem 1.2rem;
+    border-radius: 1rem;
+    background-color: #f1f5f9;
+    color: #374151;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: inset 0 0 0 1px transparent;
+}
 
-        .tab-item-select {
-            font-size: 0.9rem;
-            padding: 0.4rem 0.8rem;
-            border-radius: 0.375rem;
-            background-color: #dbeafe;
-            color: #1d4ed8;
-            cursor: pointer;
-            transition: background-color 0.2s ease-in-out;
-        }
+.tab-item:hover {
+    background-color: #e2e8f0;
+    color: #1e40af;
+    box-shadow: inset 0 0 0 1px #cbd5e1;
+}
 
-        .tab-item:hover {
-            background-color: #e9ecef;
-        }
+.tab-item-select {
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 0.6rem 1.2rem;
+    border-radius: 1rem;
+    background-color: #dbeafe;
+    color: #1e3a8a;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
 
-        .tab-item-color {
-            color: #495057;
-            margin-right: 0.3rem;
-        }
+.tab-item-color {
+    color: inherit;
+    margin-right: 0.4rem;
+}
 
-        .tab-item.active {
-            background-color: #dbeafe;
-            color: #1d4ed8;
-            font-weight: 600;
-        }
+.tab-item i {
+    font-size: 1rem;
+    vertical-align: middle;
+}
 
-        .tab-item i {
-            font-size: 0.9rem;
-            vertical-align: middle;
-        }
+.tab-item.active {
+    background-color: #dbeafe;
+    color: #1e3a8a;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
 
 
         /* ✅ 테이블 헤더와 본문 공통 스타일 */
@@ -137,6 +149,14 @@
                 fetch(`/api/exRelation/lifeEduStudent/getScoreAttendance?studentId=${studentId}&enrollmentId=${enrollmentId}`)
                     .then(res => res.json()) // 여기까지는 반환되고
             ])
+            // Promise.all([
+            //     fetch(`/api/exRelation/lifeEduStudent/getScoreAssignment?studentId=${studentId}&enrollmentId=${enrollmentId}`)
+            //         .then(res => res.ok ? res.json() : []),
+            //     fetch(`/api/exRelation/lifeEduStudent/getScoreExam?studentId=${studentId}&enrollmentId=${enrollmentId}`)
+            //         .then(res => res.ok ? res.json() : []),
+            //     fetch(`/api/exRelation/lifeEduStudent/getScoreAttendance?studentId=${studentId}&enrollmentId=${enrollmentId}`)
+            //         .then(res => res.ok ? res.json() : ({ attend_count: 0, total_session: 1, attendance_score_percentage: 0 }))
+            // ])
             .then(([assignmentJson, examJson, attendanceData]) => { // 여기서 attendanceData로 받아야 함
                 const assignmentList = document.getElementById("scoreAssignmentList");
                 const examList = document.getElementById("scoreExamList");
@@ -150,8 +170,21 @@
                 document.getElementById("scoreAttendanceValue").innerText = `${attendanceData.attendance_score_percentage}%`;
             }
 
-
                 // ✅ 과제 성적 출력
+                // if (assignmentJson.length > 0) {
+                //     hasScore = true;
+                //     document.getElementById("scoreAssignmentContainer").classList.remove("d-none");
+                //     document.getElementById("scoreAssignmentName").classList.remove("d-none");
+
+                //     assignmentJson.forEach(scoreAssignmentData => {
+                //         const wrapper = document.querySelector("#templete41 .scoreAssignmentWrapper").cloneNode(true);
+                //         wrapper.querySelector(".scoreAssignmentTitle").innerText = scoreAssignmentData.leAssignmentDto.title;
+                //         wrapper.querySelector(".scoreAssignmentMyScore").innerText = scoreAssignmentData.leAssignmentSubmissionDto.receivedScore;
+                //         wrapper.querySelector(".scoreAssignmentTotalScore").innerText = scoreAssignmentData.leAssignmentDto.score;
+                //         assignmentList.appendChild(wrapper);
+                //     });
+                // }
+
                 if (assignmentJson.length > 0) {
                     hasScore = true;
                     document.getElementById("scoreAssignmentContainer").classList.remove("d-none");
@@ -159,14 +192,30 @@
 
                     assignmentJson.forEach(scoreAssignmentData => {
                         const wrapper = document.querySelector("#templete41 .scoreAssignmentWrapper").cloneNode(true);
-                        wrapper.querySelector(".scoreAssignmentTitle").innerText = scoreAssignmentData.leAssignmentDto.title;
-                        wrapper.querySelector(".scoreAssignmentMyScore").innerText = scoreAssignmentData.leAssignmentSubmissionDto.receivedScore;
-                        wrapper.querySelector(".scoreAssignmentTotalScore").innerText = scoreAssignmentData.leAssignmentDto.score;
+
+                        wrapper.querySelector(".scoreAssignmentTitle").innerText = scoreAssignmentData.title;
+                        wrapper.querySelector(".scoreAssignmentMyScore").innerText = scoreAssignmentData.received_score ?? 0;
+                        wrapper.querySelector(".scoreAssignmentTotalScore").innerText = scoreAssignmentData.score;
+
                         assignmentList.appendChild(wrapper);
                     });
                 }
 
                 // ✅ 시험 성적 출력
+                // if (examJson.length > 0) {
+                //     hasScore = true;
+                //     document.getElementById("scoreExamContainer").classList.remove("d-none");
+                //     document.getElementById("scoreExamName").classList.remove("d-none");
+
+                //     examJson.forEach(scoreExamData => {
+                //         const wrapper = document.querySelector("#templete42 .scoreExamWrapper").cloneNode(true);
+                //         wrapper.querySelector(".scoreExamTitle").innerText = scoreExamData.leExamDto.title;
+                //         wrapper.querySelector(".scoreExamMyScore").innerText = scoreExamData.receivedScore;
+                //         wrapper.querySelector(".scoreExamTotalScore").innerText = scoreExamData.totalScore;
+                //         examList.appendChild(wrapper);
+                //     });
+                // }
+
                 if (examJson.length > 0) {
                     hasScore = true;
                     document.getElementById("scoreExamContainer").classList.remove("d-none");
@@ -174,9 +223,16 @@
 
                     examJson.forEach(scoreExamData => {
                         const wrapper = document.querySelector("#templete42 .scoreExamWrapper").cloneNode(true);
-                        wrapper.querySelector(".scoreExamTitle").innerText = scoreExamData.leExamDto.title;
-                        wrapper.querySelector(".scoreExamMyScore").innerText = scoreExamData.receivedScore;
-                        wrapper.querySelector(".scoreExamTotalScore").innerText = scoreExamData.totalScore;
+
+                        // 시험 제목
+                        wrapper.querySelector(".scoreExamTitle").innerText = scoreExamData.title;
+
+                        // 내 점수 (정답만 합산된 점수)
+                        wrapper.querySelector(".scoreExamMyScore").innerText = scoreExamData.received_score;
+
+                        // 시험 총점
+                        wrapper.querySelector(".scoreExamTotalScore").innerText = scoreExamData.total_score;
+
                         examList.appendChild(wrapper);
                     });
                 }

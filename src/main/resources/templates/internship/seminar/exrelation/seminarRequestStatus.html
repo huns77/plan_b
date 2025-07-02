@@ -113,6 +113,10 @@
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
+        .state-finished { color: gray;}
+        .state-upcoming { color: rgb(255, 123, 0);}
+        .state-ongoing {color: green;}
+        .state-waiting {color: rgb(71, 129, 255);}
     </style>
 
 </head>
@@ -299,8 +303,8 @@
 <div class="modal fade" id="deleteRequestDetailModal" tabindex="-1" aria-labelledby="deleteRequestDetailModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content rounded-3">
-            <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title" id="deleteRequestDetailModalLabel">세미나 삭제 요청 상세</h5>
+            <div class="modal-header bg-danger-subtle text-white">
+                <h5 class="modal-title text-dark" id="deleteRequestDetailModalLabel">세미나 삭제 요청 상세</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="닫기"></button>
             </div>
             <div class="modal-body">
@@ -319,7 +323,6 @@
         </div>
     </div>
 </div>
-
 
 
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
@@ -341,15 +344,13 @@
                             tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted">요청한 내역이 없습니다.</tr></td>`;
                         }
                         json.reviewList.forEach(row => {
-                            console.log(row);
                             const typeBadge = row.request_type === "수정요청"
                                 ? `<span class="badge text-warning fs-6 fw-bold">수정요청</span>`
                                 : `<span class="badge text-danger fs-6 fw-bold">삭제요청</span>`;
-
                             const statusBadge = {
-                                "대기": `<span class="text-warning fw-bold">대기</span>`,
-                                "승인": `<span class="text-success fw-bold">승인</span>`,
-                                "반려": `<span class="text-danger fw-bold">반려</span>`
+                                "대기": `<i class="bi-circle-fill state-finished"></i> 대기`,
+                                "승인": `<i class="bi-circle-fill state-ongoing"></i> 승인`,
+                                "반려": `<i class="bi-circle-fill state-upcoming"></i> 반려`
                             }[row.status] || `<span class="text-dark fw-bold">${row.status}</span>`;
                             const safeReason = String(row.reject_reason || "")
                                 .replace(/\\/g, "\\\\")  // 백슬래시 처리
@@ -359,7 +360,7 @@
                                 console.log(safeReason);
                             const createdAt = row.created_at?.slice(0, 16).replace("T", " ") || "-";
                             const detailButtons = 
-                            `<button class="btn btn-sm btn-outline-primary"
+                            `<button class="btn btn-sm btn-outline-secondary"
                                 data-id="${row.request_id}"
                                 data-type="${row.request_type}"
                                 data-status="${row.status}"
@@ -373,7 +374,7 @@
                             const tr = document.createElement("tr");
                             tr.innerHTML = `
                                 <td>${typeBadge}</td>
-                                <td>${row.seminar_title}</td>
+                                <td style="max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${row.seminar_title}</td>
                                 <td>${row.memo || "-"}</td>
                                 <td>${statusBadge}</td>
                                 <td>${createdAt}</td>
@@ -412,7 +413,6 @@
                         .then(res => res.json())
                         .then(json => {
                             const comparison = json.comparison;
-                            console.log(comparison);
                             
                             const fields = [
                             { name: "세미나명", before: comparison.beforeTitle, after: comparison.afterTitle },

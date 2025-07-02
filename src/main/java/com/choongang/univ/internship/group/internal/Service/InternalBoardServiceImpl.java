@@ -57,7 +57,7 @@ public class InternalBoardServiceImpl {
             map.put("commentCount", commentCount);
             groupArticleList.add(map);
         }
-        return groupArticleList;
+        return groupArticleList;               
     }
 
     // 전체 게시글 개수 반환

@@ -239,24 +239,40 @@
                         
                         <div th:if="${reviewList.size()} == 0" class="text-muted">
                             후기가 없습니다.
+
                         </div>
                         
                         <div class="d-flex flex-column gap-3">
                             <div class="border rounded p-3 bg-white shadow-sm" th:each="review : ${reviewList}">
-                                <div class="d-flex align-items-center mb-2">
-                                    <i class="bi bi-star-fill me-1" style="color: #daa520 ;"></i>
-                                    <strong th:text="${review.rate}"></strong>
+                                
+                                <!-- 이름(학번) + 별점 -->
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <div class="fw-bold">
+                                        <span th:text="${review.student_name.substring(0, 2) + '**'}">이름</span>
+                                        <span th:text="'(' + ${review.student_no.substring(0, 5)} + '***)'">학번</span>
+                                    </div>
+                                    <div>
+                                        <span th:each="i : ${#numbers.sequence(1, review.rate)}">
+                                            <i class="bi bi-star-fill me-1" style="color: #ffbc00;"></i>
+                                        </span>
+                                        
+                                    </div>
                                 </div>
-                                <div class="mb-2" th:text="${review.content}">후기 내용</div>
-                                <div class="text-end text-muted small" th:text="${#dates.format(review.created_at, 'yyyy-MM-dd')}">2022-03-18</div>
+
+                                <!-- 후기 내용 -->
+                                <div class="mb-2" style="line-height: 1.6;" th:text="${review.content}">후기 내용</div>
+
+                                <!-- 작성일 (오른쪽 정렬) -->
+                                <div class="text-end text-muted small" th:text="${#dates.format(review.created_at, 'yyyy-MM-dd')}">2025-03-28</div>
                             </div>
                         </div>
+
                     </div>
 
 
                     <div class="text-center mb-5">
                         <!-- <button class="btn btn-darkblue" data-bs-toggle="modal" data-bs-target="#confirmModal">대여 신청하기</button> -->
-                        <button class="btn btn-darkblue" data-bs-toggle="modal" data-bs-target="#confirmModal">카카오로 보증금 결제</button>
+                        <button class="btn btn-darkblue" data-bs-toggle="modal" data-bs-target="#confirmModal">대여하기</button>
                     </div>
                 </div>
 
@@ -264,7 +280,7 @@
                     <div class="modal-dialog">
                             <input type="hidden" id="equipmentId" name="equipmentId" th:value="${equipment.equipment_id}" />
                             <div class="modal-content">
-                                <div class="modal-header" style="background-color: #d5dae5;">
+                                <div class="modal-header" style="background-color: #1c2d5a; color: white;">
                                     <h5 class="modal-title">대여 신청하기</h5>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                 </div>
@@ -293,7 +309,7 @@
                                         - 기기를 고의적으로 <u>파손</u>한 경우에도 대여가 제한될 수 있습니다.<br><br>
 
                                         <strong>* 보증금 안내</strong><br>
-                                        - 보증금 <u>15,000원</u>이 <span style="color: #daa520;">카카오페이</span>로 결제되며, 반납시 환불처리됩니다.
+                                        - 보증금 <u>15,000원</u>이 <span style="color: #fd9b2c;">카카오페이</span>로 결제되며, 반납시 환불처리됩니다.
                                     </div>
 
                                 </div>

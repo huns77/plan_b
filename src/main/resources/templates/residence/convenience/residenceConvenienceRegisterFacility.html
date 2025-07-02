@@ -1,111 +1,229 @@
-<!-- registerFacility.html -->
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>편의시설 등록</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-  <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+    <meta charset="UTF-8">
+    <title>편의시설 등록</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/residence/manage/css/common.css">
+
+    <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+    <script src="/residence/manage/js/common.js"></script>
+    <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=c27cccb10663ec700396f868e7a2ecea&libraries=services"></script>
 </head>
 <body>
-  <div class="container mt-4">
-    <div class="row">
-      <div class="col">
-        <h4>편의시설 등록</h4>
-        <form th:action="@{/admin/residence/convenience/uploadConvenience}" method="post" enctype="multipart/form-data" onsubmit="combineFields()">
-          <div class="mb-3">
-            <label class="form-label">편의시설명</label>
-            <input type="text" class="form-control" name="name" required />
-          </div>
-          <div class="mb-3">
-            <label class="form-label">전화번호</label>
-            <div class="row g-2">
-              <div class="col"><input type="text" class="form-control" name="tel1" maxlength="3" required /></div>
-              <div class="col"><input type="text" class="form-control" name="tel2" maxlength="4" required /></div>
-              <div class="col"><input type="text" class="form-control" name="tel3" maxlength="4" required /></div>
-              <input type="hidden" name="tel" id="telFull" />
-            </div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">주소</label>
-            <div class="d-flex gap-2 mb-2">
-              <input type="text" class="form-control" id="addressInput" name="address1" placeholder="주소를 선택해주세요" readonly required />
-              <button type="button" class="btn btn-outline-secondary" onclick="openKakaoAddress()">주소검색</button>
-            </div>
-            <input type="text" class="form-control" id="addressInput2" name="address2" placeholder="상세 주소를 입력하세요" required />
-          </div>
-          <input type="hidden" name="address" id="address" />
-          <input type="hidden" name="latitude" id="latitudeInput" />
-          <input type="hidden" name="longitude" id="longitudeInput" />
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px">
 
-          <div class="mb-3">
-            <label class="form-label">카테고리</label>
-            <select class="form-select" name="categoryId" required>
-              <option value="">-- 카테고리 선택 --</option>
-              <option value="1">식당</option>
-              <option value="2">약국</option>
-              <option value="3">편의점</option>
-            </select>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">시설 사진 업로드(최대 4장 선택)</label>
-            <input type="file" class="form-control" name="imageFile" multiple accept="image/*" required />
-          </div>
-          <div class="mb-3">
-            <label class="form-label">찾아오는 길</label>
-            <textarea class="form-control" name="wayDescription" rows="3"></textarea>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">운영시간</label>
-            <input type="text" class="form-control" name="operatingHour" required />
-          </div>
-          <div class="text-center">
-            <button type="submit" class="btn btn-primary px-5">등록</button>
-          </div>
-        </form>
-      </div>
+        <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
+
+        <div class="row">
+            <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
+
+            <div class="col custom-container">
+
+                <div class="row my-3">
+                    <div class="col">
+
+                        <div class="row">
+                            <div class="col">
+                                <span class="fs-5 fw-bold border-start border-2 ps-2">편의시설 등록</span>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning mt-3" role="alert">
+                            <h6 class="fw-bold mb-2">편의시설 등록 안내</h6>
+                            <ul class="mb-2">
+                                <li>새로운 편의시설을 등록하려면 아래 항목을 순서대로 입력해 주세요.</li>
+                                <li><strong>편의시설명</strong>과 <strong>전화번호</strong>, <strong>주소</strong>는 필수로 입력해야 합니다.
+                                </li>
+                                <li>사진은 여러 장 등록할 수 있으며, 첫 번째 사진이 <strong>대표 이미지</strong>로 사용됩니다.</li>
+                            </ul>
+                        </div>
+
+                        <hr>
+
+                        <form th:action="@{/admin/residence/convenience/uploadConvenience}" method="post"
+                              enctype="multipart/form-data" onsubmit="combineFields()">
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <div class="card shadow-sm">
+                                        <div class="card-header fw-bold">편의시설 기본 정보</div>
+                                        <div class="card-body">
+                                            <div class="row g-3">
+                                                <div class="col-6">
+                                                    <label class="form-label fw-bold" for="inputName">편의시설명</label>
+                                                    <input type="text" class="form-control" id="inputName" name="name"
+                                                           placeholder="편의시설명을 입력하세요" required/>
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="form-label fw-bold">전화번호</label>
+                                                    <div class="row g-2">
+                                                        <div class="col"><input type="text" class="form-control"
+                                                                                name="tel1" maxlength="3"
+                                                                                oninput="restrictNumericInput(this)"
+                                                                                placeholder="000" required/></div>
+                                                        <div class="col"><input type="text" class="form-control"
+                                                                                name="tel2" maxlength="4"
+                                                                                oninput="restrictNumericInput(this)"
+                                                                                placeholder="0000" required/></div>
+                                                        <div class="col"><input type="text" class="form-control"
+                                                                                name="tel3" maxlength="4"
+                                                                                oninput="restrictNumericInput(this)"
+                                                                                placeholder="0000" required/></div>
+                                                        <input type="hidden" name="tel" id="telFull"/>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label fw-bold" for="addressInput">주소</label>
+                                                    <div class="position-relative">
+                                                        <input class="form-control pe-4" id="addressInput"
+                                                               name="address1" type="text"
+                                                               style="cursor: pointer;"
+                                                               placeholder="주소를 선택해주세요" readonly required
+                                                               onclick="openKakaoAddress()"/>
+                                                        <button class="btn btn-sm btn-link text-secondary position-absolute top-50 end-0 translate-middle-y me-2"
+                                                                type="button" id="btnResetAddress" title="주소 초기화"
+                                                                style="padding: 0; line-height: 1;"
+                                                                onclick="resetAddress()">
+                                                            <i class="bi bi-x-circle fs-6"></i>
+                                                        </button>
+                                                    </div>
+                                                    <input type="text" class="form-control mt-2" id="addressInput2"
+                                                           name="address2" placeholder="상세 주소를 입력하세요" required/>
+                                                </div>
+                                                <input type="hidden" name="address" id="address"/>
+                                                <input type="hidden" name="latitude" id="latitudeInput"/>
+                                                <input type="hidden" name="longitude" id="longitudeInput"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <div class="card shadow-sm">
+                                        <div class="card-header fw-bold">추가 정보</div>
+                                        <div class="card-body">
+                                            <div class="row g-3">
+                                                <div class="col-6">
+                                                    <label class="form-label fw-bold" for="inputCategory">카테고리</label>
+                                                    <select class="form-select" id="inputCategory" name="categoryId"
+                                                            required>
+                                                        <option value="">-- 카테고리 선택 --</option>
+                                                        <option value="1">식당</option>
+                                                        <option value="2">약국</option>
+                                                        <option value="3">편의점</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="form-label fw-bold"
+                                                           for="inputOperatingHour">운영시간</label>
+                                                    <input type="text" class="form-control" id="inputOperatingHour"
+                                                           name="operatingHour" placeholder="예: 평일 09:00 - 18:00"
+                                                           required/>
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label fw-bold" for="inputWayDescription">찾아오는
+                                                        길</label>
+                                                    <textarea class="form-control" id="inputWayDescription"
+                                                              name="wayDescription" rows="3"
+                                                              placeholder="찾아오는 길에 대한 설명을 입력하세요"></textarea>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <div class="card shadow-sm">
+                                        <div class="card-header fw-bold">편의시설 사진</div>
+                                        <div class="card-body">
+                                            <label class="form-label fw-bold" for="inputFiles">편의시설 사진 등록
+                                                <span class="small custom-text-emphasis">*여러 장의 사진을 등록할 수 있으며, 첫 번째 사진이 대표 사진으로 표시됩니다. (최대 4장)</span>
+                                            </label>
+                                            <input class="form-control" id="inputFiles" type="file" name="imageFile"
+                                                   multiple accept="image/*" required/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr>
+
+                            <div class="row mt-3">
+                                <div class="col text-end">
+                                    <p class="fw-bold small mb-2 text-danger">
+                                        *편의시설 정보는 등록 후 수정이 어려우니, 내용을 다시 한번 확인해 주시기 바랍니다.
+                                    </p>
+                                    <button type="submit"
+                                            class="btn btn-primary fw-bold"
+                                            id="btnRegisterFacility">
+                                        <i class="bi bi-file-earmark-plus me-2"></i>편의시설 등록
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
     </div>
-  </div>
 
-  <!-- JavaScript -->
-  <script>
-    function openKakaoAddress() {
-      new daum.Postcode({
-        oncomplete: function (data) {
-          const selectedAddress = data.address;
-          document.getElementById("addressInput").value = selectedAddress;
-
-          if (!window.kakao || !kakao.maps || !kakao.maps.services) {
-            alert("Kakao Maps SDK가 아직 로드되지 않았습니다.");
-            return;
-          }
-
-          const geocoder = new kakao.maps.services.Geocoder();
-          geocoder.addressSearch(selectedAddress, function (result, status) {
-            if (status === kakao.maps.services.Status.OK) {
-              const lat = result[0].y;
-              const lng = result[0].x;
-              document.getElementById("latitudeInput").value = lat;
-              document.getElementById("longitudeInput").value = lng;
-            }
-          });
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function restrictNumericInput(input) {
+            input.value = input.value.replace(/[^0-9]/g, "").slice(0, input.maxLength);
         }
-      }).open();
-    }
 
-    function combineFields() {
-      const tel1 = document.querySelector('[name="tel1"]').value.trim();
-      const tel2 = document.querySelector('[name="tel2"]').value.trim();
-      const tel3 = document.querySelector('[name="tel3"]').value.trim();
-      document.getElementById("telFull").value = `${tel1}-${tel2}-${tel3}`;
+        function openKakaoAddress() {
+            new daum.Postcode({
+                oncomplete: function (data) {
+                    const selectedAddress = data.address;
+                    document.getElementById("addressInput").value = selectedAddress;
 
-      const address1 = document.getElementById("addressInput").value.trim();
-      const address2 = document.getElementById("addressInput2").value.trim();
-      document.getElementById("address").value = `${address1} ${address2}`;
-    }
-  </script>
+                    if (!window.kakao || !kakao.maps || !kakao.maps.services) {
+                        alert("Kakao Maps SDK가 아직 로드되지 않았습니다.");
+                        return;
+                    }
 
-  <!-- Kakao Maps SDK (비동기 로딩) -->
-  <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=c27cccb10663ec700396f868e7a2ecea&libraries=services"></script>
+                    const geocoder = new kakao.maps.services.Geocoder();
+                    geocoder.addressSearch(selectedAddress, function (result, status) {
+                        if (status === kakao.maps.services.Status.OK) {
+                            const lat = result[0].y;
+                            const lng = result[0].x;
+                            document.getElementById("latitudeInput").value = lat;
+                            document.getElementById("longitudeInput").value = lng;
+                        }
+                    });
+                }
+            }).open();
+        }
+
+        function resetAddress() {
+            document.getElementById("addressInput").value = "";
+            document.getElementById("addressInput2").value = "";
+            document.getElementById("latitudeInput").value = "";
+            document.getElementById("longitudeInput").value = "";
+        }
+
+        function combineFields() {
+            const tel1 = document.querySelector("[name=\"tel1\"]").value.trim();
+            const tel2 = document.querySelector("[name=\"tel2\"]").value.trim();
+            const tel3 = document.querySelector("[name=\"tel3\"]").value.trim();
+            document.getElementById("telFull").value = `${tel1}-${tel2}-${tel3}`;
+
+            const address1 = document.getElementById("addressInput").value.trim();
+            const address2 = document.getElementById("addressInput2").value.trim();
+            document.getElementById("address").value = `${address1} ${address2}`;
+        }
+    </script>
 </body>
 </html>

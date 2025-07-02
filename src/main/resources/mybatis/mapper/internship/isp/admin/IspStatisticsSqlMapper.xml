@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.choongang.univ.internship.isp.admin.mapper.IspStatisticsSqlMapper">
+
+<!-- 기관별 실습모집글 개수 -->
+<select id="getTotalRecruitCountEachExRelation">
+    SELECT ier.ex_relation_name AS name, COUNT(*) AS totalCount FROM isp_ex_relation ier
+    INNER JOIN isp_recruit ir ON ir.ex_relation_id = ier.ex_relation_id
+    GROUP BY ier.ex_relation_id
+    ORDER BY totalCount DESC
+</select>
+
+<!-- 기관별 실습만족도 점수 평균 -->
+<select id="getAvgScoreEachExRelation">
+    SELECT ier.ex_relation_name AS name, IFNULL(AVG(iie.score), 0) AS avgScore
+    FROM isp_ex_relation ier
+    LEFT JOIN isp_recruit ir ON ir.ex_relation_id = ier.ex_relation_id 
+    LEFT JOIN isp_internship_student iis ON iis.recruit_id = ir.id
+    LEFT JOIN isp_internship_evaluation iie ON iie.internship_student_id = iis.id
+    GROUP BY ier.ex_relation_id
+    ORDER BY avgScore DESC
+</select>
+
+
+<!-- 실습모집글 모집 학과 순위 -->
+<select id="getMajorRank">
+    WITH major_counts AS (
+        SELECT ir.major, COUNT(*) AS cnt
+        FROM isp_recruit ir
+        GROUP BY ir.major
+    )
+    SELECT
+        CASE WHEN rnk &lt;= 3 THEN major ELSE '기타' END AS major,
+        SUM(cnt) AS count
+    FROM (
+        SELECT
+            major,
+            cnt,
+            RANK() OVER (ORDER BY cnt DESC) AS rnk
+        FROM
+            major_counts
+    ) ranked
+    GROUP BY
+        CASE WHEN rnk &lt;= 3 THEN major ELSE '기타' END
+    ORDER BY
+        count DESC
+</select>
+
+
+
+
+<!-- 총 등록된 실습 건수 -->
+<select id="getTotalRecruitCount">
+    SELECT COUNT(*) FROM isp_recruit;
+</select>
+
+<!-- 승인 대기 중인 실습 건수 -->
+<select id="getWaitingRecruitCount">
+    SELECT COUNT(*) FROM isp_recruit ir
+    WHERE ir.state = '승인대기'
+</select>
+
+<!-- 실습 종료 퍼센트(소수점 첫자리 절사) -->
+<select id="getFinishedPercent">
+    SELECT
+        TRUNCATE(
+            IFNULL(
+                SUM(CASE WHEN ir.progress = '실습종료' THEN 1 ELSE 0 END) / COUNT(*) * 100,
+                0
+            ), 1
+        ) AS finishedPercent
+    FROM
+        isp_recruit ir;
+</select>
+
+
+
+
+
+
+
+
+
+
+
+</mapper>

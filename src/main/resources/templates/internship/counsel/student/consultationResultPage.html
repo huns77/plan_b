@@ -260,8 +260,8 @@
               reviewButton.classList.remove("d-none");
               const viewButton = tmpl.querySelector(".viewButton");
               viewButton.classList.add("d-none");
-              tmpl.querySelector(".reviewBtn").addEventListener("click", (e) => reviewCounsel(e.currentTarget));
-              tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
+              tmpl.querySelector(".reviewBtn").addEventListener("click", (e) => reviewCounsel(e.currentTarget,1));
+              tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget,1));
             }else{
                tmpl.querySelector(".viewReview").value=d.review.review;
                tmpl.querySelector(".viewScore").value=d.review.score;
@@ -270,8 +270,8 @@
               reviewButton.classList.add("d-none");
               const viewButton = tmpl.querySelector(".viewButton");
               viewButton.classList.remove("d-none");
-              tmpl.querySelector(".viewBtn").addEventListener("click", (e) => viewCounsel(e.currentTarget));
-              tmpl.querySelector(".closeBtn1").addEventListener("click", (e) => closeCounsel(e.currentTarget));
+              tmpl.querySelector(".viewBtn").addEventListener("click", (e) => viewCounsel(e.currentTarget,1));
+              tmpl.querySelector(".closeBtn1").addEventListener("click", (e) => closeCounsel(e.currentTarget,1));
             }
 
             group.appendChild(tmpl);
@@ -305,21 +305,39 @@
  
     }
 
-     function reviewCounsel(btn){
+    function reviewCounsel(btn, index) {
       const container = btn.closest(".accordion-item3");
-      const counselId = container.querySelector(".counselId").value;
+      currentCounselId = container.querySelector(".counselId").value;
+      currentIndex = index;
+
+      // 후기값 초기화
+      document.getElementById("review").value = "";
+      document.getElementById("score").selectedIndex = 0;
+
       const completeModal = bootstrap.Modal.getOrCreateInstance("#completeModal");
       completeModal.show();
-      const conformBtn1 = document.getElementById("conformBtn1");
-      conformBtn1.addEventListener("click",()=>{
-        // conformBtn1.classList.add("d-none");
+
+      // 기존 버튼 복제 → 이벤트 중복 제거
+      const oldBtn = document.getElementById("conformBtn1");
+      const newBtn = oldBtn.cloneNode(true);
+      oldBtn.parentNode.replaceChild(newBtn, oldBtn);
+
+      // 새 이벤트 등록 (값은 클릭 시점에 가져오기!)
+      newBtn.addEventListener("click", () => {
         const review = document.getElementById("review").value;
         const score = document.getElementById("score").value;
-        registerReview(counselId,review,score);
-      })
+
+        if (!review.trim()) {
+          alert("후기를 작성해주세요.");
+          return;
+        }
+
+        registerReview(currentCounselId, review, score, index);
+        completeModal.hide();
+      });
     }
 
-    function registerReview(counselId,review,score){
+    function registerReview(counselId,review,score,index){
       fetch("/api/internship/counsel/student/registerReview",{
           method:"POST",
           headers:{
@@ -329,7 +347,8 @@
           .then(json=>{
             const completeModal = bootstrap.Modal.getOrCreateInstance("#completeModal");
             completeModal.hide();
-            renderCounsel();
+            if (index == "1" || index == 1) renderCounsel();
+          
           });
     }
 

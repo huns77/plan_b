@@ -87,7 +87,8 @@ const personalSequenceToday = () => {
             );
             const rxBox = document.getElementById('colRxWaitListBox');
             rxBox.innerHTML = '';
-            document.getElementById('colRxWaitCount').innerText = rxWait.length + '명';
+            document.getElementById('colRxWaitCount').innerText = rxWait.length;
+            document.getElementById('rxCountSpan').innerText = ' - ' + rxWait.length + '명';
             rxWait.forEach((info, idx) => {
                 const row = document.querySelector('#template .rowEachRxWaiting').cloneNode(true);
                 row.querySelector('.rxWaitingName').innerText = info.name;
@@ -113,7 +114,8 @@ const personalSequenceToday = () => {
             );
             const colReceiptWaitCount = document.getElementById('colReceiptWaitCount');
             colReceiptWaitCount.innerHTML = '';
-            colReceiptWaitCount.innerText = receiptWait.length + '명';
+            colReceiptWaitCount.innerText = receiptWait.length ;
+            document.getElementById('receiptCountSpan').innerText = ' - ' + receiptWait.length + '명';
 
             const payBox = document.getElementById('colReceiptWaitingListBox');
             payBox.innerHTML = '';
@@ -132,9 +134,9 @@ const personalSequenceToday = () => {
                 stdNoEl.innerText  = `(${stdNo})`;
                 timeEl.innerText     = time.substring(11, 16);
                 amountEl.innerText = amount.toLocaleString('ko-KR') + '원';
-                [nameEl, stdNoEl, amountEl].forEach(el =>
+                [nameEl, stdNoEl, amountEl, timeEl].forEach(el =>
                     el.addEventListener('click', () =>
-                        startKakaoPay(receiptId, amount, name, stdNo)
+                        startKakaoPay(receiptId, amount, name, stdNo, time)
                     )
                 );
                 payBox.appendChild(row);
@@ -151,9 +153,9 @@ const personalSequenceToday = () => {
             const paid = list.filter(i =>
                 i.hospDxDetailDto?.hospReceiptDetailDto?.hospPaymentDto?.id
             );
-            document.getElementById('spanPayedCount').innerText = `(${paid.length}건)`;
+            // document.getElementById('spanPayedCount').innerText = `(${paid.length}건)`;
             const sum = paid.reduce((s,i) => s + i.hospDxDetailDto.hospReceiptDetailDto.amount, 0);
-            document.getElementById('totalPaymentPrice').innerText = sum.toLocaleString('ko-KR') + '원';
+            document.getElementById('totalPaymentPrice').innerText = sum.toLocaleString('ko-KR') + '원 - ' + ` ${paid.length}건`;
         });
 };
 
@@ -162,9 +164,19 @@ const personalSequenceToday = () => {
 // ——————————————————————————————————————————————
 const renderToday = () => {
     const d = new Date();
-    document.getElementById('localDateTime').innerText =
-        `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
+    const text = `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
+
+    // 1) getElementsByClassName 사용 시
+    // const els = document.getElementsByClassName('localDateTime');
+    // for (let i = 0; i < els.length; i++) {
+    //     els[i].innerText = text;
+    // }
+
+    // 또는 2) querySelectorAll + forEach 사용
+    document.querySelectorAll('.localDateTime').forEach(el => el.innerText = text);
 };
+
+
 
 // ——————————————————————————————————————————————
 // ❻ 진료 대기 목록
@@ -182,7 +194,8 @@ const renderWaitingList = () => {
             const list = json.filter(i => !i.enter && !i.cancel);
             const box = document.getElementById('colWaitingListBox');
             box.innerHTML = '';
-            document.getElementById('colWaitingCount').innerText = list.length + '명';
+            document.getElementById('colWaitingCount').innerText = list.length;
+            document.getElementById('waitingCountSpan').innerText = ' - ' + list.length + '명';
             list.forEach((p, idx) => {
                 const row = document.querySelector('#template .rowEachWaiting').cloneNode(true);
                 row.querySelector('.spanWaitingStdName').innerText = p.name;

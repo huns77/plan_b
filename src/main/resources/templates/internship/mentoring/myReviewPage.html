@@ -73,6 +73,12 @@
             /* text-decoration: underline; */
             background-color: #d1e0ffa4;
         }
+
+        .ellipsis {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
     </style>
 
     <script>
@@ -141,114 +147,147 @@
             </div>
 
             <!-- 본문 위치 -->
-            <div class="col content">
-                <div class="row">
-                    <div class="col mx-4">
-                        <div class="title-bar d-flex justify-content-between align-items-center mt-5 mb-5">
-                            <h2><strong><span style="border: #252286ce 2px solid;" class="me-3"></span>내 후기</strong>
-                            </h2>
+            <div class="col mx-4">
+                <div class="title-bar d-flex justify-content-between align-items-center mb-4 mt-5">
+                    <h2><strong><span style="border: #252286ce 2px solid;" class="me-3"></span>내가 작성한 리뷰</strong></h2>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col">
+                        <div class="d-flex align-items-center p-3 rounded-2 shadow-sm"
+                            style="background-color: #f8f9fc;">
+                            <div class="row">
+                                <div class="col-auto d-flex align-items-center">
+                                    <i class="bi bi-info-circle-fill ms-2"
+                                        style="font-size: 1.3rem; color: #000000;"></i>
+                                </div>
+                                <div class="col d-flex align-items-center">
+                                    <p class="m-0" style="font-size: 0.95rem; color: #495057;">
+                                        내가 직접 작성한 리뷰 목록입니다. 멘토링이 끝난 후 남긴 내용을 확인해보세요.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 리뷰 없음 -->
+                <div th:if="${#lists.isEmpty(myReviewList)}" class="text-center text-secondary py-5 border rounded">
+                    <p style="font-size: 1.1rem; margin-bottom: 0;">아직 작성한 리뷰가 없습니다.</p>
+                </div>
+
+                <!-- 리뷰 목록 -->
+                <div th:each="review : ${myReviewList}" class="border rounded p-4 shadow-sm mb-4"
+                    style="background-color: #f9f9f9;">
+                    <!-- 멘토링 제목 -->
+                    <h5 class="fw-bold mb-3" th:text="${review.title}"></h5>
+
+                    <div class="row mb-2">
+                        <!-- 내가 작성한 리뷰 -->
+                        <div class="col-md-8">
+                            <p class="mb-1"><strong th:text="'리뷰 대상자: ' + ${review.target_name}"></strong></p>
+                            <p class="mb-1" th:text="'⭐ ' + ${review.score} + '점'"></p>
+                            <p class="mb-1" style="white-space: pre-line;" th:text="${review.content}"></p>
                         </div>
 
-                        <div class="row mb-4">
-                            <div class="col">
-                                <div class="d-flex align-items-center p-3 mb-3 rounded-2 shadow-sm"
-                                    style="background-color: #f8f9fc;">
-                                    <div class="row">
-                                        <div class="col-auto d-flex align-items-center">
-                                            <i class="bi bi-info-circle-fill me-3"
-                                                style="font-size: 1.3rem; color: #000000;"></i>
-                                        </div>
-                                        <div class="col">
-                                            <p style="font-size: 0.95rem; color: #495057;" class="m-0">
-                                                완료된 멘토링에 대해 내가 작성한 후기를 확인할 수 있습니다.
-                                            </p>
-                                            <p style="font-size: 0.95rem; color: #495057;" class="m-0">
-                                                멘토링을 통해 느낀 점과 배운 점을 다시 돌아보며 나의 성장을 기록해보세요.
-                                            </p>
-                                        </div>
+                        <!-- 내가 받은 리뷰 보기 버튼 -->
+                        <div class="col-md-4 text-end">
+                            <button type="button" class="btn btn-outline-primary btn-sm" th:data-bs-toggle="modal"
+                                th:data-bs-target="'#receivedReviewModal_' + ${review.review_id}">
+                                받은 리뷰 보기
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 작성 일자 -->
+                    <div class="text-end text-muted"
+                        th:text="${#temporals.format(review.created_at, 'yyyy-MM-dd HH:mm')}"></div>
+
+                    <!-- 받은 리뷰 Modal -->
+                    <div class="modal fade" th:id="'receivedReviewModal_' + ${review.review_id}" tabindex="-1">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">상대방이 작성한 리뷰</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div th:if="${review.received_review_score != null}">
+                                        <p th:text="'⭐ ' + ${review.received_review_score} + '점'"></p>
+                                        <p style="white-space: pre-line;" th:text="${review.received_review_content}">
+                                        </p>
+                                    </div>
+                                    <div th:unless="${review.received_review_score != null}">
+                                        <p class="text-muted">아직 후기가 작성되지 않았습니다.</p>
                                     </div>
                                 </div>
                             </div>
                         </div>
-
-                        <hr>
-
-
-                        <!-- 후기 없음 메시지 -->
-                        <div class="d-flex justify-content-center align-items-center" style="height: 100px;">
-                            <p class="text-secondary" style="font-size: 1.1rem;">현재 작성된 후기가 없습니다.</p>
-                        </div>
-
-
                     </div>
                 </div>
-
 
             </div>
 
 
+
+        </div>
+        <!-- 하단 올라가기 버튼 -->
+        <div class="row">
+            <div class="col">
+                <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
+                    <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
+                </a>
+            </div>
         </div>
 
 
 
-    </div>
-    <!-- 하단 올라가기 버튼 -->
-    <div class="row">
-        <div class="col">
-            <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
-                <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
-            </a>
-        </div>
-    </div>
+        <!-- Footer -->
+        <div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
 
+        <script>
 
+            // 하단버튼 푸터 안가리게
+            window.addEventListener('scroll', function () {
+                const button = document.querySelector('.top-button');
 
-    <!-- Footer -->
-    <div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
+                if (!button) return;
 
-    <script>
+                const scrollBottom = window.scrollY + window.innerHeight;
+                const documentHeight = document.documentElement.scrollHeight;
+                const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
 
-        // 하단버튼 푸터 안가리게
-        window.addEventListener('scroll', function () {
-            const button = document.querySelector('.top-button');
+                const distanceToBottom = documentHeight - scrollBottom;
 
-            if (!button) return;
-
-            const scrollBottom = window.scrollY + window.innerHeight;
-            const documentHeight = document.documentElement.scrollHeight;
-            const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
-
-            const distanceToBottom = documentHeight - scrollBottom;
-
-            if (distanceToBottom <= footerHeight) {
-                // 푸터가 보이면 → 버튼을 푸터 위로 올림
-                const extra = footerHeight - distanceToBottom;
-                button.style.bottom = `${20 + extra}px`;
-            } else {
-                // 푸터가 보이지 않으면 → 기본 위치 유지
-                button.style.bottom = '20px';
-            }
-        });
-
-        // 뒤로가기 버튼
-        document.addEventListener("DOMContentLoaded", function () {
-            const backBtn = document.getElementById("backButton");
-
-            backBtn.addEventListener("click", function () {
-                if (document.referrer && document.referrer !== window.location.href) {
-                    window.location.href = document.referrer;
+                if (distanceToBottom <= footerHeight) {
+                    // 푸터가 보이면 → 버튼을 푸터 위로 올림
+                    const extra = footerHeight - distanceToBottom;
+                    button.style.bottom = `${20 + extra}px`;
                 } else {
-                    // 만약 이전 페이지 정보가 없을 경우, 기본 경로로 이동 (예: 실습 목록 페이지)
-                    window.location.href = "/internship/isp/exrelation/myInternshipStatus";
+                    // 푸터가 보이지 않으면 → 기본 위치 유지
+                    button.style.bottom = '20px';
                 }
             });
-        });
 
-    </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+            // 뒤로가기 버튼
+            document.addEventListener("DOMContentLoaded", function () {
+                const backBtn = document.getElementById("backButton");
 
-    <!-- 스피너 -->
-    <div id="page-loading-spinner" class="d-none" style="
+                backBtn.addEventListener("click", function () {
+                    if (document.referrer && document.referrer !== window.location.href) {
+                        window.location.href = document.referrer;
+                    } else {
+                        // 만약 이전 페이지 정보가 없을 경우, 기본 경로로 이동 (예: 실습 목록 페이지)
+                        window.location.href = "/internship/isp/exrelation/myInternshipStatus";
+                    }
+                });
+            });
+
+        </script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+
+        <!-- 스피너 -->
+        <div id="page-loading-spinner" class="d-none" style="
         position: fixed;
         top: 0; left: 0;
         width: 100vw;
@@ -259,7 +298,7 @@
         justify-content: center;
         align-items: center;
      ">
-        <div style="
+            <div style="
         background: white;
         padding: 2rem 2.5rem;
         border-radius: 1.25rem;
@@ -267,8 +306,8 @@
         min-width: 220px;
         text-align: center;
      ">
-            <!-- ✨ fancy spinner -->
-            <div style="
+                <!-- ✨ fancy spinner -->
+                <div style="
             margin: 0 auto 1rem;
             width: 48px;
             height: 48px;
@@ -278,11 +317,11 @@
             animation: spin 1s linear infinite;
         "></div>
 
-            <div style="font-weight: 500; font-size: 1rem; color: #333;">
-                로딩 중입니다...
+                <div style="font-weight: 500; font-size: 1rem; color: #333;">
+                    로딩 중입니다...
+                </div>
             </div>
         </div>
-    </div>
 </body>
 
 </html>

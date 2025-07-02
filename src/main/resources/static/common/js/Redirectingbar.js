@@ -64,3 +64,40 @@ window.addEventListener("DOMContentLoaded", () => {
         }
     });
 });
+
+
+
+// 당근마켓 주황색
+const carrotOrange = "#FFFF00";
+
+// 모든 링크에 대해 이벤트 바인딩
+document.addEventListener("DOMContentLoaded", function () {
+    const links = document.querySelectorAll('.redirect-link');
+    const storageKey = "redirectingbar-selected";
+    let selected = sessionStorage.getItem(storageKey);
+
+    // 초기값: sessionStorage에 값이 없으면 학생 페이지를 주황색으로
+    if (!selected) {
+        const studentLink = document.querySelector('.redirect-link[data-link-key="student"]');
+        if (studentLink) studentLink.style.color = carrotOrange;
+    } else {
+        // 저장된 값이 있으면 해당 링크만 주황색으로
+        links.forEach(link => {
+            if (link.dataset.linkKey === selected) {
+                link.style.color = carrotOrange;
+            }
+        });
+    }
+
+    // 클릭 이벤트: 클릭한 링크를 sessionStorage에 저장하고 색상 변경
+    links.forEach(link => {
+        link.addEventListener('click', function () {
+            sessionStorage.setItem(storageKey, link.dataset.linkKey);
+            // 모든 링크 색상 초기화
+            links.forEach(l => l.style.color = "");
+            // 클릭한 링크만 주황색
+            link.style.color = carrotOrange;
+        });
+    });
+});
+

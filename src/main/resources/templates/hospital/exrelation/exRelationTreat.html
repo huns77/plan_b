@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
 
@@ -16,9 +16,27 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
+    <link rel="stylesheet" href="/hospital/css/ExRelSidebar.css">
+
+
     <style>
 
-        /*body {*/
+        .patient-tab {
+            cursor: pointer;
+            color: #555;
+            padding-bottom: 0.25rem;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .patient-tab.active {
+            color: #2d7efc; /* 선택된 탭: 파란색 */
+            font-weight: bold;
+            border-bottom: 2px solid #2d7efc;
+        }
+
+
+    /*body {*/
         /*    font-family: 'Noto Sans KR', sans-serif;*/
         /*}*/
 
@@ -87,6 +105,59 @@
             font-size: 22px;
             color: #1a1a1a;
         }
+
+
+        /* 기본 상태 (닫혔을 때)의 색상을 명확하게 정의합니다. */
+        /* 이미 CSS에 정의되어 있을 수 있으니 중복으로 추가하지 않도록 주의하세요. */
+        .colChartVisitHistory .spanChartVisitHistoryDate,
+        .colChartVisitHistory .spanChartVisitHistoryDay {
+            color: #555; /* 또는 검정색: #000 */
+            /* 부드러운 전환 효과를 추가하면 색상 변화가 자연스럽습니다. */
+            transition: color 0.2s ease;
+        }
+
+        /* 열렸을 때의 색상을 정의합니다. */
+        /* `!important`를 사용하지 않는 것이 좋지만, 다른 CSS 규칙에 계속 밀린다면 사용할 수 있습니다. */
+        .chart-visit-selected {
+            color: #2d7efc; /* 파란색 */
+            font-weight: bold;
+        }
+
+        .light-colored {
+            color: #a0a0a0; /* 연한 회색 */
+        }
+
+
+        :root {
+            /* 메인 텍스트 */
+            --text-color: #2c2c2c;
+            /* 서브 텍스트(레이블, 설명) */
+            --subtext-color: #555555;
+            /* 강조 텍스트(날짜, 주요 정보) */
+            --highlight-color: #1e88e5;
+            /* 보조 강조(아이콘, 보튼 등) */
+            --accent-color: #ff7043;
+        }
+
+        /* 공통 */
+        #chartVisitHistoryPagination span {
+            margin: 0 0.25rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--subtext-color);
+        }
+
+        /* 현재 페이지 강조 */
+        #chartVisitHistoryPagination span.current-page {
+            font-weight: bold;
+            color: var(--highlight-color);
+        }
+
+        /* 비활성(첫/마지막 페이지) */
+        #chartVisitHistoryPagination span.disabled {
+            color: #ccc;
+            cursor: default;
+        }
     </style>
 
 
@@ -102,7 +173,7 @@
     <div class="row">
         <div class="col ">
             <div class="row">
-                <div class="col-1 border-2 border-end sidebar">
+                <div class="col-1 border-2 border-end sidebar pe-0">
                     <div th:replace="~{hospital/exrelation/common/exrelationSidebar::exrelationSidebar}"></div>
                 </div>
 
@@ -136,20 +207,26 @@
                                 </div>
                                 <div class="col"></div>
                                 <div class="col-auto">
-                                    <i class="bi bi-list-ul"></i>
+<!--                                    <i class="bi bi-list-ul"></i>-->
                                 </div>
                             </div>
 
+<!--                            <div class="row mx-1 pt-2 pb-1 align-items-center text-center" style="font-size: 0.85rem">-->
+<!--                                <div id="colShowWaitingListBtn" class="col" style="cursor:pointer;">-->
+<!--                                    대기-->
+<!--                                </div>-->
+<!--                                <div id="colShowReservationListBtn" class="col">-->
+<!--                                    예약-->
+<!--                                </div>-->
+<!--                                <div id="colShowVisitedListBtn" class="col">-->
+<!--                                    완료-->
+<!--                                </div>-->
+<!--                            </div>-->
+
                             <div class="row mx-1 pt-2 pb-1 align-items-center text-center" style="font-size: 0.85rem">
-                                <div id="colShowWaitingListBtn" class="col" style="cursor:pointer;">
-                                    대기
-                                </div>
-                                <div id="colShowReservationListBtn" class="col">
-                                    예약
-                                </div>
-                                <div id="colShowVisitedListBtn" class="col">
-                                    완료
-                                </div>
+                                <div id="colShowWaitingListBtn" class="col patient-tab active">대기</div>
+                                <div id="colShowReservationListBtn" class="col patient-tab">예약</div>
+                                <div id="colShowVisitedListBtn" class="col patient-tab">완료</div>
                             </div>
 
                             <div class="row border-1 border-bottom">
@@ -163,15 +240,13 @@
                                         <div class="col border border-1" style="font-size: 0.9rem">
                                             <div class="row align-items-center py-2">
                                                 <div class="col-auto">
-                                                    <span>진료실1</span>(<span>의사1</span>)
+                                                    <span>진료실1</span>(<span>이은성</span>)
+                                                </div>
+                                                <div class="col-1"></div>
+                                                <div class="col-auto pe-0">
+                                                    <span  id="colWaitingCount" ></span><span>명</span>
                                                 </div>
                                                 <div class="col"></div>
-                                                <div id="colWaitingCount" class="col-auto pe-0">
-                                                    <!-- 3 -->
-                                                </div>
-                                                <div class="col-auto">
-                                                    <!--                                                                                <i class="bi bi-caret-down-fill"></i>-->
-                                                </div>
                                             </div>
                                             <div class="row border-1 border-bottom">
                                                 <div class="col"></div>
@@ -197,17 +272,17 @@
                                     <div class="row my-2">
                                         <div class="col border border-1 rounded" style="background-color: white">
 
-                                            <div class="row py-3  align-items-center">
+                                            <div class="row py-3   align-items-end">
                                                 <div class="col-4  border-1 border-end">
-                                                    <div class="row align-items-center">
-                                                        <div class="col-auto pe-0">
+                                                    <div class="row  align-items-end">
+                                                        <div class="col-auto ms-1 pe-0">
                                                             <i class="bi bi-person"></i>
                                                         </div>
                                                         <div id="chartStdId" class="col-auto" style="font-size: 0.9rem">
                                                             <!--                                                            s001-->
                                                         </div>
                                                         <div id="chartStdName" class="col-auto fw-bold"
-                                                             style="font-size: 1rem">
+                                                             style="font-size: 1.2rem">
                                                             <!--                                                            진준형-->
                                                         </div>
                                                         <div class="col-auto align-self-end" style="font-size: 0.75rem">
@@ -229,10 +304,10 @@
                                                         </div>
                                                         <div id="chartTemperature" class="col-auto"></div>
                                                         <div class="col"></div>
-                                                        <div class="colTreatFin col-2 text-center"
-                                                             style="font-size: 1rem">
-                                                            보내기
+                                                        <div class="colTreatFin col-auto text-center btn btn-success">
+                                                            차트 등록
                                                         </div>
+                                                        <div class="col-auto"></div>
                                                     </div>
                                                 </div>
 
@@ -247,6 +322,11 @@
                                                     <div class="row align-items-center">
                                                         <div class="col py-2 mx-1">
                                                             내원 이력
+                                                        </div>
+                                                        <div class="col-auto"></div>
+                                                        <!-- 페이징 컨테이너 추가 -->
+                                                        <div class="col">
+                                                            <nav id="chartVisitHistoryPagination"></nav>
                                                         </div>
                                                     </div>
 
@@ -267,29 +347,15 @@
 
                                                     <div class="row mx-0 py-2">
                                                         <div class="col-auto">
-                                                            <i class="bi bi-pencil-square"></i>
+                                                            📝
+                                                        </div>
+                                                        <div id="currentTime" class="col-auto ps-0">
+
                                                         </div>
                                                         <div class="col-auto">
-                                                            2025-06-14 10:00
-                                                        </div>
-                                                        <div class="col-auto">
-                                                            의사1
+                                                            담당의 : 이은성
                                                         </div>
                                                     </div>
-
-                                                    <!--                                                    <div class="row mx-1 mt-3">-->
-                                                    <!--                                                        <div class="col border border-1 rounded"-->
-                                                    <!--                                                             style="background-color: white">-->
-
-                                                    <!--                                                            <div class="row px-2 py-2 align-items-center">-->
-                                                    <!--                                                                <div class="col fw-bold">-->
-                                                    <!--                                                                    진단 및 처방-->
-                                                    <!--                                                                </div>-->
-                                                    <!--                                                            </div>-->
-
-                                                    <!--                                                            <div class="row border-1 border-bottom"></div>-->
-                                                    <!--                                                        </div>                                                   -->
-                                                    <!--                                                    </div>-->
 
                                                     <div class="row mx-1 mt-1">
                                                         <div class="col border border-1 rounded"
@@ -526,16 +592,17 @@
 
                                                         <div class="col">
                                                             <div class="row">
-                                                                <div class="col-auto">
-                                                                    <i class="bi bi-door-open"></i>
-                                                                </div>
+<!--                                                                <div class="col-auto">-->
+<!--&lt;!&ndash;                                                                    <i class="bi bi-door-open"></i>&ndash;&gt;-->
+<!--                                                                </div>-->
                                                                 <div class="col-2">
-                                                                    진료실 2
+                                                                    진료실 1
                                                                 </div>
                                                                 <div class="col"></div>
-                                                                <div class="colTreatFin col-2 text-center">
-                                                                    보내기
+                                                                <div class="colTreatFin col-auto text-center btn btn-success">
+                                                                    차트 등록
                                                                 </div>
+                                                                <div class="col-auto"></div>
                                                             </div>
                                                         </div>
 
@@ -626,6 +693,15 @@
                         </div>
                     </div>
 
+                    <div class="row">
+                        <!-- 모달 전용 페이징 컨테이너 -->
+                        <div class="col"></div>
+                        <div class="col">
+                            <nav id="modalVisitHistoryPagination"></nav>
+                        </div>
+                        <div class="col"></div>
+                    </div>
+
                 </div>
 
                 <!-- 푸터 -->
@@ -644,35 +720,72 @@
     <div class="rowEachWaiting row  ">
         <div class="col py-1">
             <div class="row gx-0 align-items-center">
-                <div class="colName col ellipsis">
+                <div class="colName col-auto ellipsis fw-bold" style="font-size: 0.9rem">
                     이름
                 </div>
 
-                <div class="colStdId col ellipsis" style="font-size: 0.7rem">
+                <div class="col-1"></div>
+
+                <div class="colStdId col ellipsis text-secondary" style="font-size: 0.7rem">
                     std_id
                 </div>
 
-                <!--                <div class="col-1"></div>-->
-                <div class="btn-group colIsEnter col text-center d-grid">
+
+                <div class="btn-group colIsEnter col text-center d-grid ms-2">
                     <!--                    <div class="btn-group">-->
-                    <button class="btnIsEnter pe-0 btn btn-outline-dark btn-sm dropdown-toggle border-0"
+                    <button class="btnIsEnter pe-0 py-0 btn  btn-sm dropdown-toggle border-0"
                             type="button"
                             data-bs-toggle="dropdown"
                             aria-expanded="false">
                     </button>
                     <ul class="dropdown-menu">
-                        <li><a class="dropdown-item waitingBtn" href="#">대기</a></li>
-                        <li><a class="dropdown-item treatBtn" href="#">진료중</a></li>
+                        <li><a class="dropdown-item waitingBtn text-warning" href="#">대기</a></li>
+                        <li><a class="dropdown-item treatBtn text-success" href="#">진료중</a></li>
                     </ul>
                     <!--                    </div>-->
                 </div>
             </div>
             <div class="row">
                 <div class="col-auto">
-                    <span class="colGender">
+                    <span class="colGender text-secondary" style="font-size: 0.7rem">
                         성별
                     </span>
-                    <span class="colAge">
+                    <span class="colAge text-secondary" style="font-size: 0.7rem">
+                        나이
+                    </span>
+                </div>
+                <div class="colPTComment col-auto ellipsis ">
+                    증상
+                </div>
+                <div class="colEr col-auto">
+                    <span class="badgeWaitingEr badge text-bg-danger"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="rowEachReservation row  ">
+        <div class="col py-1">
+            <div class="row gx-0 align-items-center">
+                <div class="colName col ellipsis fw-bold" style="font-size: 0.9rem">
+                    이름
+                </div>
+
+                <div class="colStdId col  ellipsis text-secondary" style="font-size: 0.7rem">
+                    std_id
+                </div>
+
+                <div class="col-1"></div>
+                <div class="colTime col text-center ">
+
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-auto">
+                    <span class="colGender text-secondary">
+                        성별
+                    </span>
+                    <span class="colAge text-secondary">
                         나이
                     </span>
                 </div>
@@ -684,82 +797,25 @@
         </div>
     </div>
 
-    <div class="rowEachReservation row  ">
-        <div class="col py-1">
-            <div class="row gx-0 align-items-center">
-                <div class="colName col">
-                    이름
-                </div>
-
-                <div class="colStdId col " style="font-size: 0.7rem">
-                    std_id
-                </div>
-
-                <div class="col-1"></div>
-                <div class="colIsEnter col text-center ">
-
-<!--                    &lt;!&ndash;                    <div class="btn-group">&ndash;&gt;-->
-<!--                    <button class="btnIsEnter pe-0 btn btn-outline-dark btn-sm dropdown-toggle border-0"-->
-<!--                            type="button"-->
-<!--                            data-bs-toggle="dropdown"-->
-<!--                            aria-expanded="false">-->
-<!--                    </button>-->
-<!--                    <ul class="dropdown-menu">-->
-<!--                        <li><a class="dropdown-item waitingBtn" href="#">대기</a></li>-->
-<!--                        <li><a class="dropdown-item treatBtn" href="#">진료중</a></li>-->
-<!--                    </ul>-->
-<!--                    &lt;!&ndash;                    </div>&ndash;&gt;-->
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-auto">
-                    <span class="colGender">
-                        성별
-                    </span>
-                    <span class="colAge">
-                        나이
-                    </span>
-                </div>
-                <div class="colPTComment col-auto">
-                    증상
-                </div>
-                <div class="colEr col-auto"></div>
-            </div>
-        </div>
-    </div>
-
     <div class="rowEachVisited row  ">
         <div class="col py-1">
             <div class="row gx-0 align-items-center">
-                <div class="colName col">
+                <div class="colName col ellipsis fw-bold" style="font-size: 0.9rem">
                     이름
                 </div>
 
-                <div class="colStdId col " style="font-size: 0.7rem">
+                <div class="colStdId col ellipsis text-secondary" style="font-size: 0.7rem">
                     std_id
                 </div>
-
-                <!--                <div class="col-1"></div>-->
-                <!--                <div class="btn-group colIsEnter col text-center d-grid">-->
-                <!--                    &lt;!&ndash;                    <div class="btn-group">&ndash;&gt;-->
-                <!--                    <button class="btnIsEnter pe-0 btn btn-outline-dark btn-sm dropdown-toggle border-0"-->
-                <!--                            type="button"-->
-                <!--                            data-bs-toggle="dropdown"-->
-                <!--                            aria-expanded="false">-->
-                <!--                    </button>-->
-                <!--                    <ul class="dropdown-menu">-->
-                <!--                        <li><a class="dropdown-item waitingBtn" href="#">대기</a></li>-->
-                <!--                        <li><a class="dropdown-item treatBtn" href="#">진료중</a></li>-->
-                <!--                    </ul>-->
-                <!--                    &lt;!&ndash;                    </div>&ndash;&gt;-->
-                <!--                </div>-->
+                <div class="col-1"></div>
+                <div class="colTime col text-center"></div>
             </div>
             <div class="row">
                 <div class="col-auto">
-                    <span class="colGender">
+                    <span class="colGender text-secondary">
                         성별
                     </span>
-                    <span class="colAge">
+                    <span class="colAge text-secondary">
                         나이
                     </span>
                 </div>
@@ -819,7 +875,7 @@
                 <div class="col">
 
                     <div class="row">
-                        <div class="col">
+                        <div class="col ">
                             <span class="spanChartVisitHistoryDate"><!--2025-06-14--></span> <span
                                 class="spanChartVisitHistoryDay" style="font-size: 0.8rem"><!--(오늘)--></span>
                         </div>
@@ -867,21 +923,21 @@
                         </div>
                     </div>
 
-                    <div class="row mt-2 mx-2 border-1 border-top"></div>
+                    <div class="row my-1 mx-2 border-1 border-top"></div>
 
-                    <div class="row mt-2">
+                    <div class="row mt-1">
                         <div class="col">
 
                             <div class="row mt-1" style="font-size: 0.9rem">
                                 <div class="col-auto">
                                     <i class="bi bi-capsule"></i>
                                 </div>
-                                <div class="colRxMeDetailBox col ps-0">
+                                <div class="colRxMeDetailBox col ps-0 ">
 
                                 </div>
                             </div>
 
-                            <div class="row mt-1 mx-2 border-1 border-top"></div>
+                            <div class="row my-1 mx-2 border-1 border-top"></div>
 
                             <div class="row mt-1" style="font-size: 0.9rem">
                                 <div class="col-auto">
@@ -903,7 +959,7 @@
         </div>
     </div>
 
-    <div class="rowEachDx row mt-1">
+    <div class="rowEachDx row mb-1 text-secondary" style="font-size: 0.9rem">
         <div class="colCertainDxName col-auto mx-auto">
             <!--증상 :-->
         </div>
@@ -912,7 +968,7 @@
         </div>
     </div>
 
-    <div class="rowEachRxMe row mt-1">
+    <div class="rowEachRxMe row mb-1 text-secondary" style="font-size: 0.9rem">
         <div class="colCertainRxMeName col-auto mx-auto">
             <!--약이름어쩌구저쩌구-->
         </div>
@@ -928,7 +984,7 @@
         </div>
     </div>
 
-    <div class="rowEachDxDis row mt-1">
+    <div class="rowEachDxDis row mb-1 text-secondary" style="font-size: 0.9rem">
         <div class="colCertainDxDisName col-auto mx-auto">
             <!--병명-->
         </div>

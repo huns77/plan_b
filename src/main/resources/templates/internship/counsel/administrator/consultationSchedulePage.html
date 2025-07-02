@@ -366,7 +366,7 @@ input[type="checkbox"].custom-checkbox:checked + label {
                         tmpl.querySelector(".grade").innerText = d.student.grade+"학년";
                         tmpl.querySelector(".name1").innerText = d.student.name;
                         tmpl.querySelector(".counselDate").innerText = d.time.counselDate;
-                        tmpl.querySelector(".counselTime").innerText = d.time.counselTime;
+                        tmpl.querySelector(".counselTime").innerText = d.time.counselTime.slice(0,5);
                         tmpl.querySelector(".counselDate1").innerText = d.time.counselDate;
                         tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
                         tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
@@ -374,7 +374,7 @@ input[type="checkbox"].custom-checkbox:checked + label {
                         if (content) {
                             content.innerText = d.counsel.content?.trim() ? d.counsel.content : "기재 사항 없음";
                             }
-                        tmpl.querySelector(".counselTime1").innerText = d.time.counselTime;
+                        tmpl.querySelector(".counselTime1").innerText = d.time.counselTime.slice(0,5);
                         tmpl.querySelector(".counselId").value = d.counsel.id;
                         tmpl.querySelector(".counselTimeId").value = d.counsel.counselTimeId;
                         tmpl.querySelector(".place").innerText = d.place.name;
@@ -389,9 +389,15 @@ input[type="checkbox"].custom-checkbox:checked + label {
 
                         const isp = tmpl.querySelector(".ispList");
                         // renderispList(isp, d.student.id); // 그대로 사용
-                        // tmpl.querySelector(".imageLink").imageLink.src = `/uploadFiles/${d.student.idPhotoFile}`;
-
+                        
+                        const imageLinkEl = tmpl.querySelector(".imageLink");
+                            
+                        imageLinkEl.src = `/uploadFiles/${d.student.idPhotoLoc}`;
+                            
                         // // 닫기 버튼 이벤트
+                        tmpl.querySelector(".counselListButton").addEventListener("click", (e) => {
+                            window.location.href = `/internship/counsel/admin/studentCounselingLogPage?studentId=${d.counsel.studentId}`});
+
                         tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
                         tmpl.querySelector(".completeBtn").addEventListener("click", (e) => completeCounsel(e.currentTarget));
                         tmpl.querySelector(".alterBtn").addEventListener("click",(e) => alterCounsellProcess(e.currentTarget));
@@ -455,17 +461,21 @@ input[type="checkbox"].custom-checkbox:checked + label {
         }
 
         function completeCounsel(btn){
-            const container = btn.closest(".accordion-item1");
-            document.getElementById("result").value = "";
-            const counselId = container.querySelector(".counselId").value;
-            const completeModal = bootstrap.Modal.getOrCreateInstance("#completeModal");
-            completeModal.show();
-            const conformBtn1 = document.getElementById("conformBtn1");
-            conformBtn1.addEventListener("click",()=>{
-            const result = document.getElementById("result").value
-                registerResult(counselId,result);
-            })
-        }
+        const container = btn.closest(".accordion-item1");
+        document.getElementById("result").value = "";
+        const counselId = container.querySelector(".counselId").value;
+        const completeModal = bootstrap.Modal.getOrCreateInstance("#completeModal");
+        completeModal.show();
+
+        const oldBtn = document.getElementById("conformBtn1");
+        const newBtn = oldBtn.cloneNode(true); // 버튼 복제
+        oldBtn.replaceWith(newBtn); // 기존 버튼 교체
+
+        newBtn.addEventListener("click", () => {
+            const result = document.getElementById("result").value;
+            registerResult(counselId, result);
+        });
+    }
 
         function registerResult(counselId,result){
             fetch("/api/internship/counsel/admin/registerResultProcess",{
@@ -894,18 +904,18 @@ input[type="checkbox"].custom-checkbox:checked + label {
                                         </div>
                                         <div class=" p-2 pt-3 row  border ">
                                             
-                                            <div class="col-3 d-flex g-0 border" style="height: 15em;">
-                                                <img class="img-fluid imageLink"
+                                            <div class="col-3 d-flex " style="height: 17em;">
+                                                <img class=" imageLink"
                                                             style="width: 100%;">
                                             </div>
 
-                                            <!-- <img th:src="|/uploadFiles/std/${student.studentNo}/${student.idPhotoLoc}|"
-                                     class="img-thumbnail rounded-0 shadow-sm"
-                                     onerror="this.src='/residence/manage/images/no_image.jpg'"
-                                     style="width: 9.375rem; height: 12.5rem; object-fit: cover;"> -->
-
                                             
                                             <div class="col-9 p-0 ps-2">
+
+                                                <div class="col-auto pe-0 m-0 pb-4 text-end ">
+                                                    <div class="btn btn-primary counselListButton" style="border: none; border-radius: 0; background-color:rgb(214, 110, 110)">상담이력</div>
+                                                </div> 
+
                                                 <div class="row ">
                                                     <div class="col">
                                                         <div class="row ">
@@ -968,7 +978,7 @@ input[type="checkbox"].custom-checkbox:checked + label {
                                                     <input type="hidden" class="placeId">
 
                                                 
-                                                <div class="row pt-4">
+                                                <!-- <div class="row pt-4">
                                                     <div class="col-auto">
                                                         세미나 참여 : 
                                                         
@@ -988,10 +998,10 @@ input[type="checkbox"].custom-checkbox:checked + label {
                                                     <div class="col ispList"> 
 
                                                     </div>
-                                                </div>
+                                                </div> -->
                                                 
                                                     
-                                                        
+                                                   
                                                     
                                                 
                                             </div>

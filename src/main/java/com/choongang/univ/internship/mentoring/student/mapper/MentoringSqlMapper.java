@@ -10,6 +10,8 @@ import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDeleteArti
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringInfoDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringMatchingDto;
+import com.choongang.univ.internship.mentoring.dto.InternshipMentoringReviewDto;
+import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
@@ -87,5 +89,46 @@ public interface MentoringSqlMapper {
     public void insertDeleteReason(InternshipMentoringDeleteArticleDto dto);
 
     public void markMentoringAsDeleted(int mentoringId);
+
+    // 멘토 구인글 삭제된 목록 가져오기
+    public List<AdministrationDto> findDeletedMentorArticleList();
+
+    public List<Map<String, Object>> selectDeletedMentorList();
+
+    public List<Map<String, Object>> selectDeletedMentorList(@Param("writerType") String writerType);
+
+    public List<Map<String, Object>> selectDeletedMentorListFixed();
+
+    // 내가 작성한 멘토 구인글 중 최신글 1개
+    public List<InternshipMentoringDto> findLatestMentorArticleByInfoId(int mentoringInfoId);
+
+    // 내가 작성한 멘티 구인글 중 최신글 1개
+    public List<InternshipMentoringDto> findLatestMenteeArticleByInfoId(int mentoringInfoId);
+
+    public Map<String, Object> findTargetInfoForReview(@Param("mentoringId") int mentoringId,
+            @Param("studentId") int studentId);
+
+    public void insertMentoringReview(InternshipMentoringReviewDto dto);
+
+    public void insertReview(InternshipMentoringReviewDto reviewDto);
+
+    // Mapper 인터페이스 기준
+    public List<InternshipMentoringReviewDto> findReviewDtoListByWriter(int writerId); // DTO용
+
+    public List<Map<String, Object>> findMyReviewList(int writerId);
+
+    public Map<String, Object> findReviewByTarget(@Param("targetId") int targetId, @Param("writerId") int writerId,
+            @Param("mentoringInfoId") int mentoringInfoId);
+
+    public List<Map<String, Object>> findReviewWrittenToMe(
+            @Param("mentoringInfoId") int mentoringInfoId, @Param("myStudentId") int myStudentId);
+
+    public InternshipMentoringReviewDto findReviewByWriterAndTarget(
+            @Param("writerId") int writerId,
+            @Param("targetId") int targetId,
+            @Param("mentoringInfoId") int mentoringInfoId);
+
+    public int countReviewByWriterAndMentoringId(@Param("writerId") int writerId,
+            @Param("mentoringId") int mentoringId);
 
 }

@@ -35,43 +35,56 @@
 
         /* 메뉴바 선택 부분 */
         .tab-item {
-            font-size: 0.9rem;
-            padding: 0.4rem 0.8rem;
-            border-radius: 0.375rem;
-            background-color: #f8f9fa;
-            cursor: pointer;
-            transition: background-color 0.2s ease-in-out;
-        }
+    font-size: 1rem;
+    font-weight: 500;
+    padding: 0.6rem 1.2rem;
+    border-radius: 1rem;
+    background-color: #f1f5f9;
+    color: #374151;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: inset 0 0 0 1px transparent;
+}
 
-        .tab-item-select {
-            font-size: 0.9rem;
-            padding: 0.4rem 0.8rem;
-            border-radius: 0.375rem;
-            background-color: #dbeafe;
-            color: #1d4ed8;
-            cursor: pointer;
-            transition: background-color 0.2s ease-in-out;
-        }
+.tab-item:hover {
+    background-color: #e2e8f0;
+    color: #1e40af;
+    box-shadow: inset 0 0 0 1px #cbd5e1;
+}
 
-        .tab-item:hover {
-            background-color: #e9ecef;
-        }
+.tab-item-select {
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 0.6rem 1.2rem;
+    border-radius: 1rem;
+    background-color: #dbeafe;
+    color: #1e3a8a;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
 
-        .tab-item-color {
-            color: #495057;
-            margin-right: 0.3rem;
-        }
+.tab-item-color {
+    color: inherit;
+    margin-right: 0.4rem;
+}
 
-        .tab-item.active {
-            background-color: #dbeafe;
-            color: #1d4ed8;
-            font-weight: 600;
-        }
+.tab-item i {
+    font-size: 1rem;
+    vertical-align: middle;
+}
 
-        .tab-item i {
-            font-size: 0.9rem;
-            vertical-align: middle;
-        }
+.tab-item.active {
+    background-color: #dbeafe;
+    color: #1e3a8a;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
 
 
         /* ✅ 테이블 헤더와 본문 공통 스타일 */
@@ -212,11 +225,11 @@
                             const row = document.createElement("tr");
                             row.innerHTML = `
                                 <td>${article.type}</td>
-                                <td style="cursor:pointer; color:black;" onclick="openArticleModal('${escapeQuotes(article.title)}', '${escapeQuotes(article.content)}')">
+                                <td style="cursor:pointer; color:black;" onclick="openArticleModal(${article.id})">
                                     ${article.title}
                                 </td>
                                 <td>${lecturer.name}</td> <!-- ✅ 강사명 표시 -->
-                                <td>1</td>
+                                <td>${article.readCount}</td>
                                 <td>${formatDate(new Date(article.createdAt))}</td>
                             `;
                             container.appendChild(row);
@@ -235,15 +248,26 @@
             return `${date.getFullYear()}.${(date.getMonth() + 1).toString().padStart(2, "0")}.${date.getDate().toString().padStart(2, "0")}`;
         }
 
-        function openArticleModal(title, content) {
-            const articleTitle = document.getElementById("articleTitle");
-            articleTitle.innerText = title;
+        function openArticleModal(lectureArticleId) {
+            fetch(`/api/exRelation/lifeEduStudent/updateReadCount?lectureArticleId=${lectureArticleId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const article = json.lectureArticleDto;
 
-            const articleContent = document.getElementById("articleContent");
-            articleContent.innerText = content;
+                    const articleTitle = document.getElementById("articleTitle");
+                    articleTitle.innerText = article.title;
 
-            const modal = new bootstrap.Modal(document.getElementById("readDetailArticle"));
-            modal.show();
+                    const articleContent = document.getElementById("articleContent");
+                    articleContent.innerText = article.content;
+
+                    const modal = new bootstrap.Modal(document.getElementById("readDetailArticle"));
+                    modal.show();
+                });
+        }
+
+
+        function returnBoardPage() {
+            location.href=`/exRelation/lifeEduStudent/education/classroom/boardPage?enrollmentId=${enrollmentId}&studentId=${studentId}`;
         }
 
         /* 메뉴 선택 */
@@ -464,7 +488,7 @@
         </div>
       </div>
       <div class="modal-footer border-top-0">
-        <button type="button" class="btn btn-color" data-bs-dismiss="modal">확인</button>
+        <button type="button" class="btn btn-color" onclick="returnBoardPage()">확인</button>
       </div>
     </div>
   </div>
