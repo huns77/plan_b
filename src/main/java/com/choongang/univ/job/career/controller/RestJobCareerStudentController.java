@@ -390,7 +390,7 @@ public class RestJobCareerStudentController {
         for(int applicationId : applyPassIdList) {
             System.out.println("진짜 체크하는 쪽에서 배열 applyPassIdList " + applicationId);
             // 여기서 업데이트 로직
-            // jobCareerStudentService.updateApplication(applicationId);
+            jobCareerStudentService.updateApplication(applicationId);
         }
 
         map.put("result", "success");
