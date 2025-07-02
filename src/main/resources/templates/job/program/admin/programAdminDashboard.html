@@ -200,235 +200,341 @@
                         </div>
 
 
-                        <!-- 7. 월별 신청자 수 (꺾은선 그래프) + 4. 프로그램 만족도 비교 (막대그래프) -->
+                        <!-- 2] 월별 신청자 수 vs 수료율 + 3] 일별 조회수 vs 신청수 -->
+                        <div class="row mb-4">
+
+                            <!-- 2] 월별 신청자 수 vs 수료율 -->
+                            <div class="col-md-6">
+
+                            <div class="card shadow-sm mb-4">
+                              <div class="card-header semi-title">월별 신청자 수 vs 수료율</div>
+                              <div class="card-body">
+                                <canvas id="monthlyApplyCompleteChart"></canvas>
+                              </div>
+                            </div>
+
+                            <script th:inline="javascript">
+                              const monthlyApplyCompleteList = /*[[${monthlyApplyCompleteList}]]*/ [];
+
+                              console.log("📊 월별 신청자 수/수료율 리스트", monthlyApplyCompleteList);
+
+                              const monthlyLabels = monthlyApplyCompleteList.map(item => {
+                                const rawMonth = item.month;
+                                return rawMonth ? rawMonth.slice(5) : '';
+                              });
+                              const monthlyApplyCounts = monthlyApplyCompleteList.map(item => item.applicantCount);
+                              const completeRates = monthlyApplyCompleteList.map(item => item.completeRate);
+
+                              new Chart(document.getElementById("monthlyApplyCompleteChart"), {
+                                type: 'bar',
+                                data: {
+                                  labels: monthlyLabels,
+                                  datasets: [
+
+                                    {
+                                      type: 'line',
+                                      label: '수료율 (%)',
+                                      data: completeRates,
+                                      borderColor: '#FF6384',
+                                      tension: 0.3,
+                                      pointRadius: 4,
+                                      pointBackgroundColor: '#FF6384',
+                                      yAxisID: 'y2'
+                                    },
+                                    {
+                                      type: 'bar',
+                                      label: '신청자 수',
+                                      data: monthlyApplyCounts,
+                                      backgroundColor: '#A7C8F2'
+                                    }
+                                  ]
+                                },
+                                options: {
+                                  responsive: true,
+                                  devicePixelRatio: 3,
+                                  scales: {
+                                    y: {
+                                      beginAtZero: true,
+                                      position: 'left',
+                                      title: { display: true, text: '신청자 수' }
+                                    },
+                                    y2: {
+                                      beginAtZero: true,
+                                      position: 'right',
+                                      title: { display: true, text: '수료율 (%)' },
+                                      grid: { drawOnChartArea: false }
+                                    }
+                                  }
+                                }
+                              });
+                            </script>
+
+
+                            </div>
+
+                            <!-- 3] 일별 조회수 vs 신청수 -->
+                            <div class="col-md-6">
+                              <div class="card shadow-sm mb-4">
+                                <div class="card-header semi-title">일별 조회수 vs 신청수</div>
+                                <div class="card-body">
+                                  <canvas id="dailyViewApplyChart"></canvas>
+                                </div>
+                              </div>
+
+                              <script th:inline="javascript">
+                                const dailyViewApplyList = [[${dailyViewApplyList}]] || [];
+
+                                console.log("📊 일별 조회수/신청수 리스트", dailyViewApplyList);
+
+                                const dailyLabels = dailyViewApplyList.map(item => {
+                                  const rawDate = item.date || item.DATE;
+                                  return rawDate ? rawDate.slice(5) : '';
+                                });
+
+                                const viewCounts = dailyViewApplyList.map(item => item.viewCount || item.VIEWCOUNT);
+                                const dailyApplyCounts = dailyViewApplyList.map(item => item.applyCount || item.APPLYCOUNT);
+
+                                new Chart(document.getElementById("dailyViewApplyChart"), {
+                                  type: 'bar',
+                                  data: {
+                                    labels: dailyLabels,
+                                    datasets: [
+                                      {
+                                        type: 'line',
+                                        label: '신청 수',
+                                        data: dailyApplyCounts,
+                                        borderColor: '#FF6384',
+                                        tension: 0.3,
+                                        pointRadius: 4,
+                                        pointBackgroundColor: '#FF6384'
+                                      },
+                                      {
+                                        type: 'bar',
+                                        label: '조회수',
+                                        data: viewCounts,
+                                        backgroundColor: '#A7C8F2'
+                                      }
+                                    ]
+                                  },
+                                  options: {
+                                    responsive: true,
+                                    devicePixelRatio: 3,
+                                    scales: {
+                                      y: { beginAtZero: true }
+                                    }
+                                  }
+                                });
+                              </script>
+
+
+
+
+
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- 4] 일별 신청 및 마감 수 (최근 7일) + 5] 카테고리별 신청자 수 vs 수료자 수 -->
                         <div class="row mb-4">
 
                             <div class="col-md-6">
-
-                                <!-- 7. 월별 신청자 수 (꺾은선 그래프) -->
-                                <!-- 7. 최근 6개월간 신청자 수 꺾은선 그래프 -->
-                                <div class="card shadow-sm">
-                                    <div class="card-header semi-title">월별 신청자 수</div>
-                                    <div class="card-body"><canvas id="applyTrendChart" width="600" height="300"></canvas></div>
+                                <!-- 4] 일별 신청 및 마감 수 (최근 7일) -->
+                                <div class="card shadow-sm mb-4">
+                                  <div class="card-header semi-title">일별 신청 및 마감 수 (최근 7일)</div>
+                                  <div class="card-body">
+                                    <canvas id="applyCloseChart"></canvas>
+                                  </div>
                                 </div>
-                                
-                                <script th:inline="javascript">
-                                    const trendData = /*[[${monthlyApplyStats}]]*/ [];
-                                
-                                    const trendLabels = trendData.map(item => item.month); // 예: ["2025-01", "2025-02", ...]
-                                    const trendCounts = trendData.map(item => item.applyCount); // 예: [12, 18, 9, ...]
-                                
-                                    new Chart(document.getElementById("applyTrendChart"), {
-                                    type: 'line',
-                                    data: {
-                                        labels: trendLabels,
-                                        datasets: [{
-                                        label: '신청자 수',
-                                        data: trendCounts,
-                                        fill: false,
-                                        borderColor: '#4D8BFF',
-                                        tension: 0.3,
-                                        pointRadius: 4,
-                                        pointBackgroundColor: '#4D8BFF'
-                                        }]
-                                    },
-                                    options: {
+
+                                  <script th:inline="javascript">
+                                    const dailyApplyCloseList = [[${dailyApplyCloseList}]] || [];
+
+                                    const days = dailyApplyCloseList.map(item => {
+                                      const rawDate = item.date || item.DATE;
+                                      return rawDate ? rawDate.slice(5) : '';
+                                    });
+
+                                    const dailyApplies = dailyApplyCloseList.map(item => item.applyCount || item.APPLYCOUNT);
+                                    const dailyCloses = dailyApplyCloseList.map(item => item.closeCount || item.CLOSECOUNT);
+
+                                    new Chart(document.getElementById("applyCloseChart"), {
+                                      type: 'bar',
+                                      data: {
+                                        labels: days,
+                                        datasets: [
+                                          {
+                                            type: 'line',
+                                            label: '마감 수',
+                                            data: dailyCloses,
+                                            borderColor: '#FF6384',
+                                            pointBackgroundColor: '#FF6384',
+                                            tension: 0.3,
+                                            fill: false
+                                          },
+                                          {
+                                            type: 'bar',
+                                            label: '신청 수',
+                                            data: dailyApplies,
+                                            backgroundColor: '#A7C8F2'
+                                          }
+                                        ]
+                                      },
+                                      options: {
                                         responsive: true,
                                         devicePixelRatio: 3,
                                         scales: {
-                                        y: {
-                                            beginAtZero: true,
-                                            ticks: { stepSize: 1 }
+                                          y: { beginAtZero: true }
                                         }
-                                        }
-                                    }
+                                      }
                                     });
-                                </script>
-
-                            </div>
+                                  </script>
 
 
-                                <!-- 4. 프로그램 만족도 비교 (막대그래프) -->
-                                <div class="col-md-6">
-                                <div class="card shadow-sm">
-                                    <div class="card-header semi-title">프로그램 만족도 비교</div>
-                                    <div class="card-body"><canvas id="satisfactionChart" width="600" height="300"></canvas></div>
-                                </div>
-                                </div>
-
-                                <script th:inline="javascript">
-                                const satisfactionData = /*[[${satisfactionList}]]*/ [];
-
-                                const labels = satisfactionData.map(item => item.programTitle);
-                                const data = satisfactionData.map(item => item.avgRating);
-
-                                new Chart(document.getElementById("satisfactionChart"), {
-                                    type: 'bar',
-                                    data: {
-                                    labels: labels,
-                                    datasets: [{
-                                        label: '평균 평점',
-                                        data: data,
-                                        backgroundColor: '#E1E6EF',
-                                        borderRadius: 6,
-                                    }]
-                                    },
-                                    options: {
-                                    responsive: true,
-                                    devicePixelRatio: 3,
-                                    scales: {
-                                        y: {
-                                        suggestedMin: 0,
-                                        suggestedMax: 5,
-                                        ticks: { stepSize: 1 }
-                                        }
-                                    }
-                                    }
-                                });
-                                </script>
-
-
-                        </div>
-
-                        <!-- 조회수 Top 5 프로그램 (가로 그래프) + 신청자 Top 5 프로그램 (가로 그래프) -->
-                        <div class="row mb-4">
-
-                            <div class="col-md-6">
-                                <!-- 조회수 Top 5 프로그램 (가로 그래프) -->
-                                <div class="card shadow-sm">
-                                <div class="card-header semi-title">조회수 Top 5</div>
-
-                                <canvas id="viewTopChart" width="600" height="300"></canvas>
-                                </div>
-
-                                <script th:inline="javascript">
-                                const viewTopData = /*[[${topViewedPrograms}]]*/ [];
-
-                                const viewLabels = viewTopData.map(item => item.programTitle);
-                                const viewCounts = viewTopData.map(item => item.programViewCount);
-
-                                new Chart(document.getElementById("viewTopChart"), {
-                                    type: 'bar',
-                                    data: {
-                                    labels: viewLabels,
-                                    datasets: [{
-                                        label: '조회수',
-                                        data: viewCounts,
-                                        backgroundColor: '#1C2D5A',
-                                        borderRadius: 0
-                                    }]
-                                    },
-                                    options: {
-                                    indexAxis: 'y',
-                                    devicePixelRatio: 3,
-                                    scales: {
-                                        x: {
-                                        beginAtZero: true
-                                        }
-                                    }
-                                    }
-                                });
-                                </script>
 
                             </div>
 
                             <div class="col-md-6">
 
-                                <!-- 신청자 Top 5 프로그램 (가로 그래프) -->
-                                <div class="card shadow-sm">
-                                <div class="card-header semi-title">신청자 Top 5 프로그램</div>
-
-                                <canvas id="applyTopChart" width="600" height="300"></canvas>
-
-                                <script th:inline="javascript">
-                                const applyTopData = /*[[${topAppliedPrograms}]]*/ [];
-
-                                const applyLabels = applyTopData.map(item => item.programTitle);
-                                const applyCounts = applyTopData.map(item => item.applicantCount);
-
-                                new Chart(document.getElementById("applyTopChart"), {
-                                    type: 'bar',
-                                    data: {
-                                    labels: applyLabels,
-                                    datasets: [{
-                                        label: '신청자 수',
-                                        data: applyCounts,
-                                        backgroundColor: '#4D8BFF',
-                                        borderRadius: 0
-                                    }]
-                                    },
-                                    options: {
-                                    indexAxis: 'y',
-                                    devicePixelRatio: 3,
-                                    scales: {
-                                        x: {
-                                        beginAtZero: true
-                                        }
-                                    }
-                                    }
-                                });
-                                </script>
-
-                            </div>
-
-                            </div>
-
-                        </div>
-
-                        <!-- 5. 카테고리별 등록 프로그램 수 + 현재 등록된 카테고리 개수 표시 (막대그래프) ++ 8. 카테고리별 평균 평점 -->
-                        <div class="row mb-4">
-
-                            <div class="col-md-6">
-                                <!-- 5. 카테고리별 등록 프로그램 수 + 현재 등록된 카테고리 개수 표시 (막대그래프) -->
-                                <div class="card shadow-sm">
-                                <div class="card-header d-flex justify-content-between semi-title">
-                                    <span>카테고리별 프로그램 등록 수</span>
-                                    <span class="text-muted small">총 <span th:text="${categoryCount}">0</span>개 카테고리</span>
-                                </div>
+                              <!-- 5] 카테고리별 신청자 수 vs 수료자 수 -->
+                              <div class="card shadow-sm mb-4">
+                                <div class="card-header semi-title">카테고리별 신청자 수 vs 수료자 수</div>
                                 <div class="card-body">
-                                    <canvas id="categoryChart" width="600" height="300"></canvas>
+                                  <canvas id="categoryApplyCompleteChart"></canvas>
                                 </div>
-                                </div>
+                              </div>
 
-                                <script th:inline="javascript">
-                                const categoryData = /*[[${categoryProgramList}]]*/ [];
+                              <script th:inline="javascript">
+                                const categoryApplyCompleteList = /*[[${categoryApplyCompleteList}]]*/ [];
 
-                                const categoryLabels = categoryData.map(item => item.categoryName);
-                                const categoryCounts = categoryData.map(item => item.programCount);
+                                const categoryLabels = categoryApplyCompleteList.map(item => item.categoryName);
+                                const applicantCounts = categoryApplyCompleteList.map(item => item.applicantCount);
+                                const completeCounts = categoryApplyCompleteList.map(item => item.completeCount);
 
-                                new Chart(document.getElementById("categoryChart"), {
-                                    type: 'bar',
-                                    data: {
+                                new Chart(document.getElementById("categoryApplyCompleteChart"), {
+                                  type: 'bar',
+                                  data: {
                                     labels: categoryLabels,
-                                    datasets: [{
-                                        label: '등록된 프로그램 수',
-                                        data: categoryCounts,
-                                        backgroundColor: '#A7C8F2',
-                                        borderRadius: 0,
-                                    }]
-                                    },
-                                    options: {
+                                    datasets: [
+
+                                      {
+                                        type: 'line',
+                                        label: '수료자 수',
+                                        data: completeCounts,
+                                        borderColor: '#FF6384',
+                                        tension: 0.3,
+                                        pointRadius: 4,
+                                        pointBackgroundColor: '#FF6384'
+                                      },
+                                      {
+                                        type: 'bar',
+                                        label: '신청자 수',
+                                        data: applicantCounts,
+                                        backgroundColor: '#A7C8F2'
+                                      }
+                                    ]
+                                  },
+                                  options: {
                                     responsive: true,
                                     devicePixelRatio: 3,
                                     scales: {
-                                        y: {
-                                        suggestedMin: 0,
-                                        ticks: { stepSize: 1 }
-                                        }
+                                      y: { beginAtZero: true }
                                     }
-                                    }
+                                  }
                                 });
-                                </script>
+                              </script>
+
 
                             </div>
 
+                        </div>
 
-                            <!-- 8. 카테고리별 평균 평점 -->
+
+                        <!-- 6] 카테고리별 등록 프로그램 수 + 7] 카테고리별 평균 평점 -->
+                        <div class="row mb-4">
+
+                          <!-- 6] 카테고리별 등록 프로그램 수 -->
+                            <div class="col-md-6">
+                              <div class="card shadow-sm h-140">
+                                  <div class="card-header semi-title">카테고리별 프로그램 등록 수</div>
+                                  <div class="card-body">
+                                  <div class="row align-items-center">
+                                      <!-- 도넛 차트 -->
+                                      <div class="col-6">
+                                      <canvas id="categoryProgramCountChart" style="max-width: 100%;"></canvas>
+                                      </div>
+
+                                      <!-- 레이블 리스트 -->
+                                      <div class="col-6">
+                                      <ul class="list-unstyled mb-0" id="categoryLegendList">
+                                          <!-- 자바스크립트로 동적 렌더링 -->
+                                      </ul>
+                                      </div>
+                                  </div>
+
+                                  <!-- Chart.js & ChartDataLabels -->
+                                  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+                                  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+
+                                  <script th:inline="javascript">
+                                      const categoryDonutData = /*[[${categoryProgramCount}]]*/ [];
+                                      const donutLabels = categoryDonutData.map(item => item.categoryName);
+                                      const donutCounts = categoryDonutData.map(item => item.count);
+                                      const donutColors = ['#1C2D5A', '#4D8BFF', '#A7C8F2', '#73C6B6', '#D6E4F0', '#2F80ED'];
+
+                                      // 도넛 차트
+                                      new Chart(document.getElementById('categoryProgramCountChart'), {
+                                      type: 'doughnut',
+                                      data: {
+                                          labels: donutLabels,
+                                          datasets: [{
+                                          data: donutCounts,
+                                          backgroundColor: donutColors
+                                          }]
+                                      },
+                                      options: {
+                                          cutout: '60%',
+                                          plugins: {
+                                          legend: { display: false },
+                                          tooltip: { enabled: false },
+                                          datalabels: {
+                                              color: '#000',
+                                              font: { weight: 'bold', size: 12 },
+                                              formatter: (value, context) => {
+                                              const sum = context.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                                              const percentage = (value / sum * 100).toFixed(1);
+                                              return percentage + '%';
+                                              }
+                                          }
+                                          }
+                                      },
+                                      plugins: [ChartDataLabels]
+                                      });
+
+                                      // 오른쪽 카테고리 텍스트 + 색상 박스 렌더링
+                                      const legendList = document.getElementById('categoryLegendList');
+                                      donutLabels.forEach((label, index) => {
+                                      const li = document.createElement('li');
+                                      li.className = 'mb-2 d-flex align-items-center';
+                                      li.innerHTML = `
+                                          <span style="display:inline-block; width:12px; height:12px; background-color:${donutColors[index]}; margin-right:8px; border-radius: 2px;"></span>
+                                          <span style="font-size: 0.9rem; color: #6c757d;">${label}</span>
+                                      `;
+                                      legendList.appendChild(li);
+                                      });
+                                  </script>
+                                  </div>
+                              </div>
+                            </div>
+
+
+                            <!-- 7] 카테고리별 평균 평점 -->
                             <div class="col-md-6">
                                 <div class="card shadow-sm">
                                 <div class="card-header semi-title">카테고리별 평균 평점</div>
                                 <div class="card-body">
-                                    <canvas id="categoryAvgRatingChart" width="600" height="300"></canvas>
+                                    <canvas id="categoryAvgRatingChart" width="600"></canvas>
                                 </div>
                                 </div>
 
@@ -445,7 +551,7 @@
                                     datasets: [{
                                         label: '평균 평점',
                                         data: catRatings,
-                                        backgroundColor: '#73C6B6',
+                                        backgroundColor: '#A7C8F2',
                                         borderRadius: 5
                                     }]
                                     },
@@ -466,174 +572,66 @@
 
                         </div>
 
-                        <!-- 6. 카테고리별 조회수 순위 (Top 5) + 3. 프로그램 신청자 수 랭킹 Top 5 + 2. 프로그램 조회수 랭킹 Top 5 -->
+                        <!-- 8] 신청자 수 Top 5 + 9] 프로그램 조회수 랭킹 Top 5 -->
                         <div class="row mb-4">
 
-                            <div class="col-md-4">
-                            <div class="card shadow-sm h-100">
-                                <div class="card-header semi-title">카테고리별 프로그램 등록 수</div>
-                                <div class="card-body">
-                                <div class="row align-items-center">
-                                    <!-- 도넛 차트 -->
-                                    <div class="col-6">
-                                    <canvas id="categoryProgramCountChart" style="max-width: 100%;"></canvas>
-                                    </div>
-
-                                    <!-- 레이블 리스트 -->
-                                    <div class="col-6">
-                                    <ul class="list-unstyled mb-0" id="categoryLegendList">
-                                        <!-- 자바스크립트로 동적 렌더링 -->
-                                    </ul>
-                                    </div>
-                                </div>
-
-                                <!-- Chart.js & ChartDataLabels -->
-                                <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-                                <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
-
-                                <script th:inline="javascript">
-                                    const categoryDonutData = /*[[${categoryProgramCount}]]*/ [];
-                                    const donutLabels = categoryDonutData.map(item => item.categoryName);
-                                    const donutCounts = categoryDonutData.map(item => item.count);
-                                    const donutColors = ['#1C2D5A', '#4D8BFF', '#A7C8F2', '#73C6B6', '#D6E4F0', '#2F80ED'];
-
-                                    // 도넛 차트
-                                    new Chart(document.getElementById('categoryProgramCountChart'), {
-                                    type: 'doughnut',
-                                    data: {
-                                        labels: donutLabels,
-                                        datasets: [{
-                                        data: donutCounts,
-                                        backgroundColor: donutColors
-                                        }]
-                                    },
-                                    options: {
-                                        cutout: '60%',
-                                        plugins: {
-                                        legend: { display: false },
-                                        tooltip: { enabled: false },
-                                        datalabels: {
-                                            color: '#000',
-                                            font: { weight: 'bold', size: 12 },
-                                            formatter: (value, context) => {
-                                            const sum = context.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
-                                            const percentage = (value / sum * 100).toFixed(1);
-                                            return percentage + '%';
-                                            }
-                                        }
-                                        }
-                                    },
-                                    plugins: [ChartDataLabels]
-                                    });
-
-                                    // 오른쪽 카테고리 텍스트 + 색상 박스 렌더링
-                                    const legendList = document.getElementById('categoryLegendList');
-                                    donutLabels.forEach((label, index) => {
-                                    const li = document.createElement('li');
-                                    li.className = 'mb-2 d-flex align-items-center';
-                                    li.innerHTML = `
-                                        <span style="display:inline-block; width:12px; height:12px; background-color:${donutColors[index]}; margin-right:8px; border-radius: 2px;"></span>
-                                        <span style="font-size: 0.9rem; color: #6c757d;">${label}</span>
-                                    `;
-                                    legendList.appendChild(li);
-                                    });
-                                </script>
-                                </div>
-                            </div>
-                            </div>
-
-
-
-                            
-                        <div class="col-md-4">
-                          <!-- 신청자 수 Top 5 -->
-                          <div class="card shadow-sm h-80">
-                            <div class="card-header semi-title">신청자 수 Top 5</div>
-                            <div class="card-body p-2">
-                              <table class="table table-sm table-hover text-center align-middle mb-0">
-                                <thead class="table-light">
-                                  <tr class="text-muted">
-                                    <th style="white-space: nowrap;">순위</th>
-                                    <th style="white-space: nowrap;">프로그램명</th>
-                                    <th style="white-space: nowrap;">신청자 수</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  <tr th:each="program, stat : ${topAppliedPrograms}" class="text-muted">
-                                    <td th:text="${stat.index + 1}">1</td>
-                                    <td th:text="${program.programTitle}"
-                                        style="max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                      제목
-                                    </td>
-                                    <td th:text="${program.applicantCount}">100</td>
-                                  </tr>
-                                </tbody>
-                              </table>
+                          <div class="col-md-6">
+                            <!-- 8] 신청자 수 Top 5 -->
+                            <div class="card shadow-sm h-80">
+                              <div class="card-header semi-title">프로그램 신청자 수 Top 5</div>
+                              <div class="card-body p-2">
+                                <table class="table table-sm table-hover text-center align-middle mb-0">
+                                  <thead class="table-light">
+                                    <tr class="text-muted">
+                                      <th style="white-space: nowrap;">순위</th>
+                                      <th style="white-space: nowrap;">프로그램명</th>
+                                      <th style="white-space: nowrap;">신청자 수</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    <tr th:each="program, stat : ${topAppliedPrograms}" class="text-muted">
+                                      <td th:text="${stat.index + 1}">1</td>
+                                      <td th:text="${program.programTitle}"
+                                          style="max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                        제목
+                                      </td>
+                                      <td th:text="${program.applicantCount}">100</td>
+                                    </tr>
+                                  </tbody>
+                                </table>
+                              </div>
                             </div>
                           </div>
-                        </div>
 
-                        <div class="col-md-4">
-                          <!-- 조회수 Top 5 -->
-                          <div class="card shadow-sm h-80">
-                            <div class="card-header semi-title">조회수 Top 5</div>
-                            <div class="card-body p-2">
-                              <table class="table table-sm table-hover text-center align-middle mb-0">
-                                <thead class="table-light">
-                                  <tr class="text-muted">
-                                    <th style="white-space: nowrap;">순위</th>
-                                    <th style="white-space: nowrap;">프로그램명</th>
-                                    <th style="white-space: nowrap;">조회수</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  <tr th:each="program, stat : ${topViewedPrograms}" class="text-muted">
-                                    <td th:text="${stat.index + 1}">1</td>
-                                    <td th:text="${program.programTitle}"
-                                        style="max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                      제목
-                                    </td>
-                                    <td th:text="${program.programViewCount}">100</td>
-                                  </tr>
-                                </tbody>
-                              </table>
+                          <div class="col-md-6">
+                            <!-- 9] 조회수 Top 5 -->
+                            <div class="card shadow-sm h-80">
+                              <div class="card-header semi-title">프로그램 조회수 Top 5</div>
+                              <div class="card-body p-2">
+                                <table class="table table-sm table-hover text-center align-middle mb-0">
+                                  <thead class="table-light">
+                                    <tr class="text-muted">
+                                      <th style="white-space: nowrap;">순위</th>
+                                      <th style="white-space: nowrap;">프로그램명</th>
+                                      <th style="white-space: nowrap;">조회수</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    <tr th:each="program, stat : ${topViewedPrograms}" class="text-muted">
+                                      <td th:text="${stat.index + 1}">1</td>
+                                      <td th:text="${program.programTitle}"
+                                          style="max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                        제목
+                                      </td>
+                                      <td th:text="${program.programViewCount}">100</td>
+                                    </tr>
+                                  </tbody>
+                                </table>
+                              </div>
                             </div>
                           </div>
-                        </div>
-
-
-
 
                         </div>
-
-
-
-
-                                <!-- 6. 카테고리별 조회수 순위 (Top 5) -->
-                                <!-- <div class="card shadow-sm">
-                                <div class="card-header">카테고리별 조회수 Top 5</div>
-                                <div class="card-body p-2">
-                                    <table class="table table-sm text-center mb-0">
-                                        <thead class="table-light">
-                                        <tr>
-                                            <th>순위</th>
-                                            <th>카테고리명</th>
-                                            <th>총 조회수</th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                        <tr th:each="item, stat : ${topCategoryViews}">
-                                            <td th:text="${stat.index + 1}">1</td>
-                                            <td th:text="${item.categoryName}">카테고리명</td>
-                                            <td th:text="${item.totalViews}">0</td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                                </div> -->
-
-
-
 
 
 
