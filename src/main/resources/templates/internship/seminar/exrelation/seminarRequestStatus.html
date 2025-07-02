@@ -113,6 +113,10 @@
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
+        .state-finished { color: gray;}
+        .state-upcoming { color: rgb(255, 69, 69);}
+        .state-ongoing {color: green;}
+        .state-waiting {color: rgb(71, 129, 255);}
     </style>
 
 </head>
@@ -223,7 +227,7 @@
                                 <thead class="table-secondary">
                                     <tr>
                                         <th style="width: 8%;">요청유형</th>
-                                        <th style="width: 33%;">세미나 제목</th>
+                                        <th style="width: 33%;">세미나명</th>
                                         <th style="width: 20%;">요청 사유</th>
                                         <th style="width: 10%;">요청 상태</th>
                                         <th style="width: 15%;">요청일시</th>
@@ -250,11 +254,11 @@
 </main>
 
 <!-- 수정요청 상세 모달 -->
-<div class="modal fade" id="requestDetailModal" tabindex="-1" aria-labelledby="requestDetailModalLabel" aria-hidden="true">
+<div class="modal fade rounded-0" id="requestDetailModal" tabindex="-1" aria-labelledby="requestDetailModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
-        <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-content border-0 shadow-lg rounded-0">
             <div class="modal-header border-bottom-0 bg-light">
-                <h5 class="modal-title fw-bold text-primary" id="requestDetailModalLabel">
+                <h5 class="modal-title fw-bold text-secondary" id="requestDetailModalLabel">
                     <i class="bi bi-pencil-square me-2"></i>세미나 수정 요청 상세
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
@@ -265,11 +269,13 @@
                 <p class="ms-2 text-danger small">※ 변경된 항목은 <span style="background-color: #fff8dc; padding: 0 4px;">노란색 배경</span>으로 표시됩니다.</p>
 
                 <!-- 반려 사유 -->
-                <div id="rejectReasonSection" class="alert alert-danger d-none rounded-3">
+                <div id="rejectReasonSection" class="alert alert-danger d-none rounded-0">
                     <strong><i class="bi bi-exclamation-circle me-1"></i>반려 사유:</strong>
                     <div id="rejectReasonText" class="mt-2"></div>
                 </div>
-
+                <div id="approve"class="alert alert-success d-none rounded-0 d-none">
+                    <strong>승인 처리 되었습니다.</strong>
+                </div>
                 <div class="table-responsive mt-3">
                     <table class="table table-bordered align-middle text-center">
                         <thead class="table-light text-secondary">
@@ -296,16 +302,17 @@
 </div>
 
 <!-- 삭제요청 상세 모달 -->
-<div class="modal fade" id="deleteRequestDetailModal" tabindex="-1" aria-labelledby="deleteRequestDetailModalLabel" aria-hidden="true">
+<div class="modal fade mt-5" id="deleteRequestDetailModal" tabindex="-1" aria-labelledby="deleteRequestDetailModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
-        <div class="modal-content rounded-3">
-            <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title" id="deleteRequestDetailModalLabel">세미나 삭제 요청 상세</h5>
+        <div class="modal-content rounded-0">
+            <div class="modal-header bg-danger-subtle text-white">
+                <h5 class="modal-title text-dark" id="deleteRequestDetailModalLabel">세미나 삭제 요청 상세</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="닫기"></button>
             </div>
             <div class="modal-body">
-                <p><strong>세미나 제목:</strong> <span id="deleteSeminarTitle"></span></p>
-                <p><strong>요청 메모:</strong> <span id="deleteMemo"></span></p>
+                <p class="mb-1"><strong>요청유형:</strong> <span class="text-dark">삭제요청</span></p>
+                <p><strong>세미나명:</strong> <span id="deleteSeminarTitle"></span></p>
+                <p><strong>요청 사유:</strong> <span id="deleteMemo"></span></p>
                 <p><strong>요청일시:</strong> <span id="deleteCreatedAt"></span></p>
 
                 <div id="deleteRejectReasonSection" class="alert alert-danger d-none">
@@ -319,7 +326,6 @@
         </div>
     </div>
 </div>
-
 
 
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
@@ -344,11 +350,10 @@
                             const typeBadge = row.request_type === "수정요청"
                                 ? `<span class="badge text-warning fs-6 fw-bold">수정요청</span>`
                                 : `<span class="badge text-danger fs-6 fw-bold">삭제요청</span>`;
-
                             const statusBadge = {
-                                "대기": `<span class="text-warning fw-bold">대기</span>`,
-                                "승인": `<span class="text-success fw-bold">승인</span>`,
-                                "반려": `<span class="text-danger fw-bold">반려</span>`
+                                "대기": `<i class="bi-circle-fill state-finished"></i> 대기`,
+                                "승인": `<i class="bi-circle-fill state-ongoing"></i> 승인`,
+                                "반려": `<i class="bi-circle-fill state-upcoming"></i> 반려`
                             }[row.status] || `<span class="text-dark fw-bold">${row.status}</span>`;
                             const safeReason = String(row.reject_reason || "")
                                 .replace(/\\/g, "\\\\")  // 백슬래시 처리
@@ -358,7 +363,7 @@
                                 console.log(safeReason);
                             const createdAt = row.created_at?.slice(0, 16).replace("T", " ") || "-";
                             const detailButtons = 
-                            `<button class="btn btn-sm btn-outline-primary"
+                            `<button class="btn btn-sm btn-outline-secondary"
                                 data-id="${row.request_id}"
                                 data-type="${row.request_type}"
                                 data-status="${row.status}"
@@ -446,9 +451,14 @@
                             if(status === '반려'){
                                 document.getElementById("rejectReasonSection").classList.remove("d-none");
                                 document.getElementById("rejectReasonText").textContent = rejectReason || "사유 없음";
-                            }else{
+                            }else if(status ==='승인'){
+                                
+                                document.getElementById("approve").classList.remove("d-none");
+                            }
+                            else{
                                 document.getElementById("rejectReasonSection").classList.add("d-none");
                             }
+                            
                                     });
                 } else if(type==='삭제요청'){
                     document.getElementById("deleteSeminarTitle").textContent = title || "-";

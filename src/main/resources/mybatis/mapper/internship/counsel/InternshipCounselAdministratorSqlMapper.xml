@@ -56,6 +56,7 @@ insert into isp_counsel (
     content
 )values(#{studentId},#{counselCategory},#{counselTimeId},#{content})
 </insert>
+
 <select id="findCounselTimeByCounselTimeId">
 select *
 from isp_counsel_time
@@ -92,13 +93,16 @@ insert into isp_counsel_place_image(
     image_link
 )values(#{counselPlaceId},#{imageLink})
 </insert>
+
 <select id="allplace">
 select *
 from isp_counsel_place
 </select>
+
 <delete id="deletePlaceimageByPlaceId">
 delete from isp_counsel_place_image where counsel_place_id = #{counselPlaceId}
 </delete>
+
 <update id="updateCounselPlace">
 UPDATE isp_counsel_place
 SET name = #{name},
@@ -106,17 +110,20 @@ SET name = #{name},
     address = #{address}
 WHERE id = #{id}
 </update>
+
 <update id="updateCounselPlace1">
 UPDATE isp_counsel_place
 SET name = #{name},
     address = #{address}
 WHERE id = #{id}
 </update>
+
 <delete id="deletePlace">
 delete 
 from isp_counsel_place
 where id = #{id}
 </delete>
+
 <select id="findCounselPlaceList">
 SELECT *
 FROM isp_counsel_place
@@ -128,49 +135,56 @@ WHERE id NOT IN (
     WHERE (ic.process = "success" or ic.process="wait" )and ic.counsel_time_id =#{counselTimeId}
 )  
 </select>
+
 <insert id="registerChoicePlace">
 insert into isp_choice_counsel_place(
     counsel_id ,
     counsel_place_id
 )values(#{counselId},#{counselPlaceId})
 </insert>
+
 <update id="updateCounselSuccess">
     UPDATE isp_counsel SET process = 'success' where id = #{counselId}
 </update> 
-<select id="registerChoiceReason">
+
+<insert id="registerChoiceReason">
 insert into isp_counsel_change_reason(
     counsel_id,
     type,
     content,
     reason
 )values(#{counselId},#{type},#{content},#{reason})
-</select>
+</insert>
+
 <select id="findCounselPlaceByCounselId">
 select icp.*
 from isp_counsel_place icp
 inner join isp_choice_counsel_place iccp on icp.id=iccp.counsel_place_id
 where iccp.counsel_id =#{counselId}
 </select>
+
 <select id="findSeminar">
  select isd.title title, isa.status status
     from isp_seminar isd
     inner join isp_seminar_application isa on isd.id = isa.seminar_id 
     where student_id = #{studentId}
-    order by id desc
+    order by isd.id desc
 </select>
+
 <select id="findIsp">
  select ir.title title ,ira.state state
  	from isp_recruit ir
  	inner join isp_application ira on ira.recruit_id = ir.id
  	inner join isp_student_application isa on isa.id =ira.student_application_id
  	where student_id = #{studentId}
-    order by id desc
+    order by ir.id desc
 </select>
 
 <select id="findcounselAdminList">
  select *
  from administration
 </select>
+
 <update id="updateChoiceCounselPlaceByCounselId">
  update isp_choice_counsel_place set counsel_place_id =#{placeId}
  where counsel_id = #{counselId}
@@ -182,24 +196,26 @@ where iccp.counsel_id =#{counselId}
  inner join isp_counsel ic on ict.id = ic.counsel_time_id
  where ic.id = #{counselId})
 </update>
+
 <insert id="registerResult">
 insert into isp_counsel_result  (
     counsel_id,
     content
 )values(#{counselId},#{content})
-
 </insert>
+
 <update id="updateProcessComplete">
 update isp_counsel set process='complete'
 where id =#{counselId}
-
 </update>
+
 <select id="findCounselResultByCounselId">
 select *
 from isp_counsel_result
 where counsel_id =#{counselId}
  order by id desc
 </select>
+
 <select id="reviewListByadministratorId">
  select icr.*
  from isp_counsel_review icr
@@ -209,7 +225,7 @@ where counsel_id =#{counselId}
  order by id desc
 </select>
 
-<select id="registerReport">
+<insert id="registerReport">
 insert into isp_counsel_report(
     type,
     administrator_id,
@@ -217,7 +233,8 @@ insert into isp_counsel_report(
     content,
     is_fixed
 )values(#{type},#{administratorId},#{title},#{content},#{isFixed})
-</select>
+</insert>
+
 <select id="allReport">
 SELECT *
 FROM isp_counsel_report
@@ -229,6 +246,7 @@ ORDER BY
     END
 LIMIT 10
 </select>
+
 <select id="nextMonthSchedule">
 select *
 from isp_counsel_schedule
@@ -250,17 +268,19 @@ where id = #{adminId}
   AND ics.process LIKE CONCAT('%', #{process}, '%')
   AND STR_TO_DATE(CONCAT(ict.counsel_date, ' ', ict.counsel_time), '%Y-%m-%d %H:%i:%s')
 	BETWEEN #{startTime} AND #{endTime}
-  order by ics.id desc
+  ORDER BY ict.counsel_date desc, ict.counsel_time desc, ics.id desc
 </select>
 
 <update id="updateReport">
 update isp_counsel_report set is_fixed =#{isFixed},title = #{title}, content= #{content}
 where id = #{id}
 </update>
+
 <delete id="deleteReport">
 delete from isp_counsel_report
 where id = #{reportId}
 </delete>
+
 <select id="waitCounselCount">
 select count(*)
 from isp_counsel ic
@@ -293,7 +313,6 @@ SELECT count(*)
 FROM isp_counsel ic
 INNER JOIN isp_counsel_time ict ON ic.counsel_time_id = ict.id
 WHERE ict.counsel_date = DATE_ADD(DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY), INTERVAL 1 DAY) and ict.administrator_id = #{adminId}
-and ic.process='success'
 </select>
 
 <select id="wednesday">

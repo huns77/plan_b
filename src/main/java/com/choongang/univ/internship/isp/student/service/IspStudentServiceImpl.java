@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.internship.isp.admin.mapper.IspAdminSqlMapper;
+import com.choongang.univ.internship.isp.student.mapper.IspApplicationSqlMapper;
 import com.choongang.univ.internship.isp.student.mapper.IspStudentSqlMapper;
 import com.choongang.univ.portal.dto.ProfessorDto;
 
@@ -19,6 +20,8 @@ public class IspStudentServiceImpl {
     private IspAdminSqlMapper ispAdminSqlMapper;
     @Autowired
     private IspStudentSqlMapper ispStudentSqlMapper;
+    @Autowired
+    private IspApplicationSqlMapper ispApplicationSqlMapper;
 
 
     // 승인된 (노출될) 현장실습목록 정보다발
@@ -60,7 +63,7 @@ public class IspStudentServiceImpl {
 
     // ///////////////////////////////////////// 검색을 위해 ////////////////////////////////////////////////////////////
     // 승인된 리스트랑 정보 이것저것
-    public List<Map<String, Object>> getAllRecruitListForSearch(String searchiOption, String searchWord, int page){
+    public List<Map<String, Object>> getAllRecruitListForSearch(String searchiOption, String searchWord, int page, int studentId){
         List<Map<String, Object>> list = new ArrayList<>();
         List<IspRecruitDto> recruitList = ispStudentSqlMapper.getAllRecruitListForSearch(searchiOption, searchWord, page);
         for(IspRecruitDto recruit : recruitList){
@@ -68,10 +71,12 @@ public class IspStudentServiceImpl {
             IspRecruitDto ispRecruitDto = ispStudentSqlMapper.getRecruitInfoById(recruit.getId());
             ProfessorDto professorDto = ispStudentSqlMapper.getProfInfoById(ispRecruitDto.getProfessorId());
             InternshipExRelationDto internshipExRelationDto = ispStudentSqlMapper.getExRelationInfoById(ispRecruitDto.getExRelationId());
+            int count = ispApplicationSqlMapper.isItApplyRecruitByRecruitIdAndStudentId(recruit.getId(), studentId);
             
             map.put("ispRecruitDto", ispRecruitDto);
             map.put("professorDto", professorDto);
             map.put("exRelationDto", internshipExRelationDto);
+            map.put("count", count);
             list.add(map);
         }
         return list;
@@ -100,6 +105,13 @@ public class IspStudentServiceImpl {
             String department = ispStudentSqlMapper.getProfMajorByRecruitId(recruit.getId());
             IspInternshipStudentDto ispInternshipStudentDto = ispStudentSqlMapper.getInternshipStudentDtoByStudentIdAndRecruitId(studentId, recruit.getId());
             IspProfessorStudentScoreDto ispProfessorStudentScoreDto = ispStudentSqlMapper.getGradeByRecruitId(recruit.getId(), ispInternshipStudentDto.getId());
+
+            System.out.println(recruit.getId());
+            System.out.println(ispRecruitDto.getId());
+            int count = ispApplicationSqlMapper.isItEvaluationByRecruitIdAndStudentId(ispRecruitDto.getId(), studentId);
+            map.put("count", count);
+            System.out.println(count);
+            System.out.println(studentId);
 
             map.put("ispRecruitDto", ispRecruitDto);
             map.put("internshipExRelationDto", internshipExRelationDto);

@@ -13,8 +13,9 @@ insert into isp_counsel (
 <select id="findCounselByStudentId">
 select ic.*
 from isp_counsel ic
+INNER JOIN isp_counsel_time ict ON ic.counsel_time_id = ict.id
 where student_id = #{studentId}
-order by ic.id desc
+ORDER BY ict.counsel_date desc, ict.counsel_time desc, ic.id desc
 </select>
 
 <select id="findStudentDtoByStudentId">
@@ -22,6 +23,7 @@ select *
 from student
 where id = #{studentId}
 </select>
+
 <update id="updateCounsel">
 UPDATE isp_counsel
 SET
@@ -30,19 +32,22 @@ SET
   content = #{content}
   WHERE id = #{id}
 </update>
+
 <update id="cancelCounsel">
 UPDATE isp_counsel
 SET process = "cancel"
 where id = #{counselId}
 </update>
+
 <select id="findWaitCounselByAdministratorId">
  select ic.*
  from isp_counsel ic 
  inner join isp_counsel_time ict on ic.counsel_time_id = ict.id
  inner join isp_counsel_schedule ics on ict.counsel_schedule_id = ics.id
  where ict.administrator_id =#{administratorId} and process="wait"
- order by ic.id desc
+ ORDER BY ict.counsel_date ASC, ict.counsel_time ASC, ic.id ASC;
 </select>
+
 <select id="findSuccessCounselByAdministratorId">
  select ic.*
  from isp_counsel ic 
@@ -51,23 +56,27 @@ where id = #{counselId}
  where ict.administrator_id =#{administratorId} and ic.process="success"
  order by ict.counsel_date asc, ict.counsel_time asc
 </select>
+
 <select id="findGpa">
     select avg(ses.gpa)
     from student_enroll_semester ses
     inner join student s on s.id= ses.student_id
     where s.id=#{studentId}
 </select>
+
 <select id="findallStudent">
 select *
 from student
 </select>
+
 <select id="findCounselByAdminId">
 select ic.*
 from isp_counsel ic
 inner join isp_counsel_time ict on ic.counsel_time_id = ict.id 
 where ict.administrator_id = #{administratorId} and (ic.process="cancel" or ic.process="complete")
-order by id desc
+ORDER BY ict.counsel_date desc, ict.counsel_time desc, ic.id desc;
 </select> 
+
 <insert id="registerReview">
 insert into isp_counsel_review(
   counsel_id,
@@ -75,16 +84,21 @@ insert into isp_counsel_review(
   score
 ) values(#{counselId},#{review},#{score})
 </insert>
+
 <select id="findCounselReviewByCounselId">
 select *
 from isp_counsel_review
 where counsel_id = #{counselId}
 </select>
+
 <select id="selectCounsel">
 select *
-from isp_counsel
-where id =#{counselId}
+from isp_counsel ic
+INNER JOIN isp_counsel_time ict ON ic.counsel_time_id = ict.id
+where ic.id =#{counselId}
+ORDER BY ict.counsel_date desc, ict.counsel_time desc, ic.id desc
 </select>
+
 <select id="searchCounselByStudentId">
   SELECT ics.*
   FROM isp_counsel ics
@@ -94,7 +108,7 @@ where id =#{counselId}
   AND ics.process LIKE CONCAT('%', #{process}, '%')
   AND STR_TO_DATE(CONCAT(ict.counsel_date, ' ', ict.counsel_time), '%Y-%m-%d %H:%i:%s')
 	BETWEEN #{startTime} AND #{endTime}
-  order by ics.id desc
+  ORDER BY ict.counsel_date desc, ict.counsel_time desc, ics.id desc
 </select>
 
 <select id="findpartmentByMajorId">

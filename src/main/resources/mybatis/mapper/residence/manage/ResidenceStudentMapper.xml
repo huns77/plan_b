@@ -87,8 +87,8 @@
 
     <insert id="insertApplication" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO residence_application
-            (student_id, room_recruit_id, address, requirement, gpa)
-        VALUES (#{studentId}, #{roomRecruitId}, #{address}, #{requirement}, #{gpa})
+            (student_id, room_recruit_id, address, requirement, gpa, gpa_score)
+        VALUES (#{studentId}, #{roomRecruitId}, #{address}, #{requirement}, #{gpa}, #{gpaScore})
     </insert>
 
     <select id="countExistingApplication">
@@ -99,7 +99,7 @@
           AND application_passed != '취소'
     </select>
 
-    <select id="findApplicationHistoryByStudentId">
+    <select id="findApplicationHistoryByStudentIdPaginated">
         SELECT ra.id AS applicationId,
                ra.student_id AS studentId,
                ra.room_recruit_id AS roomRecruitId,
@@ -137,7 +137,10 @@
                rph.id AS paymentHistoryId,
                rph.paid,
                rph.paid_at AS paidAt,
-               rph.amount
+               rph.amount,
+               rac.status AS cancelRequestStatus,
+               rac.reason AS cancelRequestReason,
+               rac.created_at AS cancelRequestCreatedAt
         FROM residence_application ra
              JOIN
              residence_room_recruit rrr ON ra.room_recruit_id = rrr.id
@@ -153,8 +156,17 @@
              residence_building rb ON rr.building_id = rb.id
              LEFT JOIN
              residence_payment_history rph ON ra.id = rph.application_id
+             LEFT JOIN
+             residence_application_cancel rac ON ra.id = rac.application_id
         WHERE ra.student_id = #{studentId}
         ORDER BY ra.created_at DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+
+    <select id="countApplicationHistoryByStudentId">
+        SELECT COUNT(ra.id)
+        FROM residence_application ra
+        WHERE ra.student_id = #{studentId}
     </select>
 
     <select id="findApplicationHistoryById">
@@ -163,24 +175,33 @@
                ra.room_recruit_id AS roomRecruitId,
                ra.application_status AS applicationStatus,
                ra.application_passed AS applicationPassed,
-               rph.paid AS paid
+               rph.paid AS paid,
+               rac.status AS cancelRequestStatus,
+               rac.reason AS cancelRequestReason,
+               rac.created_at AS cancelRequestCreatedAt
         FROM residence_application ra
              LEFT JOIN
              residence_payment_history rph ON ra.id = rph.application_id
+             LEFT JOIN
+             residence_application_cancel rac ON ra.id = rac.application_id
         WHERE ra.id = #{applicationId}
     </select>
-
-    <update id="updateApplicationStatusToCanceled">
-        UPDATE residence_application
-        SET application_status = '취소',
-            application_passed = '취소'
-        WHERE id = #{applicationId}
-    </update>
 
     <insert id="insertApplicationCancel">
         INSERT INTO residence_application_cancel
             (application_id, status, reason)
-        VALUES (#{applicationId}, '대기', #{reason})
+        VALUES (#{applicationId}, #{status}, #{reason})
     </insert>
+
+    <select id="findPendingCancellationRequestByApplicationId">
+        SELECT id,
+               application_id AS applicationId,
+               status,
+               reason,
+               created_at AS createdAt
+        FROM residence_application_cancel
+        WHERE application_id = #{applicationId}
+          AND status = '대기'
+    </select>
 
 </mapper>

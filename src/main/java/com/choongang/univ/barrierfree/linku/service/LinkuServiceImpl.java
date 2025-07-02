@@ -153,6 +153,10 @@ public class LinkuServiceImpl {
         linkuSqlMapper.updateArticleById(linkuArticleDto);
     }
 
+    public void deleteFilesByArticleId(int articleId) {
+        linkuSqlMapper.deleteFilesByArticleId(articleId);
+    }
+
     public void getInsertArticleLike(int linkuStudentId, int articleId) {
 
         linkuSqlMapper.insertArticleLike(linkuStudentId, articleId);

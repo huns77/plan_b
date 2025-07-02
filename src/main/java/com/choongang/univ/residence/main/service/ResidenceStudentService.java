@@ -7,7 +7,7 @@ import com.choongang.univ.residence.main.dto.student.ResidenceApplicationHistory
 import com.choongang.univ.residence.main.dto.student.ResidenceApplicationScheduleDto;
 import com.choongang.univ.residence.main.dto.student.ResidenceApplicationScheduleRoomTypeDto;
 import com.choongang.univ.residence.main.dto.student.ResidencePaginationParamsDto;
-import com.choongang.univ.residence.main.dto.student.ResidenceApplicationCancelDto; // 새로 추가
+import com.choongang.univ.residence.main.dto.student.ResidenceApplicationCancelDto;
 import com.choongang.univ.residence.main.mapper.ResidenceStudentMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -119,24 +119,43 @@ public class ResidenceStudentService {
         application.setAddress(formDto.getAddress());
         application.setRequirement(formDto.getRequirement());
         application.setGpa(formDto.getGpa());
+        application.setGpaScore(convertGpaToScore(formDto.getGpa()));
 
         residenceStudentMapper.insertApplication(application);
 
         return true;
     }
 
-    public List<ResidenceApplicationHistoryDto> getApplicationHistoryByStudentId(Integer studentId) {
-        return residenceStudentMapper.findApplicationHistoryByStudentId(studentId);
+    private Integer convertGpaToScore(Double gpa) {
+        if (gpa >= 4.0 && gpa <= 4.5) {
+            return 100;
+        } else if (gpa >= 3.5) {
+            return 90;
+        } else if (gpa >= 3.0) {
+            return 80;
+        } else if (gpa >= 2.5) {
+            return 70;
+        } else if (gpa >= 2.0) {
+            return 60;
+        } else if (gpa >= 1.5) {
+            return 50;
+        } else {
+            return 40;
+        }
     }
 
-    /**
-     * 학생의 기숙사 신청을 취소합니다.
-     * 취소 조건: 이미 취소되지 않았고, (아직 합격하지 않았거나 || 합격했더라도 납부하지 않은 경우)
-     *
-     * @param applicationId 취소할 신청 ID
-     * @param studentId     취소 요청을 하는 학생 ID
-     * @return 취소 성공 여부 (true: 성공, false: 실패)
-     */
+    public ResidencePageResponseDto<ResidenceApplicationHistoryDto> getApplicationHistoryByStudentId(
+            Integer studentId, ResidencePaginationParamsDto params) {
+        // 1. 전체 신청 내역 수 조회
+        int totalCount = residenceStudentMapper.countApplicationHistoryByStudentId(studentId);
+
+        // 2. 현재 페이지의 신청 내역 목록만 조회
+        List<ResidenceApplicationHistoryDto> paginatedHistory = residenceStudentMapper.findApplicationHistoryByStudentIdPaginated(
+                studentId, params.getPageSize(), params.getOffset());
+
+        return new ResidencePageResponseDto<>(paginatedHistory, totalCount, params.getPage(), params.getPageSize());
+    }
+
     @Transactional
     public boolean cancelApplication(Integer applicationId, Integer studentId) {
         // 1. 신청 정보 조회 (취소 검증을 위해 필요)
@@ -147,9 +166,9 @@ public class ResidenceStudentService {
             return false; // 신청이 존재하지 않거나, 다른 학생의 신청임
         }
 
-        // 3. 취소 가능 조건 확인
+        // 3. 취소 요청 가능 조건 확인
         // - 이미 '취소' 상태가 아닐 것
-        // - '합격' 상태가 아니거나, '합격' 상태이더라도 납부가 'N' (미납) 일 것
+        // - '합격' 상태이더라도 납부가 'Y' (납부 완료) 상태가 아닐 것
         boolean isAlreadyCanceled = "취소".equals(application.getApplicationPassed());
         boolean isAcceptedAndPaid = "합격".equals(application.getApplicationPassed()) && "Y".equals(application.getPaid());
 
@@ -157,16 +176,21 @@ public class ResidenceStudentService {
             return false; // 이미 취소되었거나, 합격 후 납부 완료 상태이므로 취소 불가
         }
 
-        // 4. 신청 상태를 '취소'로 업데이트
-        residenceStudentMapper.updateApplicationStatusToCanceled(applicationId);
+        // 4. 이미 '대기' 상태의 취소 요청이 있는지 확인
+        ResidenceApplicationCancelDto existingPendingCancelRequest =
+                residenceStudentMapper.findPendingCancellationRequestByApplicationId(applicationId);
 
-        // 5. 신청 취소 내역 기록
+        if (existingPendingCancelRequest != null) {
+            return false; // 이미 '대기' 상태의 취소 요청이 존재함 (중복 요청 방지)
+        }
+
+        // 5. 신청 취소 내역 기록 (상태는 '대기'로)
         ResidenceApplicationCancelDto cancelDto = new ResidenceApplicationCancelDto();
         cancelDto.setApplicationId(applicationId);
         cancelDto.setStatus("대기"); // DDL 기본값이 '대기'이지만 명시적으로 설정
         cancelDto.setReason("학생 요청에 의한 취소"); // 기본 취소 사유
         residenceStudentMapper.insertApplicationCancel(cancelDto);
 
-        return true; // 취소 성공
+        return true; // 취소 요청 성공
     }
 }
