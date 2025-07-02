@@ -18,6 +18,7 @@ import com.choongang.univ.residence.convenience.dto.ResidenceConvenienceDto;
 import com.choongang.univ.residence.convenience.service.ResidenceConvenienceService;
 import com.choongang.univ.residence.convenience.service.ResidenceConvenienceFileService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
@@ -32,7 +33,8 @@ public class ResidenceConvenienceAdminController {
 
     // 🔹 편의시설 등록 페이지
     @GetMapping("register")
-    public String showRegisterPage() {
+    public String showRegisterPage(Model model, HttpServletRequest request) {
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/convenience/residenceConvenienceRegisterFacility";
     }
 
