@@ -58,6 +58,7 @@ public interface LeMarketTradeArticleSqlMapper {
 
     public void updateCommentById(LeMarketCommentDto leMarketCommentDto);
 
+    public int countCommentByArticleId(int articleId);
 
     // 찜
 
