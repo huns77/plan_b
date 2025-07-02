@@ -15,7 +15,7 @@ public class CounselRequestSaveDto {
     private LocalDateTime counselTime;
     private String interestJob;
     private String jobReadyState;
-    private String counselExpectation;
+    private String wishPoint;
     private String counselState;
     private String studentName;
     private String studentNo;

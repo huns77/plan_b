@@ -52,7 +52,9 @@
 
                             <!-- 본문 -->
                              <button>버튼입니다</button>
-
+                            <button>버튼2</button>
+                            <button>버튼3</button>
+                             <button id="payBtn">결제 테스트 시작</button>
                         </div>
 
                     </div>
@@ -61,8 +63,116 @@
 
     <!-- 학생 액터쪽 하단 푸터 -->
     <div th:replace="~{common/studentFooter::studentFooter}"></div>
+<script>
+  document.getElementById("payBtn").addEventListener("click", async () => {
+  const payload = {
+    date: "2025-06-04",
+    roomId: 8,
+    qty: 2,
+    times: ["10:00", "11:00", "12:00"]
+  };
+
+  try {
+    const saveResult = await submitReserveIntent(payload);
+    if (!saveResult) return;
+
+    const kakaoResult = await startKakaoPayment(payload);
+    if (kakaoResult?.next_redirect_pc_url) {
+      window.location.href = kakaoResult.next_redirect_pc_url;
+    } else {
+      alert("❌ 결제 준비 실패");
+    }
+  } catch (err) {
+    console.error("에러 발생:", err);
+    alert("에러 발생 (콘솔 확인)");
+  }
+});
+  async function submitReserveIntent(payload) {
+  const res = await fetch("/api/job/pay/submit-reserve-intent", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  const data = await res.json();
+  if (data.result === "ok") {
+    console.log("예약 저장 성공");
+    return true;
+  } else {
+    console.log(JSON.stringify(data));
+    alert("❗ 예약 저장 실패: " + JSON.stringify(data));
+    
+    return false;
+  }
+}
+async function startKakaoPayment(payload) {
+  const res = await fetch("/api/job/pay/float", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  const data = await res.json();
+  if (!data || !data.next_redirect_pc_url) {
+    console.error("카카오 응답 오류:", data);
+    alert("❌ 카카오페이 준비 실패");
+    return null;
+  }
+
+  console.log("카카오 결제 준비 완료:", data.next_redirect_pc_url);
+  return data;
+}
+
+</script>
+  <!-- <script>
+    document.getElementById("payBtn").addEventListener("click", () => {
+      const payload = {
+        date: "2025-07-01",
+        roomId: 8,
+        qty: 2,
+        times: ["10:00", "11:00"]
+      };
+        fetch("/api/job/pay/submit-reserve-intent", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+        if (data.result === "ok") {
+            alert("미리 예약 저장 완료!");
+            // 이 다음에 결제 float 호출
+        } else {
+            alert("저장 실패: " + JSON.stringify(data));
+        }
+        });
 
 
+      fetch("/api/job/pay/float", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.next_redirect_pc_url) {
+            // 🔗 카카오 결제 페이지로 이동
+            window.location.href = data.next_redirect_pc_url;
+          } else {
+            alert("결제 준비 실패: " + JSON.stringify(data));
+            console.error("결제 준비 실패 응답:", data);
+          }
+        })
+        .catch(err => {
+          console.error("요청 실패:", err);
+          alert("에러 발생: 콘솔 확인");
+        });
+    });
+  </script> -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>        

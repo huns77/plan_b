@@ -43,10 +43,11 @@ public class HospExRelServiceImpl implements  HospExRelService{
         return hospExRelSqlMapper.selectWaitingAndTreatHospPTStudentList();
     }
 
-//    @Override
-//    public List<HospPtWithStudentDto> getWaitingHospPtStudentList() {
-//        return hospExRelSqlMapper.selectWaitingHospPTStudentList();
-//    }
+
+    @Override
+    public void enterReservation(HospResDto dto) {
+        hospExRelSqlMapper.updateEnter(dto);
+    }
 
     @Override
     public List<HospPtDetailDto> getPersonalChart(int stdId) {

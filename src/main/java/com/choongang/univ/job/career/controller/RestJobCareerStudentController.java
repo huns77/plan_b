@@ -9,7 +9,6 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -189,27 +188,39 @@ public class RestJobCareerStudentController {
 
     @RequestMapping("findApplyPassDataByStudentId")
     public List<Map<String,Object>> findApplyPassDataByStudentId(
-        @RequestParam("studentId") int studentId
+        @RequestParam("studentId") int studentId,
+        HttpSession session
     ) {
+        System.out.println("받은 학생 ID : " + studentId);
         List<Map<String,Object>> dataList = jobCareerStudentService.findApplyPassDataByStudentId(studentId);
+
+        if (dataList != null && !dataList.isEmpty()) {
+            session.setAttribute("applyPassIdList", jobCareerStudentService.extractApplyPassIdList(dataList));
+            System.out.println("applyPassIdList " + jobCareerStudentService.extractApplyPassIdList(dataList));
+        } else {
+            session.removeAttribute("applyPassIdList");
+        }
+
+        System.out.println("학생의 서류합격 정보 : " + dataList);
         return dataList;
     }
 
 
-    @RequestMapping("processApplyPassIdList")
-    public Map<String,Object> processApplyPassIdList(
-        @RequestBody List<Integer> applyIdList
-    ) {
-        Map<String, Object> map = new HashMap<>();
-        // 전달받은 지원 ID 확인
-        for (Integer applicationId : applyIdList) {
-            // System.out.println("받은 지원 ID: " + applicationId);
-            // 여기에 실제 처리 로직 넣기 (예: 읽음 처리 등)
-            jobCareerStudentService.updateApplication(applicationId);
-        }
-        map.put("result", "success");
-        return map;
-    }
+    // @RequestMapping("processApplyPassIdList")
+    // public Map<String,Object> processApplyPassIdList( // 여기서 할 거 x
+    //     @RequestBody List<Integer> applyIdList
+    // ) {
+    //     Map<String, Object> map = new HashMap<>();
+    //     // System.out.println("받은 지원 ID 리스트 : " + applyIdList);
+    //     // 전달받은 지원 ID 확인
+    //     for (Integer applicationId : applyIdList) {
+    //         System.out.println("받은 지원 ID: " + applicationId);
+    //         // 여기에 실제 처리 로직 넣기 (예: 읽음 처리 등)
+    //         // jobCareerStudentService.updateApplication(applicationId);
+    //     }
+    //     map.put("result", "success");
+    //     return map;
+    // }
 
     // 학생의 특정 이력서 불러오기
     // 지원 내역이랑 공고 요약 불러오기
@@ -363,6 +374,35 @@ public class RestJobCareerStudentController {
         // System.out.println(model);
         return map;
     }
+
+    @RequestMapping("processApplyPassCheckById")
+    public Map<String,Object> processApplyPassCheckById(
+        HttpSession session
+    ) {
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        Map<String, Object> map = new HashMap<>();
+        if(studentDto == null){
+            map.put("result", "fail");
+            return map;
+        }
+        List<Integer> applyPassIdList = (List<Integer>) session.getAttribute("applyPassIdList");
+
+        for(int applicationId : applyPassIdList) {
+            System.out.println("진짜 체크하는 쪽에서 배열 applyPassIdList " + applicationId);
+            // 여기서 업데이트 로직
+            jobCareerStudentService.updateApplication(applicationId);
+        }
+
+        map.put("result", "success");
+        return map;
+    }
+
+
+
+
+
+
+
 
     // @RequestMapping("studentApplictionDetailPage")
     // public Map<String, Object> allRecruitment(@RequestParam("pageIndex") int pageIndex) {

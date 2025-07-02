@@ -222,7 +222,7 @@ public class AdminController {
 
         linkuService.deleteArticle(id);
 
-        return "barrierfree/linku/admin/linkuReadArticleManagement";
+        return "barrierfree/linku/admin/linkuMainBoardtManagement";
     }
 
     @RequestMapping("deleteCommentProcessManagement")
