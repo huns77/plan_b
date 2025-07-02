@@ -95,41 +95,89 @@ public class JobReserveStudentController {
         return "job/reserve/student/reservePage";
     }
 
-    @RequestMapping("paymentCompletePage")
-    public String paymentCompletePage(
-            HttpSession session,
-            @RequestParam("date") String date,
-            @RequestParam("times") String times,
-            @RequestParam("roomId") int roomId,
-            Model model) {
-        StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
-        if (dto != null) {
-            // 파라미터 변환
-            int studentId = dto.getId();
-            LocalDate reserveDate = LocalDate.parse(date);
-            List<String> timeList = Arrays.asList(times.split(","));
-            // 예약 정보 조회
-            JobReservationViewDto reservationInfoList = jobReserveStdService.getReservationInfo(studentId, roomId, reserveDate);
+    // @RequestMapping("paymentCompletePage")
+    // public String paymentCompletePage(HttpSession session, Model model) {
+    //     StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
+    //     if (dto != null) {
+    //         String date = (String) session.getAttribute("reserveDate");
+    //         List<String> timeList = (List<String>) session.getAttribute("times");
+    //         int roomId = (int) session.getAttribute("roomId");
 
-            // 모델에 추가
-            model.addAttribute("currentMenu", "reserveMainPage");
-            model.addAttribute("reservationInfoList", reservationInfoList);
-            model.addAttribute("date", date);
-            model.addAttribute("timeList", timeList);
+    //         int studentId = dto.getId();
+    //         LocalDate reserveDate = LocalDate.parse(date);
 
-            return "job/reserve/student/paymentCompletePage";
+    //         JobReservationViewDto reservationInfoList =
+    //             jobReserveStdService.getReservationInfo(studentId, roomId, reserveDate);
 
-        }
-        // return "redirect:/portal/studentLoginPage?redirectUrl=/job/reserve/student/paymentCompletePage";
-        // ⛳ redirectUrl 생성 (URLEncoder로 안전하게 인코딩)
-        String encodedDate = URLEncoder.encode(date, StandardCharsets.UTF_8);
-        String encodedTimes = URLEncoder.encode(times, StandardCharsets.UTF_8);
-        String redirectUrl = String.format(
-            "/job/reserve/student/paymentCompletePage?roomId=%d&date=%s&times=%s",
-            roomId, encodedDate, encodedTimes
+    //         model.addAttribute("currentMenu", "reserveMainPage");
+    //         model.addAttribute("reservationInfoList", reservationInfoList);
+    //         model.addAttribute("date", date);
+    //         model.addAttribute("timeList", timeList);
+
+    //         session.removeAttribute("reserveDate");
+    //         session.removeAttribute("times");
+    //         session.removeAttribute("roomId");
+    //         session.removeAttribute("tid");
+
+    //         session.removeAttribute("tid");
+    //         session.removeAttribute("selectionId");
+    //         session.removeAttribute("reserveDate");
+    //         session.removeAttribute("roomId");
+    //         session.removeAttribute("qty");
+    //         session.removeAttribute("times");
+    //         session.removeAttribute("totalAmount");
+    //         session.removeAttribute("facilityFee");
+    //         session.removeAttribute("productCount");            
+
+    //         return "job/reserve/student/paymentCompletePage";
+    //     }
+
+    //     return "redirect:/portal/studentLoginPage";
+    // }
+@RequestMapping("paymentCompletePage")
+public String paymentCompletePage(HttpSession session, Model model) {
+    StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
+    if (dto != null) {
+        String date = (String) session.getAttribute("reserveDate");
+        List<String> timeList = (List<String>) session.getAttribute("times");
+        Integer roomId = (Integer) session.getAttribute("roomId");
+        Integer qty = (Integer) session.getAttribute("qty");
+        Integer selectionId = (Integer) session.getAttribute("selectionId");
+        Integer totalAmount = (Integer) session.getAttribute("totalAmount");
+        Integer facilityFee = (Integer) session.getAttribute("facilityFee");
+        Integer productCount = (Integer) session.getAttribute("productCount");
+
+        int studentId = dto.getId();
+        LocalDate reserveDate = LocalDate.parse(date);
+
+        JobReservationViewDto reservationInfoList =
+            jobReserveStdService.getReservationInfo(studentId, roomId, reserveDate);
+
+        // 📌 모델에 모두 담기
+        model.addAttribute("currentMenu", "reserveMainPage");
+        model.addAttribute("reservationInfoList", reservationInfoList);
+        model.addAttribute("date", date);
+        model.addAttribute("timeList", timeList);
+        model.addAttribute("roomId", roomId);
+        model.addAttribute("qty", qty);
+        model.addAttribute("selectionId", selectionId);
+        model.addAttribute("totalAmount", totalAmount);
+        model.addAttribute("facilityFee", facilityFee);
+        model.addAttribute("productCount", productCount);
+
+        // 📌 세션 정리 (중복 제거)
+        List<String> keysToRemove = List.of(
+            "reserveDate", "times", "roomId", "qty",
+            "selectionId", "totalAmount", "facilityFee", "productCount", "tid"
         );
-        return "redirect:/portal/studentLoginPage?redirectUrl=" + URLEncoder.encode(redirectUrl, StandardCharsets.UTF_8);        
+        keysToRemove.forEach(session::removeAttribute);
+
+        return "job/reserve/student/paymentCompletePage";
     }
+
+    return "redirect:/portal/studentLoginPage";
+}
+
 
     @RequestMapping("myPage")
     public String myPage(HttpSession session, Model model) {

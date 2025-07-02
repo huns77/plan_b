@@ -418,7 +418,7 @@ public class JobProgramAdminController {
         model.addAttribute("reviewCount", reviewCount);
         model.addAttribute("programId", programId);
 
-        model.addAttribute("currentMenu", "adminReviewListByProgramIdPage");
+        model.addAttribute("currentMenu", "adminAllProgramReviewListPage");
 
         return "job/program/admin/adminReviewListByProgramIdPage";
     }
@@ -443,18 +443,7 @@ public class JobProgramAdminController {
         // 3. 프로그램 신청자 수 랭킹 Top 5
         model.addAttribute("topAppliedPrograms", jobProgramAdminService.getTopAppliedPrograms());
 
-        // 4. 프로그램 만족도 비교 (막대그래프)
-        model.addAttribute("satisfactionList", jobProgramAdminService.getSatisfactionList());
 
-        // 5. 카테고리별 등록 프로그램 수 + 현재 등록된 카테고리 개수 표시 (막대그래프)
-        model.addAttribute("categoryCount", jobProgramAdminService.getCategoryCount());
-        model.addAttribute("categoryProgramList", jobProgramAdminService.getCategoryProgramCountList());
-
-        // 6. 카테고리별 조회수 순위 (Top 5)
-        model.addAttribute("topCategoryViews", jobProgramAdminService.getTopCategoryViews());
-
-        // 7. 월별 신청자 수 (꺾은선 그래프)
-        model.addAttribute("monthlyApplyStats", jobProgramAdminService.getMonthlyApplyStats());
 
         // 8. 카테고리별 평균 평점
         List<CategoryAvgRatingDto> categoryAvgRatings = jobProgramAdminService.getCategoryAvgRatings();
@@ -477,8 +466,33 @@ public class JobProgramAdminController {
         model.addAttribute("currentMenu", "programAdminDashboard");
 
 
+
+
+        // 2] 월별 신청자 수 vs 수료율
+        List<Map<String, Object>> monthlyApplyCompleteList = jobProgramAdminService.getMonthlyApplyCompleteStats();
+        model.addAttribute("monthlyApplyCompleteList", monthlyApplyCompleteList);
+
+        // 3] 일별 조회수 vs 신청수
+        List<Map<String, Object>> dailyViewApplyList = jobProgramAdminService.getDailyViewApplyStats();
+        model.addAttribute("dailyViewApplyList", dailyViewApplyList);
+
+        // 4] 일별 신청 및 마감 수 (최근 7일)
+        List<Map<String, Object>> dailyApplyCloseList = jobProgramAdminService.getDailyApplyCloseStats();
+        model.addAttribute("dailyApplyCloseList", dailyApplyCloseList);
+
+        // 5] 카테고리별 신청자 수 vs 수료자 수
+        List<Map<String, Object>> categoryApplyCompleteList = jobProgramAdminService.getCategoryApplyCompleteStats();
+        model.addAttribute("categoryApplyCompleteList", categoryApplyCompleteList);
+
         return "job/program/admin/programAdminDashboard";
     }
+
+
+
+
+
+
+
 
 
 

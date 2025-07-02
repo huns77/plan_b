@@ -72,3 +72,55 @@ FROM hosp_pt hpt
 
 select *
 from hosp_pt;
+
+
+SELECT d.name FROM isp_recruit ir
+                       INNER JOIN professor p ON p.id = ir.professor_id
+                       INNER JOIN department d ON d.id = p.department_id
+                       INNER JOIN isp_professor_student_score ipss ON ipss.professor_id
+WHERE ir.id = 188;
+
+
+SELECT r.id                AS res_id,
+       r.std_id            AS std_id,
+       r.time_id           AS res_time_id,
+       r.enter             AS res_enter,
+       r.comment           AS res_comment,
+       r.created_at        AS res_created_at,
+
+       std.student_no      AS student_no,
+       std.name            AS student_name,
+       std.registration_id AS registration_id,
+       std.birth           AS birth,
+       std.gender          AS gender,
+       std.email           AS email,
+       std.phone           AS phone,
+       std.address         AS address,
+       std.id_photo_loc    AS id_photo_loc,
+       std.status          AS status,
+       std.grade           AS grade,
+
+       t.id                AS time_id,
+       t.doc_id            AS doc_id,
+       t.date              AS res_date,
+       t.time              AS res_time,
+       t.created_at        AS time_created_at,
+
+       doc.id              AS doc_id,
+       doc.name            AS doc_name,
+       doc.registration_no AS doc_registration_no,
+       doc.gender          AS doc_gender,
+       doc.birth           AS doc_birth,
+       doc.comment         AS doc_comment,
+       doc.specialty       AS doc_specialty,
+       doc.phone           AS doc_phone,
+       doc.room            AS doc_room,
+       doc.created_at      AS doc_created_at
+
+FROM hosp_res r
+         INNER JOIN student std ON r.std_id = std.id
+         LEFT JOIN hosp_res_time t ON r.time_id = t.id
+         LEFT JOIN hosp_doc doc ON t.doc_id = doc.id
+WHERE (t.date = CURDATE() and t.time >= CURTIME()) or t.date > curdate()
+  and std.id = 62
+ORDER BY t.date ASC, t.time ASC;

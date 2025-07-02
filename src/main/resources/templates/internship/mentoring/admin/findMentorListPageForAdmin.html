@@ -283,6 +283,13 @@
             border-radius: 0 0 0.25rem 0.25rem;
         }
 
+        .modal-content {
+            border-radius: 0 !important;
+        }
+
+        .modal-footer .btn {
+            border-radius: 0 !important;
+        }
     </style>
 
     <script>
@@ -342,188 +349,6 @@
                 summaryRow.classList.remove("open");
             }
         });
-
-        window.addEventListener("DOMContentLoaded", () => {
-            renderCounsel();
-        });
-
-        // 장소 리스트를 특정 select 박스에 채우는 함수
-        function renderPlaceList(selectElement, counselTimeId) {
-            fetch(`/api/internship/counsel/admin/findCounselPlaceListProcess?counselTimeId=${counselTimeId}`)
-                .then(response => response.json())
-                .then(json => {
-                    selectElement.innerHTML = ""; // 기존 옵션 제거
-                    json.forEach(place => {
-                        const option = document.createElement("option");
-                        option.value = place.id;
-                        option.textContent = place.name;
-                        selectElement.appendChild(option);
-                    });
-                });
-        }
-
-        function renderCounsel() {
-            fetch("/api/internship/counsel/admin/findWaitCounselByAdministratorIdProcess")
-                .then(response => response.json())
-                .then(json => {
-                    // console.log("✅ 받은 json:", json);
-                    const listWrap = document.getElementById("waitCounselList");
-                    listWrap.innerHTML = "";
-                    const group = document.createElement("div");
-                    group.classList.add("col");
-                    group.classList.add("p-0");
-                    group.classList.add("m-0");
-                    group.classList.add("accordion");
-                    group.id = "accordionGroup";
-
-                    json.forEach((d, idx) => {
-                        const tmpl = document.querySelector("#counseltemplate1 .waitCounselWrapper").cloneNode(true);
-                        tmpl.classList.add("accordion-wait");
-                        // 아코디언 고유 ID 설정
-                        const collapseId = `collapse-${idx}`;
-                        const headingId = `heading-${idx}`;
-                        // button.setAttribute("data-bs-target", #${collapseId});
-                        const button = tmpl.querySelector(".accordion-button");
-                        const collapse = tmpl.querySelector(".accordion-collapse");
-                        const header = tmpl.querySelector(".accordion-header");
-
-                        button.setAttribute("data-bs-target", `#${collapseId}`);
-                        button.setAttribute("aria-controls", collapseId);
-                        collapse.id = collapseId;
-                        collapse.setAttribute("aria-labelledby", headingId);
-                        header.id = headingId;
-
-                        // 데이터 삽입
-                        tmpl.querySelector(".name").innerText = d.student.name;
-                        tmpl.querySelector(".name1").innerText = d.student.name;
-                        tmpl.querySelector(".counselDate").innerText = d.time.counselDate;
-                        tmpl.querySelector(".counselTime").innerText = d.time.counselTime.slice(0, 5);
-                        tmpl.querySelector(".counselDate1").innerText = d.time.counselDate;
-                        tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
-                        tmpl.querySelector(".process").innerText = d.counsel.process;
-                        tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
-                        const content = tmpl.querySelector(".content")
-                        if (content) {
-                            content.innerText = d.counsel.content?.trim() ? d.counsel.content : "기재 사항 없음";
-                        }
-                        tmpl.querySelector(".counselTime1").innerText = d.time.counselTime;
-                        tmpl.querySelector(".counselId").value = d.counsel.id;
-                        tmpl.querySelector(".timeId").value = d.counsel.counselTimeId;
-                        // const choiceplaceId = tmpl.querySelector(".placeList").value;
-
-                        // 닫기 버튼 이벤트
-                        tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
-                        tmpl.querySelector(".successBtn").addEventListener("click", (e) => sucessCounselProcess(e.currentTarget));
-                        tmpl.querySelector(".cancelBtn").addEventListener("click", (e) => cancelCounselProcess(e.currentTarget));
-                        // 장소 select 채우기
-                        // const placeSelect = tmpl.querySelector(".placeList");
-                        // const timeId =d.counsel.counselTimeId
-                        // renderPlaceList(placeSelect,timeId); // 각 아코디언마다 따로 채워주기
-
-                        group.appendChild(tmpl);
-                    });
-
-                    listWrap.appendChild(group);
-                });
-        }
-
-        function cancelCounselProcess(btn) {
-            const container = btn.closest(".accordion-item1");
-            document.getElementById("reason").value = "";
-
-            const counselId = container.querySelector(".counselId").value;
-            const cancelModal = bootstrap.Modal.getOrCreateInstance("#cancelModal");
-            cancelModal.show();
-            const conformBtn = document.getElementById("conformBtn");
-
-            // 기존 이벤트 핸들러 제거
-            conformBtn.replaceWith(conformBtn.cloneNode(true));
-            const newConformBtn = document.getElementById("conformBtn");
-
-            newConformBtn.addEventListener("click", () => {
-                const reason = document.getElementById("reason").value;
-                const cancelReason = document.getElementById("cancelReason").value;
-                registerReason(counselId, reason, cancelReason);
-            });
-        }
-
-        function registerReason(counselId, reason, cancelReason) {
-            fetch("/api/internship/counsel/admin/registerChoiceReasonProcess", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded"
-                }, body: `counselId=${counselId}&reason=${reason}&cancelReason=${cancelReason}`
-            }).then(response => response.json())
-                .then(json => {
-                    const cancelModal = bootstrap.Modal.getOrCreateInstance("#cancelModal");
-                    cancelModal.hide();
-                    renderCounsel();
-                });
-        }
-
-        function sucessCounselProcess(btn) {
-            const container = btn.closest(".accordion-item1");
-            const timeId = container.querySelector(".timeId").value;
-            const counselId = container.querySelector(".counselId").value;
-
-            const successModalEl = document.getElementById("successModal");
-            const successModal = new bootstrap.Modal(successModalEl);
-            successModal.show();
-
-            // successModal 내의 select 요소를 찾음
-            const placeSelect = successModalEl.querySelector(".placeList");
-            renderPlaceList(placeSelect, timeId); // 장소 리스트 채움
-
-            // 성공 버튼 핸들링
-            const successButton = successModalEl.querySelector("#successButton");
-
-            // 기존 이벤트 제거 후 다시 연결 (중복 방지)
-            successButton.replaceWith(successButton.cloneNode(true));
-            const newSuccessButton = successModalEl.querySelector("#successButton");
-            newSuccessButton.addEventListener("click", () => {
-                const choiceplaceId = successModalEl.querySelector(".choiceplaceId").value;
-                registerChoicePlace(counselId, choiceplaceId);
-                successModal.hide();
-            });
-        }
-
-        function registerChoicePlace(counselId, choiceplaceId) {
-            fetch("/api/internship/counsel/admin/registerChoicePlaceProcess", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded"
-                },
-                body: `counselId=${counselId}&choiceplaceId=${choiceplaceId}`
-
-            })
-                .then(response => response.json())
-                .then(json => {
-                    fetch("/api/internship/counsel/admin/updateCounselSuccessProcess", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/x-www-form-urlencoded"
-                        },
-                        body: `counselId=${counselId}`
-                    }).then(response => response.json())
-                        .then(json => {
-                            renderCounsel();
-                        });
-                });
-        }
-
-        function closeCounsel(btn) {
-            // 1. 현재 버튼 기준으로 가장 가까운 .accordion-collapse 찾기
-            const collapseElement = btn.closest(".accordion-collapse");
-
-            // 2. Collapse 인스턴스를 만들고 hide() 호출
-            const bsCollapse = new bootstrap.Collapse(collapseElement, {
-                toggle: false
-            });
-            bsCollapse.hide();
-
-            // 3. 필요 시 다시 렌더링
-            renderCounsel();  // ← 진짜 새로고침이 필요한 경우에만 유지
-        }
 
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('button[data-bs-target="#deleteModal"]').forEach(function (btn) {
@@ -711,7 +536,7 @@
                                             </div>
 
                                             <!-- 상세내용 박스 -->
-                                            <div class="border content p-3 ms-5"
+                                            <div class="col border content px-3 pb-4"
                                                 style="min-height: 8em; width: 94%; overflow-x: auto; word-break: break-word; white-space: pre-line;">
                                                 <span th:text="${data.article.content}"></span>
                                             </div>

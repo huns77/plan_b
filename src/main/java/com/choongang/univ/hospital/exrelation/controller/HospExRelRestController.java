@@ -111,6 +111,7 @@ public class HospExRelRestController {
     public Map<String, Object> registerPatient(
             @RequestBody HospRegRequestDto hospRegRequestDto
     ) {
+        System.out.println("hospRegRequestDto = " + hospRegRequestDto);
         try {
             hospExRelService.registerPatient(hospRegRequestDto);
         } catch (NullPointerException error) {
@@ -333,6 +334,12 @@ public class HospExRelRestController {
     @DeleteMapping("/cancelReservation/{id}")
     public ResponseEntity<Void> cancelReservation(@PathVariable int id) {
         hospExRelService.cancelReservationById(id);
+        return ResponseEntity.ok().build();
+    }
+
+    @PatchMapping("/enterReservation")
+    public ResponseEntity<Void> enterReservation(@RequestBody HospResDto dto) {
+        hospExRelService.enterReservation(dto);
         return ResponseEntity.ok().build();
     }
 }

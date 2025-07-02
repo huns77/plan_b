@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.internship.isp.admin.service.IspAdminServiceImpl;
+import com.choongang.univ.internship.isp.admin.service.IspStatisticsServiceImpl;
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.internship.isp.exrelation.service.ExRelationServiceImpl;
@@ -32,6 +33,8 @@ public class IspAdminController {
     public InternshipServiceImpl internshipService;
     @Autowired
     public IspProfessorServiceImpl ispProfessorService;
+    @Autowired
+    public IspStatisticsServiceImpl ispStatisticsService;
 
 
     // ///////////////////////////////// 페이지 ////////////////////////////////
@@ -138,6 +141,14 @@ public class IspAdminController {
     // 통계관리 페이지
     @RequestMapping("internshipStatistics")
     public String internshipStatistics(Model model){
+
+        int totalRecruitCount = ispStatisticsService.getTotalRecruitCount();
+        int waitingRecruitCount = ispStatisticsService.getWaitingRecruitCount();
+        double getFinishedPercent = ispStatisticsService.getFinishedPercent();
+
+        model.addAttribute("totalRecruitCount", totalRecruitCount);
+        model.addAttribute("waitingRecruitCount", waitingRecruitCount);
+        model.addAttribute("getFinishedPercent", getFinishedPercent);
 
         return "internship/isp/admin/internshipStatistics";
     }

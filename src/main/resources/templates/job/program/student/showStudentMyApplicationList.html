@@ -242,6 +242,10 @@
                     <p class="display-6" th:text="${applyCount}" style="color: #555;">0</p>
                     </div>
                 </div>
+
+                  <div th:if="${applyCount == 0}" class="text-center text-muted small mt-2">
+    현재 진행 예정인 프로그램이 없습니다.
+  </div>
             </div>
 
             <!-- 진행 중 -->
@@ -285,6 +289,18 @@
 
 
             <tbody>
+              <tr th:if="${appliedProgramList.isEmpty()}">
+                <td colspan="7">
+                  <div class="text-center py-5">
+                    <i class="bi bi-clipboard-x fs-2 text-muted"></i>
+                    <p class="mt-2 mb-0 text-muted">신청한 프로그램이 아직 없습니다.</p>
+                    <p class="text-muted small">취업지원 프로그램 목록에서 원하는 프로그램을 신청해보세요.</p>
+                    <a href="/job/program/student/showStudentProgramListPage" class="btn btn-sm btn-outline-primary mt-2">프로그램 보러가기</a>
+                  </div>
+                </td>
+              </tr>
+
+
                 <tr th:each="program, stat : ${appliedProgramList}"
                     class="text-center program-row"
                     th:attr="data-status=${program.isCompleted == 'Y' ? 'completed' : (program.isRunning == 'Y' ? 'running' : 'scheduled')}">
@@ -338,8 +354,8 @@
 
 
                     <!-- 수료하지 않은 경우 안내 문구 -->
-                    <span th:if="${program.isCompleted != 'Y'}" class="badge-soft badge-disabled">수료 후 작성 가능</span>
-                </td>
+                    <!-- <span th:if="${program.isCompleted != 'Y'}" class="badge-soft badge-disabled">수료 후 작성 가능</span>
+                </td> -->
 
 
 
@@ -687,8 +703,15 @@
 
             </tr>
             </tbody>
-        </table>
 
+<!-- 신청 내역 없음 안내 문구 (기본은 숨김) -->
+<div id="noRunningProgramMessage" class="text-center text-muted py-5" style="display: none;">
+  <i class="bi bi-clipboard-x fs-2"></i>
+  <p class="mt-2 mb-0">현재 진행 중인 프로그램이 없습니다.</p>
+</div>
+        
+
+        </table>
 
 
 
@@ -761,38 +784,78 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  const cards = document.querySelectorAll('.filter-card');
-  const rows = document.querySelectorAll('.program-row');
-  let activeFilter = null;
+  document.addEventListener('DOMContentLoaded', function () {
+    const filterCards = document.querySelectorAll('.filter-card');
+    const programRows = document.querySelectorAll('.program-row');
+    const programTable = document.querySelector('table');
+    const noRunningProgramMessage = document.getElementById('noRunningProgramMessage');
 
-  cards.forEach(card => {
-    card.addEventListener('click', function () {
-      const selectedFilter = this.getAttribute('data-filter');
+    filterCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const selectedFilter = card.getAttribute('data-filter');
 
-      if (activeFilter === selectedFilter) {
-        // 해제
-        cards.forEach(c => c.classList.remove('active'));
-        rows.forEach(row => row.style.display = '');
-        activeFilter = null;
-      } else {
-        // 강조 적용
-        cards.forEach(c => c.classList.remove('active'));
-        this.classList.add('active');
+        // 모든 카드에서 active 제거
+        filterCards.forEach(c => c.classList.remove('active'));
 
-        rows.forEach(row => {
+        // 현재 클릭한 카드에 active 추가
+        card.classList.add('active');
+
+        let visibleRowCount = 0;
+
+        programRows.forEach(row => {
           const status = row.getAttribute('data-status');
-          row.style.display = (status === selectedFilter) ? '' : 'none';
+          if (selectedFilter === 'all' || status === selectedFilter) {
+            row.style.display = '';
+            visibleRowCount++;
+          } else {
+            row.style.display = 'none';
+          }
         });
 
-        activeFilter = selectedFilter;
-      }
+        if (selectedFilter === 'running' && visibleRowCount === 0) {
+          programTable.style.display = 'none';
+          noRunningProgramMessage.style.display = 'block';
+        } else {
+          programTable.style.display = '';
+          noRunningProgramMessage.style.display = 'none';
+        }
+      });
     });
   });
-});
 </script>
 
 
+
+                                    <!-- 페이징 영역 -->
+<nav aria-label="Page navigation" class="mt-5">
+  <ul class="pagination justify-content-center">
+
+    <!-- 이전 버튼 -->
+    <li class="page-item disabled">
+      <a class="page-link rounded-0 border-0 text-secondary-subtle" href="#" tabindex="-1" aria-disabled="true">
+        <i class="bi bi-chevron-left"></i>
+      </a>
+    </li>
+
+    <!-- 페이지 번호 -->
+    <li class="page-item active">
+      <a class="page-link rounded-0 border-0 text-white" href="#" style="background-color: #1C2D5A;">1</a>
+    </li>
+    <li class="page-item">
+      <a class="page-link rounded-0 border-0 text-secondary" href="#">2</a>
+    </li>
+    <li class="page-item">
+      <a class="page-link rounded-0 border-0 text-secondary" href="#">3</a>
+    </li>
+
+    <!-- 다음 버튼 -->
+    <li class="page-item">
+      <a class="page-link rounded-0 border-0 text-secondary" href="#">
+        <i class="bi bi-chevron-right"></i>
+      </a>
+    </li>
+  </ul>
+</nav>
 
 
 </body>

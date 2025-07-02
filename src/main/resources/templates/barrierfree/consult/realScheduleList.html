@@ -125,24 +125,11 @@
                 scheduleWrapper.querySelector(".scheduleType").innerText = scData.counselorTypeDto.name;
 
                 if (scData.hasReservation) {
-                    // 예약이 있을 때, 삭제/수정 버튼 대신 텍스트 출력
-
-                    // 삭제 버튼 td, 수정 버튼 td 찾기
                     const deleteTd = scheduleWrapper.querySelector(".scheduleDelete").parentElement;
                     const updateTd = scheduleWrapper.querySelector(".scheduleUpdate").parentElement;
 
-                    // 두 td 제거
-                    deleteTd.remove();
-                    updateTd.remove();
-
-                    // 새로운 td 생성해서 colspan=2로 설정
-                    const td = document.createElement("td");
-                    td.colSpan = 2;
-                    td.style.color = "red";
-                    td.style.fontWeight = "bold";
-                    td.innerText = "예약 있음 삭제 및 수정 불가";
-
-                    scheduleWrapper.appendChild(td);
+                    deleteTd.innerText = "-";
+                    updateTd.innerText = "-";
                 } else {
                     // 예약 없을 때, 버튼 이벤트 연결
                     scheduleWrapper.querySelector(".scheduleDelete").addEventListener("click", () => {
@@ -168,14 +155,22 @@
                     });
 
                     scheduleWrapper.querySelector(".scheduleUpdate").addEventListener("click", () => {
-                        // 모달에 값 채워 넣기
+                        // 모달 값 설정
                         document.getElementById("updateScheduleId").value = scData.realScheduleDto.id;
                         document.getElementById("updateDate").value = scData.realScheduleDto.date;
                         document.getElementById("updateTime").value = scData.realScheduleDto.startTime;
 
-                        // 모달 열기
-                        const updateModal = new bootstrap.Modal(document.getElementById('updateModal'));
-                        updateModal.show();
+                        // 모달 인스턴스 초기화 및 표시
+                        const updateModalEl = document.getElementById("updateModal");
+
+                        // aria-hidden 제거 (중요!)
+                        updateModalEl.setAttribute("aria-hidden", "false");
+
+                        const modal = new bootstrap.Modal(updateModalEl, {
+                            backdrop: 'static',
+                            keyboard: false
+                        });
+                        modal.show();
                     });
                 }
 
@@ -184,6 +179,7 @@
 
             renderPagination(totalPages);
         }
+
 
 
 
@@ -309,6 +305,34 @@
             color: #3495ac !important;
             font-weight: bold;
         }
+
+        /* 시간 선택 드롭다운 스타일 */
+        #updateTime {
+            background-color: #f8f9fa;
+            border: 1px solid #ced4da;
+        }
+
+        /* 수정 버튼 스타일 */
+        .btn-custom {
+            background-color: #1C2D5A;
+            /* 남색 */
+            color: white;
+            /* 글씨색 흰색 */
+            border-color: #1C2D5A;
+        }
+
+        /* 수정 버튼 호버 스타일 */
+        .btn-custom:hover {
+            background-color: #155a8a;
+            /* 어두운 남색 */
+            border-color: #155a8a;
+        }
+
+       
+
+        .custom-toast {
+            background-color: #1C2D5A !important;
+        }
     </style>
 </head>
 
@@ -330,6 +354,7 @@
                         </h4>
                         <hr class="mb-3" style="opacity: 0.1;">
                     </div>
+
                 </div>
 
 
@@ -412,9 +437,15 @@
                         </div>
 
 
-                        <div>
-                            <button id="btnAll" class="btn btn-outline-dark me-2 active">전체일정</button>
-                            <button id="btnRepeat" class="btn btn-outline-secondary">반복일정</button>
+                        <div class="d-flex align-items-center mb-3">
+                            <div>
+                                <button id="btnAll" class="btn btn-outline-dark me-2 active">전체일정</button>
+                                <button id="btnRepeat" class="btn btn-outline-secondary">반복일정</button>
+                            </div>
+                            <div class="alert alert-warning py-2 px-3 mb-0 ms-auto" role="alert"
+                                style="font-size: 14px; white-space: nowrap;">
+                                ⚠ 예약이 있는 일정은 삭제 및 수정할 수 없습니다.
+                            </div>
                         </div>
                         <table class="table align-middle text-center mt-3">
                             <thead class="table-light">
@@ -443,30 +474,44 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <form id="updateForm">
-                    <div class="modal-header">
+                    <div class="modal-header" style="background-color: #1C2D5A; color: white;">
                         <h5 class="modal-title" id="updateModalLabel">일정 수정</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"
+                            style="color: white;"></button>
                     </div>
                     <div class="modal-body">
-                        <input type="hidden" id="updateScheduleId">
+                        <input type="hidden" id="updateScheduleId" name="id">
 
                         <div class="mb-3">
                             <label for="updateDate" class="form-label">날짜</label>
-                            <input type="date" class="form-control" id="updateDate" required>
+                            <input type="date" class="form-control" id="updateDate" name="date" required>
                         </div>
                         <div class="mb-3">
                             <label for="updateTime" class="form-label">시간</label>
-                            <input type="time" class="form-control" id="updateTime" required min="09:00" max="19:00" step="3600">
+                            <select class="form-select" id="updateTime" name="startTime" required>
+                                <option value="09:00">09:00</option>
+                                <option value="10:00">10:00</option>
+                                <option value="11:00">11:00</option>
+                                <option value="12:00">12:00</option>
+                                <option value="13:00">13:00</option>
+                                <option value="14:00">14:00</option>
+                                <option value="15:00">15:00</option>
+                                <option value="16:00">16:00</option>
+                                <option value="17:00">17:00</option>
+                                <option value="18:00">18:00</option>
+                                <option value="19:00">19:00</option>
+                            </select>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="submit" class="btn btn-primary">수정</button>
+                        <button type="submit" class="btn btn-primary btn-custom">수정</button>
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
+
     <!-- 일정 템플릿 -->
     <div id="templete" class="d-none">
         <form>
@@ -488,6 +533,20 @@
             </table>
         </form>
     </div>
+
+    <!-- ✅ Toast 알림 컨테이너 -->
+    <div class="position-fixed top-0 end-0 p-3" style="z-index: 1055">
+        <div id="updateToast" class="toast align-items-center text-white border-0 custom-toast" role="alert"
+            aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    일정이 수정되었습니다.
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                    aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             const currentPath = window.location.pathname;
@@ -500,6 +559,42 @@
                 if (currentPath === href || currentPath.startsWith(href + "/")) {
                     link.classList.add("active");
                 }
+            });
+        });
+        // 여기에 모달 submit 이벤트 처리 코드 넣기
+        document.addEventListener("DOMContentLoaded", () => {
+            const updateForm = document.getElementById("updateForm");
+
+            updateForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+
+                const id = document.getElementById("updateScheduleId").value;
+                const date = document.getElementById("updateDate").value;
+                const startTime = document.getElementById("updateTime").value;
+
+                fetch("/api/counselor/updateSchedule", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: new URLSearchParams({ id, date, startTime })
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            const updateModalEl = document.getElementById("updateModal");
+                            const modal = bootstrap.Modal.getInstance(updateModalEl);
+                            modal.hide();
+
+                            // ✅ 토스트 띄우기
+                            const toastEl = document.getElementById('updateToast');
+                            const toast = new bootstrap.Toast(toastEl);
+                            toast.show();
+
+                            renderScheduleList();
+                        } else {
+                            alert("수정에 실패했습니다.");
+                        }
+                    })
+                    .catch(() => alert("통신 오류 발생"));
             });
         });
     </script>

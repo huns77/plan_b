@@ -303,6 +303,41 @@ public class JobCareerCompanyServiceImpl {
 
 
     // 기업 측에서 기업 정보 조회할 때
+    // 특정 회사가 일주일간 올린 공고 개수
+    public int findRecruitmentWeeklyCountByCompanyId(int companyId) {
+        return jobCareerCompanyMapper.findRecruitmentWeeklyCountByCompanyId(companyId);
+    }
+
+    // 회사에 지원이 온 공고 최신TOP 5
+    public List<Map<String,Object>> findTopLatestApplyFiveByCompanyId(int companyId) {
+        List<Map<String,Object>> map = jobCareerCompanyMapper.findTopLatestApplyFiveByCompanyId(companyId);
+        //시간계산 필요
+        if(map.size() > 0) {
+            for (Map<String, Object> apply : map) {
+                // String isDeleted = (String) apply.get("created_at");
+                // if ("N".equals(isDeleted)) {
+                //     company.put("deleted_status_label", "존재");
+                // } else {
+                //     company.put("deleted_status_label", "삭제");
+                // }
+            }
+        }
+        return map;
+    }
+
+    // 오늘 회사에 지원한 지원자 수
+    public int findApplyTodayCountByCompanyId(int companyId) {
+        return jobCareerCompanyMapper.findApplyTodayCountByCompanyId(companyId);
+    }
+
+    // 기업이 올린 진행 중 공고 중에서 가장 조회 수 높은 채용 공고 제목
+    public Map<String,Object> findTopReadCountTitle(int companyId) {
+        return jobCareerCompanyMapper.findTopReadCountTitle(companyId);
+    }
+
+
+
+
 
 
     // 채용 공고 사진 업로드

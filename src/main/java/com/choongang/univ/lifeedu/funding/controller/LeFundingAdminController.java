@@ -3,7 +3,7 @@ package com.choongang.univ.lifeedu.funding.controller;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.funding.dto.LeFundingDto;
 import com.choongang.univ.lifeedu.funding.dto.LeFundingImageDto;
-import com.choongang.univ.lifeedu.funding.mapper.LeFundingMapper;
+
 import com.choongang.univ.lifeedu.funding.service.LeFundingAdminService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingService;
 import com.choongang.univ.portal.dto.AdministrationDto;
@@ -27,21 +27,6 @@ public class LeFundingAdminController {
     @Autowired
     private LeFundingService leFundingService;
 
-    // 펀딩 관리자 메인
-    @GetMapping
-    public String fundingList(@RequestParam(name = "status", required = false) String status,
-            @RequestParam(name = "keyword", required = false) String keyword,
-            Model model,
-            HttpSession session) {
-        List<Map<String, Object>> fundingList = leFundingAdminService.getFundingList(status, keyword);
-        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
-        if (administrationDto == null) {
-            return "redirect:/portal/adminLoginPage?redirectUrl=/lifeedu/admin/funding";
-        } else {
-            model.addAttribute("fundingList", fundingList);
-            return "lifeedu/funding/admin/fundingAdmin";
-        }
-    }
 
     // 펀딩 상세보기
     @GetMapping("/{id}")
@@ -89,11 +74,17 @@ public class LeFundingAdminController {
             case "CLOSED":
                 statusLabel = "마감됨";
                 break;
+            case "CLOSED_SUCCESS":
+                statusLabel = "펀딩 성공";
+                break;
+            case "CLOSED_FAIL":
+                statusLabel = "펀딩 실패";
+                break;
             default:
                 statusLabel = "알 수 없음";
                 break;
-            }
-            
+        }
+
         model.addAttribute("funding", funding);
         model.addAttribute("studentName", student != null ? student.getName() : "이름 없음");
         model.addAttribute("categoryLabel", categoryLabel);
@@ -102,7 +93,6 @@ public class LeFundingAdminController {
         // 이미지 리스트 불러오기 (기존 서비스에 이 메서드가 있다면)
         List<LeFundingImageDto> images = leFundingService.getFundingImagesByFundingId(id);
         model.addAttribute("imagesList", images);
-
 
         return "lifeedu/funding/admin/fundingAdminDetail";
     }
@@ -121,4 +111,26 @@ public class LeFundingAdminController {
         leFundingAdminService.deleteFunding(id);
         return "redirect:/lifeedu/admin/funding";
     }
+
+    // 펀딩 관리자 메인 및 상태별 조회
+    @GetMapping
+    public String fundingList(@RequestParam(name = "status", required = false) String status,
+                              @RequestParam(name = "keyword", required = false) String keyword,
+                              Model model,
+                              HttpSession session) {
+
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if (administrationDto == null) {
+            return "redirect:/portal/adminLoginPage?redirectUrl=/lifeedu/admin/funding";
+        }
+
+        List<Map<String, Object>> fundingList = leFundingAdminService.getFundingList(status, keyword);
+        List<Map<String, Object>> statusCountList = leFundingAdminService.countFundingByStatus();
+
+        model.addAttribute("fundingList", fundingList);
+        model.addAttribute("statusCountList", statusCountList);
+
+        return "lifeedu/funding/admin/fundingAdmin";
+    }
+    
 }

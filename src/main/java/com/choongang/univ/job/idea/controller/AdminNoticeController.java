@@ -33,6 +33,7 @@ public class AdminNoticeController {
     public String noticeList(Model model) {
         List<AdminNoticeDto> noticeList = adminNoticeService.selectNoticeList();
         model.addAttribute("noticeList", noticeList);
+        model.addAttribute("currentMenu", "noticeList");
         return "job/idea/adminPage/noticeList"; // template 경로 ()
     }
 
