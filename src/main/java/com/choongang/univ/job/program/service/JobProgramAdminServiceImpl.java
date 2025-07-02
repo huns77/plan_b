@@ -419,30 +419,11 @@ public class JobProgramAdminServiceImpl {
         return jobProgramAdminMapper.findTopAppliedPrograms();
     }
 
-    // 4. 프로그램 만족도 비교 (막대그래프)
-    public List<Map<String, Object>> getSatisfactionList() {
-        return jobProgramAdminMapper.findProgramSatisfactionList();
-    }
 
 
-    // 5. 카테고리별 등록 프로그램 수 + 현재 등록된 카테고리 개수 표시 (막대그래프)
-    public int getCategoryCount() {
-        return jobProgramAdminMapper.findCategoryCount();
-    }
 
-    public List<Map<String, Object>> getCategoryProgramCountList() {
-        return jobProgramAdminMapper.findCategoryProgramCountList();
-    }
 
-    // 6. 카테고리별 조회수 순위 (Top 5)
-    public List<Map<String, Object>> getTopCategoryViews() {
-        return jobProgramAdminMapper.findTopCategoryViews();
-    }
 
-    // 7. 월별 신청자 수 (꺾은선 그래프)
-    public List<Map<String, Object>> getMonthlyApplyStats() {
-        return jobProgramAdminMapper.findMonthlyApplyStats();
-    }
 
     // 8. 카테고리별 평균 평점
     public List<CategoryAvgRatingDto> getCategoryAvgRatings() {
@@ -463,6 +444,32 @@ public class JobProgramAdminServiceImpl {
     public List<Map<String, Object>> getCategoryProgramCount() {
         return jobProgramAdminMapper.findCategoryProgramCount();
     }
+
+
+    // 2] 월별 신청자 수 vs 수료율
+    public List<Map<String, Object>> getMonthlyApplyCompleteStats() {
+        List<Map<String, Object>> list = jobProgramAdminMapper.findMonthlyApplyCompleteStats();
+        return list != null ? list : new ArrayList<>();
+    }
+
+    // 3] 일별 조회수 vs 신청수
+    public List<Map<String, Object>> getDailyViewApplyStats() {
+        List<Map<String, Object>> result = jobProgramAdminMapper.findDailyViewApplyStats();
+        return result != null ? result : new ArrayList<>();
+    }
+
+
+    // 4] 일별 신청 및 마감 수 (최근 7일)
+    public List<Map<String, Object>> getDailyApplyCloseStats() {
+        List<Map<String, Object>> list = jobProgramAdminMapper.findDailyApplyCloseStats();
+        return list != null ? list : new ArrayList<>();
+    }
+    // 5] 카테고리별 신청자 수 vs 수료자 수
+    public List<Map<String, Object>> getCategoryApplyCompleteStats() {
+        List<Map<String, Object>> result = jobProgramAdminMapper.findCategoryApplyCompleteStats();
+        return result != null ? result : new ArrayList<>();
+    }
+
 
 
 
