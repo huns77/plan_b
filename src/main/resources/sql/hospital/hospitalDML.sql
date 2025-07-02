@@ -59,6 +59,10 @@ insert into hosp_res (std_id, time_id, comment)
 values (62, 113, '아파1');
 
 insert into hosp_res (std_id, time_id, comment)
+values (62, 159, '7월1일');
+
+
+insert into hosp_res (std_id, time_id, comment)
 values (2, 5, '아파2');
 insert into hosp_res (std_id, time_id, comment)
 values (2, 8, '아파6');

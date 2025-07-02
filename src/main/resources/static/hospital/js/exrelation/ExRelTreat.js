@@ -14,6 +14,82 @@ window.addEventListener("DOMContentLoaded", () => {
     updateCurrentDateTime();
 });
 
+function setupVisitHistoryPagination(list, listContainer, paginationContainer, useBootstrap) {
+    const pageSize = 4;
+    let currentPage = 1;
+
+    // id 내림차순
+    list.sort((a, b) => b.hospDxDetailDto.id - a.hospDxDetailDto.id);
+
+    function renderPage(page) {
+        currentPage = page;
+        listContainer.innerHTML = '';
+        const start = (page - 1) * pageSize;
+        const pageItems = list.slice(start, start + pageSize);
+        pageItems.forEach(h => renderVisitHistoryRow(h, listContainer));
+        renderPaginationControls();
+    }
+
+    function renderPaginationControls() {
+        paginationContainer.innerHTML = '';
+        const totalPages = Math.ceil(list.length / pageSize);
+
+        if (useBootstrap) {
+            // ── 기존 부트스트랩 pagination ──
+            const ul = document.createElement('ul');
+            ul.className = 'pagination';
+            // 이전
+            ul.appendChild(createBsPageItem('<', currentPage > 1, () => renderPage(currentPage - 1)));
+            // 번호
+            for (let i = 1; i <= totalPages; i++) {
+                ul.appendChild(createBsPageItem(i, true, () => renderPage(i), i === currentPage));
+            }
+            // 다음
+            ul.appendChild(createBsPageItem('>', currentPage < totalPages, () => renderPage(currentPage + 1)));
+            paginationContainer.appendChild(ul);
+
+        } else {
+            // ── 텍스트 페이징 (< 1 2 3 >) ──
+            const makeSpan = (text, enabled, onClick, isCurrent) => {
+                const sp = document.createElement('span');
+                sp.textContent = text;
+                sp.className = isCurrent
+                    ? 'current-page'
+                    : (enabled ? 'page-link-simple' : 'disabled');
+                if (enabled) sp.addEventListener('click', onClick);
+                return sp;
+            };
+            paginationContainer.appendChild(
+                makeSpan('<', currentPage > 1, () => renderPage(currentPage - 1))
+            );
+            for (let i = 1; i <= totalPages; i++) {
+                paginationContainer.appendChild(
+                    makeSpan(i, true, () => renderPage(i), i === currentPage)
+                );
+            }
+            paginationContainer.appendChild(
+                makeSpan('>', currentPage < totalPages, () => renderPage(currentPage + 1))
+            );
+        }
+    }
+
+    // 부트스트랩용 helper
+    function createBsPageItem(label, enabled, onClick, active = false) {
+        const li = document.createElement('li');
+        li.className = 'page-item' + (enabled ? '' : ' disabled') + (active ? ' active' : '');
+        const a = document.createElement('a');
+        a.className = 'page-link';
+        a.href = '#';
+        a.innerHTML = label;
+        if (enabled) a.addEventListener('click', e => { e.preventDefault(); onClick(); });
+        li.appendChild(a);
+        return li;
+    }
+
+    // 최초 렌더
+    renderPage(1);
+}
+
 const searchDiagnosis = function () {
     attachAutocomplete(
         'diagnosisInput',
@@ -94,7 +170,10 @@ const renderModalPersonalChart = function (patient) {
 
             const colModalVisitHistoryListBox = document.getElementById('colModalVisitHistoryListBox');
             colModalVisitHistoryListBox.innerHTML = '';
-            renderVisitHistory(list, colModalVisitHistoryListBox);
+
+            const modalContainer = document.getElementById('colModalVisitHistoryListBox');
+            const modalPagination = document.getElementById('modalVisitHistoryPagination');
+            setupVisitHistoryPagination(list, modalContainer, modalPagination, /*useBootstrap=*/true);
 
             popupModalPersonalChart();
         });
@@ -147,12 +226,14 @@ const renderWaitingList = function () {
                     const isEnter = rowEachWaiting.querySelector('.btnIsEnter');
                     if (patient['enter'] === true) {
                         isEnter.innerText = '진료중';
+                        isEnter.classList.add('text-success');
                         renderChart(patient);
                         treatFinAction(patient['id'])
                         rowEachWaiting.style.backgroundColor = 'rgb(235, 245, 255)'
                         roomEmpty = false;
                     } else {
                         isEnter.innerText = '대기';
+                        isEnter.classList.add('text-warning');
                         rowEachWaiting.style.backgroundColor = 'rgb(255, 255, 255)'
                         if (roomEmpty === undefined) {
                             roomEmpty = true;
@@ -396,187 +477,156 @@ const treatBtnAction = function (ptId, stdId) {
 };
 
 function renderVisitHistory(list, DOM) {
-    if (list.length > 0) {
-        const listCount = list.length;
-        let count = 1;
-
-        for (let history of list) {
-            if (history['hospDxDetailDto']['id'] === 0) {
-                const rowChartVisitHistoryToday = document.querySelector("#template .rowChartVisitHistoryToday").cloneNode(true);
-
-                const spanChartVisitHistoryTodayDate = rowChartVisitHistoryToday.querySelector('.spanChartVisitHistoryTodayDate');
-                let today = new Date();
-
-                let year = today.getFullYear(); // 년도
-
-                let month = today.getMonth() + 1;  // 월
-                month = month < 10 ? '0' + month : month;
-
-                let date = today.getDate();  // 날짜
-                date = date < 10 ? '0' + date : date;
-
-                let day = today.getDay();  // 요일
-                const daysOfWeek = ['일', '월', '화', '수', '목', '금', '토'];
-                let dayName = daysOfWeek[day];
-
-                spanChartVisitHistoryTodayDate.innerText = year + '-' + month + '-' + date;
-
-                const spanChartVisitHistoryTodayDay = rowChartVisitHistoryToday.querySelector('.spanChartVisitHistoryTodayDay');
-                spanChartVisitHistoryTodayDay.innerText = "(" + dayName + " - 오늘)";
-
-                const spanChartVisitHistoryTodayDoc = rowChartVisitHistoryToday.querySelector('.spanChartVisitHistoryTodayDoc');
-                spanChartVisitHistoryTodayDoc.innerText = history['hospDocDto']['name'];
-
-                DOM.appendChild(rowChartVisitHistoryToday);
-
-                // const rowBorderBottomLine = document.querySelector('#template .rowBorderBottomLine').cloneNode(true);
-                // DOM.appendChild(rowBorderBottomLine);
-            } else {
-                const rowEachChartVisitHistory = document.querySelector('#template .rowEachChartVisitHistory').cloneNode(true);
-
-                const dateString = history['hospDxDetailDto']['createdAt'].substring(0, 10);
-
-                const spanChartVisitHistoryDate = rowEachChartVisitHistory.querySelector('.spanChartVisitHistoryDate');
-                spanChartVisitHistoryDate.innerText = dateString;
-
-                const spanChartVisitHistoryDay = rowEachChartVisitHistory.querySelector('.spanChartVisitHistoryDay');
-                spanChartVisitHistoryDay.innerText = formatRelativeDate(dateString);
-
-                // const colChartHistoryChevron = rowEachChartVisitHistory.querySelector('.colChartHistoryChevron');
-                // const chartHistoryChevron = rowEachChartVisitHistory.querySelector('.chartHistoryChevron');
-                // const rowChartVisitHistoryDetail = rowEachChartVisitHistory.querySelector('.rowChartVisitHistoryDetail');
-                // colChartHistoryChevron.onclick = () => {
-                //     if (rowChartVisitHistoryDetail.className.includes('d-none')) {
-                //         rowChartVisitHistoryDetail.classList.remove('d-none');
-                //
-                //         chartHistoryChevron.classList.remove('bi-chevron-down');
-                //         chartHistoryChevron.classList.add('bi-chevron-up');
-                //     } else {
-                //         rowChartVisitHistoryDetail.classList.add('d-none');
-                //
-                //         chartHistoryChevron.classList.remove('bi-chevron-up');
-                //         chartHistoryChevron.classList.add('bi-chevron-down');
-                //     }
-                // };
-
-                const colChartHistoryChevron = rowEachChartVisitHistory.querySelector('.colChartHistoryChevron');
-                const chartHistoryChevron = rowEachChartVisitHistory.querySelector('.chartHistoryChevron');
-                const rowChartVisitHistoryDetail = rowEachChartVisitHistory.querySelector('.rowChartVisitHistoryDetail');
-                colChartHistoryChevron.onclick = () => {
-                    if (rowChartVisitHistoryDetail.className.includes('d-none')) {
-                        // 열기
-                        rowChartVisitHistoryDetail.classList.remove('d-none');
-                        spanChartVisitHistoryDate.classList.add('chart-visit-selected');
-                        spanChartVisitHistoryDay.classList.add('chart-visit-selected');
-                        chartHistoryChevron.classList.remove('bi-chevron-down');
-                        chartHistoryChevron.classList.add('bi-chevron-up');
-                    } else {
-                        // 닫기
-                        rowChartVisitHistoryDetail.classList.add('d-none');
-                        spanChartVisitHistoryDate.classList.remove('chart-visit-selected');
-                        spanChartVisitHistoryDay.classList.remove('chart-visit-selected');
-                        chartHistoryChevron.classList.remove('bi-chevron-up');
-                        chartHistoryChevron.classList.add('bi-chevron-down');
-                    }
-                };
-
-                const spanChartVisitHistoryDoc = rowEachChartVisitHistory.querySelector('.spanChartVisitHistoryDoc');
-                spanChartVisitHistoryDoc.innerText = history['hospDocDto']['name'];
-
-                const colChartVisitHistoryDx = rowEachChartVisitHistory.querySelector('.colChartVisitHistoryDx');
-                colChartVisitHistoryDx.innerText = history['hospDxDetailDto']['dx'];
-
-
-                const colDxDetailBox = rowEachChartVisitHistory.querySelector('.colDxDetailBox');
-                colDxDetailBox.innerHTML = '';
-                const dx = history.hospDxDetailDto;
-                // 주요 텍스트 필드들
-                [
-                    ['symptom',    '증상 :'],
-                    ['history',    '병력/가족력 :'],
-                    ['treat_ex',   '치료경험 :'],
-                    ['medication', '복용약 :'],
-                    ['exam',       '진찰 :'],
-                    ['judge',      '판단 :'],
-                    ['follow_plan','관찰 계획 :'],
-                    ['guide',      '진료 방침 :'],
-                    ['comment',    '기타 :']
-                ].forEach(([key, label]) => {
-                    const val = dx[key];
-                    if (val != null && val !== '' && val !== 'null') {
-                        appendDxDetail(label, val, colDxDetailBox);
-                    }
-                });
-
-
-                // ▼ 수정된 처방(약) 렌더링 영역
-                const colRxMeDetailBox = rowEachChartVisitHistory.querySelector('.colRxMeDetailBox');
-                colRxMeDetailBox.innerHTML = '';
-                const rxList = dx.hospRxDetailDto?.hospRxMeDetailDtoList || [];
-                const validMeds = rxList.filter(med =>
-                    med.hospMedicineDto &&
-                    med.hospMedicineDto.name != null &&
-                    med.hospMedicineDto.name !== '' &&
-                    med.hospMedicineDto.name !== 'null'
-                );
-                if (validMeds.length > 0) {
-                    validMeds.forEach(medList => {
-                        const rowEachRxMe = document.querySelector('#template .rowEachRxMe').cloneNode(true);
-                        rowEachRxMe.querySelector('.colCertainRxMeName').innerText = medList.hospMedicineDto.name;
-                        rowEachRxMe.querySelector('.colRxMeCount').innerText = medList.count;
-                        rowEachRxMe.querySelector('.colRxMeFreq').innerText = medList.frequency;
-                        rowEachRxMe.querySelector('.colRxMeDuration').innerText = medList.duration;
-                        colRxMeDetailBox.appendChild(rowEachRxMe);
-                    });
-                } else {
-                    // 유효한 약이 없을 때
-                    const rowEachRxMe = document.querySelector('#template .rowEachRxMe').cloneNode(true);
-                    rowEachRxMe.querySelector('.colCertainRxMeName').innerText = '처방약이 없습니다';
-                    rowEachRxMe.querySelector('.colCertainRxMeName').classList.add('light-colored');
-                    rowEachRxMe.querySelector('.colRxMeCount').innerText       = '';
-                    rowEachRxMe.querySelector('.colRxMeFreq').innerText        = '';
-                    rowEachRxMe.querySelector('.colRxMeDuration').innerText    = '';
-                    colRxMeDetailBox.appendChild(rowEachRxMe);
-                }
-
-                // ▼ 수정된 병명 렌더링 영역
-                const colDxDisDetailBox = rowEachChartVisitHistory.querySelector('.colDxDisDetailBox');
-                colDxDisDetailBox.innerHTML = '';
-                const disList = dx.hospDxDisDetailDtoList || [];
-                const validDis = disList.filter(dis =>
-                    dis.hospDiseaseDto &&
-                    dis.hospDiseaseDto.name != null &&
-                    dis.hospDiseaseDto.name !== '' &&
-                    dis.hospDiseaseDto.name !== 'null'
-                );
-
-                if (validDis.length > 0) {
-                    validDis.forEach(disItem => {
-                        const rowEachDxDis = document.querySelector('#template .rowEachDxDis').cloneNode(true);
-                        rowEachDxDis.querySelector('.colCertainDxDisName').innerText = disItem.hospDiseaseDto.name;
-                        colDxDisDetailBox.appendChild(rowEachDxDis);
-                    });
-                } else {
-                    // 유효한 병명이 없을 때
-                    const rowEachDxDis = document.querySelector('#template .rowEachDxDis').cloneNode(true);
-                    rowEachDxDis.querySelector('.colCertainDxDisName').innerText = '진단 병명이 없습니다';
-                    rowEachDxDis.querySelector('.colCertainDxDisName').classList.add('light-colored');
-                    colDxDisDetailBox.appendChild(rowEachDxDis);
-                }
-
-                DOM.appendChild(rowEachChartVisitHistory);
-            }
-
-
-            if (count < listCount) {
-                // console.log(count + '-' + listCount);
-                const rowBorderBottomLine = document.querySelector('#template .rowBorderBottomLine').cloneNode(true);
-                DOM.appendChild(rowBorderBottomLine);
-                count++;
-            }
-
-        }
+    if (!Array.isArray(list) || list.length === 0) {
+        DOM.innerHTML = '<p class="text-center">내원 이력이 없습니다.</p>';
+        return;
     }
+
+    // id 내림차순 정렬
+    list.sort((a, b) => b.hospDxDetailDto.id - a.hospDxDetailDto.id);
+
+    // 내부 초기화
+    DOM.innerHTML = '';
+
+    // 각 history마다 row 함수 호출
+    list.forEach(history => {
+        renderVisitHistoryRow(history, DOM);
+    });
+}
+
+function renderVisitHistoryRow(history, DOM) {
+    // ─ 오늘 방문 (id === 0) ─
+    if (history['hospDxDetailDto']['id'] === 0) {
+        const row = document
+            .querySelector("#template .rowChartVisitHistoryToday")
+            .cloneNode(true);
+
+        // 날짜 세팅 (YYYY-MM-DD)
+        const spanDate = row.querySelector('.spanChartVisitHistoryTodayDate');
+        const today    = new Date();
+        let year  = today.getFullYear();
+        let month = today.getMonth() + 1;
+        month = month < 10 ? '0' + month : month;
+        let date  = today.getDate();
+        date = date < 10 ? '0' + date : date;
+        spanDate.innerText = `${year}-${month}-${date}`;
+
+        // 요일 + “오늘” 표시
+        const spanDay = row.querySelector('.spanChartVisitHistoryTodayDay');
+        const daysOfWeek = ['일','월','화','수','목','금','토'];
+        spanDay.innerText = `(${daysOfWeek[today.getDay()]} - 오늘)`;
+
+        // 의사 이름
+        const spanDoc = row.querySelector('.spanChartVisitHistoryTodayDoc');
+        spanDoc.innerText = history['hospDocDto']['name'];
+
+        DOM.appendChild(row);
+
+        // ─ 과거 방문 ─
+    } else {
+        const row = document
+            .querySelector('#template .rowEachChartVisitHistory')
+            .cloneNode(true);
+
+        // 날짜 (YYYY-MM-DD) & 상대일자
+        const createdAt = history['hospDxDetailDto']['createdAt'].substring(0,10);
+        const spanDate  = row.querySelector('.spanChartVisitHistoryDate');
+        spanDate.innerText = createdAt;
+        const spanDay   = row.querySelector('.spanChartVisitHistoryDay');
+        spanDay.innerText  = formatRelativeDate(createdAt);
+
+        // 토글 (접기/펼치기)
+        const chevronCol = row.querySelector('.colChartHistoryChevron');
+        const chevron    = row.querySelector('.chartHistoryChevron');
+        const detailRow  = row.querySelector('.rowChartVisitHistoryDetail');
+        chevronCol.onclick = () => {
+            const isHidden = detailRow.classList.contains('d-none');
+            detailRow.classList.toggle('d-none');
+            spanDate.classList.toggle('chart-visit-selected');
+            spanDay.classList.toggle('chart-visit-selected');
+            chevron.classList.toggle('bi-chevron-down');
+            chevron.classList.toggle('bi-chevron-up');
+        };
+
+        // 의사 이름
+        row.querySelector('.spanChartVisitHistoryDoc')
+            .innerText = history['hospDocDto']['name'];
+
+        // ─ 진단 상세 ─
+        const dxBox = row.querySelector('.colDxDetailBox');
+        dxBox.innerHTML = '';
+        const dx = history['hospDxDetailDto'];
+        [
+            ['symptom',    '증상 :'],
+            ['history',    '병력/가족력 :'],
+            ['treat_ex',   '치료경험 :'],
+            ['medication', '복용약 :'],
+            ['exam',       '진찰 :'],
+            ['judge',      '판단 :'],
+            ['follow_plan','관찰 계획 :'],
+            ['guide',      '진료 방침 :'],
+            ['comment',    '기타 :']
+        ].forEach(([key, label]) => {
+            const val = dx[key];
+            if (val != null && val !== '' && val !== 'null') {
+                appendDxDetail(label, val, dxBox);
+            }
+        });
+
+        // ─ 처방 목록 ─
+        const rxBox = row.querySelector('.colRxMeDetailBox');
+        rxBox.innerHTML = '';
+        const rxList = dx.hospRxDetailDto?.hospRxMeDetailDtoList || [];
+        const meds  = rxList.filter(m => m.hospMedicineDto?.name);
+        if (meds.length) {
+            meds.forEach(med => {
+                const rxRow = document.querySelector('#template .rowEachRxMe')
+                    .cloneNode(true);
+                rxRow.querySelector('.colCertainRxMeName').innerText = med.hospMedicineDto.name;
+                rxRow.querySelector('.colRxMeCount').innerText       = med.count;
+                rxRow.querySelector('.colRxMeFreq').innerText        = med.frequency;
+                rxRow.querySelector('.colRxMeDuration').innerText    = med.duration;
+                rxBox.appendChild(rxRow);
+            });
+        } else {
+            const rxRow = document.querySelector('#template .rowEachRxMe')
+                .cloneNode(true);
+            rxRow.querySelector('.colCertainRxMeName').innerText = '처방약이 없습니다';
+            rxRow.querySelector('.colCertainRxMeName').classList.add('light-colored');
+            rxRow.querySelector('.colRxMeCount').innerText    = '';
+            rxRow.querySelector('.colRxMeFreq').innerText     = '';
+            rxRow.querySelector('.colRxMeDuration').innerText = '';
+            rxBox.appendChild(rxRow);
+        }
+
+        // ─ 병명 목록 ─
+        const disBox = row.querySelector('.colDxDisDetailBox');
+        disBox.innerHTML = '';
+        const disList = dx.hospDxDisDetailDtoList || [];
+        const diseases = disList.filter(d => d.hospDiseaseDto?.name);
+        if (diseases.length) {
+            diseases.forEach(d => {
+                const dRow = document.querySelector('#template .rowEachDxDis')
+                    .cloneNode(true);
+                dRow.querySelector('.colCertainDxDisName').innerText = d.hospDiseaseDto.name;
+                disBox.appendChild(dRow);
+            });
+        } else {
+            const dRow = document.querySelector('#template .rowEachDxDis')
+                .cloneNode(true);
+            dRow.querySelector('.colCertainDxDisName').innerText = '진단 병명이 없습니다';
+            dRow.querySelector('.colCertainDxDisName').classList.add('light-colored');
+            disBox.appendChild(dRow);
+        }
+
+        DOM.appendChild(row);
+    }
+
+    // ─ 행 구분선 ─
+    const border = document
+        .querySelector('#template .rowBorderBottomLine')
+        .cloneNode(true);
+    DOM.appendChild(border);
 }
 
 const renderChart = function (patient) {
@@ -608,7 +658,9 @@ const renderChart = function (patient) {
             const colChartVisitHistoryListBox = document.getElementById('colChartVisitHistoryListBox');
             colChartVisitHistoryListBox.innerHTML = '';
 
-            renderVisitHistory(list, colChartVisitHistoryListBox);
+            const container = document.getElementById('colChartVisitHistoryListBox');
+            const pagination = document.getElementById('chartVisitHistoryPagination');
+            setupVisitHistoryPagination(list, container, pagination, /*useBootstrap=*/false);
 
 
         });
