@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.barrierfree.linku.dto.LinkuNoticeDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuStudentDto;
@@ -122,8 +123,7 @@ public class AdminController {
     }
 
     @RequestMapping("linkuNoticeRegistrationProcess")
-    public String linkuNoticeRegistrationProcess(HttpSession session, LinkuNoticeDto noticeDto) {
-
+    public String linkuNoticeRegistrationProcess(HttpSession session, LinkuNoticeDto noticeDto, @RequestParam(value = "uploadFile", required = false) MultipartFile uploadFile) {
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if(administrationDto == null){
             return "redirect:/portal/adminLoginPage";
@@ -133,6 +133,13 @@ public class AdminController {
 
         // 관리자 ID 세팅
         noticeDto.setAdminId(administrationDto.getId());
+
+        // 파일 첨부 처리
+        if (uploadFile != null && !uploadFile.isEmpty()) {
+            Map<String, String> savedPaths = linkuService.saveImageWithThumbnail(uploadFile);
+            // LinkuNoticeDto에 setFilePath 메서드가 있다고 가정
+            noticeDto.setFilePath(savedPaths.get("original"));
+        }
 
         linkuService.registerLinkuNotice(noticeDto);
 
@@ -214,7 +221,7 @@ public class AdminController {
 
         linkuService.updateNotice(linkuNoticeDto);
 
-        return "redirect:/admin/barrierFree/linkuProgramRegistration";
+        return "redirect:/admin/barrierFree/linkuNoticeManagement";
     }
 
     @RequestMapping("deleteArticleProcessManagement")
