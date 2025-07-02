@@ -16,14 +16,14 @@
         content, reward, created_at) VALUES (#{studentId}, #{thumbnailUrl}, #{category}, #{title},
         #{status}, #{goalCount}, #{openDate}, #{closeDate}, #{content}, #{reward}, #{createdAt}) </insert>
 
-    <!-- 📌 펀딩 수정 Update (관리자만) ok-->
     <!-- updateFundingById -->
-    <update id="updateFundingById"> UPDATE le_funding SET thumbnail_url = #{thumbnailUrl}, category
-        = #{category}, title = #{title}, status = #{status}, goal_count = #{goalCount}, open_date =
-        #{openDate}, close_date = #{closeDate}, content = #{content}, reward = #{reward} WHERE id =
-        #{id} </update>
-
-    <!-- 📌 펀딩 삭제 Delete (괸라자만) ok-->
+    <update id="updateFundingById"
+        parameterType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto"> UPDATE le_funding SET
+        category = #{category}, title = #{title}, thumbnail_url = #{thumbnailUrl}, goal_count =
+        #{goalCount}, open_date = #{openDate}, close_date = #{closeDate}, content = #{content},
+        reward = #{reward}, updated_at = NOW() WHERE id = #{id} AND student_id = #{studentId} </update>
+   
+        <!-- 📌 펀딩 삭제 Delete (괸라자만) ok-->
     <!-- deleteFundingById -->
     <delete id="deleteFundingById"> DELETE FROM le_funding WHERE id = #{id} </delete>
 
@@ -87,13 +87,13 @@
     <select id="selectFundingListByKeyword" parameterType="map"
         resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto"> SELECT f.*, COUNT(p.id) AS
         participant_count FROM le_funding f LEFT JOIN le_funding_participants p ON f.id =
-        p.funding_id <trim prefix="WHERE" prefixOverrides="AND |OR ">
-            <if test="keyword != null and keyword != ''"> AND f.title LIKE CONCAT('%', #{keyword},
-        '%') </if>
-        <if test="category != null and category != '' and category != '전체'"> AND
-        f.category = #{category} </if>
-        <if test="status != null and status != '' and status != '전체'">
-        AND f.status = #{status} </if>
+        p.funding_id <trim prefix="WHERE" prefixOverrides="AND | OR ">
+            <if test="keyword != null and keyword != ''"> f.title LIKE CONCAT('%', #{keyword}, '%') </if>
+            <if
+                test="category != null and category != '' and category != '전체'"> AND f.category =
+        #{category} </if>
+            <if test="status != null and status != '' and status != '전체'"> AND f.status
+        = #{status} </if>
         </trim> GROUP BY f.id <choose>
             <when test="sort == 'recent'"> ORDER BY f.open_date DESC </when>
             <when test="sort == 'oldest'"> ORDER BY f.open_date ASC </when>
@@ -101,5 +101,9 @@
             <otherwise> ORDER BY f.open_date DESC </otherwise>
         </choose>
     </select>
+    <!-- 펀딩 상태 변경-->
+    <update id="updateFundingStatus"> UPDATE le_funding SET status = #{status} WHERE id = #{id} </update>
 
+    <update id="updateParticipantCount"> UPDATE le_funding SET participant_count =
+        #{participantCount} WHERE id = #{id} </update>
 </mapper>

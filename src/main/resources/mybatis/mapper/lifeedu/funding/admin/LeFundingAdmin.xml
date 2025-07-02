@@ -43,4 +43,53 @@
   <select id="countFundingByStatus" resultType="map"> SELECT status, COUNT(*) as count FROM
     le_funding GROUP BY status </select>
 
-</mapper>
+  <!-- 전체 펀딩 수 -->
+  <select id="countTotalFunding" resultType="int"> SELECT COUNT(*) FROM le_funding </select>
+
+  <!-- 월별 펀딩 수-->
+  <select id="countFundingByMonth" parameterType="string" resultType="map"> SELECT
+    DATE_FORMAT(created_at, '%Y-%m') AS month, COUNT(*) AS count FROM le_funding <if
+      test="month != null and month != ''"> WHERE DATE_FORMAT(created_at, '%Y-%m') = #{month} </if>
+    GROUP BY month ORDER BY month </select>
+
+  <!-- 카테고리별 펀딩 수 -->
+  <select id="countFundingByCategory" resultType="map"> SELECT category, COUNT(*) AS count FROM
+    le_funding GROUP BY category </select>
+
+  <!-- 펀딩 성공률 (성공 수 / 전체 마감된 수) -->
+  <select id="getFundingSuccessRate" resultType="map"> SELECT SUM(CASE WHEN status =
+    'CLOSED_SUCCESS' THEN 1 ELSE 0 END) AS success_count, COUNT(*) AS total_closed FROM le_funding
+    WHERE status IN ('CLOSED_SUCCESS', 'CLOSED_FAIL') </select>
+
+    <!-- 특정 월의 펀딩 수 -->
+    <select id="countTotalFundingByMonth" parameterType="string" resultType="int">
+      SELECT COUNT(*) FROM le_funding
+      WHERE DATE_FORMAT(created_at, '%Y-%m') = #{month}
+    </select>
+    
+    <!-- 특정 월의 펀딩 성공률 -->
+    <select id="getFundingSuccessRateByMonth" parameterType="string" resultType="map">
+      SELECT 
+      SUM(CASE WHEN status = 'CLOSED_SUCCESS' THEN 1 ELSE 0 END) AS success_count, 
+      COUNT(*) AS total_closed 
+      FROM le_funding
+      WHERE status IN ('CLOSED_SUCCESS', 'CLOSED_FAIL')
+      AND #{month} BETWEEN DATE_FORMAT(open_date, '%Y-%m') AND DATE_FORMAT(close_date, '%Y-%m')
+    </select>
+    
+    <!-- 특정 월의 카테고리별 펀딩 수 -->
+    <select id="countFundingByCategoryByMonth" parameterType="string" resultType="map">
+      SELECT category, COUNT(*) AS count 
+      FROM le_funding
+      WHERE #{month} BETWEEN DATE_FORMAT(open_date, '%Y-%m') AND DATE_FORMAT(close_date, '%Y-%m')
+      GROUP BY category
+    </select>
+    
+    <!-- 특정 월의 상태별 펀딩 수 -->
+    <select id="countFundingByStatusByMonth" parameterType="string" resultType="map">
+      SELECT status, COUNT(*) AS count 
+      FROM le_funding
+      WHERE #{month} BETWEEN DATE_FORMAT(open_date, '%Y-%m') AND DATE_FORMAT(close_date, '%Y-%m')
+      GROUP BY status
+    </select>
+  </mapper>

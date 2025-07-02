@@ -268,23 +268,22 @@
       .active-link {
         color: #3495ac !important;
       }
-     .thumbnail-wrapper {
-  width: 100%;
-  max-width: 600px; /* 필요 시 크기 제한 */
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: 12px;
-  margin: 0 auto;
-}
-
+      .thumbnail-wrapper {
+        width: 100%;
+        max-width: 600px; /* 필요 시 크기 제한 */
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        border-radius: 12px;
+        margin: 0 auto;
+      }
 
       .thumbnail-img {
         width: 100%;
-  height: 100%;
-  object-fit: contain;  /* 비율을 유지하며 꽉 차게 */
-  object-position: center;
-  display: block;
-}
+        height: 100%;
+        object-fit: contain; /* 비율을 유지하며 꽉 차게 */
+        object-position: center;
+        display: block;
+      }
     </style>
   </head>
   <body>
@@ -437,19 +436,22 @@
                         </div>
                       </div>
                     </div>
-                    <!-- 버튼 영역: 펀딩신청 + 공유 (한 줄) -->
+                    <!-- 버튼 영역: 펀딩신청 + 공유 + (작성자만) 수정 -->
                     <div class="row mt-3">
                       <div class="col-6 mb-2">
                         <form
                           th:action="@{/exRelation/lifeEduStudent/funding/toggleParticipation}"
                           method="post"
+                          th:attr="onsubmit=${alreadyParticipated} ? 'return confirm(\'펀딩을 취소하시겠습니까?\')' : 'return confirm(\'펀딩 신청을 하시겠습니까?\')'"
                         >
                           <input
                             type="hidden"
                             name="fundingId"
                             th:value="${funding.id}"
                           />
-                          <div th:if="${funding.openDate > now}">
+
+                          <!-- 오픈 전 -->
+                          <div th:if="${funding.openDate > today}">
                             <button
                               class="btn btn-secondary w-100 py-2"
                               disabled
@@ -457,11 +459,15 @@
                               오픈 전입니다
                             </button>
                           </div>
-                          <div th:unless="${funding.openDate > now}">
+
+                          <!-- 펀딩 기간 중 -->
+                          <div
+                            th:if="${funding.openDate <= today and funding.closeDate >= today}"
+                          >
                             <button
                               type="submit"
                               th:class="${alreadyParticipated} ? 'btn btn-secondary text-white w-100 d-flex align-items-center justify-content-center gap-2 py-2'
-                                              : 'btn btn-warning text-white w-100 d-flex align-items-center justify-content-center gap-2 py-2'"
+                                : 'btn btn-warning text-white w-100 d-flex align-items-center justify-content-center gap-2 py-2'"
                               style="box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15)"
                             >
                               <i
@@ -472,11 +478,22 @@
                               ></span>
                             </button>
                           </div>
+
+                          <!-- 펀딩 종료 -->
+                          <div th:if="${funding.closeDate < today}">
+                            <button
+                              class="btn btn-secondary w-100 py-2"
+                              disabled
+                            >
+                              펀딩이 종료되었습니다
+                            </button>
+                          </div>
                         </form>
                       </div>
-                      <div class="col-6 mb-2">
+
+                      <div class="col-6 mb-2 d-flex">
                         <button
-                          class="btn btn-outline-warning w-100 d-flex align-items-center justify-content-center gap-2 py-2"
+                          class="btn btn-outline-warning w-100 d-flex align-items-center justify-content-center gap-2 py-2 me-2"
                           onclick="copyCurrentUrl()"
                           style="box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1)"
                         >
