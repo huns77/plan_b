@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" th:href="@{/lifeedu/edu/css/adminCss.css}" />
+
+    <title>lifeEduAdminPage</title>
+  </head>
+  <style>
+    .card-stat {
+      border-radius: 12px;
+      padding: 20px;
+      color: white;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+    .card-total {
+      background-color: #007bff;
+    }
+    .card-success {
+      background-color: #28a745;
+    }
+    .card-fail {
+      background-color: #dc3545;
+    }
+  </style>
+  <body>
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+
+    <div
+      class="container-fluid d-flex flex-column min-vh-100"
+      style="width: 1440px; margin: 0 auto"
+    >
+      <div
+        class="admin-topbar"
+        th:replace="~{lifeedu/edu/admin/adminTopbar::adminTopbar}"
+      ></div>
+
+      <div
+        class="row gx-0 flex-grow-1"
+        style="min-height: 0; flex-grow: 1; display: flex; overflow: hidden"
+      >
+        <!-- Leftbar (sidebar) -->
+        <div class="col-md-2 col-lg-2 d-flex flex-column p-0">
+          <div
+            class="admin-leftbar w-100 h-100"
+            th:replace="~{lifeedu/edu/admin/adminLeftbar::adminLeftbar}"
+          ></div>
+        </div>
+
+        <div class="col-md-10 col-lg-10">
+          <main class="p-4">
+            <h2 class="mb-4"><i class="bi bi-bar-chart-fill me-2"></i>펀딩 통계</h2>
+            <div class="row mb-4">
+              <div class="col-md-4">
+                <label for="monthPicker" class="form-label"
+                  >조회할 월 선택</label
+                >
+                <input
+                  type="month"
+                  id="monthPicker"
+                  class="form-control"
+                  onchange="onMonthChange(this.value)"
+                  th:value="${month}"
+                  value="[[${month}]]"
+                />
+              </div>
+            </div>
+
+            <div class="row mb-4">
+              <div class="col-md-4">
+                <div class="card card-stat card-total mb-3">
+                  <div class="card-body">
+                    <h5 class="card-title">
+                      <i class="bi bi-graph-up-arrow me-2"></i>총 펀딩 수
+                    </h5>
+                    <p
+                      class="card-text fs-3 fw-bold"
+                      th:text="${totalFunding} + '건'"
+                    >
+                      0건
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card card-stat card-success mb-3">
+                  <div class="card-body">
+                    <h5 class="card-title">
+                      <i class="bi bi-check-circle me-2"></i>성공률
+                    </h5>
+                    <p
+                      class="card-text fs-3 fw-bold"
+                      th:text="${successRateMap.successRate != null ? T(java.lang.String).format('%.1f%%', successRateMap.successRate) : '0.0%'}"
+                    >
+                      0%
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card card-stat card-fail mb-3">
+                  <div class="card-body">
+                    <h5 class="card-title">
+                      <i class="bi bi-x-circle me-2"></i>실패률
+                    </h5>
+                    <p
+                      class="card-text fs-3 fw-bold"
+                      th:text="${successRateMap.failRate != null ? T(java.lang.String).format('%.1f%%', successRateMap.failRate) : '0.0%'}"
+                    >
+                      0%
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mb-5">
+              <div th:if="${categoryCount != null}" class="d-flex flex-wrap justify-content-center gap-3">
+                <div
+                  th:each="categoryStat : ${categoryCount}"
+                  class="card flex-fill text-center"
+                  style="min-width: 180px; max-width: 220px; flex: 1"
+                >
+                  <div class="card-body">
+                    <h6 class="card-title mb-2">
+                      <span th:switch="${categoryStat.category != null ? categoryStat.category : 'ETC'}">
+                        <span th:case="'CURRICULUM'">교육</span>
+                        <span th:case="'SUPPORT'">장비/물품지원</span>
+                        <span th:case="'WELFARE'">복지/편의시설</span>
+                        <span th:case="'ETC'">기타</span>
+                        <span th:case="*">기타</span>
+                      </span>
+                    </h6>
+                    <span
+                      class="badge bg-secondary rounded-pill fs-5"
+                      th:text="${categoryStat.count}"
+                      >0</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mb-5">
+              <div class="col-md-6">
+                <div id="categoryChart" style="width: 100%; height: 400px;"></div>
+              </div>
+              <div class="col-md-6">
+                <div id="rateChart" style="width: 100%; height: 400px;"></div>
+              </div>
+            </div>
+
+            <div class="row mb-5">
+              <div class="col-md-6">
+                <h4 class="mb-3"><i class="bi bi-list-ul me-2"></i>상태별 펀딩 수</h4>
+                <div class="table-responsive" th:if="${statusCount != null}">
+                  <table class="table table-bordered">
+                    <thead class="table-light">
+                      <tr>
+                        <th>상태</th>
+                        <th>건수</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr th:each="status : ${statusCount}" th:if="${status != null}">
+                        <td th:text="${status.statusLabel != null ? status.statusLabel : '알수없음'}">진행중</td>
+                        <td th:text="${status.count}">0</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div id="statusChart" style="width: 100%; height: 400px;"></div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+      crossorigin="anonymous"
+    ></script>
+  </body>
+
+  <script>
+    function onMonthChange(monthValue) {
+      if (monthValue) {
+        window.location.href = `/lifeedu/admin/funding/statistics?month=${monthValue}`;
+      }
+    }
+  </script>
+
+  <script th:inline="javascript">
+    google.charts.load('current', {'packages':['corechart']});
+    google.charts.setOnLoadCallback(drawChart);
+
+    function drawChart() {
+      const data = new google.visualization.DataTable();
+      data.addColumn('string', '카테고리');
+      data.addColumn('number', '건수');
+
+      const stats = /*[[${categoryCount}]]*/ [];
+
+      stats.forEach(stat => {
+        let label = '';
+        switch(stat.category) {
+          case 'CURRICULUM': label = '교육'; break;
+          case 'SUPPORT': label = '장비/물품지원'; break;
+          case 'WELFARE': label = '복지/편의시설'; break;
+          case 'ETC':
+          default: label = '기타'; break;
+        }
+        data.addRow([label, stat.count]);
+      });
+
+      const options = {
+        title: '카테고리별 펀딩 비율',
+        pieHole: 0.4,
+        colors: ['#007bff', '#28a745', '#ffc107', '#6c757d'],
+      };
+
+      const chart = new google.visualization.PieChart(document.getElementById('categoryChart'));
+      chart.draw(data, options);
+    }
+
+    function drawRateChart() {
+      const data = google.visualization.arrayToDataTable([
+        ['결과', '비율'],
+        ['성공률', /*[[${successRateMap.successRate}]]*/ 0],
+        ['실패율', /*[[${successRateMap.failRate}]]*/ 0]
+      ]);
+
+      const options = {
+        title: '펀딩 성공률/실패율',
+        pieHole: 0.4,
+        colors: ['#28a745', '#dc3545'],
+      };
+
+      const chart = new google.visualization.PieChart(document.getElementById('rateChart'));
+      chart.draw(data, options);
+    }
+
+    function drawStatusChart() {
+      const data = new google.visualization.DataTable();
+      data.addColumn('string', '상태');
+      data.addColumn('number', '건수');
+
+      const stats = /*[[${statusCount}]]*/ [];
+      stats.forEach(stat => {
+        const label = stat.statusLabel ? stat.statusLabel : '알수없음';
+        data.addRow([label, stat.count]);
+      });
+
+      const options = {
+        title: '상태별 펀딩 수',
+        legend: { position: 'none' },
+        colors: ['#007bff'],
+      };
+
+      const chart = new google.visualization.ColumnChart(document.getElementById('statusChart'));
+      chart.draw(data, options);
+    }
+
+    // 기존 drawChart 대신 모든 차트 호출
+    google.charts.setOnLoadCallback(function () {
+      drawChart();
+      drawRateChart();
+      drawStatusChart();
+    });
+  </script>
+</html>

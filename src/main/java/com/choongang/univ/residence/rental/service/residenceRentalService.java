@@ -1,5 +1,4 @@
 package com.choongang.univ.residence.rental.service;
-
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -8,20 +7,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.RestTemplate;
-
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
@@ -40,21 +29,6 @@ public class residenceRentalService {
     @Autowired
     @Qualifier("fileRootPath")
     private String fileRootPath;
-
-    @Value("${deposit.kakao.api.secret-key}")
-    private String secretKey;
-
-    @Value("${deposit.kakao.api.cid}")
-    private String cid;
-
-    @Value("${deposit.kakao.api.approval-url}")
-    private String approvalUrl;
-
-    @Value("${deposit.kakao.api.cancel-url}")
-    private String cancelUrl;
-
-    @Value("${deposit.kakao.api.fail-url}")
-    private String failUrl;
 
     @Autowired
     private residenceRentalMapper residenceRentalMapper;
@@ -907,6 +881,17 @@ public class residenceRentalService {
         return list;
     }
 
+    public List<Map<String, Object>> detailCategoryItemsChart(){
+        List<Map<String, Object>> list = new ArrayList<>();
+        Map<String, Object> map = new HashMap<>();
+        List<residenceRentalItemCategoryDTO> bigCategoryDTOList = residenceRentalMapper.findBigCateDtoList();
+        for(residenceRentalItemCategoryDTO cateDto : bigCategoryDTOList){
+            map.put("bigCateList", cateDto.getName());
+        }
+
+        return list;
+    }
+
     public int getOverdueItemsCount(){
         int overdueCount = 0;
         int onTimeCount = 0;
@@ -956,55 +941,4 @@ public class residenceRentalService {
     public int getPointSumByResiStuId(int residenceStudentId){
         return residenceRentalMapper.findPointSumByResiStuId(residenceStudentId);
     }
-
-    // 카카오 페이
-    public Map<String, Object> popKakao() {
-        RestTemplate rest = new RestTemplate();
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("Authorization", "KakaoAK " + "fbf337a5e1571ba2a846c7267274cafb");                         
-        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-
-        MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
-        form.add("cid", cid);
-        form.add("partner_order_id", "donation_001");
-        form.add("partner_user_id", "anonymous_donor");
-        form.add("item_name", "보증금 결제");
-        form.add("quantity", "1");
-        form.add("total_amount", "15000");
-        form.add("vat_amount", "0");
-        form.add("tax_free_amount", "0");
-        form.add("approval_url", approvalUrl);
-        form.add("cancel_url", cancelUrl);
-        form.add("fail_url", failUrl);
-
-        HttpEntity<MultiValueMap<String,String>> request = new HttpEntity<>(form, headers);
-        ResponseEntity<Map> resp = rest.postForEntity(
-            "https://kapi.kakao.com/v1/payment/ready", request, Map.class);
-
-        return resp.getBody();
-    }
-
-    // 결제 승인
-    public Map<String, Object> kakaoPayApprove(String tid, String pgToken) {
-        RestTemplate rest = new RestTemplate();
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("Authorization", "KakaoAK " + "fbf337a5e1571ba2a846c7267274cafb");
-        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-
-        MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
-        form.add("cid", cid);
-        form.add("tid", tid);
-        form.add("partner_order_id", "donation_001");
-        form.add("partner_user_id", "anonymous_donor");
-        form.add("pg_token", pgToken);
-
-        HttpEntity<MultiValueMap<String,String>> request = new HttpEntity<>(form, headers);
-        ResponseEntity<Map> resp = rest.postForEntity(
-            "https://kapi.kakao.com/v1/payment/approve", request, Map.class);
-
-        return resp.getBody();
-    }
-
 }

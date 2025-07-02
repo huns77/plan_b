@@ -47,18 +47,33 @@ public class LeFundingController {
     // 메인 페이지 - 최근, 인기, 오픈예정 모두 포함 (경로: /funding/fundingMain)
     @RequestMapping("/funding/fundingMain")
     public String showFundingMain(Model model) {
-
         List<Map<String, Object>> recentList = leFundingService.getRecentFundingList();
         List<Map<String, Object>> popularList = leFundingService.getTop3PopularFunding();
         List<Map<String, Object>> upcomingList = leFundingService.getUpcomingFundingList();
         List<Map<String, Object>> closedList = leFundingService.getClosedFundingList();
+        // --- 펀딩 상태 업데이트 로직 ---
+        // 각 리스트의 funding 오브젝트에 대해 상태 자동 갱신
+        updateFundingStatusInList(recentList);
+        updateFundingStatusInList(popularList);
+        updateFundingStatusInList(upcomingList);
+        updateFundingStatusInList(closedList);
         model.addAttribute("recentList", recentList);
         model.addAttribute("popularList", popularList);
         model.addAttribute("upcomingList", upcomingList);
         model.addAttribute("closedList", closedList);
-
         return "lifeedu/funding/fundingMain"; // ← 이 html에서 네 리스트를 탭이나 구역별로 출력
     }
+
+    // 각 리스트의 funding 오브젝트에 대해 상태 자동 갱신
+    private void updateFundingStatusInList(List<Map<String, Object>> fundingList) {
+    if (fundingList == null) return;
+    for (Map<String, Object> map : fundingList) {
+        Object obj = map.get("funding");
+        if (obj instanceof LeFundingDto funding) {
+            leFundingService.updateFundingStatusIfNeeded(funding); 
+        }
+    }
+}
 
     // 최근 펀딩
     @RequestMapping("/funding/recent")
@@ -88,19 +103,25 @@ public class LeFundingController {
     @RequestMapping("/funding/closed")
     public String showClosedFunding(Model model) {
         List<Map<String, Object>> fundingList = leFundingService.getClosedFundingList();
-        model.addAttribute("fundingList", fundingList);
+        model.addAttribute("closedList", fundingList);
         return "lifeedu/funding/fundingMain";
     }
 
     // 펀딩 상세
     @RequestMapping("/funding/detail/{fundingId}")
     public String showFundingDetail(@PathVariable("fundingId") int fundingId, Model model, HttpSession session) {
-
         LeFundingDto funding = leFundingService.getFundingDetailById(fundingId);
         int participantCount = leFundingService.getParticipantCountByFundingId(fundingId);
         String studentName = leFundingService.getStudentNameByFundingId(fundingId);
         String categoryLabel = leFundingService.getCategoryLabelByFundingId(fundingId);
         List<LeFundingImageDto> images = leFundingService.getFundingImagesByFundingId(fundingId);
+
+        // --- 펀딩 상태 업데이트 로직 ---
+        if (funding != null) {
+            leFundingService.updateFundingStatusIfNeeded(funding);
+            // DEBUG: 펀딩 상태 출력
+            System.out.println("펀딩 상태: " + funding.getStatus());
+        }
 
         // 새소식 리스트
         List<Map<String, Object>> newsList = leFundingNewsService.getNewsListByFundingId(fundingId);
@@ -113,18 +134,39 @@ public class LeFundingController {
 
         // 펀딩 참여 여부 확인
         LeStudentDto sessionLeStudentDto = (LeStudentDto) session.getAttribute("leStudentLoginInfo");
-
+        LeStudentDto studentInfo = null;
         if (sessionLeStudentDto != null) {
             int relationId = sessionLeStudentDto.getRelationId();
-            LeStudentDto studentInfo = leFundingMyPageService.getStudentByRelationId(relationId);
+            studentInfo = leFundingMyPageService.getStudentByRelationId(relationId);
             model.addAttribute("sessionLeStudentDto", studentInfo);
-
             boolean alreadyParticipated = leFundingParticipantService.isStudentParticipated(fundingId,
                     sessionLeStudentDto.getId());
             model.addAttribute("alreadyParticipated", alreadyParticipated);
         } else {
             model.addAttribute("alreadyParticipated", false);
         }
+        // Always add sessionLeStudentDto for template access (may be null)
+        model.addAttribute("sessionLeStudentDto", studentInfo);
+
+        // 날짜 상태 판단
+        java.time.LocalDate today = java.time.LocalDate.now();
+        boolean isBeforeOpenDate = false;
+        boolean isClosed = false;
+        if (funding != null) {
+            java.time.LocalDate openDate = funding.getOpenDate();
+            java.time.LocalDate closeDate = funding.getCloseDate();
+            if (openDate != null) {
+                isBeforeOpenDate = today.isBefore(openDate);
+            }
+            // 펀딩 종료 여부는 closeDate 기준으로 오늘이 종료일 이후면 true
+            if (closeDate != null) {
+                isClosed = !today.isBefore(closeDate.plusDays(1)); // today >= closeDate+1 → today > closeDate
+            }
+        }
+
+        model.addAttribute("today", today);
+        model.addAttribute("isBeforeOpenDate", isBeforeOpenDate);
+        model.addAttribute("isClosed", isClosed);
 
         model.addAttribute("images", images);
         model.addAttribute("funding", funding);
@@ -135,8 +177,6 @@ public class LeFundingController {
         model.addAttribute("participantsList", participantList);
         model.addAttribute("commentList", commentList);
         model.addAttribute("qnaList", qnaList);
-        // 현재 날짜를 모델에 추가 (for openDate check)
-        model.addAttribute("now", java.time.LocalDate.now());
 
         return "lifeedu/funding/fundingDetail";
     }
@@ -155,6 +195,10 @@ public class LeFundingController {
         status = (status == null) ? "" : status;
         sort = (sort == null) ? "recent" : sort;
 
+        // status가 CLOSED인 경우, CLOSED_SUCCESS와 CLOSED_FAIL 모두를 포함하도록 처리
+        if ("CLOSED".equals(status)) {
+            status = "CLOSED_SUCCESS,CLOSED_FAIL";
+        }
         // 무조건 검색 실행
         List<Map<String, Object>> fundingList = leFundingService.getFundingListByKeyword(keyword, category, status,
                 sort);
@@ -253,5 +297,48 @@ public class LeFundingController {
 
         return "redirect:/exRelation/lifeEduStudent/funding/detail/" + fundingId;
     }
+
+    // 펀딩 수정 폼 이동
+    @GetMapping("/funding/edit/{fundingId}")
+    public String showFundingEditForm(@PathVariable("fundingId") int fundingId, HttpSession session, Model model) {
+        LeStudentDto sessionLeStudentDto = (LeStudentDto) session.getAttribute("leStudentLoginInfo");
+        if (sessionLeStudentDto == null) {
+            return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/funding/edit/" + fundingId;
+        }
+
+        LeFundingDto fundingDto = leFundingService.getFundingDetailById(fundingId);
+        if (fundingDto == null || fundingDto.getStudentId() != sessionLeStudentDto.getId()) {
+            return "redirect:/exRelation/lifeEduStudent/funding/fundingMain";
+        }
+
+        List<LeFundingImageDto> imageList = leFundingService.getFundingImagesByFundingId(fundingId);
+        LeStudentDto studentDto = leFundingMyPageService.getStudentByRelationId(sessionLeStudentDto.getRelationId());
+
+        model.addAttribute("leFundingDto", fundingDto);
+        model.addAttribute("images", imageList);
+        model.addAttribute("studentName", studentDto.getName());
+        model.addAttribute("editMode", true);
+        return "lifeedu/funding/fundingProposalForm";
+    }
+
+    // 펀딩 수정 요청 처리
+    @PostMapping("/funding/update")
+    public String updateFunding(
+            LeFundingDto leFundingDto,
+            @RequestParam(value = "thumbnailFile", required = false) MultipartFile thumbnailFile,
+            @RequestParam(value = "images", required = false) List<MultipartFile> images,
+            HttpSession session) {
+
+        LeStudentDto sessionLeStudentDto = (LeStudentDto) session.getAttribute("leStudentLoginInfo");
+        if (sessionLeStudentDto == null) {
+            return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/funding/fundingMain";
+        }
+
+        leFundingDto.setStudentId(sessionLeStudentDto.getId());
+        leFundingService.updateFunding(leFundingDto, thumbnailFile, images);
+
+        return "redirect:/exRelation/lifeEduStudent/funding/detail/" + leFundingDto.getId();
+    }
+    
 
 }

@@ -41,17 +41,17 @@ public class LeMarketTradeController {
 
         List<Map<String, Object>> articleList = articleService.getArticleList();
 
-        model.addAttribute("articleList", articleList);
-
         // 1000단위 콤마표시
         for(Map<String, Object> article : articleList){
             LeMarketTradeArticleDto articleDto = (LeMarketTradeArticleDto) article.get("leMarketTradeArticleDto");
             if(articleDto != null){
                 NumberFormat numberFormat = NumberFormat.getInstance();
                 String formattedPrice = numberFormat.format(articleDto.getPrice());
-                model.addAttribute("formattedPrice", formattedPrice);
+                article.put("formattedPrice", formattedPrice);
             }
         }
+
+        model.addAttribute("articleList", articleList);
 
         ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
         LeStudentDto leStudentDto = (LeStudentDto) session.getAttribute("leStudentLoginInfo");
@@ -80,7 +80,7 @@ public class LeMarketTradeController {
         if(articleDto != null){
             NumberFormat numberFormat = NumberFormat.getInstance();
             String formattedPrice = numberFormat.format(articleDto.getPrice());
-            model.addAttribute("formattedPrice", formattedPrice);
+            articleData.put("formattedPrice", formattedPrice);
         }
 
         List<Map<String, Object>> commentList = articleService.getLeMarketCommentList(id);
@@ -146,7 +146,11 @@ public class LeMarketTradeController {
     }
 
     @RequestMapping("updateTradeProcess")
-    public String updateTradeProcess(@ModelAttribute LeMarketTradeArticleDto params){
+    public String updateTradeProcess(HttpSession session, @ModelAttribute LeMarketTradeArticleDto params){
+        LeStudentDto leStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        if(leStudentDto != null){
+            params.setStudentId(leStudentDto.getId());
+        }
         articleService.updateArticle(params);
         return "redirect:/exRelation/lifeEduStudent/market/trade/readTradeArticlePage?id="+params.getId();
     }

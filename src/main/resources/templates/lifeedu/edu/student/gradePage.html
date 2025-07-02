@@ -16,6 +16,15 @@
             overflow-x: hidden;
         }
 
+        .font-color {
+            color: #1e64c8;
+        }
+
+        .btn-color {
+            background-color: #1e64c8;
+            color: white;
+        }
+
         .tab-menu {
             /* display: flex;
             gap: 12px;
@@ -144,10 +153,21 @@
 
 
             Promise.all([
-                fetch(`/api/exRelation/lifeEduStudent/getScoreAssignment?studentId=${studentId}&enrollmentId=${enrollmentId}`).then(res => res.json()),
-                fetch(`/api/exRelation/lifeEduStudent/getScoreExam?studentId=${studentId}&enrollmentId=${enrollmentId}`).then(res => res.json()),
+                fetch(`/api/exRelation/lifeEduStudent/getScoreAssignment?studentId=${studentId}&enrollmentId=${enrollmentId}`)
+                    .then(async res => {
+                        const text = await res.text();
+                        return text ? JSON.parse(text) : [];
+                    }),
+                fetch(`/api/exRelation/lifeEduStudent/getScoreExam?studentId=${studentId}&enrollmentId=${enrollmentId}`)
+                    .then(async res => {
+                        const text = await res.text();
+                        return text ? JSON.parse(text) : [];
+                    }),
                 fetch(`/api/exRelation/lifeEduStudent/getScoreAttendance?studentId=${studentId}&enrollmentId=${enrollmentId}`)
-                    .then(res => res.json()) // 여기까지는 반환되고
+                    .then(async res => {
+                        const text = await res.text();
+                        return text ? JSON.parse(text) : { attend_count: 0, total_session: 1, attendance_score_percentage: 0 };
+                    })
             ])
             // Promise.all([
             //     fetch(`/api/exRelation/lifeEduStudent/getScoreAssignment?studentId=${studentId}&enrollmentId=${enrollmentId}`)
@@ -236,6 +256,8 @@
                         examList.appendChild(wrapper);
                     });
                 }
+
+                console.log(hasScore);
 
                 // ✅ 아무 성적도 없을 경우 안내 문구 표시
                 if (!hasScore) {
@@ -447,8 +469,16 @@
                     <!-- 성적 중 과제 -->
                     <div class="row d-none" id="scoreAssignmentContainer">
                         <div class="col px-5">
-                            <div class="row mt-3 mb-2">
+                            <!-- <div class="row mt-3 mb-2">
                                 <div class="col fw-bold fs-4 ps-0" id="scoreAssignmentName">과제 점수</div>
+                            </div> -->
+                            <div class="row mt-4 mb-3">
+                                <div class="col px-0">
+                                    <div class="d-flex align-items-center bg-light rounded-3 py-2 px-3 shadow-sm">
+                                        <i class="bi bi-bar-chart-fill font-color me-2 fs-5"></i>
+                                        <div class="fw-bold fs-5 text-dark" id="scoreAssignmentName">과제 점수</div>
+                                    </div>
+                                </div>
                             </div>
                             <div class="row">
                                 <div class="col" id="scoreAssignmentList"></div>
@@ -480,9 +510,18 @@
                     <!-- 성적 중 시험 -->
                     <div class="row d-none" id="scoreExamContainer">
                         <div class="col px-5">
-                            <div class="row mt-3 mb-2">
+                            <!-- <div class="row mt-3 mb-2">
                                 <div class="col fw-bold fs-4 ps-0" id="scoreExamName">시험 점수</div>
+                            </div> -->
+                            <div class="row mt-4 mb-3">
+                                <div class="col px-0">
+                                    <div class="d-flex align-items-center bg-light rounded-3 py-2 px-3 shadow-sm">
+                                        <i class="bi bi-bar-chart-fill font-color me-2 fs-5"></i>
+                                        <div class="fw-bold fs-5 text-dark" id="scoreExamName">시험 점수</div>
+                                    </div>
+                                </div>
                             </div>
+
                             <div class="row">
                                 <div class="col" id="scoreExamList"></div>
                             </div>
@@ -533,9 +572,18 @@
                     <!-- 성적 중 출석 -->
                     <div class="row d-none" id="scoreAttendanceContainer">
                         <div class="col px-5">
-                            <div class="row mt-3 mb-2">
+                            <!-- <div class="row mt-3 mb-2">
                                 <div class="col fw-bold fs-4 ps-0">출석 점수</div>
+                            </div> -->
+                            <div class="row mt-4 mb-3">
+                                <div class="col px-0">
+                                    <div class="d-flex align-items-center bg-light rounded-3 py-2 px-3 shadow-sm">
+                                        <i class="bi bi-bar-chart-fill font-color me-2 fs-5"></i>
+                                        <div class="fw-bold fs-5 text-dark">출석 점수</div>
+                                    </div>
+                                </div>
                             </div>
+                            
                             <div class="row">
                                 <div class="col">
                                     <div class="row card mb-2 shadow-sm">

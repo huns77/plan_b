@@ -46,7 +46,6 @@
     .main-title {
         color: #1B1B1B;
         font-size: 1.9rem;
-        padding-left: 0.5rem;
     }
 
     .description {
@@ -99,7 +98,7 @@
                     <div class="row mx-auto mb-4">
                         <div class="col mt-4">
                             
-                            <div class="d-flex align-items-center gap-2">
+                            <div class="d-flex align-items-center gap-2 ps-2">
                                 <div style="width: 4px; height: 1.7rem; background-color: #36b6b0;"></div>
                                 <span class="fw-bold main-title">프로그램 신청 내역</span>
                             </div>
@@ -114,94 +113,70 @@
                     <!-- 여기 밑에부터 내용 작성 하면 됩니다 -->
                         <div class="row justify-content-center">
                             <div class="col-md-8">
-                                <h2 class="fw-bold font-2">아이디어 등록</h2>
-                    
+                                <div class="mb-4">
+                                    <h2 class="fw-bold font-2">아이디어 등록</h2>
+                                </div>
+                                <hr class="my-4">
                                 <form th:action="@{/job/idea/ideaInsertProccess}" method="post" enctype="multipart/form-data">
-                                    <div class="row mb-3">
-                                        <!-- 제목 -->
-                                        <div class="col-md-6">
-                                            <label for="title" class="form-label">제목</label>
-                                            <input type="text" name="title" id="title" class="form-control" required>
-                                        </div>
-                                        <!-- 카테고리 -->
-                                        <div class="col-md-6">
-                                            <label for="categoryCode" class="form-label">카테고리</label>
-                                            <select name="categoryCode" id="categoryCode" class="form-select" required>
-                                                <option value="">-- 카테고리 선택 --</option>
-                                                <option th:each="category : ${categoryItemDtoList}"
-                                                        th:value="${category.categoryName}"
-                                                        th:text="${category.categoryName}"></option>
-                                            </select>
+                                    <div class="form-group mb-3">
+                                        <label for="title" class="form-label">제목</label>
+                                        <input type="text" name="title" id="title" class="form-control" required>
+                                    </div>
+                                    <div class="form-group mb-3">
+                                        <label for="categoryCode" class="form-label">카테고리</label>
+                                        <select name="categoryCode" id="categoryCode" class="form-select" required>
+                                            <option value="">-- 카테고리 선택 --</option>
+                                            <option th:each="category : ${categoryItemDtoList}"
+                                                    th:value="${category.categoryName}"
+                                                    th:text="${category.categoryName}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group mb-3">
+                                        <label for="ideaPurpose" class="form-label">아이디어 동기</label>
+                                        <textarea name="ideaPurpose" id="ideaPurpose" class="form-control" rows="2" style="resize: none"></textarea>
+                                    </div>
+                                    <div class="form-group mb-3">
+                                        <label for="problemStatement" class="form-label">이런 생각에서 출발했어요</label>
+                                        <textarea name="problemStatement" id="problemStatement" class="form-control" rows="2" style="resize: none"></textarea>
+                                    </div>
+                                    <div class="form-group mb-3">
+                                        <label for="solution" class="form-label">아이디어 방향</label>
+                                        <textarea name="solution" id="solution" class="form-control" rows="1" style="resize: none"></textarea>
+                                    </div>
+                                    <div class="form-group mb-3">
+                                        <label for="targetCustomer" class="form-label">함께하고 싶은 사람들</label>
+                                        <input type="text" name="targetCustomer" id="targetCustomer" class="form-control">
+                                    </div>
+                                    <div class="form-group mb-3">
+                                        <label for="expectedEffect" class="form-label">기대하는 변화</label>
+                                        <textarea name="expectedEffect" id="expectedEffect" class="form-control" rows="2" style="resize: none"></textarea>
+                                    </div>
+                                    <div class="form-group mb-3">
+                                        <label for="description" class="form-label">상세 설명</label>
+                                        <textarea name="description" id="description" class="form-control" rows="4" style="resize: none"></textarea>
+                                    </div>
+                                    <div class="form-group mb-3">
+                                        <label for="recruitPeopleCount" class="form-label">모집 인원 수</label>
+                                        <input type="number" name="recruitPeopleCount" id="recruitPeopleCount" class="form-control" min="1">
+                                    </div>
+                                    <div class="form-group mb-3">
+                                        <label for="startDate" class="form-label">시작일</label>
+                                        <input type="date" name="startDate" id="startDate" class="form-control">
+                                    </div>
+                                    <div class="form-group mb-4">
+                                        <label for="endDate" class="form-label">마감일</label>
+                                        <input type="date" name="endDate" id="endDate" class="form-control" disabled>
+                                        <div id="dateNotice" class="form-text text-muted">
+                                            ※ 마감일은 시작일로부터 최대 14일 이내여야 합니다.
                                         </div>
                                     </div>
-                                    <div class="row mb-3">
-                                        <!-- 아이디어 동기 -->
-                                        <div class="col-md-6">
-                                            <label for="ideaPurpose" class="form-label">아이디어 동기</label>
-                                            <textarea name="ideaPurpose" id="ideaPurpose" class="form-control" rows="2"></textarea>
-                                        </div>
-                                        <!-- 문제 정의 -->
-                                        <div class="col-md-6">
-                                            <label for="problemStatement" class="form-label">이런 생각에서 출발했어요</label>
-                                            <textarea name="problemStatement" id="problemStatement" class="form-control" rows="2"></textarea>
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <!-- 해결 방안 -->
-                                        <div class="col-md-6">
-                                            <label for="solution" class="form-label">아이디어 방향</label>
-                                            <textarea name="solution" id="solution" class="form-control" rows="2"></textarea>
-                                        </div>
-                                        <!-- 주요 고객 -->
-                                        <div class="col-md-6">
-                                            <label for="targetCustomer" class="form-label">함께하고 싶은 사람들</label>
-                                            <input type="text" name="targetCustomer" id="targetCustomer" class="form-control">
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <!-- 기대 효과 -->
-                                        <div class="col-12">
-                                            <label for="expectedEffect" class="form-label">기대하는 변화</label>
-                                            <textarea name="expectedEffect" id="expectedEffect" class="form-control" rows="2"></textarea>
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <!-- 상세 설명 -->
-                                        <div class="col-12">
-                                            <label for="description" class="form-label">상세 설명</label>
-                                            <textarea name="description" id="description" class="form-control" rows="4"></textarea>
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <!-- 모집 인원 수 -->
-                                        <div class="col-md-6">
-                                            <label for="recruitPeopleCount" class="form-label">모집 인원 수</label>
-                                            <input type="number" name="recruitPeopleCount" id="recruitPeopleCount" class="form-control" min="1">
-                                        </div>
-                                        <!-- 시작일 -->
-                                        <div class="col-md-6">
-                                            <label for="startDate" class="form-label">시작일</label>
-                                            <input type="date" name="startDate" id="startDate" class="form-control">
-                                        </div>
-                                    </div>
-                                    <div class="row mb-4">
-                                        <!-- 마감일 -->
-                                        <div class="col-md-6">
-                                            <label for="endDate" class="form-label">마감일</label>
-                                            <input type="date" name="endDate" id="endDate" class="form-control" disabled>
-                                            <div id="dateNotice" class="form-text text-muted">
-                                                ※ 마감일은 시작일로부터 최대 14일 이내여야 합니다.
-                                            </div>
-                                        </div>
-                                        <!-- 대표 이미지 -->
-                                        <div class="col-md-6">
-                                            <label for="image" class="form-label">대표 이미지 업로드</label>
-                                            <input type="file" name="mainImageFile" id="mainImageFile" class="form-control" accept="image/*" required>
-                                        </div>
+                                    <div class="form-group mb-4">
+                                        <label for="image" class="form-label">대표 이미지 업로드</label>
+                                        <input type="file" name="mainImageFile" id="mainImageFile" class="form-control" accept="image/*" required>
                                     </div>
                                     <!-- 제출 버튼 -->
-                                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                                        <button type="submit" class="btn btn-primary btn-sm">아이디어 등록</button>
+                                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mb-3">
+                                        <button type="submit" class="btn btn-primary btn-sm ">아이디어 등록</button>
                                         <a href="/job/idea/ideaListPage" class="btn btn-outline-secondary btn-sm">취소</a>
                                     </div>
                                 </form>

@@ -31,7 +31,10 @@ public class SeminarRoomImageServiceImpl {
         seminarAdminSqlMapper.insertSeminarRoom(dto);
         return dto.getId();
     }
+    public List<InternshipSeminarRoomImgDto> getImagesBySeminarRoomId(int seminarRoomId){
+        return seminarAdminSqlMapper.getImagesBySeminarRoomId(seminarRoomId);
 
+    }
     // 세미나실 목록 리스트 
     public List<InternshipSeminarRoomDto> getAllSeminarRooms() {
         return seminarAdminSqlMapper.selectAllSeminarRooms();
