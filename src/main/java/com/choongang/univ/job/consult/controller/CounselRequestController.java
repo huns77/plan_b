@@ -98,7 +98,7 @@ public class CounselRequestController {
             
             LocalDate date = dto.getCounselDate(); //희망날짜
             LocalTime time = LocalTime.parse(hopeTime); //예를들어 열시면..
-            dto.setCounselTime(LocalDateTime.of(date, time));
+            // dto.setCounselTime(LocalDateTime.of(date, time));
 
             dto.setCounselState("대기");
             consultRequestService.saveRequestConsult(dto);
@@ -215,12 +215,21 @@ public class CounselRequestController {
         System.out.println(counselor);
         model.addAttribute("currentMenu", "counselRequestPage");
 
-        //상담신청 폼
+        return "job/consult/counselRequestPage";
+    }
+
+    //저장
+    @RequestMapping("saveCounsel")
+    public String saveCounsel(CounselRequestSaveDto dto, HttpSession session, Model model){
+        StudentDto student = (StudentDto)session.getAttribute("studentLoginInfo");
+        model.addAttribute("currentMenu", "saveCounsel");
         dto.setStudentId(student.getId());
         dto.setStudentName(student.getName());
         dto.setStudentNo(student.getStudentNo());
+        dto.setCounselState("대기");
         consultRequestService.insertRequest(dto);
-        return "job/consult/counselRequestPage";
+        System.out.println(dto);
+        return "redirect:/job/consult/consultRequestComplete";
     }
 
 }
