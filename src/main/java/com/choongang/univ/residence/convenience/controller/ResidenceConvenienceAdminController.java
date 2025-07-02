@@ -18,6 +18,7 @@ import com.choongang.univ.residence.convenience.dto.ResidenceConvenienceDto;
 import com.choongang.univ.residence.convenience.service.ResidenceConvenienceService;
 import com.choongang.univ.residence.convenience.service.ResidenceConvenienceFileService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
@@ -32,7 +33,8 @@ public class ResidenceConvenienceAdminController {
 
     // 🔹 편의시설 등록 페이지
     @GetMapping("register")
-    public String showRegisterPage() {
+    public String showRegisterPage(Model model, HttpServletRequest request) {
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/convenience/residenceConvenienceRegisterFacility";
     }
 
@@ -61,9 +63,10 @@ public class ResidenceConvenienceAdminController {
 
     // 🔹 편의시설 목록
     @GetMapping("list")
-    public String showConvenienceList(Model model, HttpSession session) {
+    public String showConvenienceList(Model model, HttpServletRequest request) {
         List<ResidenceConvenienceDto> list = service.getAllConveniencesWithThumbnail();
         model.addAttribute("facilityList", list);
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/convenience/residenceConvenienceListFacility";
     }
 
@@ -83,7 +86,8 @@ public class ResidenceConvenienceAdminController {
 
     // 🔹 게시글 등록 페이지
     @GetMapping("write")
-    public String showArticleWritePage() {
+    public String showArticleWritePage(Model model, HttpServletRequest request) {
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/convenience/residenceConvenienceRegisterArticle";
     }
 
@@ -99,10 +103,11 @@ public class ResidenceConvenienceAdminController {
 
     // 🔹 내가 쓴 게시글 목록
     @GetMapping("articles")
-    public String showAdminArticleList(HttpSession session, Model model) {
+    public String showAdminArticleList(HttpSession session, Model model, HttpServletRequest request) {
         AdministrationDto admin = (AdministrationDto) session.getAttribute("adminLoginInfo");
         List<ResidenceConvenienceArticleDto> articleList = service.getArticlesByAdminId(admin.getId());
         model.addAttribute("articleList", articleList);
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/convenience/residenceConvenienceArticleList";
     }
 
