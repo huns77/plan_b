@@ -49,9 +49,9 @@ public class JobCareerAiServiceImpl {
         + (String)resumeDto.getPersonality() + ", "
         + (String)resumeDto.getSkill() + ", "
         + (String)resumeDto.getCareerActivity() + ", "
-        + (String)resumeDto.getLicense() + ", "
-        + (String)resumeDto.getWorkExperience() + ", "
-        + (String)resumeDto.getAwardsLog();
+        // + (String)resumeDto.getLicense() + ", "
+        + (String)resumeDto.getWorkExperience();
+        // + (String)resumeDto.getAwardsLog();
         // + (String)resumeDto.getCareerPlan() + ", " // 입사 후 포부
         // + (String)resumeDto.getEtcComments() + ", " // 하고싶은말
 
@@ -86,9 +86,9 @@ public class JobCareerAiServiceImpl {
         + (String)resumeDto.getPersonality() + ", "
         + (String)resumeDto.getSkill() + ", "
         + (String)resumeDto.getCareerActivity() + ", "
-        + (String)resumeDto.getLicense() + ", "
-        + (String)resumeDto.getWorkExperience() + ", "
-        + (String)resumeDto.getAwardsLog();
+        // + (String)resumeDto.getLicense() + ", "
+        + (String)resumeDto.getWorkExperience();
+        // + (String)resumeDto.getAwardsLog();
 
 
         OpenAIClient client = OpenAIOkHttpClient.builder()
