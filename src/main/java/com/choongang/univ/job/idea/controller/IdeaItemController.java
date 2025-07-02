@@ -4,6 +4,7 @@ import java.io.File;
 import java.util.List;
 import java.util.UUID;
 
+import org.checkerframework.common.util.report.qual.ReportUnqualified;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
@@ -23,7 +24,7 @@ import com.choongang.univ.job.idea.dto.IdeaParticipationDto;
 import com.choongang.univ.job.idea.dto.LikeDto;
 import com.choongang.univ.job.idea.dto.MyIdeaDto;
 import com.choongang.univ.job.idea.dto.MyIdeaSummaryDto;
-
+import com.choongang.univ.job.idea.dto.MyParticipationIdeaDto;
 import com.choongang.univ.job.idea.service.AdminNoticeServiceImpl;
 import com.choongang.univ.job.idea.service.CategoryServiceImpl;
 import com.choongang.univ.job.idea.service.IdeaServiceImpl;
@@ -279,10 +280,26 @@ public class IdeaItemController {
         // 승인된 아이디어
         List<MyIdeaDto> myIdeas = ideaService.selectMyIdeas(studentId);
         MyIdeaSummaryDto summary = ideaService.selectMySummary(studentId);
+
+        List<MyParticipationIdeaDto> myParticipationIdeas = ideaService.selectMyParticipatedIdeas(studentId);
         model.addAttribute("myIdeas", myIdeas);
         model.addAttribute("summary", summary);
+        model.addAttribute("myParticipationIdeas", myParticipationIdeas);
         return "job/idea/myIdeaListPage";
 
+    }
+
+    @RequestMapping("noticeList")
+    public String studentNoticeList(Model model){
+        List<AdminNoticeDto> noticeList = ideaService.selectStudentNoticeList();
+        model.addAttribute("noticeList", noticeList);
+        return "job/idea/studentNoticeListPage";
+    }
+    @RequestMapping("noticeDetail")
+    public String studentNoticeDetail(@RequestParam("noticeId")int noticeId,Model model) {
+        AdminNoticeDto notice = ideaService.selectStudentNoticeDetail(noticeId);
+        model.addAttribute("notice", notice);
+        return "job/idea/studentNoticeDetailPage"; 
     }
 
 }
