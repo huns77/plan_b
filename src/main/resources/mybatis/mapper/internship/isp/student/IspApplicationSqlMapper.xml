@@ -130,12 +130,31 @@
     </delete>
 
 
-
 <!--  실습신청 취소  -->
     <delete id="deleteApplicationByApplicationId">
         DELETE FROM isp_application
         WHERE id = #{applicationId}
     </delete>
+
+    <!-- 실습신청했는지 여부 -->
+    <select id="isItApplyRecruitByRecruitIdAndStudentId">
+        SELECT COUNT(*) FROM student s
+        INNER JOIN isp_student_application isa ON s.id = isa.student_id
+        INNER JOIN isp_application ia ON ia.student_application_id = isa.id
+        INNER JOIN isp_recruit ir ON ir.id = ia.recruit_id
+        WHERE ir.id = #{recruitId} AND s.id = #{studentId}
+    </select>
+
+    <!-- 만족도 평가 했는지 여부 -->
+    <select id="isItEvaluationByRecruitIdAndStudentId" resultType="int">
+        SELECT COUNT(*) FROM isp_internship_evaluation iie
+        INNER JOIN isp_internship_student iis ON iie.internship_student_id = iis.id
+        WHERE iis.student_id = #{studentId} AND iis.recruit_id = #{recruitId}
+    </select>
+
+
+
+
 
 
 

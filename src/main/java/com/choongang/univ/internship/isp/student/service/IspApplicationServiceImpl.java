@@ -187,6 +187,11 @@ public class IspApplicationServiceImpl {
         ispApplicationSqlMapper.deleteApplicationByApplicationId(applicationId);
     }
 
+    // 실습신청했는지 여부
+    public int isItApplyRecruit(int recruitId, int studentId){
+        return ispApplicationSqlMapper.isItApplyRecruitByRecruitIdAndStudentId(recruitId, studentId);
+    }
+
 
 
 

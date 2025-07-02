@@ -18,22 +18,60 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.choongang.univ.job.reserve.dto.DailyAmountDto;
+import com.choongang.univ.job.reserve.dto.DailyCountDto;
+import com.choongang.univ.job.reserve.dto.HourlyVacancyDto;
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobReservationViewDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
 import com.choongang.univ.job.reserve.dto.JobRoomFullDto;
+import com.choongang.univ.job.reserve.dto.VacancyRateDto;
+import com.choongang.univ.job.reserve.dto.WeeklyVacancyRateDto;
 import com.choongang.univ.job.reserve.service.JobReserveAdminServiceImpl;
 import com.choongang.univ.job.reserve.service.JobReserveStdServiceImpl;
+import com.choongang.univ.job.reserve.service.StatisticServiceImpl;
 
 @RestController
 @RequestMapping("api/job/reserve/admin")
 public class JobReserveAdminRestController {
 
     @Autowired
+    private StatisticServiceImpl statisticService;
+
+    @Autowired
     private JobReserveAdminServiceImpl jobReserveAdminService;
 
     @Autowired
     private JobReserveStdServiceImpl jobReserveStdService;
+
+    @GetMapping("weeklyVacancyRate")
+    public ResponseEntity<List<WeeklyVacancyRateDto>> getWeeklyVacancyRates() {
+        List<WeeklyVacancyRateDto> list = statisticService.getWeeklyVacancyRates();
+        return ResponseEntity.ok(list);
+    }
+
+    @GetMapping("vacancyHourRate")
+    public ResponseEntity<List<HourlyVacancyDto>> getHourlyVacancyRate() {
+        return ResponseEntity.ok(statisticService.getHourlyVacancyRates());
+    }
+
+    @GetMapping("vacancyRate")
+    public ResponseEntity<List<VacancyRateDto>> getVacancyRates() {
+        List<VacancyRateDto> list = statisticService.getVacancyRates();
+        return ResponseEntity.ok(list);
+    }
+
+    @GetMapping("dailyAmount")
+    public ResponseEntity<List<DailyAmountDto>> getDailyAmounts() {
+        List<DailyAmountDto> list = statisticService.getDailyAmounts(); // 최근 30일
+        return ResponseEntity.ok(list);
+    }
+
+    @GetMapping("dailyCount")
+    public ResponseEntity<List<DailyCountDto>> getDailyStatics() {
+        List<DailyCountDto> list = statisticService.getDailyStatics(); // 최근 30일
+        return ResponseEntity.ok(list);
+    }
 
     // 단과대 선택 기반으로 학교 건물리스트 가져오기
     @RequestMapping("getBuildings")

@@ -30,7 +30,6 @@ public class OpenAiService {
 
     @PostConstruct
     public void checkApiKey() {
-        System.out.println("OpenAI API Key 확인: " + apiKey);
     }
 
     private final RestTemplateBuilder restTemplateBuilder;

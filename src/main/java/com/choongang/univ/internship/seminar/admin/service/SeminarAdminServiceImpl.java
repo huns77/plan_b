@@ -73,16 +73,10 @@ public class SeminarAdminServiceImpl {
         seminarAdminSqlMapper.updateTempStatus(tempId);
 
         int seminarId = tempDto.getSeminarId();
-        String currentStatus = seminarAdminSqlMapper.selectSeminarStatusById(seminarId);
-
-        String newStatus = "반려";
-        if ("반려".equals(currentStatus)) {
-            newStatus = "접수중";
-        }
 
         Map<String, Object> paramMap = new HashMap<>();
         paramMap.put("seminarId", seminarId);
-        paramMap.put("status", newStatus);
+        paramMap.put("status", "접수중");
 
         seminarAdminSqlMapper.updateSeminars(paramMap);
     }
