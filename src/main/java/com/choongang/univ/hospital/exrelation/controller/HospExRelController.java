@@ -37,4 +37,9 @@ public class HospExRelController {
         return "hospital/exrelation/exRelationReservationCheck";
     }
 
+    @RequestMapping("statistic")
+    public String statistic() {
+        return "hospital/exrelation/exRelationStatistic";
+    }
+
 }

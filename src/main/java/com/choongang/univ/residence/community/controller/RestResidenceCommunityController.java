@@ -19,6 +19,9 @@ import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rd
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf3rdBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityUserDto;
 import com.choongang.univ.residence.community.service.ResidenceCommunityService;
 
@@ -120,8 +123,6 @@ public class RestResidenceCommunityController {
     public Map<String, Object> getResidenceCommunityUserInformationsByUserId() {
         
         Map<String, Object> map = new HashMap();
-        
-        
         
         return map;
         
@@ -288,7 +289,7 @@ public class RestResidenceCommunityController {
             residenceCommunityCommentOf1stBoardDto.setContent(content);
             residenceCommunityCommentOf1stBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
             residenceCommunityCommentOf1stBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
-
+            
             residenceCommunityService.writeCommentOnArticleOn1stBoard(residenceCommunityCommentOf1stBoardDto);
 
             ResidenceCommunityAllCommentOnArticleLogDto residenceCommunityAllCommentOnArticleLogDto =
@@ -299,8 +300,45 @@ public class RestResidenceCommunityController {
             residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityCommentId(residenceCommunityCommentOf1stBoardDto.getId());
             residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityUserId(residenceCommunityCommentOf1stBoardDto.getResidenceCommunityUserId());
             residenceCommunityAllCommentOnArticleLogDto.setCreatedAt(residenceCommunityCommentOf1stBoardDto.getCreatedAt());
-
+            
+            ResidenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto = 
+            new ResidenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto();
+            
+            residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto.setResidenceCommunityArticleId
+            (residenceCommunityCommentOf1stBoardDto.getResidenceCommunityArticleId());
+            residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto.setResidenceCommunityUserId
+            (residenceCommunityCommentOf1stBoardDto.getResidenceCommunityUserId());
+            residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto.setCreatedAt
+            (residenceCommunityCommentOf1stBoardDto.getCreatedAt());
+            
+            int residenceCommunityUserOrderOfCommentId = 0;
+            
+            if (residenceCommunityService.checkUserOrderOfCommentExistsOn1stBoard(residenceCommunityCommentOf1stBoardDto.getResidenceCommunityArticleId()) <= 0) {
+                
+                residenceCommunityUserOrderOfCommentId = 1;
+                
+            } else {
+                
+                if (residenceCommunityService.checkMyUserOrderOfCommentExistsOn1stBoard
+                (residenceCommunityCommentOf1stBoardDto.getResidenceCommunityArticleId(), residenceCommunityCommentOf1stBoardDto.getResidenceCommunityUserId()) <= 0) {
+                    
+                    residenceCommunityUserOrderOfCommentId =
+                    residenceCommunityService.findMaxUserOrderOfCommentIdOn1stArticle(residenceCommunityCommentOf1stBoardDto.getResidenceCommunityArticleId()) + 1;
+                    
+                } else {
+                    
+                    residenceCommunityUserOrderOfCommentId =
+                    residenceCommunityService.findMyUserOrderOfCommentIdOn1stArticle
+                    (residenceCommunityCommentOf1stBoardDto.getResidenceCommunityArticleId(), residenceCommunityCommentOf1stBoardDto.getResidenceCommunityUserId());
+                    
+                }
+                
+            }
+            
+            residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto.setResidenceCommunityUserOrderOfCommentId(residenceCommunityUserOrderOfCommentId);
+            
             residenceCommunityService.writeLogAboutCommentOnArticle(residenceCommunityAllCommentOnArticleLogDto);
+            residenceCommunityService.useMyCommentUserOrderIdAndWriteUserOrderLogOn1stArticle(residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto);
 
             int id = 0; // 임시 매개변수용 (댓글 생성 시 나오는 id)
             id = residenceCommunityCommentOf1stBoardDto.getId();
@@ -326,7 +364,7 @@ public class RestResidenceCommunityController {
             residenceCommunityCommentOf2ndBoardDto.setContent(content);
             residenceCommunityCommentOf2ndBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
             residenceCommunityCommentOf2ndBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
-
+            
             residenceCommunityService.writeCommentOnArticleOn2ndBoard(residenceCommunityCommentOf2ndBoardDto);
 
             ResidenceCommunityAllCommentOnArticleLogDto residenceCommunityAllCommentOnArticleLogDto =
@@ -337,8 +375,45 @@ public class RestResidenceCommunityController {
             residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityCommentId(residenceCommunityCommentOf2ndBoardDto.getId());
             residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityUserId(residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityUserId());
             residenceCommunityAllCommentOnArticleLogDto.setCreatedAt(residenceCommunityCommentOf2ndBoardDto.getCreatedAt());
-
+            
+            ResidenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto = 
+            new ResidenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto();
+            
+            residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto.setResidenceCommunityArticleId
+            (residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityArticleId());
+            residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto.setResidenceCommunityUserId
+            (residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityUserId());
+            residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto.setCreatedAt
+            (residenceCommunityCommentOf2ndBoardDto.getCreatedAt());
+            
+            int residenceCommunityUserOrderOfCommentId = 0;
+            
+            if (residenceCommunityService.checkUserOrderOfCommentExistsOn2ndBoard(residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityArticleId()) <= 0) {
+                
+                residenceCommunityUserOrderOfCommentId = 1;
+                
+            } else {
+                
+                if (residenceCommunityService.checkMyUserOrderOfCommentExistsOn2ndBoard
+                (residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityArticleId(), residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityUserId()) <= 0) {
+                    
+                    residenceCommunityUserOrderOfCommentId =
+                    residenceCommunityService.findMaxUserOrderOfCommentIdOn2ndArticle(residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityArticleId()) + 1;
+                    
+                } else {
+                    
+                    residenceCommunityUserOrderOfCommentId =
+                    residenceCommunityService.findMyUserOrderOfCommentIdOn2ndArticle
+                    (residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityArticleId(), residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityUserId());
+                    
+                }
+                
+            }
+            
+            residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto.setResidenceCommunityUserOrderOfCommentId(residenceCommunityUserOrderOfCommentId);
+            
             residenceCommunityService.writeLogAboutCommentOnArticle(residenceCommunityAllCommentOnArticleLogDto);
+            residenceCommunityService.useMyCommentUserOrderIdAndWriteUserOrderLogOn2ndArticle(residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto);
 
             int id = 0; // 임시 매개변수용 (댓글 생성 시 나오는 id)
             id = residenceCommunityCommentOf2ndBoardDto.getId();
@@ -364,7 +439,7 @@ public class RestResidenceCommunityController {
             residenceCommunityCommentOf3rdBoardDto.setContent(content);
             residenceCommunityCommentOf3rdBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
             residenceCommunityCommentOf3rdBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
-
+            
             residenceCommunityService.writeCommentOnArticleOn3rdBoard(residenceCommunityCommentOf3rdBoardDto);
 
             ResidenceCommunityAllCommentOnArticleLogDto residenceCommunityAllCommentOnArticleLogDto =
@@ -375,8 +450,45 @@ public class RestResidenceCommunityController {
             residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityCommentId(residenceCommunityCommentOf3rdBoardDto.getId());
             residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityUserId(residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityUserId());
             residenceCommunityAllCommentOnArticleLogDto.setCreatedAt(residenceCommunityCommentOf3rdBoardDto.getCreatedAt());
-
+            
+            ResidenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto = 
+            new ResidenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto();
+            
+            residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto.setResidenceCommunityArticleId
+            (residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityArticleId());
+            residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto.setResidenceCommunityUserId
+            (residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityUserId());
+            residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto.setCreatedAt
+            (residenceCommunityCommentOf3rdBoardDto.getCreatedAt());
+            
+            int residenceCommunityUserOrderOfCommentId = 0;
+            
+            if (residenceCommunityService.checkUserOrderOfCommentExistsOn3rdBoard(residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityArticleId()) <= 0) {
+                
+                residenceCommunityUserOrderOfCommentId = 1;
+                
+            } else {
+                
+                if (residenceCommunityService.checkMyUserOrderOfCommentExistsOn3rdBoard
+                (residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityArticleId(), residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityUserId()) <= 0) {
+                    
+                    residenceCommunityUserOrderOfCommentId =
+                    residenceCommunityService.findMaxUserOrderOfCommentIdOn3rdArticle(residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityArticleId()) + 1;
+                    
+                } else {
+                    
+                    residenceCommunityUserOrderOfCommentId =
+                    residenceCommunityService.findMyUserOrderOfCommentIdOn3rdArticle
+                    (residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityArticleId(), residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityUserId());
+                    
+                }
+                
+            }
+            
+            residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto.setResidenceCommunityUserOrderOfCommentId(residenceCommunityUserOrderOfCommentId);
+            
             residenceCommunityService.writeLogAboutCommentOnArticle(residenceCommunityAllCommentOnArticleLogDto);
+            residenceCommunityService.useMyCommentUserOrderIdAndWriteUserOrderLogOn3rdArticle(residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto);
 
             int id = 0; // 임시 매개변수용 (댓글 생성 시 나오는 id)
             id = residenceCommunityCommentOf3rdBoardDto.getId();
@@ -422,7 +534,7 @@ public class RestResidenceCommunityController {
             residenceCommunityCommentOf1stBoardDto.setContent(content);
             residenceCommunityCommentOf1stBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
             residenceCommunityCommentOf1stBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
-
+            
             residenceCommunityService.writeCommentOnArticleOn1stBoard(residenceCommunityCommentOf1stBoardDto);
 
             ResidenceCommunityAllCommentOnArticleLogDto residenceCommunityAllCommentOnArticleLogDto =
@@ -433,8 +545,45 @@ public class RestResidenceCommunityController {
             residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityCommentId(residenceCommunityCommentOf1stBoardDto.getId());
             residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityUserId(residenceCommunityCommentOf1stBoardDto.getResidenceCommunityUserId());
             residenceCommunityAllCommentOnArticleLogDto.setCreatedAt(residenceCommunityCommentOf1stBoardDto.getCreatedAt());
-
+            
+            ResidenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto = 
+            new ResidenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto();
+            
+            residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto.setResidenceCommunityArticleId
+            (residenceCommunityCommentOf1stBoardDto.getResidenceCommunityArticleId());
+            residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto.setResidenceCommunityUserId
+            (residenceCommunityCommentOf1stBoardDto.getResidenceCommunityUserId());
+            residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto.setCreatedAt
+            (residenceCommunityCommentOf1stBoardDto.getCreatedAt());
+            
+            int residenceCommunityUserOrderOfCommentId = 0;
+            
+            if (residenceCommunityService.checkUserOrderOfCommentExistsOn1stBoard(residenceCommunityCommentOf1stBoardDto.getResidenceCommunityArticleId()) <= 0) {
+                
+                residenceCommunityUserOrderOfCommentId = 1;
+                
+            } else {
+                
+                if (residenceCommunityService.checkMyUserOrderOfCommentExistsOn1stBoard
+                (residenceCommunityCommentOf1stBoardDto.getResidenceCommunityArticleId(), residenceCommunityCommentOf1stBoardDto.getResidenceCommunityUserId()) <= 0) {
+                    
+                    residenceCommunityUserOrderOfCommentId =
+                    residenceCommunityService.findMaxUserOrderOfCommentIdOn1stArticle(residenceCommunityCommentOf1stBoardDto.getResidenceCommunityArticleId()) + 1;
+                    
+                } else {
+                    
+                    residenceCommunityUserOrderOfCommentId =
+                    residenceCommunityService.findMyUserOrderOfCommentIdOn1stArticle
+                    (residenceCommunityCommentOf1stBoardDto.getResidenceCommunityArticleId(), residenceCommunityCommentOf1stBoardDto.getResidenceCommunityUserId());
+                    
+                }
+                
+            }
+            
+            residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto.setResidenceCommunityUserOrderOfCommentId(residenceCommunityUserOrderOfCommentId);
+            
             residenceCommunityService.writeLogAboutCommentOnArticle(residenceCommunityAllCommentOnArticleLogDto);
+            residenceCommunityService.useMyCommentUserOrderIdAndWriteUserOrderLogOn1stArticle(residenceCommunityCommentOfUserOrderLogInfoOf1stBoardDto);
 
             int id = 0; // 임시 매개변수용 (댓글 생성 시 나오는 id)
             id = residenceCommunityCommentOf1stBoardDto.getId();
@@ -458,7 +607,7 @@ public class RestResidenceCommunityController {
             residenceCommunityCommentOf2ndBoardDto.setContent(content);
             residenceCommunityCommentOf2ndBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
             residenceCommunityCommentOf2ndBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
-
+            
             residenceCommunityService.writeCommentOnArticleOn2ndBoard(residenceCommunityCommentOf2ndBoardDto);
 
             ResidenceCommunityAllCommentOnArticleLogDto residenceCommunityAllCommentOnArticleLogDto =
@@ -469,8 +618,45 @@ public class RestResidenceCommunityController {
             residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityCommentId(residenceCommunityCommentOf2ndBoardDto.getId());
             residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityUserId(residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityUserId());
             residenceCommunityAllCommentOnArticleLogDto.setCreatedAt(residenceCommunityCommentOf2ndBoardDto.getCreatedAt());
-
+            
+            ResidenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto = 
+            new ResidenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto();
+            
+            residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto.setResidenceCommunityArticleId
+            (residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityArticleId());
+            residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto.setResidenceCommunityUserId
+            (residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityUserId());
+            residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto.setCreatedAt
+            (residenceCommunityCommentOf2ndBoardDto.getCreatedAt());
+            
+            int residenceCommunityUserOrderOfCommentId = 0;
+            
+            if (residenceCommunityService.checkUserOrderOfCommentExistsOn2ndBoard(residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityArticleId()) <= 0) {
+                
+                residenceCommunityUserOrderOfCommentId = 1;
+                
+            } else {
+                
+                if (residenceCommunityService.checkMyUserOrderOfCommentExistsOn2ndBoard
+                (residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityArticleId(), residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityUserId()) <= 0) {
+                    
+                    residenceCommunityUserOrderOfCommentId =
+                    residenceCommunityService.findMaxUserOrderOfCommentIdOn2ndArticle(residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityArticleId()) + 1;
+                    
+                } else {
+                    
+                    residenceCommunityUserOrderOfCommentId =
+                    residenceCommunityService.findMyUserOrderOfCommentIdOn2ndArticle
+                    (residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityArticleId(), residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityUserId());
+                    
+                }
+                
+            }
+            
+            residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto.setResidenceCommunityUserOrderOfCommentId(residenceCommunityUserOrderOfCommentId);
+            
             residenceCommunityService.writeLogAboutCommentOnArticle(residenceCommunityAllCommentOnArticleLogDto);
+            residenceCommunityService.useMyCommentUserOrderIdAndWriteUserOrderLogOn2ndArticle(residenceCommunityCommentOfUserOrderLogInfoOf2ndBoardDto);
 
             int id = 0; // 임시 매개변수용 (댓글 생성 시 나오는 id)
             id = residenceCommunityCommentOf2ndBoardDto.getId();
@@ -487,6 +673,7 @@ public class RestResidenceCommunityController {
 
         } else if (boardId == 3) {
 
+
             ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto = new ResidenceCommunityCommentOf3rdBoardDto();
 
             residenceCommunityCommentOf3rdBoardDto.setResidenceCommunityArticleId(articleId);
@@ -494,7 +681,7 @@ public class RestResidenceCommunityController {
             residenceCommunityCommentOf3rdBoardDto.setContent(content);
             residenceCommunityCommentOf3rdBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
             residenceCommunityCommentOf3rdBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
-
+            
             residenceCommunityService.writeCommentOnArticleOn3rdBoard(residenceCommunityCommentOf3rdBoardDto);
 
             ResidenceCommunityAllCommentOnArticleLogDto residenceCommunityAllCommentOnArticleLogDto =
@@ -505,8 +692,45 @@ public class RestResidenceCommunityController {
             residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityCommentId(residenceCommunityCommentOf3rdBoardDto.getId());
             residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityUserId(residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityUserId());
             residenceCommunityAllCommentOnArticleLogDto.setCreatedAt(residenceCommunityCommentOf3rdBoardDto.getCreatedAt());
-
+            
+            ResidenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto = 
+            new ResidenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto();
+            
+            residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto.setResidenceCommunityArticleId
+            (residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityArticleId());
+            residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto.setResidenceCommunityUserId
+            (residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityUserId());
+            residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto.setCreatedAt
+            (residenceCommunityCommentOf3rdBoardDto.getCreatedAt());
+            
+            int residenceCommunityUserOrderOfCommentId = 0;
+            
+            if (residenceCommunityService.checkUserOrderOfCommentExistsOn3rdBoard(residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityArticleId()) <= 0) {
+                
+                residenceCommunityUserOrderOfCommentId = 1;
+                
+            } else {
+                
+                if (residenceCommunityService.checkMyUserOrderOfCommentExistsOn3rdBoard
+                (residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityArticleId(), residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityUserId()) <= 0) {
+                    
+                    residenceCommunityUserOrderOfCommentId =
+                    residenceCommunityService.findMaxUserOrderOfCommentIdOn3rdArticle(residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityArticleId()) + 1;
+                    
+                } else {
+                    
+                    residenceCommunityUserOrderOfCommentId =
+                    residenceCommunityService.findMyUserOrderOfCommentIdOn3rdArticle
+                    (residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityArticleId(), residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityUserId());
+                    
+                }
+                
+            }
+            
+            residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto.setResidenceCommunityUserOrderOfCommentId(residenceCommunityUserOrderOfCommentId);
+            
             residenceCommunityService.writeLogAboutCommentOnArticle(residenceCommunityAllCommentOnArticleLogDto);
+            residenceCommunityService.useMyCommentUserOrderIdAndWriteUserOrderLogOn3rdArticle(residenceCommunityCommentOfUserOrderLogInfoOf3rdBoardDto);
 
             int id = 0; // 임시 매개변수용 (댓글 생성 시 나오는 id)
             id = residenceCommunityCommentOf3rdBoardDto.getId();

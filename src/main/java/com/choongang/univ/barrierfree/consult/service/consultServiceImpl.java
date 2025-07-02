@@ -231,6 +231,10 @@ public class consultServiceImpl {
             map.put("counselorDto", counselorDto);
             map.put("counselorTypeDto", counselorTypeDto);
 
+            // 🔥 예약 여부 확인
+            boolean hasReservation = consultSqlMapper.isScheduleReserved(realScheduleDto.getId()) > 0;
+            map.put("hasReservation", hasReservation); // ✅ 프론트에서 이 값을 읽음
+
             dataList.add(map);
         }
 
@@ -256,6 +260,10 @@ public class consultServiceImpl {
             map.put("realScheduleDto", dto);
             map.put("counselorDto", counselorDto);
             map.put("counselorTypeDto", counselorTypeDto);
+
+            // ✅ 예약 여부 추가
+            boolean hasReservation = consultSqlMapper.isScheduleReserved(dto.getId()) > 0;
+            map.put("hasReservation", hasReservation);
             dataList.add(map);
         }
 
@@ -269,6 +277,15 @@ public class consultServiceImpl {
 
     public boolean isScheduleReserved(int scheduleId) {
         return consultSqlMapper.isScheduleReserved(scheduleId) > 0;
+    }
+
+    //일정 수정
+    public boolean updateRealSchedule(RealScheduleDto dto) {
+        LocalTime start = dto.getStartTime();
+        LocalTime end = start.plusHours(1);
+        dto.setEndTime(end);
+
+        return consultSqlMapper.updateRealSchedule(dto) > 0;
     }
 
     // 관리자 전체 에약 리스트
@@ -321,11 +338,11 @@ public class consultServiceImpl {
         return consultSqlMapper.countReviews();
     }
 
-    public int countCansle(){
+    public int countCansle() {
         return consultSqlMapper.countCansleConsulting();
     }
 
-    public int countSucess(){
+    public int countSucess() {
         return consultSqlMapper.countSucessConsulting();
     }
 }

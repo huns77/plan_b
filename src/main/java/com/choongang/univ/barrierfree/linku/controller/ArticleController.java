@@ -9,9 +9,11 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuCommentDto;
+import com.choongang.univ.barrierfree.linku.dto.LinkuFileArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuStudentDto;
 import com.choongang.univ.barrierfree.linku.service.LinkuServiceImpl;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
@@ -144,10 +146,24 @@ public class ArticleController {
     }
 
     @RequestMapping("updateArticleProcess")
-    public String updateArticleProcess(@ModelAttribute LinkuArticleDto params) {
+    public String updateArticleProcess(
+        @ModelAttribute LinkuArticleDto params,
+        @RequestParam(value = "files", required = false) List<MultipartFile> files) {
 
         linkuService.updateArticle(params);
 
+        if (files != null && !files.isEmpty()) {
+            // 기존 파일 삭제 (선택적으로 처리)
+            linkuService.deleteFilesByArticleId(params.getId());
+
+            for (MultipartFile file : files) {
+                Map<String, String> paths = linkuService.saveImageWithThumbnail(file);
+                LinkuFileArticleDto fileDto = new LinkuFileArticleDto();
+                fileDto.setArticleId(params.getId());
+                fileDto.setLinkuImages(paths.get("original"));
+                linkuService.saveLinkuFileArticle(fileDto);
+            }
+        }
         return "redirect:/barrierFree/linku/linkuReadArticlePage?id=" + params.getId();
     }
 
