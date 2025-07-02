@@ -10,6 +10,44 @@
     <title>barrierFreeAdminPage</title>
 
     <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        .linkuBackground {
+            background-color: #18284E;
+        }
+        .my-link {
+            color: #333;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .my-link:hover {
+            color: #18284E;
+            text-decoration: underline;
+        }
+        /* 드롭다운 숨김 및 스타일 */
+        .submenu {
+          background-color: #18284E !important; /* force override */
+          display: none;
+          top: 100%;
+          left: 50%;
+          transform: translateX(-50%);
+          min-width: 160px;
+          z-index: 999;
+          border: none;
+          border-radius: 0;
+          padding: 0;
+        }
+
+        .nav-item:hover .submenu {
+          display: block;
+        }
+
+        body {
+        font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        /* 유지: 사이드 메뉴 스타일 */
         .side-menu {
             width: 100%;
             padding-left: 10px;
@@ -37,14 +75,119 @@
         }
 
         .side-menu a.active {
-            background-color: #0d6efd;
-            color: white !important;
+            color: #3495ac !important;
             font-weight: bold;
         }
-        body {
-            font-family: 'Noto Sans KR', sans-serif;
+
+        /* Flicker animation for HOT badge */
+        /* .hot-badge {
+          animation: flicker 1s infinite;
+        } */
+
+        .article-title {
+            color: #4a90e2;
+            text-decoration: none;
+        }
+        .article-title:hover {
+            text-decoration: underline;
         }
 
+        @keyframes flicker {
+          0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+            opacity: 1;
+          }
+          20%, 22%, 24%, 55% {
+            opacity: 0.3;
+          }
+        }
+
+        /* 제목 링크 hover 시 텍스트 색 + 밑줄 */
+        .post-title a {
+            color: black; /* 기본 글자색 */
+            text-decoration: none;
+        }
+
+        .post-title a:hover {
+            color: #18284E;  /* hover 시 색상 변경 */
+            text-decoration: underline;
+        }
+
+        /* 📌 badge 스타일 정리 */
+        .badge {
+        font-size: 0.8rem;
+        vertical-align: middle;
+        }
+
+        /* 📌 HOT badge: flicker 대신 깔끔한 강조 */
+        .badge.bg-warning {
+        font-weight: bold;
+        }
+
+        /* 게시글 목록별 */
+        .custom-thead {
+            background-color: #4a90e2;  
+            color: #fff;                
+        }
+
+        /* 페이지네이션 배경색과 글자색 */
+        .pagination .page-link {
+        color: #18284E;  /* 기본 텍스트 색상 */
+        border: 1px solid #18284E;
+        }
+
+        .pagination .page-link:hover {
+        background-color: #18284E; /* 호버 배경 */
+        color: #fff; /* 호버 텍스트 */
+        }
+
+        .pagination .page-item.active .page-link {
+        background-color: #18284E; /* 활성 배경 */
+        border-color: #18284E;
+        color: #fff;
+        }
+
+        .pagination .page-item.disabled .page-link {
+        color: #999;
+        pointer-events: none;
+        background-color: #f9f9f9;
+        border-color: #ddd;
+        }
+
+        .search-button {
+            background-color: #18284E;
+            color: white;
+        }
+
+        .dropdown-menu {
+            background-color: white; 
+            padding: 0;
+        }
+
+        /* 원하는 폭으로 제한 */
+        .custom-dropdown {
+        min-width: 70px; /* 필요시 원하는 픽셀로 조절 */
+        width: auto; /* 내용에 맞게 자동 폭 */
+        }
+
+        /* hover 시 색 변경 */
+        /* 정렬 기준 버튼 hover + 클릭시 색 유지 */
+        .dropdown-toggle {
+        transition: background-color 0.2s, color 0.2s;
+        }
+
+        .dropdown-toggle:hover,
+        .dropdown-toggle:focus,
+        .dropdown-toggle:active,
+        .dropdown.show .dropdown-toggle {
+        background-color: #18284E; /* 원하는 색 */
+        color: white; /* 텍스트 색상 */
+        }
+
+        .custom-hover:hover {
+        background-color: #18284E;
+        color: white;
+        border-color: #18284E;
+        }
 
     </style>
 
@@ -124,9 +267,6 @@
                         </div>
                     </div>
                     <!--글 삭제, 수정-->
-                    <div class="d-flex justify-content-end">
-                        <a class="btn btn-outline-danger btn-sm me-2" th:href="|/admin/barrierFree/deleteArticleProcessManagement?id=${articleData.linkuArticleDto.id}|">삭제</a>
-                    </div>
                     <div class="d-flex mt-3">
                         <div class="d-flex mt-3" style="width: 50%; word-break: break-word;">
                             <span th:text="${articleData.linkuArticleDto.content}"></span>
@@ -155,6 +295,9 @@
                         <div class="container-fluid bg-light p-4">
                             <h4 class="fw-bold mb-3">댓글</h4>
                         <!-- 댓글 리스트 섹션 -->
+                        <div th:if="${#lists.isEmpty(linkuCommentList)}">
+                            <p class="text-center text-muted">등록된 댓글이 없습니다.</p>
+                        </div>
                         
                         <div th:each="yyy : ${linkuCommentList}" class="border-bottom pb-2 mb-2">
                             <div class="d-flex justify-content-between align-items-center">
@@ -194,7 +337,9 @@
                     </div>
                 </div>
 
-
+                <div class="d-flex justify-content-end">
+                    <a class="btn btn-outline-danger btn-sm me-2" th:href="|/admin/barrierFree/deleteArticleProcessManagement?id=${articleData.linkuArticleDto.id}|">삭제</a>
+                </div>
 
             </div>
         </div>

@@ -22,6 +22,31 @@
 </select>
 
 
+<!-- 실습모집글 모집 학과 순위 -->
+<select id="getMajorRank">
+    WITH major_counts AS (
+        SELECT ir.major, COUNT(*) AS cnt
+        FROM isp_recruit ir
+        GROUP BY ir.major
+    )
+    SELECT
+        CASE WHEN rnk &lt;= 3 THEN major ELSE '기타' END AS major,
+        SUM(cnt) AS count
+    FROM (
+        SELECT
+            major,
+            cnt,
+            RANK() OVER (ORDER BY cnt DESC) AS rnk
+        FROM
+            major_counts
+    ) ranked
+    GROUP BY
+        CASE WHEN rnk &lt;= 3 THEN major ELSE '기타' END
+    ORDER BY
+        count DESC
+</select>
+
+
 
 
 <!-- 총 등록된 실습 건수 -->
@@ -47,6 +72,10 @@
     FROM
         isp_recruit ir;
 </select>
+
+
+
+
 
 
 

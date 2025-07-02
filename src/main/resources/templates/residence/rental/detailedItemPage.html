@@ -387,24 +387,26 @@
                         imgContainer.innerHTML = ""; // 초기화
 
                         if (Array.isArray(imgList)) {
-        imgList.forEach(imgUrl => {
-            const imgElem = document.createElement("img");
-            imgElem.src = imgUrl.startsWith("/uploadFiles/")
-                ? imgUrl
-                : `/uploadFiles/${imgUrl}`;
-            imgElem.style.width = "800px";
-            imgElem.style.height = "800px";
-            imgElem.style.objectFit = "cover";
-            imgElem.style.margin = "10px";
-            imgElem.style.border = "1px solid #ddd";
-            imgContainer.appendChild(imgElem);
-        });
-    } else {
-        console.warn("imgList is not an array:", imgList);
+                            // 첫 번째 이미지 제외하고 나머지 모두 출력
+                            imgList.slice(1).forEach(imgUrl => {
+                                const imgElem = document.createElement("img");
+                                imgElem.src = imgUrl.startsWith("/uploadFiles/")
+                                    ? imgUrl
+                                    : `/uploadFiles/${imgUrl}`;
+                                imgElem.style.width = "800px";
+                                imgElem.style.height = "800px";
+                                imgElem.style.objectFit = "cover";
+                                imgElem.style.margin = "10px";
+                                imgElem.style.border = "1px solid #ddd";
+                                imgContainer.appendChild(imgElem);
+                            });
+                            } else {
+                                console.warn("imgList is not an array:", imgList);
+                            }
+                                            });
+                                    })
     }
-                    });
-            })
-    }
+
     function likeItem(itemId){
         fetch(`/api/residence/student/rental/likeRentalItem?itemId=${itemId}`, {
             method: 'GET',
@@ -418,7 +420,7 @@
                 Swal.fire({
                     icon: 'warning',
                     title: '접근 제한',
-                    text: '현재 생활관에 거주 중인 경우에만 이용 가능한 서비스입니다.',
+                    text: '생활관 학생만 이용할 수 있는 서비스입니다.',
                     confirmButtonText: '확인',
                     customClass: {
                         confirmButton: 'custom-confirm-btn'
@@ -426,7 +428,7 @@
                 }).then((result) => {
                     if (result.isConfirmed) {
                         // 확인 버튼 눌렀을 때만 이동
-                        location.href = "/residence/student/residenceStudentMyPage";
+                        location.href = `/portal/studentLoginPage?redirectUrl=/residence/student/rental/detailedItemPage?itemId=${itemId}`;
                     }
                 });
             }else if(json.result === "unlike"){
@@ -446,7 +448,7 @@
             .then(response => response.json())
             .then(json => {
                 if(json.result === false){  // 로그인 안 한 사용자
-                    window.location.href = "residence/student/residenceStudentMyPage"; // 로그인페이지로 이동
+                    location.href = `/portal/studentLoginPage?redirectUrl=/residence/student/rental/detailedItemPage`; // 로그인페이지로 이동
                 }
 
                 const rentalModal = document.getElementById("rentalModal");
@@ -506,7 +508,7 @@
                     }).then(result => {
                         if (result.isConfirmed) {
                             bootstrap.Modal.getInstance(rentalModal).hide();
-                            window.location.href = "/residence/student/residenceStudentMyPage";
+                            location.href = `/portal/studentLoginPage?redirectUrl=/residence/student/rental/detailedItemPage?itemId=${itemId}`;
                         }
                     });
                     return;
@@ -553,7 +555,7 @@
                                     if (result.isConfirmed) {
                                         bootstrap.Modal.getInstance(rentalModal).hide();
                                         setTimeout(() => {
-                                            window.location.href = "/residence/student/residenceStudentMyPage";
+                                            location.href = `/portal/studentLoginPage?redirectUrl=/residence/student/rental/detailedItemPage?itemId=${itemId}`;
                                         }, 300);
                                     }
                                 });

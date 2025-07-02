@@ -35,8 +35,8 @@ public class ResidencePaymentServiceImpl {
     @Autowired
     private KakaoPayService kakaoPayService;
 
-    private final String HOST_URL = "http://localhost:8080";
-    //    private final String HOST_URL = "https://univ.null-pointer-exception.com"
+    // private final String HOST_URL = "http://localhost:8080";
+    private final String HOST_URL = "https://univ.null-pointer-exception.com";
     private final String SERVICE = "/residence/student";
 
     private final String APPROVAL_URL = HOST_URL + SERVICE + "/payment/approve";

@@ -41,7 +41,7 @@ public class JobKaKaoPayViewController {
                 return "redirect:/job/reserve/payFail";
             }
 
-            kaKaoPayService.kakaoPayApprove(tid, pgToken,session); // 승인 처리
+            kaKaoPayService.kakaoPayApprove(tid, pgToken, session); // 승인 처리
 
             Integer selectionId = (Integer) session.getAttribute("selectionId");
             if (selectionId != null) {
@@ -61,6 +61,8 @@ public class JobKaKaoPayViewController {
             return "redirect:/job/reserve/payFail?error=server_error";
         }
     }
+
+    
 
     private void saveReservationFromSession(HttpSession session) {
         StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");

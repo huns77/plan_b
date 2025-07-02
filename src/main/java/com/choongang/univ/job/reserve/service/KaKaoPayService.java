@@ -14,7 +14,9 @@ import org.springframework.web.client.RestTemplate;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 public class KaKaoPayService {
 
@@ -110,9 +112,67 @@ public class KaKaoPayService {
 
     private HttpHeaders getHeaders() {
         HttpHeaders headers = new HttpHeaders();
-        headers.set("Authorization", "DEV9B33DE734B8A86016D30998EBC3236202A8D3");
+        headers.set("Authorization", "SECRET_KEY " + secretKey);
         headers.set("Content-type", "application/json");
 
         return headers;
     }
+
+    public Map<String, Object> refund(String tid, int cancelAmount) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("Authorization", "SECRET_KEY " + secretKey);
+            headers.setContentType(MediaType.APPLICATION_JSON);
+
+            Map<String, Object> body = new HashMap<>();
+            body.put("cid", cid); // 예: TC0ONETIME
+            body.put("tid", tid);
+            body.put("cancel_amount", cancelAmount);
+            body.put("cancel_tax_free_amount", 0);
+            body.put("cancel_reason", "사용자 요청"); // (선택)
+
+            HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+
+            ResponseEntity<Map> response = restTemplate.postForEntity(
+                    "https://open-api.kakaopay.com/online/v1/payment/cancel",
+                    request,
+                    Map.class);
+
+            Map<String, Object> responseBody = response.getBody();
+            log.info("카카오 환불 응답: {}", responseBody); // ✅ 로그로 보기
+
+            return responseBody;
+        } catch (Exception e) {
+            log.error("카카오페이 환불 실패", e);
+            return Map.of("error", "exception");
+        }
+    }
+
+    public Map<String, Object> checkPaymentStatus(String tid) {
+        String url = "https://open-api.kakaopay.com/online/v1/payment/order";
+
+        // 1. 헤더 구성
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "SECRET_KEY " + secretKey); // ✅ SECRET_KEY 방식
+        headers.setContentType(MediaType.APPLICATION_JSON); // ✅ JSON 방식
+
+        // 2. 요청 바디 구성 (JSON)
+        Map<String, Object> body = new HashMap<>();
+        body.put("cid", cid); // "TC0ONETIME"
+        body.put("tid", tid);
+
+        HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+
+        try {
+            ResponseEntity<Map> response = restTemplate.postForEntity(url, request, Map.class);
+            Map<String, Object> responseBody = response.getBody();
+            log.info("📦 결제 조회 결과: {}", responseBody);
+            return responseBody;
+        } catch (Exception e) {
+            log.error("❌ 결제 상태 조회 실패", e);
+            return Map.of("error", "조회 실패");
+        }
+    }
+
+
 }

@@ -21,7 +21,7 @@ public interface ResidenceStudentMapper {
     int countAllSchedules();
 
     // 특정 모집 일정 ID 목록에 해당하는 모든 방 모집 정보 조회
-    List<ResidenceApplicationScheduleRoomTypeDto> findRoomRecruitsByScheduleIds(List<Integer> scheduleIds);
+    List<ResidenceApplicationScheduleRoomTypeDto> findRoomRecruitsByScheduleIds(@Param("scheduleIds") List<Integer> scheduleIds);
 
     // 특정 roomRecruitId에 해당하는 방 상세 정보 조회
     ResidenceApplicationScheduleRoomTypeDto findRoomRecruitById(@Param("roomRecruitId") Integer roomRecruitId);

@@ -336,4 +336,10 @@ public class HospExRelRestController {
         hospExRelService.cancelReservationById(id);
         return ResponseEntity.ok().build();
     }
+
+    @PatchMapping("/enterReservation")
+    public ResponseEntity<Void> enterReservation(@RequestBody HospResDto dto) {
+        hospExRelService.enterReservation(dto);
+        return ResponseEntity.ok().build();
+    }
 }
