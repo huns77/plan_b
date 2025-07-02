@@ -23,6 +23,11 @@ public class IspStatisticsServiceImpl {
         return ispStatisticsSqlMapper.getAvgScoreEachExRelation();
     }
 
+    // 실습 모집 전공 순위
+    public List<Map<String, Object>> getMajorRank(){
+        return ispStatisticsSqlMapper.getMajorRank();
+    }
+
 
 
 

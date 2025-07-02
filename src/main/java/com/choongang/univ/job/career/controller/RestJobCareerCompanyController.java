@@ -110,15 +110,15 @@ public class RestJobCareerCompanyController {
             String createdAtStr = post.get("created_at").toString();
             String recruitmentTitle = post.get("recruitment_title").toString();
             String summaryRecruitmentTitle;
-            if (recruitmentTitle.length() >= 10) {
-                summaryRecruitmentTitle = recruitmentTitle.substring(0, 10);
-                summaryRecruitmentTitle += "...";
-            } else {
-                summaryRecruitmentTitle = recruitmentTitle;
-            }
+            // if (recruitmentTitle.length() >= 18) {
+            //     summaryRecruitmentTitle = recruitmentTitle.substring(0, 18);
+            //     summaryRecruitmentTitle += "...";
+            // } else {
+            //     summaryRecruitmentTitle = recruitmentTitle;
+            // }
 
-            if (createdAtStr.length() > 16) {
-                createdAtStr = createdAtStr.substring(0, 16);  // "yyyy-MM-dd HH:mm"
+            if (createdAtStr.length() > 11) {
+                createdAtStr = createdAtStr.substring(0, 11);  // "yyyy-MM-dd"
             }
 
             // 잘라낸 값을 Map에 넣기
@@ -134,7 +134,7 @@ public class RestJobCareerCompanyController {
                 isExpired = "마감";
             }
             post.put("isExpired", isExpired);
-            post.put("summaryRecruitmentTitle", summaryRecruitmentTitle);
+            post.put("summaryRecruitmentTitle", recruitmentTitle);
 
         }
 

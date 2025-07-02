@@ -50,8 +50,11 @@ public interface LinkuSqlMapper {
     // 특정글 삭제
     public void deleteArticleById(int id);
 
-    //특정글 수정
+    // 업데이트시 아이디 찾기
     public void updateArticleById(LinkuArticleDto linkuArticleDto);
+
+    // 파일 업데이트시 아이디 찾기
+    public void deleteFilesByArticleId(int articleId);
 
     // 좋아요 넣기
     public void insertArticleLike(@Param("linkuStudentId") int linkuStudentId, @Param("articleId") int articleId);

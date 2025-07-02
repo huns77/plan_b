@@ -109,8 +109,10 @@
             margin-top: 0.75rem;
         }
 
-
-
+        .passCompanyListWrapper:not(#passCompanyListTemplate .passCompanyListWrapper):last-child {
+            padding-bottom: 0 !important;
+            border: none !important;
+        }
 
     </style>
     <script>
@@ -139,6 +141,77 @@
         function moveApplicationDetailPage(applicationId) {
             location.href = "/job/career/student/studentApplictionDetailPage?applicationId=" + applicationId;
         }
+
+        function applyPassCheckOk() {
+
+            fetch(`/api/job/student/processApplyPassCheckById`)
+                .then(response => response.json())
+                .then(json => {
+                    console.log(json);
+
+                    // // 처리하겟냐 모달 닫고 해당 지원자의 서류 합격이 완료되었습니다. 이거 띄우기..
+                    // bootstrap.Modal.getOrCreateInstance(document.querySelector("#applicationCancleCheckModal")).hide();
+                    // bootstrap.Modal.getOrCreateInstance(document.querySelector("#completeApplicationCancleModal")).show();
+
+                });
+
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#applyCheckModal")).hide();
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#completeApplicationCheckPassModal")).show();
+        }
+
+        // 서류합격 모달에서 확인 버튼 눌렀을 때 처리하기
+
+        // 문서 불러왔을 때 가장 먼저 실행
+        window.addEventListener("DOMContentLoaded", () => {
+            fetch("/api/job/student/findStudentInfo")
+                .then(response => response.json())
+                .then(json => {
+                    if(json.result != "fail") {
+                        console.log(json.result);
+                        //학생 정보 받아온 걸로 넘기기
+                        fetch(`/api/job/student/findApplyPassDataByStudentId?studentId=${json.result.id}`)
+                            .then(response => response.json())
+                            .then(json2 => {
+                                // console.log(json2);
+                                const applyPassList = json2;
+                                console.log(applyPassList);
+                                const passCompanyListDiv = document.querySelector(".passCompanyListDiv");
+
+                                // 먼저 기존 내용을 비우고 시작
+                                passCompanyListDiv.innerText = "";
+
+                                //  // 지원 ID 배열 만들기
+                                const applyIdList = [];
+
+                                if(Array.isArray(applyPassList) && applyPassList.length > 0) {
+                                    applyPassList.forEach((item, index) => {
+
+                                        const passCompanyListWrapper = document.querySelector("#passCompanyListTemplate .passCompanyListWrapper");
+
+
+                                        console.log(item);
+
+
+                                        const clone = passCompanyListWrapper.cloneNode(true);
+
+                                        // 데이터 삽입
+                                        clone.querySelector(".RecruitmentTitleP").innerText = item.title;
+                                        clone.querySelector(".companyManagerPhoneSpan").innerText = item.manager_phone;
+                                        clone.querySelector(".companyManagerEmailSpan").innerText = item.manager_email;
+
+                                        // 모달 본문에 추가
+                                        passCompanyListDiv.appendChild(clone);
+
+                                        // 지원 ID 저장
+                                        applyIdList.push(item.id);
+                                    });
+                                    // // 마지막에 모달 열기
+                                    bootstrap.Modal.getOrCreateInstance(document.querySelector("#applyCheckModal")).show();
+                                }
+                            });
+                    }
+                });
+        });
 
 
 
@@ -258,7 +331,15 @@
                                                 <span class="font-0-8 font-my-gray" th:text="${applicationData.is_read}"></span>
                                             </div>
 
-                                            <div class="col-1 py-3 text-center d-flex flex-column justify-content-center">
+                                            <div class="col-1 py-3 text-center d-flex flex-column justify-content-center" th:if="${applicationData.is_resume_pass == '지원완료'}">
+                                                <span class="font-0-8 font-my-gray" th:text="${applicationData.is_resume_pass}"></span>
+                                            </div>
+
+                                            <div class="col-1 py-3 text-center d-flex flex-column justify-content-center" th:if="${applicationData.is_resume_pass == '서류합격'}">
+                                                <span class="font-0-8 fw-bold font-custom" th:text="${applicationData.is_resume_pass}"></span>
+                                            </div>
+
+                                            <div class="col-1 py-3 text-center d-flex flex-column justify-content-center" th:if="${applicationData.is_resume_pass == '불합격'}">
                                                 <span class="font-0-8 font-my-gray" th:text="${applicationData.is_resume_pass}"></span>
                                             </div>
 
@@ -350,7 +431,7 @@
                 </div>
 
 
-                <div class="row mx-auto d-flex align-items-center justify-content-center">
+                <div class="row mx-auto d-flex align-items-center justify-content-center mb-4">
                     <div class="col-4 text-start">
                         <a class="btn border rounded-0 gray-btn-border" style="text-decoration: none;" onclick="history.back()">이전</a>
                     </div>
@@ -454,6 +535,122 @@
 
             </div>
             </div>
+        </div>
+    </div>
+
+
+    <!-- 학생이 서류 합격한 공고가 있을 때의 모달 -->
+    <!-- 이력서 지원 확인 경고창 모달 -->
+    <div class="modal fade" id="applyCheckModal" tabindex="-1" aria-labelledby="staticBackdropLabel3" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered modal-lg textBody">
+            <div class="modal-content rounded-0">
+                <div class="modal-header d-none">
+                    <h1 class="modal-title fs-5" id="staticBackdropLabel3">서류 합격 확인</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body border-0 py-5 pb-0">
+                    <div class="row">
+                        <div class="">
+                            <div class="modal-body border-0 py-4 pb-0">
+                                <div class="container px-4 ">
+                                    <div class="text-center mb-5">
+                                        <span class="mb-2 font-1-5 fw-bold">서류 전형 합격 안내</span>
+                                    </div>
+
+                                    <p class=" mb-3">
+                                        안녕하십니까.
+                                        <br><br>
+                                        귀하께서 지원하신 채용 공고와 관련하여, 제출하신 입사 지원서 및 관련 서류에 대한 심사 결과
+                                        <strong>서류전형에 합격</strong>하셨음을 알려드립니다. 합격하신 채용 공고는 아래와 같습니다.
+                                    </p>
+
+                                    <p class="mb-4">
+                                        진심으로 축하드리며, 앞으로의 전형 절차가 원활히 진행될 수 있도록 아래 안내사항을 꼭 확인해주시기 바랍니다.
+                                    </p>
+
+                                    <p class="mb-2 font-1-2 fw-bold table-header-color">합격한 공고 목록</p>
+                                    <div class="border p-4 pb-2 mb-1 passCompanyListDiv">
+                                        <!-- passCompanyListWrapper가 드갈 곳 -->
+
+                                    </div>
+                                    <p class="font-0-8 mb-3">
+                                    ※ 위 연락처 외 경로를 통한 연락은 공식 채용 절차가 아닐 수 있으니 각별히 유의해주시기 바랍니다.
+                                    </p>
+                                    <p class="mb-3">
+                                    이후 전형 일정 및 면접 관련 안내는 각 기업의 담당자가 <strong class=" table-header-color">문자, 전화 또는 이메일을 통해 개별적으로 안내</strong>드릴 예정입니다.
+                                    </p>
+                                    <p class="mb-3">
+                                    수신 차단 설정 등을 미리 확인해주시고, 공식 연락처 이외의 안내에 대해서는 주의해주시기 바랍니다. 확인 버튼을 누르시면 서류 합격에 대한 안내를 확인한 것으로 처리됩니다.
+                                    </p>
+                                    <p class="mb-2">
+                                    이후 면접 일정 및 절차에 대해서는 구직자님의 응답 및 선택 여부에 따라 진행 여부가 결정되오니, <strong class=" table-header-color">안내받으신 연락 수단을 통해 기업의 연락에 적극적으로 응답</strong>해주시기 바랍니다.
+                                    </p>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col text-center">
+                            <span class=""></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 justify-content-center pt-0" style="padding-bottom: 2rem;">
+                    <button type="button" class="btn btn-custom rounded-0 fw-bold applyPassOkBtn px-4" onclick="applyPassCheckOk()"><i class="bi bi-check2 pe-2"></i>확인완료</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 서류합격 학생이 확인 완료 모달 -->
+    <div class="modal fade" id="completeApplicationCheckPassModal" tabindex="-1" aria-labelledby="staticBackdropLabel4" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered letter-spacing-0-8">
+            <div class="modal-content rounded-0">
+            <div class="modal-header d-none"></div>
+
+            <div class="modal-body border-0 py-5 pb-4 px-4 text-center" style="padding-bottom: 2rem !important;">
+
+                <!-- 아이콘 -->
+                <div class="mb-3">
+                    <i class="bi centerModalBodyCheckIcon bi-check-circle color-custom font-4-5"></i>
+                </div>
+
+                <!-- 메시지 본문 -->
+                <div class="mb-2 row">
+                    <div class="col">
+                        <span class="fw-semibold mb-3 font-1-5 mb-3">서류 합격 확인 완료</span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <span>서류 심사에 합격한 공고들에 대한 <br> 확인 처리가 모두 완료되었습니다. <br> 확인해주셔서 감사합니다.</span>
+                </div>
+
+                <!-- 닫기 버튼 -->
+                <button type="button" class="btn back-page-btn fw-bold mt-2 px-3 rounded-0" data-bs-dismiss="modal">닫기</button>
+
+            </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- 템플릿 -->
+    <!-- 모달에 들어갈 서류합격 회사 정보 -->
+    <div id="passCompanyListTemplate" class="d-none">
+        <div class="passCompanyListWrapper border-bottom pb-1 mb-3 text-center">
+            <div class="passRecruitmentTitleDiv mb-2">
+                <span class="RecruitmentTitleP fw-bold font-1-1 table-header-color px-2"style="background-color: #ffffc9;"></span>
+            </div>
+            <p class="mb-1">
+                <span class="mb-4 font-0-9"><i class="bi bi-telephone-fill pe-2"></i><strong>인사 담당자 연락처</strong> : <span class="companyManagerPhoneSpan"></span></span><br>
+            </p>
+            <p class="">
+                <span class="font-0-9"><i class="bi bi-envelope pe-2"></i><strong>인사 담당자 이메일</strong> : </span><span class="companyManagerEmailSpan font-0-9"></span></span>
+            </p>
         </div>
     </div>
 

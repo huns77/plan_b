@@ -33,19 +33,22 @@ const modalReset = function () {
 };
 
 const registerPt = function () {
-    const patientName = document.getElementById('patientName');
-    const patientStdNo = document.getElementById('patientStdNo');
-    const patientComment = document.getElementById('patientComment');
-    const patientIsEr = document.getElementById('patientIsEr');
-    const patientTemp = document.getElementById('patientTemp');
+    const patientName    = document.getElementById('patientName').value;
+    const patientStdNo   = document.getElementById('patientStdNo').value;
+    const patientComment = document.getElementById('patientComment').value;
+    const patientTempVal = parseFloat(document.getElementById('patientTemp').value);
+    const patientIsEr    = document.getElementById('patientIsEr').value === 'true';
 
-    const patient = {};
-    patient['name'] = patientName.value;
-    patient['studentNo'] = patientStdNo.value;
-    patient['comment'] = patientComment.value;
-    patient['docId'] = 3;
-    patient['isEr'] = patientIsEr.value;
-    patient['temp'] = patientTemp.value;
+    const patient = {
+        name:      patientName,
+        studentNo: patientStdNo,
+        comment:   patientComment,
+        docId:     3,
+        temp:      patientTempVal,
+        er:        patientIsEr   // ← 여기 키를 "er" 로
+    };
+
+
 
     console.log(patient);
     fetch(`/api/hosp/exrelation/registerPatient`, {
