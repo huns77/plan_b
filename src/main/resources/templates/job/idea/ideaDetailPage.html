@@ -329,19 +329,17 @@
                             <button type="submit" class="btn btn-sm btn-outline-success" style="white-space: nowrap; padding: 4px 10px;">수정
                             </button>
 
-                            <!-- 🗑️ 삭제 버튼 (JS 처리) -->
+                            <!-- 🗑️ 삭제 처리 폼을 form → div로 변경 -->
+                            <div th:id="'deleteForm-' + ${comment.commentId}"
+                                 th:action="@{/job/idea/deleteComment}" method="post" style="display: none;">
+                                <input type="hidden" name="commentId" th:value="${comment.commentId}" />
+                                <input type="hidden" name="ideaId" th:value="${comment.ideaId}" />
+                            </div>
+              
+                      <!-- 🗑️ 삭제 버튼 -->
                             <button type="button" class="btn btn-sm btn-outline-danger"
-                                    style="white-space: nowrap; padding: 4px 10px;"
-                                    onclick="if(confirm('정말 삭제하시겠습니까?')) { 
-                                    const form = document.createElement('form'); 
-                                    form.method = 'post'; 
-                                    form.action = '/job/idea/deleteComment'; 
-                                    form.innerHTML = `<input type='hidden' name='commentId' value='[[${comment.commentId}]]'>
-                                                        <input type='hidden' name='ideaId' value='[[${comment.ideaId}]]'>`; 
-                                    document.body.appendChild(form); 
-                                    form.submit(); 
-                                    }">삭제
-                            </button>
+                              style="white-space: nowrap; padding: 4px 10px;"
+                              th:onclick="'deleteComment(' + ${comment.commentId} + ')'">삭제</button>
                         </form>
                     </th:block>
                     </div>
@@ -369,6 +367,30 @@
           return confirm("정말 참여를 취소하시겠습니까?");
         } else {
           return confirm("이 아이디어에 참여하시겠습니까?");
+        }
+      }
+
+      // 댓글 삭제 함수
+      function deleteComment(commentId) {
+        if (confirm('댓글을 삭제하시겠습니까?')) {
+          const form = document.getElementById('deleteForm-' + commentId);
+          if (form) {
+            // form이 div로 바뀌었기 때문에 JS에서 POST 요청 보내기
+            const hiddenInputs = form.querySelectorAll('input[type="hidden"]');
+            const formData = new FormData();
+            hiddenInputs.forEach(input => formData.append(input.name, input.value));
+
+            fetch(form.getAttribute('th:action') || '/job/idea/deleteComment', {
+              method: 'POST',
+              body: formData
+            }).then(response => {
+              if (response.redirected) {
+                window.location.href = response.url;
+              } else {
+                location.reload();
+              }
+            });
+          }
         }
       }
     </script>
