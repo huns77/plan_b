@@ -222,6 +222,9 @@ const renderWaitingList = function () {
 
                     const comment = rowEachWaiting.querySelector('.colPTComment');
                     comment.innerText = patient['comment'];
+                    comment.onclick = () => {
+                        renderModalPersonalChart(patient);
+                    };
 
                     const isEnter = rowEachWaiting.querySelector('.btnIsEnter');
                     if (patient['enter'] === true) {
@@ -240,10 +243,7 @@ const renderWaitingList = function () {
                         }
                     }
 
-                    const er = rowEachWaiting.querySelector('.colEr');
-                    if (patient['er'] === true) {
-                        er.innerText = '긴급';
-                    }
+                    rowEachWaiting.querySelector('.badgeWaitingEr').innerText     = patient.er ? '응급' : '';
 
                     const waitingBtn = rowEachWaiting.querySelector('.waitingBtn');
                     waitingBtn.onclick = () => {
@@ -262,16 +262,9 @@ const renderWaitingList = function () {
                         }
                     };
 
-                    // if (patient['enter'] === true) {
-                        // 진료 중이면 맨 위로
-                        // colWaitingListBox.prepend(rowEachWaiting);
-                    // } else {
-                        // 대기 중이면 아래로
                         colWaitingListBox.appendChild(rowEachWaiting);
-                    // }
 
                     if (count < listCount) {
-                        // console.log(count + '-' + listCount);
                         const rowBorderBottomLine = document.querySelector('#template .rowBorderBottomLine').cloneNode(true);
                         colWaitingListBox.appendChild(rowBorderBottomLine);
                         count++;
@@ -293,7 +286,6 @@ const treatFinAction = function (ptId) {
     );
 };
 
-// 2) 폼 데이터를 수집해서 서버로 전송
 // 2) 폼 데이터를 수집해서 서버로 전송
 function submitChart(ptId) {
     // 0) 등록 전 확인
@@ -342,7 +334,6 @@ function submitChart(ptId) {
         document.querySelectorAll('#medicineList .rowEachMedicine')
     ).map(row => ({
         id:        orNull(row.dataset.id),
-        name:      orNull(row.querySelector('.inputMedicine').value),
         count:     orNull(row.querySelector('.count').value),
         frequency: orNull(row.querySelector('.frequency').value),
         duration:  orNull(row.querySelector('.duration').value)
@@ -450,30 +441,21 @@ const tempImg = function () {
 };
 
 const waitingBtnAction = function (ptId) {
-    // console.log("waiting");
-    // console.log(ptId);
-
     fetch(`/api/hosp/exrelation/waitingPt?ptId=${ptId}`)
         .then(response => response.json())
         .then(json => {
-            // console.log(json);
+            renderWaitingList();
         });
-    renderWaitingList();
 };
 
 let roomEmpty;
 
 const treatBtnAction = function (ptId, stdId) {
-    // console.log("treat");
-    // console.log(ptId);
-
     fetch(`/api/hosp/exrelation/enteringPt?ptId=${ptId}`)
         .then(response => response.json())
         .then(json => {
-            // console.log(json);
+            renderWaitingList();
         });
-    renderWaitingList();
-    // renderChart(stdId);
 };
 
 function renderVisitHistory(list, DOM) {
@@ -630,8 +612,6 @@ function renderVisitHistoryRow(history, DOM) {
 }
 
 const renderChart = function (patient) {
-    // console.log(patient);
-
     fetch(`/api/hosp/exrelation/personalChart?stdId=${patient['stdId']}`)
         .then(response => response.json())
         .then(list => {
@@ -661,8 +641,6 @@ const renderChart = function (patient) {
             const container = document.getElementById('colChartVisitHistoryListBox');
             const pagination = document.getElementById('chartVisitHistoryPagination');
             setupVisitHistoryPagination(list, container, pagination, /*useBootstrap=*/false);
-
-
         });
 };
 
@@ -751,13 +729,6 @@ const calculateAge = function (birthDateString) {
     }
     return age;
 }
-//
-// const showWaitingListBtnAction = function () {
-//     const colShowWaitingListBtn = document.getElementById('colShowWaitingListBtn');
-//     colShowWaitingListBtn.onclick = () => {
-//         renderWaitingList();
-//     };
-// };
 
 const showWaitingListBtnAction = function () {
     const colShowWaitingListBtn = document.getElementById('colShowWaitingListBtn');
@@ -766,15 +737,6 @@ const showWaitingListBtnAction = function () {
         renderWaitingList();
     };
 };
-
-
-// const showReservationListBtnAction = function () {
-//     const colShowReservationListBtn = document.getElementById('colShowReservationListBtn');
-//     colShowReservationListBtn.onclick = () => {
-//         renderReservationList();
-//     };
-//
-// };
 
 const showReservationListBtnAction = function () {
     const colShowReservationListBtn = document.getElementById('colShowReservationListBtn');
@@ -788,6 +750,8 @@ const renderReservationList = function () {
     fetch(`/api/hosp/exrelation/reservationList`)
         .then(response => response.json())
         .then(list => {
+
+            list = list.filter(d => d.enter === false);
 
             list.sort((a, b) => (a.enter === true) - (b.enter === true));
 
@@ -823,55 +787,16 @@ const renderReservationList = function () {
 
                     const comment = rowEachReservation.querySelector('.colPTComment');
                     comment.innerText = patient['comment'];
-
-                    // const isEnter = rowEachReservation.querySelector('.colIsEnter');
-                    // isEnter.innerHTML = patient['enter'] === true ? '진료완료' : '';
-                    // if (patient['enter'] === true) {
-                    //     // isEnter.innerText = '진료중';
-                    //        renderChart(patient);
-                    //     roomEmpty = false;
-                    // } else {
-                    //     // isEnter.innerText = '대기';
-                    //     if (roomEmpty === undefined) {
-                    //         roomEmpty = true;
-                    //     }
-                    // }
+                    comment.onclick = () => {
+                        renderModalPersonalChart(patient);
+                    };
 
                     const colTime = rowEachReservation.querySelector('.colTime');
                     colTime.innerText = patient['hospResTimeDetailDto']['time'].substring(0, 5)
 
-                    // const er = rowEachReservation.querySelector('.colEr');
-                    // if (patient['er'] === true) {
-                    //     er.innerText = '긴급';
-                    // }
-
-                    // const waitingBtn = rowEachReservation.querySelector('.waitingBtn');
-                    // waitingBtn.onclick = () => {
-                    //     roomEmpty = true;
-                    //     waitingBtnAction(patient['id'])
-                    // }
-
-                    // const treatBtn = rowEachReservation.querySelector('.treatBtn');
-                    // treatBtn.onclick = () => {
-                    //     if (roomEmpty === true) {
-                    //         roomEmpty = false;
-                    //         treatBtnAction(patient['id'], patient['stdId']);
-                    //     } else {
-                    //         alert("진료 중인 환자가 있습니다");
-                    //         // console.log("진료실에 사람이 있습니다");
-                    //     }
-                    // };
-
-                    // if (patient['enter'] === true) {
-                    // 진료 중이면 맨 위로
-                    // colWaitingListBox.prepend(rowEachReservation);
-                    // } else {
-                    // 대기 중이면 아래로
                     colWaitingListBox.appendChild(rowEachReservation);
-                    // }
 
                     if (count < listCount) {
-                        // console.log(count + '-' + listCount);
                         const rowBorderBottomLine = document.querySelector('#template .rowBorderBottomLine').cloneNode(true);
                         colWaitingListBox.appendChild(rowBorderBottomLine);
                         count++;
@@ -887,13 +812,6 @@ const renderReservationList = function () {
 
         });
 };
-
-// const showVisitedListBtnAction = function () {
-//     const colShowVisitedListBtn = document.getElementById('colShowVisitedListBtn');
-//     colShowVisitedListBtn.onclick = () => {
-//         renderVisitedList();
-//     };
-// };
 
 
 const showVisitedListBtnAction = function () {
@@ -954,51 +872,14 @@ const renderVisitedList = function () {
                     const colTime = rowEachVisited.querySelector('.colTime');
                     colTime.innerText = patient['hospDxDetailDto']['createdAt'].substring(11, 16);
 
-                    // const isEnter = rowEachVisited.querySelector('.btnIsEnter');
-                    // isEnter.innerHTML = "";
-                    // if (patient['enter'] === true) {
-                    //     // isEnter.innerText = '진료중';
-                    //     renderChart(patient);
-                    //     roomEmpty = false;
-                    // } else {
-                    //     // isEnter.innerText = '대기';
-                    //     if (roomEmpty === undefined) {
-                    //         roomEmpty = true;
-                    //     }
-                    // }
-
                     const er = rowEachVisited.querySelector('.colEr');
                     if (patient['er'] === true) {
                         er.innerText = '긴급';
                     }
 
-                    // const waitingBtn = rowEachVisited.querySelector('.waitingBtn');
-                    // waitingBtn.onclick = () => {
-                    //     roomEmpty = true;
-                    //     waitingBtnAction(patient['id'])
-                    // }
-                    //
-                    // const treatBtn = rowEachVisited.querySelector('.treatBtn');
-                    // treatBtn.onclick = () => {
-                    //     if (roomEmpty === true) {
-                    //         roomEmpty = false;
-                    //         treatBtnAction(patient['id'], patient['stdId']);
-                    //     } else {
-                    //         alert("진료 중인 환자가 있습니다");
-                    //         // console.log("진료실에 사람이 있습니다");
-                    //     }
-                    // };
-
-                    // if (patient['enter'] === true) {
-                    // 진료 중이면 맨 위로
-                    // colWaitingListBox.prepend(rowEachVisited);
-                    // } else {
-                    // 대기 중이면 아래로
                     colWaitingListBox.appendChild(rowEachVisited);
-                    // }
 
                     if (count < listCount) {
-                        // console.log(count + '-' + listCount);
                         const rowBorderBottomLine = document.querySelector('#template .rowBorderBottomLine').cloneNode(true);
                         colWaitingListBox.appendChild(rowBorderBottomLine);
                         count++;

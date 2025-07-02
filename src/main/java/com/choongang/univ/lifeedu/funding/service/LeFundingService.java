@@ -1,3 +1,4 @@
+   
 package com.choongang.univ.lifeedu.funding.service;
 
 import java.util.List;
@@ -6,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -87,6 +89,12 @@ public class LeFundingService {
                 case "CLOSED":
                     statusLabel = "마감됨";
                     break;
+                case "CLOSED_SUCCESS":
+                    statusLabel = "펀딩 성공";
+                    break;
+                case "CLOSED_FAIL":
+                    statusLabel = "펀딩 실패";
+                    break;
                 default:
                     statusLabel = "알 수 없음";
                     break;
@@ -149,6 +157,12 @@ public class LeFundingService {
                 case "CLOSED":
                     statusLabel = "마감됨";
                     break;
+                case "CLOSED_SUCCESS":
+                    statusLabel = "펀딩 성공";
+                    break;
+                case "CLOSED_FAIL":
+                    statusLabel = "펀딩 실패";
+                    break;
                 default:
                     statusLabel = "알 수 없음";
                     break;
@@ -210,6 +224,12 @@ public class LeFundingService {
                     break;
                 case "CLOSED":
                     statusLabel = "마감됨";
+                    break;
+                case "CLOSED_SUCCESS":
+                    statusLabel = "펀딩 성공";
+                    break;
+                case "CLOSED_FAIL":
+                    statusLabel = "펀딩 실패";
                     break;
                 default:
                     statusLabel = "알 수 없음";
@@ -296,7 +316,8 @@ public class LeFundingService {
     }
 
     // 키워드 기반 검색 + 참여자 수 포함
-    public List<Map<String, Object>> getFundingListByKeyword(String keyword, String category, String status, String sort) {
+    public List<Map<String, Object>> getFundingListByKeyword(String keyword, String category, String status,
+            String sort) {
         List<Map<String, Object>> resultList = new ArrayList<>();
 
         Map<String, Object> paramMap = new HashMap<>();
@@ -317,21 +338,43 @@ public class LeFundingService {
 
             String categoryLabel;
             switch (funding.getCategory()) {
-                case "CURRICULUM": categoryLabel = "교육"; break;
-                case "WELFARE": categoryLabel = "복지/편의시설"; break;
-                case "SUPPORT": categoryLabel = "장비/물품지원"; break;
-                case "ETC": categoryLabel = "기타"; break;
-                default: categoryLabel = "기타"; break;
+                case "CURRICULUM":
+                    categoryLabel = "교육";
+                    break;
+                case "WELFARE":
+                    categoryLabel = "복지/편의시설";
+                    break;
+                case "SUPPORT":
+                    categoryLabel = "장비/물품지원";
+                    break;
+                case "ETC":
+                    categoryLabel = "기타";
+                    break;
+                default:
+                    categoryLabel = "기타";
+                    break;
             }
 
             String statusLabel;
             switch (funding.getStatus()) {
-                case "SUBMITTED": statusLabel = "제출됨"; break;
-                case "APPROVED": statusLabel = "승인됨"; break;
-                case "REJECTED": statusLabel = "반려됨"; break;
-                case "OPENED": statusLabel = "오픈됨"; break;
-                case "CLOSED": statusLabel = "마감됨"; break;
-                default: statusLabel = "알 수 없음"; break;
+                case "SUBMITTED":
+                    statusLabel = "제출됨";
+                    break;
+                case "APPROVED":
+                    statusLabel = "승인됨";
+                    break;
+                case "REJECTED":
+                    statusLabel = "반려됨";
+                    break;
+                case "OPENED":
+                    statusLabel = "오픈됨";
+                    break;
+                case "CLOSED":
+                    statusLabel = "마감됨";
+                    break;
+                default:
+                    statusLabel = "알 수 없음";
+                    break;
             }
 
             map.put("statusLabel", statusLabel);
@@ -443,4 +486,99 @@ public class LeFundingService {
         return leFundingImageMapper.selectFundingImagesByFundingId(fundingId);
     }
 
+     // 펀딩 상태 업데이트
+    public void updateFundingStatus(int id, String status) {
+        leFundingMapper.updateFundingStatus(id, status);
+    }
+
+    public void updateParticipantCount(int fundingId, int participantCount) {
+    leFundingMapper.updateParticipantCount(fundingId, participantCount);
+}
+
+    // 펀딩 상태 자동 갱신 로직
+    public void updateFundingStatusIfNeeded(LeFundingDto funding) {
+        if (funding == null) return;
+
+        String status = funding.getStatus();
+        if (!"OPENED".equals(status)) return; // 오픈 상태가 아닌 경우 갱신 안함
+
+        LocalDate now = LocalDate.now();
+        LocalDate closeDate = funding.getCloseDate();
+
+        if (closeDate == null || now.isBefore(closeDate)) return; // 마감 안 됨
+
+        int currentCount = leFundingMapper.selectParticipantCountByFundingId(funding.getId());
+        leFundingMapper.updateParticipantCount(funding.getId(), currentCount);
+
+        int targetCount = funding.getGoalCount(); // goalCount 사용
+
+        if (currentCount >= targetCount) {
+            updateFundingStatus(funding.getId(), "CLOSED_SUCCESS");
+            funding.setStatus("CLOSED_SUCCESS");
+        } else {
+            updateFundingStatus(funding.getId(), "CLOSED_FAIL");
+            funding.setStatus("CLOSED_FAIL");
+        }
+        System.out.println("[DEBUG] 참여자 수 업데이트: fundingId=" + funding.getId() + ", count=" + currentCount);
+    }
+
+    // 펀딩 수정
+    public void updateFunding(LeFundingDto dto, MultipartFile thumbnailFile, List<MultipartFile> images) {
+        // 썸네일 처리
+        if (thumbnailFile != null && !thumbnailFile.isEmpty()) {
+            String orig = thumbnailFile.getOriginalFilename();
+            String ext = orig != null && orig.contains(".") ? orig.substring(orig.lastIndexOf('.')) : "";
+            String savedName = UUID.randomUUID().toString() + ext;
+            Path thumbDir = Paths.get(fileRootPath, "funding", "thumb");
+            Path thumbPath = thumbDir.resolve(savedName);
+            try {
+                Files.createDirectories(thumbDir);
+                thumbnailFile.transferTo(thumbPath.toFile());
+            } catch (IOException e) {
+                throw new RuntimeException("썸네일 저장 실패: " + orig, e);
+            }
+            dto.setThumbnailUrl("/uploadFiles/funding/thumb/" + savedName);
+        }
+
+        // DB 업데이트
+        int updated = leFundingMapper.updateFundingById(dto);
+        if (updated == 0) {
+            throw new RuntimeException("수정 권한이 없거나 존재하지 않는 펀딩입니다.");
+        }
+
+        // 이미지 수정 처리 (기존 이미지 삭제 후 새로운 이미지 저장)
+        if (images != null && !images.isEmpty()) {
+            // 기존 이미지 삭제
+            leFundingImageMapper.deleteFundingImageById(dto.getId());
+
+            Path imgDir = Paths.get(fileRootPath, "funding", "images");
+            try {
+                Files.createDirectories(imgDir);
+            } catch (IOException e) {
+                throw new RuntimeException("이미지 디렉터리 생성 실패", e);
+            }
+
+            for (MultipartFile mf : images) {
+                if (mf == null || mf.isEmpty()) continue;
+
+                String orig = mf.getOriginalFilename();
+                String ext = orig != null && orig.contains(".") ? orig.substring(orig.lastIndexOf('.')) : "";
+                String savedName = UUID.randomUUID().toString() + ext;
+                Path target = imgDir.resolve(savedName);
+                try {
+                    mf.transferTo(target.toFile());
+                } catch (IOException e) {
+                    throw new RuntimeException("펀딩 이미지 저장 실패: " + orig, e);
+                }
+
+                // DB에 이미지 정보 저장
+                LeFundingImageDto img = new LeFundingImageDto();
+                img.setFundingId(dto.getId());
+                img.setImageName(orig);
+                img.setImageUrl("/uploadFiles/funding/images/" + savedName);
+                img.setUploadedAt(LocalDateTime.now());
+                leFundingImageMapper.insertFundingImage(img);
+            }
+        }
+    }
 }
