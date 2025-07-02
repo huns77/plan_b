@@ -418,7 +418,7 @@ public class JobProgramAdminController {
         model.addAttribute("reviewCount", reviewCount);
         model.addAttribute("programId", programId);
 
-        model.addAttribute("currentMenu", "adminReviewListByProgramIdPage");
+        model.addAttribute("currentMenu", "adminAllProgramReviewListPage");
 
         return "job/program/admin/adminReviewListByProgramIdPage";
     }
