@@ -42,6 +42,9 @@ public interface JobProgramStudentMapper {
 
 
     // 2. [학생] 프로그램 상세 조회
+    // 조회 로그 저장
+    public void insertProgramViewLog(@Param("programId") int programId, @Param("studentId") Integer studentId);
+
     // 프로그램 상세 정보 단건
     public Map<String, Object> findProgramDetailByProgramId(@Param("programId") int programId);
 
