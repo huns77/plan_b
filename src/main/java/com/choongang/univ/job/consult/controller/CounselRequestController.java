@@ -98,7 +98,7 @@ public class CounselRequestController {
             
             LocalDate date = dto.getCounselDate(); //희망날짜
             LocalTime time = LocalTime.parse(hopeTime); //예를들어 열시면..
-            dto.setCounselTime(LocalDateTime.of(date, time));
+            // dto.setCounselTime(LocalDateTime.of(date, time));
 
             dto.setCounselState("대기");
             consultRequestService.saveRequestConsult(dto);
@@ -203,9 +203,33 @@ public class CounselRequestController {
     }
 
     @RequestMapping("counselRequestPage")
-    public String counselRequestPage(Model model){
+    public String counselRequestPage(HttpSession session, Model model, @RequestParam("id") int id, @ModelAttribute CounselRequestSaveDto dto){
+        StudentDto student = (StudentDto)session.getAttribute("studentLoginInfo");
+        System.out.println(student);
+        if(student == null){
+            return "redirect:/portal/studentLoginPage";
+        }
+        model.addAttribute("student", student); //이름,학번용
+        JobCounselorDto counselor = consultRequestService.findByCounselorId(id);
+        model.addAttribute("counselor", counselor);
+        System.out.println(counselor);
         model.addAttribute("currentMenu", "counselRequestPage");
+
         return "job/consult/counselRequestPage";
+    }
+
+    //저장
+    @RequestMapping("saveCounsel")
+    public String saveCounsel(CounselRequestSaveDto dto, HttpSession session, Model model){
+        StudentDto student = (StudentDto)session.getAttribute("studentLoginInfo");
+        model.addAttribute("currentMenu", "saveCounsel");
+        dto.setStudentId(student.getId());
+        dto.setStudentName(student.getName());
+        dto.setStudentNo(student.getStudentNo());
+        dto.setCounselState("대기");
+        consultRequestService.insertRequest(dto);
+        System.out.println(dto);
+        return "redirect:/job/consult/consultRequestComplete";
     }
 
 }

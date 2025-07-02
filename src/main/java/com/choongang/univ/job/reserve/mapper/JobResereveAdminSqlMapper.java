@@ -17,6 +17,8 @@ import com.choongang.univ.job.reserve.dto.JobRoomImageDto;
 @Mapper
 public interface JobResereveAdminSqlMapper {
 
+    public void markAsRefunded(int id);
+
     /* 대시보드 */
     // 총 예약건수
     public int countReserve();

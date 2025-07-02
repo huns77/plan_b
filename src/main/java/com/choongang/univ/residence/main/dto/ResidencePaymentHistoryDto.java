@@ -8,11 +8,11 @@ import java.time.LocalDateTime;
 @Builder
 @Data
 public class ResidencePaymentHistoryDto {
-    private int id;
-    private int applicationId;
+    private Integer id;
+    private Integer applicationId;
     private String paid;
     private LocalDateTime paidAt;
     private String tid;
-    private int amount;
+    private Integer amount;
     private String pgToken;
 }

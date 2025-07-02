@@ -189,6 +189,10 @@ public class LeEduStudentServiceImpl {
             LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
             List<LeLectureTimeDto> leLectureTimeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(leLectureSectionDto.getId());
 
+            int examCount = leEduStudentSqlMapper.findExamCountByLectureSectionId(leLectureSectionDto.getId());
+            int assignmentCount = leEduStudentSqlMapper.findAssignmentCountByLectureSectionId(leLectureSectionDto.getId());
+            int articleCount = leEduStudentSqlMapper.findArticleCountByLectureSectionId(leLectureSectionDto.getId());
+
             List<Map<String, Object>> leLectureTime = new ArrayList<>();
 
             for(LeLectureTimeDto leLectureTimeDto : leLectureTimeList) {
@@ -224,6 +228,10 @@ public class LeEduStudentServiceImpl {
             }
 
             map.put("leLectureTime", leLectureTime);
+
+            map.put("examCount", examCount);
+            map.put("assignmentCount", assignmentCount);
+            map.put("articleCount", articleCount);
 
             map.put("leEnrollmentDto", leEnrollmentDto);
             map.put("leLectureSectionDto", leLectureSectionDto);
@@ -650,6 +658,7 @@ public class LeEduStudentServiceImpl {
 
     public List<Map<String, Object>> getExamScoreList(int enrollmentId, int studentId) {
         List<Map<String, Object>> list = leEduStudentSqlMapper.findCalculatedExamScoreList(enrollmentId, studentId);
+        // System.out.println("dsfsd - " + list);
 
         for (Map<String, Object> exam : list) {
             BigDecimal scoreDecimal = (BigDecimal) exam.get("score");
@@ -1207,6 +1216,11 @@ public class LeEduStudentServiceImpl {
     public LeLectureArticleDto getLectureArticleDto(int lectureArticleI) {
         return leEduStudentSqlMapper.findLectureArticleById(lectureArticleI);
     }
+
+    // 시험 id로 시험 정보 가져오기
+    public LeExamDto getExamDto(int examId) {
+        return leEduStudentSqlMapper.findExamById(examId);
+    } 
 
 }
 

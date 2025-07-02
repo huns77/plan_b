@@ -461,17 +461,21 @@ input[type="checkbox"].custom-checkbox:checked + label {
         }
 
         function completeCounsel(btn){
-            const container = btn.closest(".accordion-item1");
-            document.getElementById("result").value = "";
-            const counselId = container.querySelector(".counselId").value;
-            const completeModal = bootstrap.Modal.getOrCreateInstance("#completeModal");
-            completeModal.show();
-            const conformBtn1 = document.getElementById("conformBtn1");
-            conformBtn1.addEventListener("click",()=>{
-            const result = document.getElementById("result").value
-                registerResult(counselId,result);
-            })
-        }
+        const container = btn.closest(".accordion-item1");
+        document.getElementById("result").value = "";
+        const counselId = container.querySelector(".counselId").value;
+        const completeModal = bootstrap.Modal.getOrCreateInstance("#completeModal");
+        completeModal.show();
+
+        const oldBtn = document.getElementById("conformBtn1");
+        const newBtn = oldBtn.cloneNode(true); // 버튼 복제
+        oldBtn.replaceWith(newBtn); // 기존 버튼 교체
+
+        newBtn.addEventListener("click", () => {
+            const result = document.getElementById("result").value;
+            registerResult(counselId, result);
+        });
+    }
 
         function registerResult(counselId,result){
             fetch("/api/internship/counsel/admin/registerResultProcess",{
@@ -900,7 +904,7 @@ input[type="checkbox"].custom-checkbox:checked + label {
                                         </div>
                                         <div class=" p-2 pt-3 row  border ">
                                             
-                                            <div class="col-3 d-flex g-0 border" style="height: 20em;">
+                                            <div class="col-3 d-flex " style="height: 17em;">
                                                 <img class=" imageLink"
                                                             style="width: 100%;">
                                             </div>

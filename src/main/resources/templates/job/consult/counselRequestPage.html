@@ -53,7 +53,7 @@
     color: white;
     }
     .btn-main {
-    background-color: #003c8f;
+    background-color: #052c65;
     color: white;
     font-weight: bold;
     border: none;
@@ -112,52 +112,68 @@
                     </div>
                     <!-- page path end -->
                 </div>
-                   <div class="container mt-5">
-                    <p><strong>상담사:</strong> 서지훈</p>
+                    <div class="container mt-5">
+                        <form method="post" action="/job/consult/saveCounsel" th:object="${counselRequestDto}">
 
-                    <div class="calendar-container">
-                        <!-- 날짜 선택 -->
-                        <div class="calendar-box">
-                        <label><strong>날짜 선택</strong></label>
-                        <input type="date" class="form-control" min="2025-07-01" max="2025-12-31">
-                        </div>
+                            <input type="hidden" name="studentId" th:value="${student.id}">
+                            <input type="hidden" name="jobCounselorId" th:value="${counselor.id}">
+                            <input type="hidden" name="counselTypeId" value="1">
 
-                        <!-- 시간 선택 -->
-                        <div class="calendar-box">
-                            <label><strong>시간 선택</strong></label>
-                            <div class="time-box">
-                                <button type="button" class="time-button">9:00</button>
-                                <button type="button" class="time-button">11:00</button>
-                                <button type="button" class="time-button">13:00</button>
-                                <button type="button" class="time-button">15:00</button>
-                                <button type="button" class="time-button">17:00</button>
+                            <span><strong>상담사:</strong> <span th:text="${counselor.name}"></span></span>
+
+                            <div class="calendar-container">
+                                <!-- 날짜 선택 -->
+                                <div class="calendar-box">
+                                    <label><strong>날짜 선택</strong></label>
+                                    <input type="date" class="form-control" name="counselDate" min="2025-07-01" max="2025-12-31" required>
+                                </div>
+
+                                <!-- 시간 선택 -->
+                                <div class="calendar-box">
+                                    <label><strong>시간 선택</strong></label>
+                                    <input type="hidden" name="counselTime" id="counselTime" required>
+                                    <div class="time-box">
+                                        <button type="button" class="time-button" onclick="selectTime('09:00')">9:00</button>
+                                        <button type="button" class="time-button" onclick="selectTime('11:00')">11:00</button>
+                                        <button type="button" class="time-button" onclick="selectTime('13:00')">13:00</button>
+                                        <button type="button" class="time-button" onclick="selectTime('15:00')">15:00</button>
+                                        <button type="button" class="time-button" onclick="selectTime('17:00')">17:00</button>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
+
+                            <!-- 관심 직무 및 기타 입력 -->
+                            <div class="form-section">
+                                <label class="form-label">관심 있는 직무</label>
+                                <input type="text" class="form-control" name="interestJob" required>
+
+                                <label class="form-label mt-3">준비 상태</label>
+                                <textarea class="form-control" name="jobReadyState" rows="2" required></textarea>
+
+                                <label class="form-label mt-3">상담을 통해 바라는 점</label>
+                                <textarea class="form-control" name="wishPoint" rows="2" required></textarea>
+
+                                <div style="text-align: center;">
+                                    <button type="submit" class="btn-main mt-4">상담 신청</button>
+                                </div>
+                            </div>
+                        </form>
                     </div>
-
-                    <!-- 관심 직무 및 기타 입력 -->
-                    <div class="form-section">
-                        <label class="form-label">관심 있는 직무</label>
-                        <input type="text" class="form-control" name="interest_job">
-
-                        <label class="form-label mt-3">준비 상태</label>
-                        <textarea class="form-control" name="job_ready_state" rows="2"></textarea>
-
-                        <label class="form-label mt-3">상담을 통해 바라는 점</label>
-                        <textarea class="form-control" name="wish_point" rows="2"></textarea>
-
-                        <div style="text-align: center;">
-                            <button class="btn-main mt-4">상담 신청</button>
-                        </div>
-                    </div>
-                </div>
                 <!-- 개인 내용 여기에 작성하세요 -->
             </div>
             <!-- student common end -->   
     <!-- 학생 액터쪽 하단 푸터 -->
     <div th:replace="~{common/studentFooter::studentFooter}"></div>
 
-
+    <script>
+    function selectTime(time) {
+        document.getElementById('counselTime').value = time;
+        
+        // 선택 효과
+        document.querySelectorAll('.time-button').forEach(btn => btn.classList.remove('selected'));
+        event.target.classList.add('selected');
+    }
+    </script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>        

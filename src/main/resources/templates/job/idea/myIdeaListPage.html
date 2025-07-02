@@ -116,6 +116,19 @@
                       </div>
                   </div>
 
+                  <!-- 🔸 제목: 내 아이디어 목록 -->
+                  <div class="row mx-auto mb-4">
+                    <div class="col mt-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width: 4px; height: 1.7rem; background-color: #36b6b0;"></div>
+                            <span class="fw-bold main-title">내 아이디어 목록</span>
+                        </div>
+                        <p class="description mt-2 mb-0 text-muted" style="font-size: 0.9rem;">
+                            내가 등록한 아이디어 목록을 승인 상태별로 확인할 수 있어요.
+                        </p>
+                    </div>
+                  </div>
+
                   <!-- 요약 통계 박스 -->
                   <div class="row mt-4 text-center">
                     <div class="col-md-2 mb-2" onclick="filterIdeas('total')" style="cursor:pointer; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
@@ -150,67 +163,86 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-2 mb-2" onclick="filterIdeas('like')" style="cursor:pointer; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
-                        <div class="card shadow-sm">
+                    <div class="col-md-2 mb-2" onclick="filterIdeas('participated')" style="cursor:pointer; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+                        <div class="card shadow-sm" onclick="filterIdeas('participated')" style="cursor: pointer;">
                             <div class="card-body">
-                                <h6 class="text-muted">좋아요 합계</h6>
-                                <h4 class="fw-bold text-pink">[[${summary.totalLikeCount}]]</h4>
+                                <h6 class="text-muted">참여한 아이디어</h6>
+                                <h4 class="fw-bold text-info" th:text="${#lists.size(myParticipationIdeas)}">0</h4>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-2 mb-2" onclick="filterIdeas('participation')" style="cursor:pointer; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+                    <div class="col-md-2 mb-2">
                         <div class="card shadow-sm">
                             <div class="card-body">
-                                <h6 class="text-muted">참여자 수</h6>
-                                <h4 class="fw-bold text-info">[[${summary.totalParticipationCount}]]</h4>
+                                <h6 class="text-muted">참여한 학생</h6>
+                                <h4 class="fw-bold text-info" th:text="${#lists.size(myParticipationIdeas)}">0</h4>
                             </div>
                         </div>
                     </div>
+                  </div>
+
 
                  <!-- 마이페이지 콘텐츠 시작 -->
-<div class="row mx-auto mb-4">
-    <div class="col mt-4">
-        <div class="d-flex align-items-center gap-2">
-            <div style="width: 4px; height: 1.7rem; background-color: #36b6b0;"></div>
-            <span class="fw-bold main-title">나의 아이디어 목록</span>
-        </div>
-        <p class="description mt-2 mb-0 text-muted" style="font-size: 0.9rem;">
-            내가 등록한 아이디어 목록을 승인 상태별로 확인할 수 있어요.
-        </p>
-    </div>
+<!-- 🔸 나의 아이디어 카드 리스트 -->
+<div class="card p-3 mb-4 border-0 shadow-sm" style="background-color: #f9f9f9;">
+  <div id="myIdeaCards" class="row row-cols-1 row-cols-md-3 g-4">
+      <div class="col" th:each="idea : ${myIdeas}">
+          <div class="idea-card p-3 h-100" th:attr="data-status=${idea.adminApprovalStatus}">
+              <img th:src="${idea.mainImageUrl}" alt="대표 이미지" style="width: 100%; height: 180px; object-fit: cover;" class="rounded">
+              <div class="mt-3">
+                  <h6 class="fw-bold text-truncate" th:text="${idea.title}">아이디어 제목</h6>
+                  <div class="mb-1 text-muted small">
+                      <span th:if="${idea.adminApprovalStatus == '승인'}" class="text-success">[승인됨]</span>
+                      <span th:if="${idea.adminApprovalStatus == '대기'}" class="text-warning">[승인 대기]</span>
+                      <span th:if="${idea.adminApprovalStatus == '반려'}" class="text-danger">[반려됨]</span>
+                  </div>
+                  <div class="small text-secondary">
+                      <span><strong>모집 기간:</strong> <span th:text="${idea.startDate}">시작일</span> ~ <span th:text="${idea.endDate}">마감일</span></span><br>
+                      <span><strong>조회수:</strong> <span th:text="${idea.viewCount}">0</span></span> /
+                      <span><strong>좋아요:</strong> <span th:text="${idea.likeCount}">0</span></span> /
+                      <span><strong>참여:</strong> <span th:text="${idea.participationCount}">0</span></span>
+                  </div>
+              </div>
+              <div class="text-end mt-3">
+                  <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}" class="btn btn-outline-secondary btn-sm rounded-pill">상세 보기</a>
+              </div>
+          </div>
+      </div>
+  </div>
 </div>
 
-<!-- 아이디어 카드 반복 -->
-<!-- 아이디어 카드 3열 정렬 -->
-<div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
-    <div class="col" th:each="idea : ${myIdeas}">
-        <div class="idea-card p-3 h-100" th:attr="data-status=${idea.adminApprovalStatus}">
-            
-            <!-- 이미지 -->
-            <img th:src="${idea.mainImageUrl}" alt="대표 이미지" style="width: 100%; height: 180px; object-fit: cover;" class="rounded">
+<!-- 🔹 내가 참여한 아이디어 카드 리스트 -->
+<div id="participatedCards" class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+  <div class="col" th:each="idea : ${myParticipationIdeas}">
+    <div class="idea-card p-3 h-100" style="min-height: 370px;"
+         data-type="participated" 
+         th:attr="data-status=${idea.adminApprovalStatus}">
 
-            <!-- 설명 -->
-            <div class="mt-3">
-                <h5 class="fw-bold text-truncate" style="max-width: 100%;" th:text="${idea.title}">아이디어 제목</h5>
-                <div class="mb-1 text-muted small">
-                    <span th:if="${idea.adminApprovalStatus == '승인'}" class="text-success">[승인됨]</span>
-                    <span th:if="${idea.adminApprovalStatus == '대기'}" class="text-warning">[승인 대기]</span>
-                    <span th:if="${idea.adminApprovalStatus == '반려'}" class="text-danger">[반려됨]</span>
-                </div>
-                <div class="small text-secondary">
-                    <span><strong>모집 기간:</strong> <span th:text="${idea.startDate}">시작일</span> ~ <span th:text="${idea.endDate}">마감일</span></span><br>
-                    <span><strong>조회수:</strong> <span th:text="${idea.viewCount}">0</span></span> / 
-                    <span><strong>좋아요:</strong> <span th:text="${idea.likeCount}">0</span></span> /
-                    <span><strong>참여:</strong> <span th:text="${idea.participationCount}">0</span></span>
-                </div>
-            </div>
+      <img th:src="${idea.mainImageUrl}" alt="대표 이미지"
+           style="width: 100%; height: 180px; object-fit: cover;" class="rounded">
 
-            <!-- 버튼 -->
-            <div class="text-end mt-3">
-                <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}" class="btn btn-outline-secondary btn-sm rounded-pill">상세 보기</a>
-            </div>
+      <div class="mt-3">
+        <h6 class="fw-bold text-truncate" th:text="${idea.title}" style="font-size: 0.9rem;">제목</h6>
+        <div class="mb-1 text-muted small">
+          <span th:if="${idea.adminApprovalStatus == '승인'}" class="text-success">[승인됨]</span>
+          <span th:if="${idea.adminApprovalStatus == '대기'}" class="text-warning">[승인 대기]</span>
+          <span th:if="${idea.adminApprovalStatus == '반려'}" class="text-danger">[반려됨]</span>
         </div>
+        <div class="small text-secondary">
+          <span><strong>모집 기간:</strong> 
+            <span th:text="${idea.startDate}">시작일</span> ~ 
+            <span th:text="${idea.endDate}">마감일</span>
+          </span><br>
+          <span><strong>좋아요:</strong> <span th:text="${idea.likeCount}">0</span></span>
+        </div>
+      </div>
+
+      <div class="text-end mt-3">
+        <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}" 
+           class="btn btn-outline-secondary btn-sm rounded-pill">상세 보기</a>
+      </div>
     </div>
+  </div>
 </div>
 <!-- 마이페이지 콘텐츠 끝 -->
             
@@ -237,22 +269,39 @@
             integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
             crossorigin="anonymous"></script>
     <script>
-        function filterIdeas(type) {
-            const cards = document.querySelectorAll('.idea-card');
-            cards.forEach(card => {
-                const status = card.getAttribute('data-status');
-                if (
-                    type === 'total' ||
-                    (type === 'approved' && status === '승인') ||
-                    (type === 'rejected' && status === '반려') ||
-                    (type === 'pending' && status === '대기')
-                ) {
-                    card.style.display = 'block';
-                } else {
-                    card.style.display = 'none';
+    function filterIdeas(type) {
+        const myCards = document.querySelectorAll('#myIdeaCards .idea-card');
+        const participatedCards = document.querySelectorAll('#participatedCards .idea-card');
+
+        // 전체 카드 먼저 숨기기
+        [...myCards, ...participatedCards].forEach(card => {
+            card.closest('.col').style.display = 'none';
+        });
+
+        if (type === 'total') {
+            myCards.forEach(card => card.closest('.col').style.display = 'block');
+        } else if (type === 'approved') {
+            myCards.forEach(card => {
+                if (card.getAttribute('data-status') === '승인') {
+                    card.closest('.col').style.display = 'block';
                 }
             });
+        } else if (type === 'rejected') {
+            myCards.forEach(card => {
+                if (card.getAttribute('data-status') === '반려') {
+                    card.closest('.col').style.display = 'block';
+                }
+            });
+        } else if (type === 'pending') {
+            myCards.forEach(card => {
+                if (card.getAttribute('data-status') === '대기') {
+                    card.closest('.col').style.display = 'block';
+                }
+            });
+        } else if (type === 'participated') {
+            participatedCards.forEach(card => card.closest('.col').style.display = 'block');
         }
-        </script>
+    }
+    </script>
 </body>
 </html>

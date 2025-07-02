@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.choongang.univ.job.reserve.mapper.StatisticSqlMapper">
+    <select id="getStatisticsDailyAmounts">
+        SELECT 
+            r.reserve_date  AS date ,
+            SUM(room.facility_fee) AS amount
+        FROM job_lecture_reserve r
+        JOIN job_room room ON r.room_id = room.id
+        WHERE r.reserve_date BETWEEN CURDATE() - INTERVAL 30 DAY AND CURDATE() - INTERVAL 1 DAY
+        AND r.is_cancel = 'N'
+        GROUP BY r.reserve_date
+        ORDER BY r.reserve_date
+    </select>
+    <select id="getStatisticsDailyCounts">
+        SELECT 
+            r.reserve_date AS date,
+            COUNT(*) AS count
+        FROM job_lecture_reserve r
+        WHERE r.reserve_date BETWEEN CURDATE() - INTERVAL 30 DAY AND CURDATE() - INTERVAL 1 DAY
+        AND r.is_cancel = 'N'
+        GROUP BY r.reserve_date
+        ORDER BY r.reserve_date
+    </select>    
+    <select id="getVacancyRates">
+        SELECT 
+            r.reserve_date AS date,
+            COUNT(*) AS reservedCount,
+            ROUND((6 - COUNT(*)) * 100.0 / 6, 1) AS vacancyRate
+        FROM job_lecture_reserve r
+        WHERE r.is_cancel = 'N'
+        AND r.reserve_date BETWEEN CURDATE() - INTERVAL 30 DAY AND CURDATE() - INTERVAL 1 DAY
+        GROUP BY r.reserve_date
+        ORDER BY r.reserve_date
+    </select>    
+    <select id="getHourlyVacancyRates">
+        SELECT 
+            t.hour AS time,
+             ROUND((12 - COUNT(DISTINCT r.room_id)) * 100.0 / 12, 1) AS vacancyRate
+        FROM (
+            SELECT '09:00:00' AS hour UNION ALL
+            SELECT '10:00:00' UNION ALL
+            SELECT '11:00:00' UNION ALL
+            SELECT '12:00:00' UNION ALL
+            SELECT '13:00:00' UNION ALL
+            SELECT '14:00:00' UNION ALL
+            SELECT '15:00:00' UNION ALL
+            SELECT '16:00:00' UNION ALL
+            SELECT '17:00:00' UNION ALL
+            SELECT '18:00:00'
+        ) t
+        LEFT JOIN job_lecture_reserve r
+            ON r.reserve_time = t.hour
+            AND r.is_cancel = 'N'
+            AND r.reserve_date BETWEEN CURDATE() - INTERVAL 30 DAY AND CURDATE() - INTERVAL 1 DAY
+        GROUP BY t.hour
+        ORDER BY t.hour
+    </select>    
+    <select id="getWeeklyVacancyRates">
+        SELECT 
+            DATE_FORMAT(MIN(r.reserve_date), '%Y-%m-%d') AS weekStartDate,
+            COUNT(*) AS reservedCount,
+            ROUND(GREATEST((14 - COUNT(*)) * 100.0 / 14, 0), 1) AS vacancyRate
+        FROM job_lecture_reserve r
+        WHERE r.is_cancel = 'N'
+            AND r.reserve_date >= CURDATE() - INTERVAL 12 WEEK
+        GROUP BY FLOOR(DATEDIFF(CURDATE(), r.reserve_date) / 7)
+        ORDER BY MIN(r.reserve_date)
+    </select>
+</mapper>

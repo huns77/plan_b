@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.choongang.univ.lifeedu.edu.dto.LeAnswerSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationAnswerDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
@@ -193,6 +194,7 @@ public class RestEduStudentController {
     public List<Map<String, Object>> getLectureExam(
             @RequestParam("enrollmentId") int enrollmentId,
             @RequestParam("studentId") int studentId) {
+                // System.out.println("sdfsdf - " + leEduStudentService.getExamScoreList(enrollmentId, studentId));
         return leEduStudentService.getExamScoreList(enrollmentId, studentId);
     }
     

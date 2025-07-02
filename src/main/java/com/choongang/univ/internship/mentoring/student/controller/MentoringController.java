@@ -8,6 +8,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringInfoDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringMatchingDto;
+import com.choongang.univ.internship.mentoring.dto.InternshipMentoringReviewDto;
 import com.choongang.univ.internship.mentoring.student.service.MentoringService;
 import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -221,15 +223,12 @@ public class MentoringController {
     // 내 멘토링 현황 페이지
     @RequestMapping("myMentoringPage")
     public String myMentoringPage(HttpSession session, Model model) {
-
         StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-
         if (sessionStudentDto == null) {
             return "portal/auth/login/studentLoginPage";
         }
 
         InternshipMentoringInfoDto infoDtos = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId());
-
         if (infoDtos == null) {
             return "redirect:/internship/mentoring/student/writeMentoringInfoPage";
         }
@@ -242,20 +241,22 @@ public class MentoringController {
         DepartmentDto departmentDto = mentoringService.getDepartmentByMajorId(sessionStudentDto.getMajor());
         model.addAttribute("departmentInfo", departmentDto);
 
-        // 로그인한 사용자의 mentoring_info_id 가져오기
         InternshipMentoringInfoDto infoDto = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId());
         model.addAttribute("mentoringInfo", infoDto);
 
-        // 진행 중인 멘토링 가져오기
-        List<Map<String, Object>> ongoingMentoringList = mentoringService.getOngoingMentoringList(infoDto.getId());
-        model.addAttribute("ongoingMentoringList", ongoingMentoringList);
+        // ⬇️ 오늘 날짜를 추가
+        model.addAttribute("today", LocalDate.now());
 
-        // 최근 멘토 구인글 1개
+        // 진행 중인 멘토링 가져오기
+        List<Map<String, Object>> ongoingMentoringList = mentoringService.getOngoingMentoringList(infoDto.getId(),
+                sessionStudentDto.getId());
+        model.addAttribute("ongoingMentoringList", ongoingMentoringList);
+        model.addAttribute("loginUserInfoId", sessionStudentDto.getId());
+
         List<InternshipMentoringDto> latestMentorArticle = mentoringService
                 .findLatestMentorArticleByInfoId(infoDto.getId());
         model.addAttribute("latestMentorArticle", latestMentorArticle);
 
-        // 최근 멘티 구인글 1개
         List<InternshipMentoringDto> latestMenteeArticle = mentoringService
                 .findLatestMenteeArticleByInfoId(infoDto.getId());
         model.addAttribute("latestMenteeArticle", latestMenteeArticle);
@@ -472,8 +473,6 @@ public class MentoringController {
             return "redirect:/portal/studentLoginPage";
         }
 
-        // 추가로 로그인 사용자가 작성한 글인지 확인해도 좋음
-
         params.setOpeningDate(LocalDate.now());
         params.setClosingDate(params.getStartDate().minusDays(1));
 
@@ -522,6 +521,65 @@ public class MentoringController {
     public String deleteArticleProcess(@RequestParam("mentoringId") int mentoringId) {
         mentoringService.markMentoringAsDeleted(mentoringId);
         return "redirect:/internship/mentoring/student/findMenteeListPage";
+    }
+
+    // 리뷰 작성 페이지 이동
+    @GetMapping("/writeReviewPage")
+    public String writeReviewPage(@RequestParam("mentoringId") int mentoringId,
+            HttpSession session, Model model) {
+        StudentDto sessionStudent = (StudentDto) session.getAttribute("studentLoginInfo");
+        if (sessionStudent == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
+
+        Map<String, Object> reviewInfo = mentoringService.getReviewInfo(mentoringId, sessionStudent.getId());
+        model.addAttribute("reviewInfo", reviewInfo);
+
+        model.addAttribute("mentoringInfoId", reviewInfo.get("mentoringInfoId"));
+        model.addAttribute("targetId", reviewInfo.get("targetId"));
+        model.addAttribute("writerId", sessionStudent.getId());
+
+        return "internship/mentoring/writeReviewPage";
+    }
+
+    // 리뷰 등록 처리
+    @PostMapping("/writeReviewProcess")
+    public String writeReviewProcess(@ModelAttribute InternshipMentoringReviewDto reviewDto, HttpSession session) {
+        StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if (sessionStudentDto == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
+
+        reviewDto.setWriterId(sessionStudentDto.getId());
+        mentoringService.insertReview(reviewDto);
+
+        return "redirect:/internship/mentoring/student/myReviewPage";
+    }
+
+    @GetMapping("/myReviewPage")
+    public String myReviewPage(HttpSession session, Model model) {
+        StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if (sessionStudentDto == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
+
+        int writerId = sessionStudentDto.getId();
+
+        // 내가 작성한 리뷰 목록
+        List<Map<String, Object>> myReviewList = mentoringService.getMyReviewList(writerId);
+        model.addAttribute("myReviewList", myReviewList);
+
+        // mentoringInfoId 추출
+        InternshipMentoringInfoDto infoDto = mentoringService.findMentoringInfoByStudentId(writerId);
+        if (infoDto != null) {
+            List<Map<String, Object>> receivedReviews = mentoringService.getReviewWrittenToMe(infoDto.getId(),
+                    writerId);
+            model.addAttribute("receivedReviewList", receivedReviews);
+        } else {
+            model.addAttribute("receivedReviewList", new ArrayList<>());
+        }
+
+        return "internship/mentoring/myReviewPage";
     }
 
 }

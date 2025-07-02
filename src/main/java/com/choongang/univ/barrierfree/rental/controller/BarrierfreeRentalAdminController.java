@@ -83,7 +83,7 @@ public class BarrierfreeRentalAdminController {
             e.printStackTrace();
         }
 
-        return "redirect:/admin/barrierfree/showPresentPossession";
+        return "redirect:/admin/barrierFree/showPresentPossession";
     }
 
 

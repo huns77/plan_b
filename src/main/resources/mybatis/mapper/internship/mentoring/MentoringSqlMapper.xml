@@ -130,6 +130,7 @@
             mm.mentoring_info_id AS applicant_info_id,
             s.id AS applicant_student_id,
             s.name AS applicant_name,
+            s.grade AS applicant_grade,  
             mi.skills AS applicant_skills,
             mi.prefer_day,
             mm.matching_status,
@@ -165,18 +166,35 @@
     <select id="getOngoingMentoringList" resultType="map">
         SELECT 
             m.*, 
-            mi.skills AS applicant_skills, 
-            mi.prefer_day, 
-            mi.self_introduce, 
-            s.name AS applicant_name, 
-            s.phone, 
-            s.id_photo_loc,
-            d.name AS major_name
+            s_writer.name AS writer_name,
+            s_writer.id_photo_loc AS writer_photo,
+            s_writer.phone AS writer_phone, 
+            mi_writer.skills AS writer_skills,
+            mi_writer.prefer_day AS writer_prefer_day,
+            d_writer.name AS writer_major,
+
+            -- 신청자 정보
+            s_applicant.name AS applicant_name,
+            s_applicant.id_photo_loc AS applicant_photo,
+            s_applicant.phone AS applicant_phone,
+            mi_applicant.skills AS applicant_skills,
+            mi_applicant.prefer_day AS applicant_prefer_day,
+            d_applicant.name AS applicant_major,
+
+            mi_writer.student_id AS writer_student_id,
+            mi_applicant.student_id AS applicant_student_id
+
         FROM isp_mentoring_matching mm
         JOIN isp_mentoring m ON mm.mentoring_id = m.id
-        JOIN isp_mentoring_info mi ON mm.mentoring_info_id = mi.id
-        JOIN student s ON mi.student_id = s.id
-        LEFT JOIN department d ON s.major = d.id
+
+        JOIN isp_mentoring_info mi_writer ON m.mentoring_info_id = mi_writer.id
+        JOIN student s_writer ON mi_writer.student_id = s_writer.id
+        LEFT JOIN department d_writer ON s_writer.major = d_writer.id
+
+        JOIN isp_mentoring_info mi_applicant ON mm.mentoring_info_id = mi_applicant.id
+        JOIN student s_applicant ON mi_applicant.student_id = s_applicant.id
+        LEFT JOIN department d_applicant ON s_applicant.major = d_applicant.id
+
         WHERE mm.matching_status = 'Y'
         AND (m.mentoring_info_id = #{mentoringInfoId} OR mm.mentoring_info_id = #{mentoringInfoId})
     </select>
@@ -267,6 +285,7 @@
         LEFT JOIN department d ON s.major = d.id
         JOIN isp_delete_article da ON m.id = da.mentoring_id
         WHERE m.writer_type = 'mentee' AND m.delete_status = 'Y'
+        ORDER BY m.id DESC
     </select>
 
     <select id="selectDeletedMentorList" parameterType="string" resultType="map">
@@ -276,7 +295,7 @@
             s.grade,
             s.phone,
             s.email,
-            s.id_photo_loc, <!-- ✅ 추가됨 -->
+            s.id_photo_loc, 
             i.skills,
             i.prefer_day,
             d.name AS department_name,
@@ -288,6 +307,7 @@
         LEFT JOIN department d ON s.major = d.id
         JOIN isp_delete_article da ON m.id = da.mentoring_id
         WHERE m.writer_type = #{writerType} AND m.delete_status = 'Y'
+        ORDER BY m.id DESC
     </select>
 
     <!-- 멘토로 작성한 최신 글 1개 -->
@@ -311,5 +331,166 @@
         ORDER BY id DESC
         LIMIT 1
     </select>
+
+   <!-- 리뷰 대상 정보 가져오기 -->
+    <select id="findTargetInfoForReview" resultType="map">
+        SELECT 
+            m.id AS mentoring_id,
+            m.title,
+            mi.id AS mentoringInfoId,
+            mi2.id AS targetId,
+            s2.name AS target_name
+        FROM isp_mentoring m
+        JOIN isp_mentoring_info mi ON m.mentoring_info_id = mi.id
+        JOIN isp_mentoring_matching mm ON mm.mentoring_id = m.id
+        JOIN isp_mentoring_info mi2 ON mm.mentoring_info_id = mi2.id
+        JOIN student s2 ON mi2.student_id = s2.id
+        WHERE m.id = #{mentoringId}
+        AND (mi.student_id = #{studentId} OR mi2.student_id = #{studentId})
+    </select>
+
+    <!-- 리뷰 삽입 -->
+    <insert id="insertMentoringReview">
+        INSERT INTO isp_mentoring_review (
+            mentoring_info_id, score, content, writer, target, review_img
+        )
+        VALUES (
+            #{mentoringInfoId}, #{score}, #{content}, #{writer}, #{target}, #{reviewImg}
+        )
+    </insert> 
+
+    <insert id="insertReview" parameterType="com.choongang.univ.internship.mentoring.dto.InternshipMentoringReviewDto">
+        INSERT INTO isp_mentoring_review (
+            mentoring_info_id,
+            score,
+            content,
+            writer,
+            target,
+            created_at
+        ) VALUES (
+            #{mentoringInfoId},
+            #{score},
+            #{content},
+            #{writerId},     
+            #{targetId},
+            NOW()
+        )
+    </insert>
+
+    <!-- 순수 리뷰만 DTO로 가져오기 -->
+    <select id="findReviewDtoListByWriter" parameterType="int" resultType="com.choongang.univ.internship.mentoring.dto.InternshipMentoringReviewDto">
+        SELECT *
+        FROM isp_mentoring_review
+        WHERE writer = #{writerId}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 리뷰 + 상대방(student, department 등) 정보 포함 Map으로 가져오기 -->
+    <select id="findMyReviewList" parameterType="int" resultType="map">
+        SELECT 
+            r.id AS review_id,
+            r.mentoring_info_id,
+            r.target,
+            r.score,
+            r.content,
+            r.created_at,
+            s.name AS target_name,
+            d.name AS target_major,
+            s.id_photo_loc AS target_photo,
+            m.title,
+
+            (
+                SELECT rr.score
+                FROM isp_mentoring_review rr
+                WHERE rr.writer = r.target
+                AND rr.target = #{writerId}
+                AND rr.mentoring_info_id = r.mentoring_info_id
+                LIMIT 1
+            ) AS received_review_score,
+            
+            (
+                SELECT rr.content
+                FROM isp_mentoring_review rr
+                WHERE rr.writer = r.target
+                AND rr.target = #{writerId}
+                AND rr.mentoring_info_id = r.mentoring_info_id
+                LIMIT 1
+            ) AS received_review_content
+
+        FROM isp_mentoring_review r
+        JOIN student s ON r.target = s.id
+        LEFT JOIN department d ON s.major = d.id
+        JOIN isp_mentoring m ON r.mentoring_info_id = m.id  <!-- ✅ 수정: m.mentoring_info_id → m.id -->
+        WHERE r.writer = #{writerId}
+        ORDER BY r.created_at DESC
+    </select>
+
+
+    <!-- writer = writerId 매핑용 -->
+    <resultMap id="reviewResultMap" type="com.choongang.univ.internship.mentoring.dto.InternshipMentoringReviewDto">
+        <result property="id" column="id"/>
+        <result property="mentoringInfoId" column="mentoring_info_id"/>
+        <result property="score" column="score"/>
+        <result property="content" column="content"/>
+        <result property="writerId" column="writer"/>  
+        <result property="targetId" column="target"/>
+        <result property="reviewImg" column="review_img"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <!-- 리뷰 목록 가져오기 -->
+    <select id="findReviewListByWriterId" resultMap="reviewResultMap" parameterType="int">
+        SELECT *
+        FROM isp_mentoring_review
+        WHERE writer = #{writerId}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 상대방이 나에게 작성한 리뷰 가져오기 -->
+    <select id="findReviewFromTarget" parameterType="map" resultType="map">
+        SELECT 
+            r.id AS review_id,
+            r.mentoring_info_id,
+            r.score,
+            r.content,
+            r.created_at
+        FROM isp_mentoring_review r
+        WHERE r.writer = #{targetId}
+        AND r.target = #{writerId}
+        AND r.mentoring_info_id = #{mentoringInfoId}
+    </select>
+
+    <select id="findReviewWrittenToMe" parameterType="map" resultType="map">
+        SELECT 
+            r.id AS review_id,
+            r.score,
+            r.content,
+            r.created_at,
+            s.name AS writer_name,
+            d.name AS writer_major
+        FROM isp_mentoring_review r
+        JOIN student s ON r.writer = s.id
+        LEFT JOIN department d ON s.major = d.id
+        WHERE r.mentoring_info_id = #{mentoringInfoId}
+        AND r.target = #{myStudentId}
+        ORDER BY r.created_at DESC
+    </select>
+
+    <select id="findReviewByWriterAndTarget" resultMap="reviewResultMap">
+        SELECT *
+        FROM isp_mentoring_review
+        WHERE writer = #{writerId}
+        AND target = #{targetId}
+        AND mentoring_info_id = #{mentoringInfoId}
+    </select>
+
+    <select id="countReviewByWriterAndMentoringId" resultType="int">
+        SELECT COUNT(*)
+        FROM isp_mentoring_review r
+        JOIN isp_mentoring m ON r.mentoring_info_id = m.mentoring_info_id
+        WHERE r.writer = #{writerId}
+        AND m.id = #{mentoringId}
+    </select>
+
 
 </mapper>

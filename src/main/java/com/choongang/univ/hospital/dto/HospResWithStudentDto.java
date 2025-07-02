@@ -11,6 +11,7 @@ public class HospResWithStudentDto {
     private int stdId;
     private int timeId;
     private String comment;
+    private boolean enter;
     private LocalDateTime createdAt;
 
     private String studentNo;

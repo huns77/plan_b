@@ -10,10 +10,12 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -371,6 +373,16 @@ public class JobCareerStudentServiceImpl {
     // 학생이 지원해서 서류합격 됐는데 아직 확인 처리 안한 공고 목록 다 끌고 오기
     public List<Map<String,Object>> findApplyPassDataByStudentId(int studentId) {
         return jobCareerStudentMapper.findApplyPassDataByStudentId(studentId);
+    }
+
+    // 서합 지원 아이디 배열 추출
+    public List<Integer> extractApplyPassIdList(List<Map<String, Object>> dataList) {
+        if (dataList == null || dataList.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return dataList.stream()
+                .map(m -> ((Number) m.get("id")).intValue())
+                .collect(Collectors.toList());
     }
 
     public void updateApplication(int applicationId) {

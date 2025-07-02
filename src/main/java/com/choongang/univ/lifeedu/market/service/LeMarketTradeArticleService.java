@@ -45,10 +45,16 @@ public class LeMarketTradeArticleService {
         for(LeMarketTradeArticleDto leMarketTradeArticleDto : articleDtoList){
             Map<String, Object> map = new HashMap<>();
             LeStudentDto leStudentDto = leEduStudentSqlMapper.findStudentById(leMarketTradeArticleDto.getStudentId());
+            // 댓글 수
+            int commentCount = leMarketTradeArticleSqlMapper.countCommentByArticleId(leMarketTradeArticleDto.getId());
 
             map.put("leStudentDto", leStudentDto);
             map.put("leMarketTradeArticleDto", leMarketTradeArticleDto);
-            
+            map.put("commentCount", commentCount);
+
+
+
+
             articleList.add(map);
         }
         return articleList;
@@ -64,10 +70,6 @@ public class LeMarketTradeArticleService {
         LeStudentDto leStudentDto = leEduStudentSqlMapper.findStudentById(leMarketTradeArticleDto.getStudentId());
 
         List<LeMarketTradeImageDto> imageDtoList = leMarketTradeArticleSqlMapper.findAllArticleImages(id);
-
-        System.out.println("imageDtoList is null? → " + (imageDtoList == null));
-        System.out.println("imageDtoList size → " + (imageDtoList != null ? imageDtoList.size() : 0));
-
 
         map.put("leMarketTradeImageDtoList", imageDtoList);
         map.put("leStudentDto", leStudentDto);
@@ -95,27 +97,18 @@ public class LeMarketTradeArticleService {
         String ext = originalFilename.substring(originalFilename.lastIndexOf("."));
         filename += ext;
 
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy/MM/dd/");
-        String todayPath = simpleDateFormat.format(new Date());
-
-        File fileTodayPath = new File(uploadRootPath + todayPath);
-
-        if(!fileTodayPath.exists()){
-            fileTodayPath.mkdirs();
-        }
-
         ByteArrayInputStream inputStream = new ByteArrayInputStream(buffer);
 
         try{
             Thumbnails.of(inputStream)
                     .scale(1.0)
-                    .toFile(uploadRootPath + todayPath + filename);
+                    .toFile(uploadRootPath + filename);
         }catch(Exception e){
             e.printStackTrace();
         }
 
         LeMarketTradeImageDto leMarketTradeImageDto = new LeMarketTradeImageDto();
-        leMarketTradeImageDto.setLocation(todayPath + filename);
+        leMarketTradeImageDto.setLocation(filename);
         leMarketTradeImageDto.setOriginalFilename(originalFilename);
 
         return leMarketTradeImageDto;
@@ -163,6 +156,9 @@ public class LeMarketTradeArticleService {
         return map;
 
     }
+
+
+
 
 
 

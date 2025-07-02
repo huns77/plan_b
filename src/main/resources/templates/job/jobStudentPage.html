@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet"/>
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
     <link rel="stylesheet" th:href="@{/job/career/css/jobCareer.css}" />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
@@ -46,8 +47,16 @@
             text-decoration: underline;
         }
 
+        #toast-container.toast-top-right {
+            top: 1.3rem !important;
+            right: 2.48rem !important;
+        }
+
+
 
     </style>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
     <script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=1cbb8d214a5fd6bb0169891419718ca9&libraries=services,clusterer,drawing"></script>
     <script>
 
@@ -74,6 +83,51 @@
         function moveReservePage() {
             window.location.href = "/job/reserve/student/reserveMainPage";
         }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            fetch("/api/job/student/findStudentInfo")
+                .then(response => response.json())
+                .then(json => {
+                    if(json.result != "fail") {
+                        //학생 정보 받아온 걸로 넘기기
+                        fetch(`/api/job/student/findApplyPassDataByStudentId?studentId=${json.result.id}`)
+                            .then(response => response.json())
+                            .then(json2 => {
+                                // console.log(json2);
+                                const applyPassList = json2;
+                                console.log(applyPassList);
+
+                                if(Array.isArray(applyPassList) && applyPassList.length > 0) {
+                                    // 여기서 토스트 알림
+                                    toastr.options = {
+                                        "escapeHtml": false, // ★ 이거 반드시 false로 설정해야 <a> 태그 인식 가능
+                                        "closeButton": false,
+                                        "debug": false,
+                                        "newestOnTop": false,
+                                        "progressBar": false,
+                                        "positionClass": "toast-top-right",
+                                        "preventDuplicates": false,
+                                        "onclick": null,
+                                        "showDuration": "300",
+                                        "hideDuration": "1000",
+                                        "timeOut": "5000",
+                                        "extendedTimeOut": "2000",
+                                        "showEasing": "swing",
+                                        "hideEasing": "linear",
+                                        "showMethod": "fadeIn",
+                                        "hideMethod": "fadeOut"
+                                    };
+
+                                    // 메시지 띄우기
+                                    toastr.success('<a class="text-custom" href="/job/career/student/studentApplicationListPage" style="text-decoration:none;">서류 심사에 합격한 내역이 존재합니다.<br>알림을 누르면 지원내역으로 이동합니다</a>',
+                                     "서류 심사 합격 알림");
+
+
+                                }
+                            });
+                    }
+                });
+        });
 
 
 

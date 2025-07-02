@@ -177,6 +177,7 @@
         on lp.enrollment_id = le.id
         where lp.status = 'UNPAID' and le.is_passed = 0 and le.active = 0
         and le.student_id = #{studentId}
+        order by le.created_at desc
         <!-- AND lp.created_at &gt;= DATE_SUB(NOW(), INTERVAL 2 DAY) -->
     </select>
 
@@ -263,6 +264,7 @@
         inner join le_enrollment le 
         on le.id = lp.enrollment_id
         where le.student_id = #{studentId}
+        order by lr.created_at desc
     </select>
 
     <!-- 과목별 시험 리스트 찾기 -->
@@ -291,7 +293,7 @@
         ON q.id = a.question_id AND a.student_id = #{studentId}
     WHERE en.id = #{enrollmentId}
     GROUP BY ex.id, ex.title, ex.start_time, ex.end_time
-    order by ex.id desc
+    order by ex.start_time desc
     </select>
 
     <select id="countQuestionByExamId" resultType="int">
@@ -539,7 +541,7 @@
                     )                         
             )
             GROUP BY le.id, le.title, le.start_time, le.end_time
-        ORDER BY le.id DESC
+        ORDER BY le.start_time DESC
     </select>
 
     <!-- 질문id로 질문 정보 찾기 -->

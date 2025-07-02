@@ -12,6 +12,8 @@
 
     <!-- Flatpickr JS -->
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
 
     <script src="/residence/manage/js/common.js"></script>
     <title>adminRentalMainPage</title>
@@ -39,13 +41,13 @@
         });
         
         function renderCategoryItemsChart(){
-            fetch("/api/residence/rental/chart/category")  // ← 백엔드에서 JSON으로 데이터 넘겨줘야 함
+            fetch("/api/residence/rental/renderCategoryItemsChart") 
                 .then(res => res.json())
                 .then(data => {
-                    const categoryLabels = data.map(item => item.category);  // 예: "생활용품"
-                    const categoryData = data.map(item => item.count);       // 예: 12
+                    const categoryLabels = data.map(item => item.cateName); 
+                    const categoryData = data.map(item => item.cateCount);  
 
-                    const ctx = document.getElementById("applicationStatusChart").getContext("2d");
+                    const ctx = document.getElementById("categoryItemRental").getContext("2d");
 
                     if (categoryData.length === 0) {
                         document.querySelector("#applicationStatusChart").style.display = "none";
@@ -56,29 +58,66 @@
                             data: {
                                 labels: categoryLabels,
                                 datasets: [{
-                                    label: "대여 수",
+                                    label: "물품 수",
                                     data: categoryData,
-                                    backgroundColor: "#244568"
+                                    backgroundColor: [
+                                        "#4B79A1", "#85C1E9", "#7FB3D5", "#76D7C4", "#F7DC6F", "#F1948A"
+                                    ],
+                                    borderRadius: 0
+                                    //barThickness: 30
                                 }]
                             },
                             options: {
                                 responsive: true,
                                 plugins: {
-                                    legend: { display: false }
+                                    legend: { display: false },
+                                    datalabels: false,  // 데이터 레이블 완전 제거
+                                    tooltip: {
+                                        callbacks: {
+                                            label: ctx => `물품 수: ${ctx.parsed.y}`
+                                        }
+                                    }
+                                },
+                                layout: {
+                                    padding: 10
                                 },
                                 scales: {
+                                    x: {
+                                        ticks: {
+                                            maxRotation: 0,
+                                            minRotation: 0,
+                                            autoSkip: false, // 라벨 생략 안 하기
+                                            font: {
+                                                size: 14
+                                            }
+                                        }
+                                    },
                                     y: {
                                         beginAtZero: true,
-                                        ticks: { stepSize: 1 }
+                                        ticks: {
+                                            stepSize: 5
+                                        },
+                                        title: {
+                                            display: true,
+                                            text: "물품 수 (건)",
+                                            font: {
+                                                size: 14
+                                            }
+                                        }
                                     }
                                 }
-                            }
+                            },
+                            plugins: [ChartDataLabels] 
                         });
                     }
-                })
+                });
         }
         function renderDetailItemChart(){
+            fetch("/api/residence/rental/renderDetailItemChart") 
+                .then(res => res.json())
+                .then(data => {
 
+                })
         }
         function renderCategoryRentalChart(){
             
@@ -180,8 +219,8 @@
                                     <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
                                         물품별 상세 현황
                                         <select class="form-select form-select-sm w-auto common-schedule-filter"
-                                                id="schedulePassedFilter">
-                                            <option value="all">생활용품</option>
+                                                id="itemCountByDetailCate">
+                                            <option value="daily">생활용품</option>
                                         </select>
                                     </div>
                                     <div class="card-body chart-container-wrapper">
