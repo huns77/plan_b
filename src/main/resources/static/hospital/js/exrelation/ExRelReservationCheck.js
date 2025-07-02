@@ -274,7 +274,26 @@ const loadReservationList = async () => {
             const item = document.createElement("div");
             item.className = "list-group-item";
 
-            item.innerHTML = `
+            if (resv.enter) {
+                item.innerHTML = `
+                <div class="fw-semibold mb-1">${resv.name} (${resv.studentNo})</div>
+                <div class="row mb-2 small text-secondary">
+                    <div class="col">나이: ${age}세 (${resv.birth})</div>
+                    <div class="col">성별: ${resv.gender === 'M' ? '남자' : '여자'}</div>
+                    <div class="col">전화번호: ${resv.phone}</div>
+                </div>
+                <div class="row mb-2 small">
+                    <div class="col">📅 예약일시: ${resv.hospResTimeDetailDto.date} - ${time}</div>
+                    <div class="col">🩺 담당의사: ${doc.name} (${doc.specialty})</div>
+                    <div class="col">📝 증상: ${resv.comment}</div>
+                </div>
+                <div class="row small text-secondary">
+                    <div class="col">예약 등록일: ${resv.createdAt.substring(0, 10)} - ${resv.createdAt.substring(11, 16)}</div>
+                </div>
+            `;
+
+            } else {
+                item.innerHTML = `
                 <div class="fw-semibold mb-1">${resv.name} (${resv.studentNo})</div>
                 <div class="row mb-2 small text-secondary">
                     <div class="col">나이: ${age}세 (${resv.birth})</div>
@@ -295,6 +314,7 @@ const loadReservationList = async () => {
                     </div>
                 </div>
             `;
+            }
 
             list.appendChild(item);
         });

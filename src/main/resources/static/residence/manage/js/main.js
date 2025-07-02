@@ -251,7 +251,11 @@ window.addEventListener("DOMContentLoaded", () => {
                 chartMapping.roomTypeCountChart.instance.destroy();
             }
 
-            const roomTypeLabels = roomTypeCountsData.map(item => `${item.gender === "M" ? "남성" : "여성"} ${item.capacity}인실`);
+            const roomTypeLabels = roomTypeCountsData
+                .filter(item => item.gender === "M" || item.gender === "F")
+                .map(item => {
+                    return `${item.gender === "M" ? "남성" : "여성"} ${item.capacity}인실`;
+                });
             const roomTypeValues = roomTypeCountsData.map(item => item.count);
 
             chartMapping.roomTypeCountChart.instance = new Chart(ctxRoomTypeCount, {
