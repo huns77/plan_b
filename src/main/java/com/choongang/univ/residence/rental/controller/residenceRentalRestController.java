@@ -342,4 +342,9 @@ public class residenceRentalRestController {
     public List<Map<String, Object>> renderCategoryItemsChart(){
         return residenceRentalService.categoryItemsChart();
     }
+
+    @RequestMapping("")
+    public List<Map<String, Object>> renderDetailItemChart(){
+        return residenceRentalService.detailCategoryItemsChart();
+    }
 }
