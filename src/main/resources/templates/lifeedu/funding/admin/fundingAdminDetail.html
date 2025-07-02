@@ -133,22 +133,54 @@
                   </div>
                 </div>
                 <div class="mt-4 d-flex gap-2 justify-content-start">
-                  <form
-                    th:action="@{/lifeedu/admin/funding/update-status}"
-                    method="post"
-                    style="flex: 1 1 0; max-width: 150px"
-                  >
-                    <input type="hidden" name="id" th:value="${funding.id}" />
-                    <select
-                      name="status"
-                      class="form-select"
-                      onchange="handleStatusChange(this)"
-                      th:attr="data-current-status=${funding.status}"
+                  <th:block th:if="${funding.status != 'CLOSED_SUCCESS' and funding.status != 'CLOSED_FAIL'}">
+                    <form
+                      th:action="@{/lifeedu/admin/funding/update-status}"
+                      method="post"
+                      style="flex: 1 1 0; max-width: 150px"
                     >
-                      <option value="APPROVED" th:selected="${funding.status == 'APPROVED'}">승인</option>
-                      <option value="REJECTED" th:selected="${funding.status == 'REJECTED'}">반려</option>
-                    </select>
-                  </form>
+                      <input type="hidden" name="id" th:value="${funding.id}" />
+                      <select
+                        name="status"
+                        class="form-select"
+                        onchange="handleStatusChange(this)"
+                        th:attr="data-current-status=${funding.status}"
+                      >
+                        <option value="-" th:selected="${funding.status == 'OPENED'}">-</option>
+                        <option
+                          th:if="${funding.status == 'OPENED'}"
+                          th:value="REJECTED"
+                          th:selected="${funding.status == 'REJECTED'}"
+                        >
+                          반려
+                        </option>
+                        <option
+                          th:if="${funding.status != 'OPENED'}"
+                          th:value="SUBMITTED"
+                          th:selected="${funding.status == 'SUBMITTED'}"
+                        >
+                          검토
+                        </option>
+                        <option
+                          th:if="${funding.status != 'OPENED'}"
+                          th:value="APPROVED"
+                          th:selected="${funding.status == 'APPROVED'}"
+                        >
+                          승인
+                        </option>
+                        <option
+                          th:if="${funding.status != 'OPENED'}"
+                          th:value="REJECTED"
+                          th:selected="${funding.status == 'REJECTED'}"
+                        >
+                          반려
+                        </option>
+                      </select>
+                    </form>
+                  </th:block>
+                  <th:block th:if="${funding.status == 'CLOSED_SUCCESS' or funding.status == 'CLOSED_FAIL'}">
+                    <span>-</span>
+                  </th:block>
 
                   <form
                     th:action="@{/lifeedu/admin/funding/delete}"

@@ -4,12 +4,25 @@
 
   <!-- 펀딩 리스트 -->
   <select id="selectFundingList" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto">
-    SELECT * FROM le_funding <where>
-      <if test="status != null and status != ''"> AND status = #{status} </if>
-      <if
-        test="keyword != null and keyword != ''"> AND (title LIKE CONCAT('%', #{keyword}, '%')) </if>
-    </where>
-    ORDER BY created_at DESC </select>
+  SELECT * FROM le_funding
+  <where>
+    <choose>
+      <when test="status == 'CLOSED'">
+        AND (status = 'CLOSED_SUCCESS' OR status = 'CLOSED_FAIL')
+      </when>
+      <otherwise>
+        <if test="status != null and status != ''">
+          AND status = #{status}
+        </if>
+      </otherwise>
+    </choose>
+
+    <if test="keyword != null and keyword != ''">
+      AND (title LIKE CONCAT('%', #{keyword}, '%'))
+    </if>
+  </where>
+  ORDER BY created_at DESC
+</select>
 
   <!-- 펀딩 상세 -->
   <select id="selectFundingDetail" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto">
