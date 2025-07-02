@@ -663,4 +663,99 @@
 
 
 
+    <!-- 2] 월별 신청자 수 vs 수료율 -->
+    <!-- 월별 신청자 수와 수료율 -->
+    <select id="findMonthlyApplyCompleteStats" resultType="map">
+        SELECT
+            DATE_FORMAT(a.created_at, '%Y-%m') AS month,
+            COUNT(a.apply_id) AS applicantCount,
+            ROUND(
+            SUM(CASE WHEN a.is_completed = 'Y' THEN 1 ELSE 0 END) / COUNT(a.apply_id) * 100,
+            1
+            ) AS completeRate
+        FROM job_program_apply a
+        WHERE a.created_at >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+        GROUP BY month
+        ORDER BY month
+    </select>
+
+
+
+    <!-- 3] 일별 조회수 vs 신청수 -->
+    <select id="findDailyViewApplyStats" resultType="map">
+        SELECT
+            base.date,
+            COALESCE(v.viewCount, 0) AS viewCount,
+            COALESCE(a.applyCount, 0) AS applyCount
+        FROM (
+            SELECT DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL seq DAY), '%Y-%m-%d') AS date
+            FROM (
+            SELECT 0 AS seq UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3
+            UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6
+            ) seq
+        ) base
+        LEFT JOIN (
+            SELECT DATE_FORMAT(viewed_at, '%Y-%m-%d') AS viewDate, COUNT(*) AS viewCount
+            FROM job_program_view_log
+            WHERE viewed_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+            GROUP BY viewDate
+        ) v ON base.date = v.viewDate
+        LEFT JOIN (
+            SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS applyDate, COUNT(*) AS applyCount
+            FROM job_program_apply
+            WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+            GROUP BY applyDate
+        ) a ON base.date = a.applyDate
+        ORDER BY base.date
+    </select>
+
+
+
+    <!-- 4] 일별 신청 및 마감 수 (최근 7일) -->
+    <select id="findDailyApplyCloseStats" resultType="map">
+        SELECT
+            base.date,
+            COALESCE(a.applyCount, 0) AS applyCount,
+            COALESCE(c.closeCount, 0) AS closeCount
+        FROM (
+            SELECT DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL seq DAY), '%Y-%m-%d') AS date
+            FROM (
+            SELECT 0 AS seq UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3
+            UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6
+            ) seq
+        ) base
+        LEFT JOIN (
+            SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS applyDate, COUNT(*) AS applyCount
+            FROM job_program_apply
+            WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+            GROUP BY applyDate
+        ) a ON base.date = a.applyDate
+        LEFT JOIN (
+            SELECT DATE_FORMAT(apply_end_date, '%Y-%m-%d') AS closeDate, COUNT(*) AS closeCount
+            FROM job_program
+            WHERE apply_end_date >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+            GROUP BY closeDate
+        ) c ON base.date = c.closeDate
+        ORDER BY base.date
+    </select>
+
+
+
+    <!-- 5] 카테고리별 신청자 수 vs 수료자 수 -->
+    <select id="findCategoryApplyCompleteStats" resultType="map">
+        SELECT
+            c.category_name AS categoryName,
+            COUNT(a.apply_id) AS applicantCount,
+            SUM(CASE WHEN a.is_completed = 'Y' THEN 1 ELSE 0 END) AS completeCount
+        FROM job_program_category c
+        LEFT JOIN job_program p ON c.category_id = p.category_id
+        LEFT JOIN job_program_apply a ON p.program_id = a.program_id
+        GROUP BY c.category_name
+        ORDER BY applicantCount DESC
+    </select>
+
+
+
+
+
 </mapper>
