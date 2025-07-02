@@ -60,7 +60,7 @@ public class residenceStudentRentalController {
                pointLogDTO.setAmount(500);
                pointLogDTO.setResidenceStudentId(resiStuId);
                pointLogDTO.setReason("카카오페이 충전");
-               //rentalService.
+               rentalService.createNewRentalPointLog(pointLogDTO);
             }
         }
 
