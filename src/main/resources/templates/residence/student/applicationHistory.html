@@ -233,8 +233,8 @@
                                     <th>방 종류</th>
                                     <th>신청 상태</th>
                                     <th>선발 결과</th>
-                                    <th>납부 상태</th>
                                     <th>배정 정보</th>
+                                    <th>납부 상태</th>
                                     <th>예상 비용</th>
                                     <th>신청일</th>
                                     <th>관리</th>
@@ -267,23 +267,6 @@
                                         </div>
                                     </td>
                                     <td>
-                                        <div th:if="${app.applicationPassed == '합격'}">
-                                            <span th:classappend="${app.paid == 'Y' ? 'status-paid' : 'status-not-paid'}"
-                                                  th:text="${app.paid == 'Y' ? '납부완료' : '미납'}"></span>
-                                            <div th:if="${app.paid == 'Y'}">
-                                                <small th:text="${#temporals.format(app.paidAt, 'yyyy-MM-dd')}"></small><br/>
-                                                <small th:text="${#numbers.formatDecimal(app.amount, 0, 'COMMA', 0, 'POINT')} + '원'"></small>
-                                            </div>
-                                            <div th:unless="${app.paid == 'Y'}">
-                                                <button type="button" class="btn btn-sm mt-1 btn-payment"
-                                                        th:onclick="|location.href='@{/residence/student/payment/{applicationId}(applicationId=${app.applicationId})}'|">
-                                                    결제하기
-                                                </button>
-                                            </div>
-                                        </div>
-                                        <div th:unless="${app.applicationPassed == '합격'}">-</div>
-                                    </td>
-                                    <td>
                                         <div th:if="${app.applicationPassed == '합격' and app.assignmentId != null}">
                                             <span th:text="${app.buildingName}"></span>
                                             <span th:text="|${app.roomNumber}호|"></span><br/>
@@ -292,6 +275,24 @@
                                         <div th:unless="${app.applicationPassed == '합격' and app.assignmentId != null}">
                                             -
                                         </div>
+                                    </td>
+                                    <td>
+                                        <div th:if="${app.applicationPassed == '합격'}">
+                                            <span th:classappend="${app.paid == 'Y' ? 'status-paid' : 'status-not-paid'}"
+                                                  th:text="${app.paid == 'Y' ? '납부완료' : '미납'}"></span>
+                                            <div th:if="${app.paid == 'Y'}">
+                                                <small th:text="${#temporals.format(app.paidAt, 'yyyy-MM-dd')}"></small><br/>
+                                                <small th:text="${#numbers.formatDecimal(app.amount, 0, 'COMMA', 0, 'POINT')} + '원'"></small>
+                                            </div>
+                                            <div th:unless="${app.paid == 'Y'}"
+                                                 th:if="${app.assignmentId != null and app.cancelRequestStatus != '대기'}">
+                                                <button type="button" class="btn btn-sm mt-1 btn-payment"
+                                                        th:onclick="|location.href='@{/residence/student/payment/{applicationId}(applicationId=${app.applicationId})}'|">
+                                                    결제하기
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div th:unless="${app.applicationPassed == '합격'}">-</div>
                                     </td>
                                     <td th:text="${#numbers.formatDecimal(app.fee, 0, 'COMMA', 0, 'POINT')} + '원'"></td>
                                     <td th:text="${#temporals.format(app.applicationCreatedAt, 'yyyy-MM-dd HH:mm')}"></td>
@@ -370,25 +371,8 @@
                                                     <strong>취소 요청 상태:</strong>
                                                     <span class="float-right-text">-</span>
                                                 </p>
-                                                <div th:if="${app.applicationPassed == '합격'}">
-                                                    <hr>
-                                                    <h5>납부 정보</h5>
-                                                    <p>
-                                                        <strong>납부 상태:</strong>
-                                                        <span th:text="${app.paid == 'Y' ? '납부 완료' : '미납'}"></span>
-                                                    </p>
-                                                    <p th:if="${app.paid == 'Y'}">
-                                                        <strong>납부일:</strong>
-                                                        <span th:text="${#temporals.format(app.paidAt, 'yyyy-MM-dd HH:mm')}"></span>
-                                                    </p>
-                                                    <p th:if="${app.paid == 'Y'}">
-                                                        <strong>납부 금액:</strong>
-                                                        <span th:text="${#numbers.formatDecimal(app.amount, 0, 'COMMA', 0, 'POINT')} + '원'"></span>
-                                                    </p>
-                                                </div>
                                                 <div th:if="${app.applicationPassed == '합격' and app.assignmentId != null}">
                                                     <hr>
-                                                    <h5>배정 정보</h5>
                                                     <p>
                                                         <strong>배정 건물:</strong>
                                                         <span th:text="${app.buildingName}"></span></p>
@@ -405,6 +389,21 @@
                                                         <span th:text="${#temporals.format(app.checkOut, 'yyyy-MM-dd HH:mm')}"></span>
                                                     </p>
                                                 </div>
+                                                <div th:if="${app.applicationPassed == '합격'}">
+                                                    <hr>
+                                                    <p>
+                                                        <strong>납부 상태:</strong>
+                                                        <span th:text="${app.paid == 'Y' ? '납부 완료' : '미납'}"></span>
+                                                    </p>
+                                                    <p th:if="${app.paid == 'Y'}">
+                                                        <strong>납부일:</strong>
+                                                        <span th:text="${#temporals.format(app.paidAt, 'yyyy-MM-dd HH:mm')}"></span>
+                                                    </p>
+                                                    <p th:if="${app.paid == 'Y'}">
+                                                        <strong>납부 금액:</strong>
+                                                        <span th:text="${#numbers.formatDecimal(app.amount, 0, 'COMMA', 0, 'POINT')} + '원'"></span>
+                                                    </p>
+                                                </div>
                                                 <hr>
                                                 <p>
                                                     <strong>신청일:</strong>
@@ -415,7 +414,7 @@
                                                     <span th:text="${app.address}"></span></p>
                                                 <p>
                                                     <strong>제출 요구사항:</strong>
-                                                    <span th:text="${app.requirement}"></span>
+                                                    <span th:text="${app.requirement != null and app.requirement.length() > 0 ? app.requirement : '-'}"></span>
                                                 </p>
                                                 <p>
                                                     <strong>제출 GPA:</strong>
