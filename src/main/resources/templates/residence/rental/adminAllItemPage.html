@@ -600,19 +600,20 @@
                             const min = String(date.getMinutes()).padStart(2, '0');
 
                             if(subItem.itemDto.status === '대여 신청'){
-                                tdRecord.textContent = `신청 일시 ${mm}-${dd} ${hh}:${min}`;
+                                tdRecord.textContent = `(신청일시) ${mm}-${dd} ${hh}:${min}`;
                                 tdStatus.style.color = '#3b6ea5';  // 파랑
-                            }else if(subItem.itemDto.status === '대여 중'){
-                                // 현재 시간과 대여 시작 시간 비교
+                            }else if (subItem.itemDto.status === '대여 중') {
                                 const now = new Date();
                                 const usageLimitMs = limitHours * 60 * 60 * 1000;
+                                const rentalDate = new Date(subItem.rentalRecord);
                                 const endTime = new Date(rentalDate.getTime() + usageLimitMs);
                                 const diffMs = endTime - now;
 
                                 let infoStr = "";
+                                let infoColor = "";
 
                                 if (diffMs < 0) {
-                                    // 초과된 시간 계산
+                                    // 연체 상태
                                     const overMs = now - endTime;
                                     const totalOverMinutes = Math.floor(overMs / (1000 * 60));
                                     const overDays = Math.floor(totalOverMinutes / (60 * 24));
@@ -620,40 +621,51 @@
                                     const overMins = totalOverMinutes % 60;
 
                                     if (overDays > 0) {
-                                        infoStr = ` (${overDays}일 ${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')}) 초과`;
+                                        infoStr = `(${overDays}일 ${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')} 초과)`;
                                     } else {
-                                        infoStr = ` (${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')} 초과)`;
+                                        infoStr = `(${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')} 초과)`;
                                     }
-                                    // tdRecord.style.color = '#d94a4a';
-                                    tdStatus.style.color = '#d94a4a';
-                                    // tdStatus.style.fontWeight = 'bold';
+
+                                    infoColor = "#d94a4a"; // 빨강
+                                    tdStatus.style.color = "#d94a4a";
                                     tdStatus.innerText = '연체';
+
                                 } else {
-                                    // 남은 시간 계산
+                                    // 시간 남음 상태
                                     const remainHours = Math.floor(diffMs / (1000 * 60 * 60));
                                     const remainMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-
-                                    infoStr = ` (${String(remainHours).padStart(2, '0')}:${String(remainMins).padStart(2, '0')} 남음)`;
-                                    tdStatus.style.color = '#244568'; // 남색
+                                    infoStr = `(${String(remainHours).padStart(2, '0')}:${String(remainMins).padStart(2, '0')} 남음)`;
+                                    infoColor = "#244568"; // 남색
+                                    tdStatus.style.color = "#244568";
                                 }
 
-                                tdRecord.textContent =  infoStr + ' '+baseTimeStr + ' ~';
+                                // 텍스트 초기화
+                                tdRecord.textContent = "";
+
+                                // 색 적용된 infoStr span 생성
+                                const infoSpan = document.createElement("span");
+                                infoSpan.style.color = infoColor;
+                                infoSpan.textContent = infoStr;
+
+                                // 일반 텍스트 (대여 시작 시간)
+                                const mm = String(rentalDate.getMonth() + 1).padStart(2, '0');
+                                const dd = String(rentalDate.getDate()).padStart(2, '0');
+                                const hh = String(rentalDate.getHours()).padStart(2, '0');
+                                const min = String(rentalDate.getMinutes()).padStart(2, '0');
+                                const baseTimeStr = `${mm}-${dd} ${hh}:${min}`;
+                                const textNode = document.createTextNode(` ${baseTimeStr} ~`);
+
+                                // 조합
+                                tdRecord.appendChild(infoSpan);
+                                tdRecord.appendChild(textNode);
                             }
+                            
                         }else if(subItem.itemDto.status === '대여 가능'){
                             const rentalDate = new Date(subItem.rentalRecord);
                             const returnDate = new Date(subItem.returnRecord);
-                            // // 날짜 포맷 함수
-                            // function formatDate(date) {
-                            //     const mm = String(date.getMonth() + 1).padStart(2, '0');
-                            //     const dd = String(date.getDate()).padStart(2, '0');
-                            //     const hh = String(date.getHours()).padStart(2, '0');
-                            //     const min = String(date.getMinutes()).padStart(2, '0');
-                            //     return `${mm}-${dd} ${hh}:${min}`;
-                            // }
-
                             // 텍스트 설정
                             tdRecord.textContent = `최근 대여 ${formatDate(rentalDate)}`;
-                            // tdRecord.style.color = 'gray';
+                            tdRecord.style.color = "gray";
                         }else if(subItem.itemDto.status === '수리 중'){
                                 const date = new Date(subItem.damageRecord);
                                 const yyyy = date.getFullYear();
@@ -672,8 +684,8 @@
                                 const dd = String(date.getDate()).padStart(2, '0');
                                 // const hh = String(date.getHours()).padStart(2, '0');
                                 // const min = String(date.getMinutes()).padStart(2, '0');
-                                tdRecord.textContent = `분실 날짜 ${yyyy}-${mm}-${dd}`;
-                                //tdRecord.style.color = '#d94a4a';
+                                tdRecord.textContent = `${yyyy}-${mm}-${dd}`;
+                                tdRecord.style.color = 'gray';
                                 tdStatus.style.color = '#d94a4a';
                         }
                     }
@@ -1023,42 +1035,47 @@
                 <div class="modal-header" style="background-color: #244568; color: white; border-radius: 0;">
                     <h5 class="modal-title" id="approveRepairModalLabel">수리 완료 확인서</h5>
                 </div>
-                <div class="modal-body py-3 p-4">
+                <div class="modal-body m-4 mb-0 py-3 p-4">
                     <div class="row align-items-stretch">
                         <div class="col"> 
-                            <div id="damagedInfoSection" class="row h-100 p-3 bg-light">
-                                <div class="fw-normal mb-2" style="font-size: 20px;">파손 정보</div>
-                                <div class="col-auto">
-                                    <div class="mb-3">
-                                        <img class="damagedImg img-fluid" id="damagedImg" alt="파손 사진" src=""/>
+                            <div class="row">
+                                <div id="damagedInfoSection" class="row h-100 p-3 bg-light">
+                                    <div class="fw-normal mb-2" style="font-size: 20px;">파손 정보</div>
+                                    <div class="col-auto">
+                                        <div class="mb-3">
+                                            <img class="damagedImg img-fluid" id="damagedImg" alt="파손 사진" src=""/>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="row mb-3">
+                                            <div class="damagedMemo" id="damagedMemo"></div>
+                                        </div>
+                                        <div class="row mb-1 text-muted">
+                                            <div class="col"></div>
+                                            <div class="col-auto px-0 createdAt" id="createdAt"></div>
+                                        </div>
                                     </div>
                                 </div>
+                            </div>
+                            <div class="row">
                                 <div class="col">
-                                    <div class="row mb-3">
-                                        <div class="damagedMemo" id="damagedMemo"></div>
-                                    </div>
-                                    <div class="row mb-1 text-muted">
-                                        <div class="col"></div>
-                                        <div class="col-auto px-0 createdAt" id="createdAt"></div>
+                                    <div id="repairInfoSection" class="row row-gap-2  p-3">
+                                        <div class="fw-normal" style="font-size: 20px;">수리 정보 입력</div>
+                                        <div class="mb-3">
+                                            <label for="repairCost" class="form-label">수리 비용 (₩)</label>
+                                            <input type="number" class="form-control" id="repairCost" name="repairCost" min="0"
+                                                placeholder="예: 10000">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="repairDetail" class="form-label">수리 내용</label>
+                                            <textarea class="form-control" id="repairDetail" name="repairDetail" rows="5"
+                                                placeholder="수리 내역을 입력하세요."></textarea>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="col">
-                            <div id="repairInfoSection" class="row row-gap-2  p-3">
-                                <div class="fw-normal" style="font-size: 20px;">수리 정보 입력</div>
-                                <div class="mb-3">
-                                    <label for="repairCost" class="form-label">수리 비용 (₩)</label>
-                                    <input type="number" class="form-control" id="repairCost" name="repairCost" min="0"
-                                        placeholder="예: 10000">
-                                </div>
-                                <div class="mb-3">
-                                    <label for="repairDetail" class="form-label">수리 내용</label>
-                                    <textarea class="form-control" id="repairDetail" name="repairDetail" rows="5"
-                                        placeholder="수리 내역을 입력하세요."></textarea>
-                                </div>
-                            </div>
-                        </div>
+                        
                     </div>
                 </div>
                 <div class="modal-footer">

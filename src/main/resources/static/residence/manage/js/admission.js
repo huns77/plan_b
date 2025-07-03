@@ -127,6 +127,7 @@ function getApplication(id) {
 }
 
 function showModal(id) {
+    event.preventDefault();
     getApplication(id).then(data => {
         const applicationModal = document.getElementById("applicationModal");
 
@@ -141,7 +142,7 @@ function showModal(id) {
         applicationModal.querySelector(".inputPhone").value = data.phone;
         applicationModal.querySelector(".inputAddress").value = data.address;
         applicationModal.querySelector(".textareaRequirement").value = data.requirement;
-        applicationModal.querySelector(".imgPhoto").src = `/uploadFiles/${data.studentNo}/${data.idPhotoLoc}`;
+        applicationModal.querySelector(".imgPhoto").src = "/uploadFiles/" + data.idPhotoLoc;
 
         const modalInstance = bootstrap.Modal.getOrCreateInstance("#applicationModal");
         modalInstance.show();

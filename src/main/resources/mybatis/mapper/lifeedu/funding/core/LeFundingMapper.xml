@@ -50,7 +50,7 @@
     <!-- selectRecentFundingList -->
     <select id="selectRecentFundingList"
         resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto"> SELECT * FROM le_funding
-        WHERE status = 'OPENED' ORDER BY open_date DESC LIMIT 3</select>
+        WHERE status = 'OPENED' ORDER BY open_date DESC</select>
 
     <!-- 📌 오픈 예정 펀딩 조회 (오픈일 임박순) -->
     <!-- selectUpcomingFundingList -->
@@ -92,8 +92,17 @@
             <if
                 test="category != null and category != '' and category != '전체'"> AND f.category =
         #{category} </if>
-            <if test="status != null and status != '' and status != '전체'"> AND f.status
-        = #{status} </if>
+            <if test="statusList != null and statusList.size() > 0">
+              AND f.status IN
+              <foreach item="item" collection="statusList" open="(" separator="," close=")">
+                #{item}
+              </foreach>
+            </if>
+            <if test="statusList == null or statusList.size() == 0">
+              <if test="status != null and status != '' and status != '전체'">
+                AND f.status = #{status}
+              </if>
+            </if>
         </trim> GROUP BY f.id <choose>
             <when test="sort == 'recent'"> ORDER BY f.open_date DESC </when>
             <when test="sort == 'oldest'"> ORDER BY f.open_date ASC </when>

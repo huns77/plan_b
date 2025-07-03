@@ -1,6 +1,7 @@
 package com.choongang.univ.hospital.exrelation.service;
 
 import com.choongang.univ.hospital.dto.*;
+import com.choongang.univ.portal.dto.StudentDto;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -41,4 +42,6 @@ public interface HospExRelService {
 
     void cancelReservationById(int id);
     void enterReservation(HospResDto dto);
+
+    StudentDto getSearchStudent(String str);
 }
