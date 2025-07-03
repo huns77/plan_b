@@ -22,6 +22,8 @@ public interface SeminarAdminSqlMapper {
     
     //모든 세미나실 조회
     public List<InternshipSeminarRoomDto> selectAllSeminarRooms();
+
+    public List<InternshipSeminarRoomDto> selectSeminarRoomById(int id);
     
     // 세미나실의 이미지 추가 
     public void insertSeminarRoomImage(InternshipSeminarRoomImgDto internshipSeminarRoomImgDto);

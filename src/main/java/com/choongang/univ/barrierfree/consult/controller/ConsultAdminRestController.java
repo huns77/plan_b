@@ -147,6 +147,11 @@ public class ConsultAdminRestController {
         List<Map<String, Object>> result = consultService.countMonthlyCounselingByCounselor(counselorId);
         return ResponseEntity.ok(result);
     }
+    // 상담사별 평균 평점
+    @GetMapping("/avg-rating")
+    public List<Map<String, Object>> getAvgRating() {
+        return consultService.getAverageRatings();
+    }
 
     @RequestMapping("summary")
     public Map<String, Integer> getSummaryStats() {
