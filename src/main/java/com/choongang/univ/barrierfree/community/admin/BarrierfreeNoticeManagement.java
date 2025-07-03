@@ -205,7 +205,7 @@ public class BarrierfreeNoticeManagement {
         model.addAttribute("noticeData", noticeData);
         model.addAttribute("attachmentList", attachmentList);
 
-        return "barrierFree/community/admin/updateNotice";
+        return "barrierfree/community/admin/updateNotice";
     }
 
     @RequestMapping("updateNoticeProcess")

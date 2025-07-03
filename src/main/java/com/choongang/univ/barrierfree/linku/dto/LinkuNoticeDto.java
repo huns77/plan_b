@@ -13,5 +13,6 @@ public class LinkuNoticeDto {
     private String content;
     private int readCount;
     private LocalDateTime createdAt;
+    private String filePath;
 
 }

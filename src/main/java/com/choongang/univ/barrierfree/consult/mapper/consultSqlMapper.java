@@ -93,6 +93,7 @@ public interface consultSqlMapper {
     //대시보드
     public List<Map<String, Object>> countDisabilityByCounselor(@Param("counselorId") int counselorId);
     public List<Map<String, Object>> countMonthlyCounselingByCounselor(@Param("counselorId") int counselorId);
+    public List<Map<String,Object>> reviewAvgById();
 
     public int countTotalConsulting();
     public int countNoShowConsulting();

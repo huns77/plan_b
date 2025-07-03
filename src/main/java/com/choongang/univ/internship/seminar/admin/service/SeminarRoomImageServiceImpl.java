@@ -31,13 +31,20 @@ public class SeminarRoomImageServiceImpl {
         seminarAdminSqlMapper.insertSeminarRoom(dto);
         return dto.getId();
     }
+    public List<InternshipSeminarRoomImgDto> getImagesBySeminarRoomId(int seminarRoomId){
+        return seminarAdminSqlMapper.getImagesBySeminarRoomId(seminarRoomId);
 
+    }
     // 세미나실 목록 리스트 
     public List<InternshipSeminarRoomDto> getAllSeminarRooms() {
         return seminarAdminSqlMapper.selectAllSeminarRooms();
     }
     public void updateRoomImage(int seminarRoomId, String roomImg) {
         seminarAdminSqlMapper.updateRoomImage(seminarRoomId, roomImg);
+    }
+
+    public List<InternshipSeminarRoomDto> getSeminarRoomById(int id){
+        return seminarAdminSqlMapper.selectSeminarRoomById(id);
     }
 
     public int seminarRoomCapacity(int id){

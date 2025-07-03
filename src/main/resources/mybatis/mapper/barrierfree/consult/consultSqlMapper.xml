@@ -81,7 +81,7 @@
     </select>
 
     <select id="findAllSchedules">
-        select * from bf_schedule
+        select * from bf_schedule ORDER BY date ASC, start_time ASC
     </select>
 
     <!-- 일정 삭제 -->
@@ -234,6 +234,19 @@
         WHERE bs.counselor_id = #{counselorId}
         GROUP BY month
         ORDER BY month
+    </select>
+
+    <!-- 상담사별 평균그래프-->
+    <select id="reviewAvgById" resultType="map">
+        SELECT 
+            bc.name AS counselor_name, 
+            AVG(cr.counselor_rating) AS avg_rating
+        FROM bf_counselor_review cr
+        INNER JOIN bf_reservation br ON cr.reservation_id = br.id
+        INNER JOIN bf_schedule bs ON br.schedule_id = bs.id
+        INNER JOIN bf_counselor bc ON bs.counselor_id = bc.id
+        GROUP BY bc.id
+        ORDER BY avg_rating DESC
     </select>
 
    <!-- 전체 상담 건수 -->

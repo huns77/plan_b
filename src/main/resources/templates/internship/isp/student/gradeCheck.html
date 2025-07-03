@@ -75,6 +75,12 @@
             .then(res => res.json())
             .then(data => {
             const select = document.getElementById("yearSelect");
+
+            const allOption = document.createElement("option");
+            allOption.value = 0;
+            allOption.textContent = "전체 기간";
+            select.appendChild(allOption);
+
             data.forEach(year => {
                 const option = document.createElement("option");
                 option.value = year;
@@ -93,7 +99,6 @@
                 const tbody = document.querySelector("table tbody");
                 tbody.innerHTML = "";
 
-                // 년도 필터의 버그를 위함... ... ... 
                 if (!gradeList || gradeList.length === 0) {
                     const emptyRow = document.createElement("tr");
                     emptyRow.innerHTML = `
@@ -104,21 +109,31 @@
                             </a>
                         </td>`;
                     tbody.appendChild(emptyRow);
-                    return; // 👈 여기서 바로 리턴해야 forEach로 넘어가지 않음
+                    return;
                 }
-                // 여기까지 버그를 위한 내용...
 
                 gradeList.forEach((grade, index) => {
-                const row = document.createElement("tr");
-                row.innerHTML = `
-                    <td>${index + 1}</td>
-                    <td>${grade.ispRecruitDto.title}</td>
-                    <td>${grade.internshipExRelationDto.exRelationName}</td>
-                    <td>${grade.ispRecruitDto.startDate} ~ ${grade.ispRecruitDto.endDate}</td>
-                    <td>${grade.professorDto.name}</td>
-                    <td>${grade.ispProfessorStudentScoreDto.grade}</td>
-                `;
-                tbody.appendChild(row);
+                    const row = document.createElement("tr");
+
+                    // 학점
+                    let gradeValue = "-";
+                    let evaluatedIcon = `<i class="bi bi-x text-danger"></i>`;
+                    if (grade.ispProfessorStudentScoreDto) {
+                        gradeValue = grade.ispProfessorStudentScoreDto.grade;
+                        evaluatedIcon = `<i class="bi bi-check" style="color: #1eaf4e;"></i>`;
+                    }
+
+                    row.innerHTML = `
+                        <td>${grade.ispRecruitDto.id}</td>
+                        <td>${grade.ispRecruitDto.title}</td>
+                        <td>${grade.internshipExRelationDto.exRelationName}</td>
+                        <td>${grade.ispRecruitDto.startDate} ~ ${grade.ispRecruitDto.endDate}</td>
+                        <td>${grade.professorDto.name}</td>
+                        <td>${gradeValue}</td>
+                        <td>${evaluatedIcon}</td>
+                    `;
+
+                    tbody.appendChild(row);
                 });
             })
             .catch(err => console.error("연도별 성적 조회 실패", err));

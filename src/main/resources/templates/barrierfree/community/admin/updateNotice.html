@@ -37,8 +37,7 @@
     }
 
     .side-menu a.active {
-      background-color: #0d6efd;
-      color: white !important;
+      color: #3495ac !important;
       font-weight: bold;
     }
 
@@ -126,8 +125,8 @@
                   <div class="col mt-2 mx-3">
                     <div class="row">
                       <div class="col mt-3 mb-2">
-                        <input class="form-control rounded-0" type="text" th:value="${noticeData.title}" placeholder="제목을 입력해주세요."
-                          name="title" required>
+                        <input class="form-control rounded-0" type="text" th:value="${noticeData.title}"
+                          placeholder="제목을 입력해주세요." name="title" required>
                       </div>
                     </div>
 
@@ -147,12 +146,15 @@
                     <div class="row">
                       <!-- 기존 파일 목록 + 삭제 체크 -->
                       <th:block th:each="file : ${attachmentList}">
-                        <div class="mb-1">
-                          <a th:href="@{|/admin/barrierFree/downloadNoticeFile?filePath=${file.filePath}&fileName=${file.fileName}|}"
-                            th:text="${file.fileName}" target="_blank"></a>
-                          <input type="checkbox" name="deleteFileIds" th:value="${file.id}"
-                            class="form-check-input ms-2">
-                          <label class="form-check-label ms-1">삭제</label>
+                        <div class="my-2">
+                          <h6>첨부 파일</h6>
+                          <li>
+                            <a th:href="@{|/admin/barrierFree/downloadNoticeFile?filePath=${file.filePath}&fileName=${file.fileName}|}"
+                              th:text="${file.fileName}" target="_blank"></a>
+                            <input type="checkbox" name="deleteFileIds" th:value="${file.id}"
+                              class="form-check-input ms-2">
+                            <label class="form-check-label ms-1">삭제</label>
+                          </li>
                         </div>
                       </th:block>
 
@@ -250,6 +252,25 @@
       const text = tempDiv.textContent || tempDiv.innerText || '';
       return text.trim() === '';
     }
+  </script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const currentPath = window.location.pathname;
+      const links = document.querySelectorAll(".side-menu a");
+
+      links.forEach(link => {
+        const href = link.getAttribute("href");
+
+        // counselorDetail 페이지일 때 counselorList 메뉴 활성화 처리
+        if (
+          currentPath === href ||
+          currentPath.startsWith(href + "/") ||
+          (currentPath === "/admin/barrierFree/updateNotice" && href === "/admin/barrierFree/noticeManagement")
+        ) {
+          link.classList.add("active");
+        }
+      });
+    });
   </script>
 
 
