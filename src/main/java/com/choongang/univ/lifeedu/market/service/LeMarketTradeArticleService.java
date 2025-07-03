@@ -52,9 +52,6 @@ public class LeMarketTradeArticleService {
             map.put("leMarketTradeArticleDto", leMarketTradeArticleDto);
             map.put("commentCount", commentCount);
 
-
-
-
             articleList.add(map);
         }
         return articleList;
@@ -108,7 +105,7 @@ public class LeMarketTradeArticleService {
         }
 
         LeMarketTradeImageDto leMarketTradeImageDto = new LeMarketTradeImageDto();
-        leMarketTradeImageDto.setLocation(filename);
+        leMarketTradeImageDto.setLocation("/uploadFiles/" + filename);
         leMarketTradeImageDto.setOriginalFilename(originalFilename);
 
         return leMarketTradeImageDto;
