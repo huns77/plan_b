@@ -218,14 +218,9 @@ public class LeMarketTradeController {
 
     @RequestMapping("updateCommentProcess")
     public String updateCommentProcess(Model model, @ModelAttribute LeMarketCommentDto params){
-        Map<String, Object> commentData = articleService.getComment(params.getId());// 댓글번호
         articleService.updateCommentById(params);
 
-        model.addAttribute("updateId", params.getId());
-
-        model.addAttribute("commentData", commentData);
-
-        return "redirect:/exRelation/lifeEduStudent/market/trade/readTradeArticlePage?id="+params.getId();
+        return "redirect:/exRelation/lifeEduStudent/market/trade/readTradeArticlePage?id="+params.getArticleId();
     }
 
 
