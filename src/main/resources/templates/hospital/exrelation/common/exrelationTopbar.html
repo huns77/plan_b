@@ -1,18 +1,21 @@
 <div th:fragment="exrelationTopbar">
 
-    <script src="/hospital/js/exrelation/common/ExRelTopbar.js" ></script>
+    <script src="/hospital/js/exrelation/common/ExRelTopbar.js"></script>
 
 
     <div class="row py-2 align-items-center">
 
-        <div id="registerBtn" class="col-auto ms-5 btn" style="font-size: 1.1rem">
-            접수
+        <div class="col">
+            <div class="row ms-4">
+                <div id="registerBtn" class="col-auto ms-4 py-1 btn btn-outline-success rounded-0 py-0" style="font-size: 1.1rem">
+                    방문 접수
+                </div>
+            </div>
         </div>
 
         <div class="col"></div>
 
-
-        <div class="col-auto box-height border border-1 rounded" style="margin-right: 3.8rem">
+        <div class="col-auto box-height border border-1 rounded-0" style="margin-right: 3.8rem">
             <div class="row align-items-center">
                 <div class="col-1 text-center">
                     <i class="bi bi-search"></i>
@@ -25,8 +28,8 @@
                                placeholder="환자 검색" autocomplete="off">
                         <!-- 검색 결과 드롭다운 -->
                         <ul id="searchDropdown"
-                            class="list-group position-absolute w-100 d-none"
-                            style="z-index:1000; top:100%; left:0;">
+                            class="list-group position-absolute w-100 d-none rounded-0"
+                            style="z-index:1000; top:100%; left:0; font-size: 0.8rem">
                             <!-- JS 로 <li>들을 채웁니다 -->
                         </ul>
                     </form>
@@ -38,106 +41,116 @@
 
     </div>
 
-
-    <!-- 모달 HTML -->
-    <div class="modal fade" id="modalRegisterPt" tabindex="-1" aria-labelledby="modalRegisterPtLabel" aria-hidden="true">
+    <!-- 기존 modalRegisterPt → 아래로 교체 -->
+    <div class="modal fade rounded-0" id="modalRegisterPt" tabindex="-1"
+         aria-labelledby="modalRegisterPtLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-
-                <!-- 헤더 -->
-                <div class="modal-header">
-                    <h5 class="modal-title" id="modalRegisterPtLabel">환자 방문 접수</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
-                </div>
-
-                <!-- 바디 -->
-                <div class="modal-body">
-
-                    <!-- 접수일자 -->
-                    <div class="row mb-3 align-items-center">
-                        <div class="col-4 text-center">접수일자</div>
-                        <div class="col-8" id="registerDate"></div>
+                <form id="registerForm"><!-- form wrapper 추가 -->
+                    <!-- 헤더: updateModal 스타일 복사 -->
+                    <div class="modal-header" style="background-color: #1C2D5A; color: white;">
+                        <h5 class="modal-title" id="modalRegisterPtLabel">환자 방문 접수</h5>
+                        <button type="button" class="btn-close btn-close-white rounded-0"
+                                data-bs-dismiss="modal" aria-label="닫기"></button>
                     </div>
-
-                    <!-- 이름 -->
-                    <div class="row mb-3 align-items-center">
-                        <div class="col-4 text-center">이름</div>
-                        <div class="col-8">
-                            <input type="text" class="form-control" id="patientName" placeholder="이름 입력">
+                    <!-- 바디: 기존 그대로 -->
+                    <div class="modal-body">
+                        <!-- 접수일자 -->
+                        <div class="row mb-3 align-items-center">
+                            <div class="col-4 text-center">접수일자</div>
+                            <div class="col-8" id="registerDate"></div>
+                        </div>
+                        <!-- 이름 -->
+                        <div class="row mb-3 align-items-center">
+                            <div class="col-4 text-center">이름</div>
+                            <div class="col-8">
+                                <input type="text" class="form-control rounded-0" id="patientName"
+                                       placeholder="이름 입력">
+                            </div>
+                        </div>
+                        <!-- 학번 -->
+                        <div class="row mb-3 align-items-center">
+                            <div class="col-4 text-center">학번</div>
+                            <div class="col-8">
+                                <input type="text" class="form-control rounded-0" id="patientStdNo"
+                                       placeholder="학번 입력">
+                            </div>
+                        </div>
+                        <!-- 체온 -->
+                        <div class="row mb-3 align-items-center">
+                            <div class="col-4 text-center">체온</div>
+                            <div class="col-8">
+                                <input type="text" class="form-control rounded-0" id="patientTemp"
+                                       placeholder="체온 입력">
+                            </div>
+                        </div>
+                        <!-- 증상 -->
+                        <div class="row mb-3">
+                            <div class="col-4 text-center">증상</div>
+                            <div class="col-8">
+                                <textarea class="form-control rounded-0" id="patientComment" rows="2"
+                                          placeholder="증상 입력"></textarea>
+                            </div>
+                        </div>
+                        <!-- 응급 여부 -->
+                        <div class="row mb-3 align-items-center">
+                            <div class="col-4 text-center">응급 여부</div>
+                            <div class="col-8">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox"
+                                           id="patientIsEr" name="patientIsEr">
+                                    <label class="form-check-label" for="patientIsEr">
+                                        응급
+                                    </label>
+                                </div>
+                            </div>
                         </div>
                     </div>
-
-                    <!-- 학번 -->
-                    <div class="row mb-3 align-items-center">
-                        <div class="col-4 text-center">학번</div>
-                        <div class="col-8">
-                            <input type="text" class="form-control" id="patientStdNo" placeholder="학번 입력">
-                        </div>
+                    <!-- 푸터: 버튼 순서 및 클래스(btn-custom) 적용 -->
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary rounded-0"
+                                data-bs-dismiss="modal">취소
+                        </button>
+                        <button type="button" class="btn btn-primary btn-custom rounded-0"
+                                id="submitRegister">등록
+                        </button>
                     </div>
-
-                    <!-- 학번 -->
-                    <div class="row mb-3 align-items-center">
-                        <div class="col-4 text-center">체온</div>
-                        <div class="col-8">
-                            <input type="text" class="form-control" id="patientTemp" placeholder="체온 입력">
-                        </div>
-                    </div>
-
-
-                    <!-- 증상 -->
-                    <div class="row mb-3">
-                        <div class="col-4 text-center">증상</div>
-                        <div class="col-8">
-                            <textarea class="form-control" id="patientComment" rows="2" placeholder="증상 입력"></textarea>
-                        </div>
-                    </div>
-
-                    <!-- 응급 여부 -->
-                    <div class="row mb-3 align-items-center">
-                        <div class="col-4 text-center">응급 여부</div>
-                        <div class="col-8">
-                            <select class="form-select" id="patientIsEr">
-                                <option value="false" selected>아니오</option>
-                                <option value="true">응급</option>
-                            </select>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- 푸터 -->
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
-                    <button type="button" class="btn btn-primary" id="submitRegister">등록</button>
-                </div>
-
+                </form>
             </div>
         </div>
     </div>
 
-    <!-- 학생 예약·진료 기록 모달 -->
+    <!-- 학생 예약·진료 기록 모달 (디자인 업데이트) -->
     <div class="modal fade rounded-0" id="modalStudentInfo" tabindex="-1" aria-labelledby="modalStudentInfoLabel" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="modalStudentInfoLabel">학생 정보</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <!-- 헤더: updateModal과 동일 -->
+                <div class="modal-header" style="background-color: #1C2D5A; color: white; padding: 1rem 1.5rem;">
+                    <h5 class="modal-title fs-4" id="modalStudentInfoLabel">학생 정보</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"
+                            style="filter: invert(1); "></button>
                 </div>
-                <div class="modal-body">
+
+                <!-- 바디 -->
+                <div class="modal-body px-4 py-3" style="font-size: 0.95rem;">
+
                     <!-- 예약 섹션 -->
-                    <h5 class="fw-bold mb-3">진료 예약</h5>
-                    <div id="modalReservationList">
-                        <!-- JavaScript 로 여기에 #template .rowEachReservation 이 복제되어 들어갑니다 -->
-                    </div>
-                    <hr/>
+                    <h5 class="fw-semibold fs-5 mb-4">진료 예약</h5>
+                    <div id="modalReservationList"><!-- JS가 채움 --></div>
+                    <nav id="modalReservationPagination" class="mt-3"></nav>
+
+                    <hr class="my-4"/>
+
                     <!-- 진료 기록 섹션 -->
-                    <h5 class="fw-bold mb-3">진료 기록</h5>
-                    <div id="modalChartList">
-                        <!-- JavaScript 로 여기에 #template .rowEachTreat 이 복제되어 들어갑니다 -->
-                    </div>
+                    <h5 class="fw-semibold fs-5 mb-4">진료 기록</h5>
+                    <div id="modalChartList"><!-- JS가 채움 --></div>
+                    <nav id="modalChartPagination" class="mt-3"></nav>
+
                 </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+
+                <!-- 푸터: 버튼 스타일 통일 -->
+                <div class="modal-footer" style="padding: 0.75rem 1.5rem;">
+                    <button type="button" class="btn btn-secondary rounded-0 px-4" data-bs-dismiss="modal">닫기</button>
                 </div>
             </div>
         </div>
@@ -150,10 +163,10 @@
         <!-- 예약 템플릿 -->
         <div class="row rowEachReservation mt-2">
             <div class="col-12">
-                <div class="card shadow-sm h-100">
+                <div class="card shadow-sm h-100 rounded-0">
                     <div class="card-body">
                         <div class="row align-items-center gx-3">
-                            <div class="col-4">
+                            <div class="col-auto">
                                 <span class="stdName"></span>
                                 <small class="text-muted">(<span class="stdNo"></span>)</small>
                                 <span class="text-muted">- 담당의사: <span class="docName"></span></span>
@@ -163,13 +176,14 @@
                                 <span class="fw-semibold">증상 :</span>
                                 <span class="resComment"></span>
                             </div>
-                            <div class="col"></div>
-                            <div class="col-3 text-end">
-                                <span class="fw-semibold">일시 :</span>
+                            <div class="col-auto"></div>
+                            <div class="col-3 text-start">
+                                <span class="fw-semibold">예약 일시 :</span>
                                 <span class="resDate"></span> - <span class="resTime"></span>
                             </div>
+                            <div class="col-auto"></div>
                             <div class="col-auto">
-                                <button class="btn btn-outline-danger btn-sm reservationCancelBtn">예약 취소</button>
+                                <button class="btn btn-outline-danger btn-sm reservationCancelBtn rounded-0">예약 취소</button>
                             </div>
                         </div>
                     </div>
@@ -180,38 +194,43 @@
         <!-- 진료 기록 템플릿 -->
         <div class="row rowEachTreat mt-2">
             <div class="col-12">
-                <div class="card shadow-sm h-100">
+                <div class="card shadow-sm h-100 rounded-0">
                     <div class="card-body">
                         <div class="row align-items-center gx-3">
                             <!-- 기존 정보들 -->
-                            <div class="col-4">
+                            <div class="col-auto">
                                 <span class="stdName"></span>
                                 <small class="text-muted">(<span class="stdNo"></span>)</small>
                                 <span class="text-muted">- 담당의사: <span class="docName"></span></span>
                             </div>
+
                             <div class="col-auto"></div>
+
                             <div class="col-3">
                                 <span class="fw-semibold">증상 :</span>
                                 <span class="resComment"></span>
                             </div>
-                            <div class="col"></div>
-                            <div class="col-3 text-end">
+
+
+                            <div class="col-auto"></div>
+
+                            <div class="col-3 text-start receipt-section d-none">
+                                <div class="row mb-2">
+                                    <div class="col">
+                                        <span class="fw-bold">결제 정보 : </span>
+                                        <span class="receiptAmount"></span>
+                                        <span>(</span><span class="receiptMethod"></span><span>)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-auto"></div>
+
+                            <div class="col-auto text-start">
                                 <span class="fw-semibold">일시 :</span>
                                 <span class="resDate"></span> - <span class="resTime"></span>
                             </div>
-                        </div>
 
-                        <!-- ↓ 추가: 결제 정보 섹션 -->
-                        <div class="receipt-section mt-3 d-none">
-                            <h6 class="fw-bold">결제 정보</h6>
-                            <div class="row mb-2">
-                                <div class="col-4 fw-bold">금액</div>
-                                <div class="col-8 receiptAmount"></div>
-                            </div>
-                            <div class="row mb-2">
-                                <div class="col-4 fw-bold">결제수단</div>
-                                <div class="col-8 receiptMethod"></div>
-                            </div>
                         </div>
                     </div>
                 </div>
