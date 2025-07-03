@@ -1222,5 +1222,10 @@ public class LeEduStudentServiceImpl {
         return leEduStudentSqlMapper.findExamById(examId);
     } 
 
+    // 수료 여부 확인
+    public LeEnrollmentDto getLectureIsPass(int studentId, int enrollmentId) {
+        return leEduStudentSqlMapper.findLectureIsPass(studentId, enrollmentId);
+    }
+
 }
 
