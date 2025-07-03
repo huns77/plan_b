@@ -881,6 +881,17 @@ public class residenceRentalService {
         return list;
     }
 
+    public List<Map<String, Object>> detailCategoryItemsChart(){
+        List<Map<String, Object>> list = new ArrayList<>();
+        Map<String, Object> map = new HashMap<>();
+        List<residenceRentalItemCategoryDTO> bigCategoryDTOList = residenceRentalMapper.findBigCateDtoList();
+        for(residenceRentalItemCategoryDTO cateDto : bigCategoryDTOList){
+            map.put("bigCateList", cateDto.getName());
+        }
+
+        return list;
+    }
+
     public int getOverdueItemsCount(){
         int overdueCount = 0;
         int onTimeCount = 0;

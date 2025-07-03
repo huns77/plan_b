@@ -28,4 +28,23 @@ public interface LeFundingAdminMapper {
 
     public List<Map<String, Object>> countFundingByStatus();
 
+    public int countTotalFunding();
+
+    public List<Map<String, Object>> countFundingByMonth(@Param("month") String month);
+
+    public List<Map<String, Object>> countFundingByCategory();
+
+    public Map<String, Object> getFundingSuccessRate();
+
+    // 특정 월의 전체 펀딩 수
+    public int countTotalFundingByMonth(@Param("month") String month);
+
+    // 특정 월의 펀딩 성공률
+    public Map<String, Object> getFundingSuccessRateByMonth(@Param("month") String month);
+
+    // 특정 월의 카테고리별 펀딩 수
+    public List<Map<String, Object>> countFundingByCategoryByMonth(@Param("month") String month);
+
+    // 특정 월의 상태별 펀딩 수
+    public List<Map<String, Object>> countFundingByStatusByMonth(@Param("month") String month);
 }

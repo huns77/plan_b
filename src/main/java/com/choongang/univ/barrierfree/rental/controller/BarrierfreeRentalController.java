@@ -179,7 +179,7 @@ public class BarrierfreeRentalController {
     
 
 
-    // ✅ 결제 성공 처리 - 이 메서드를 다음과 같이 수정합니다.
+    // ✅ 결제 성공 처리
     @GetMapping("/rental/success") // ✅ 이 메서드는 /barrierFree/rental/success URL을 처리합니다.
     public String kakaoPaySuccess(@RequestParam("pg_token") String pgToken, HttpSession session, Model model) {
         String tid = (String) session.getAttribute("tid");
