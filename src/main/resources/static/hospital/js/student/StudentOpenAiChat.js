@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <div class="text-end" style="font-size:0.75rem; color:rgba(255,255,255,0.7);">
       ${aiTime}
     </div>
-  </div>`;
+  </div>`
             chatWindow.append(aiDiv);
             chatWindow.scrollTop = chatWindow.scrollHeight;
         } catch (err) {
