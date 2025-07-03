@@ -6,6 +6,7 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.job.consult.dto.CounselHistoryDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.CounselTypeDto;
@@ -39,4 +40,8 @@ public interface JobConsultSqlMapper {
     public JobCounselorDto selectCounselorId(int id);
 
     public void saveRequest(CounselRequestSaveDto dto);
+
+    public List<CounselHistoryDto> selectRecentCounsels(int studentId);
+
+    public List<CounselHistoryDto> selectCompleteCounsels(int studentId);
 }

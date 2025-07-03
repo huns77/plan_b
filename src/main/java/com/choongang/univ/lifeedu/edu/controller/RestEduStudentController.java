@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.choongang.univ.lifeedu.edu.dto.LeAnswerSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
-import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationAnswerDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
@@ -373,6 +372,14 @@ public class RestEduStudentController {
         System.out.println("lectureArticleDto - " + leEduStudentService.getLectureArticleDto(lectureArticleId));
 
         return map;
+    }
+
+    // 수료 여부 확인
+    @RequestMapping("lectureIsPass")
+    public LeEnrollmentDto lectureIsPass(
+        @RequestParam("studentId") int studentId, 
+        @RequestParam("enrollmentId") int enrollmentId) {
+            return leEduStudentService.getLectureIsPass(studentId, enrollmentId);
     }
 
 }

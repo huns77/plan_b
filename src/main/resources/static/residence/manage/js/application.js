@@ -143,6 +143,7 @@ function getApplication(id) {
 }
 
 function showModal(id) {
+    event.preventDefault();
     getApplication(id).then(data => {
         const applicationModal = document.getElementById("applicationModal");
 

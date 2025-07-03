@@ -184,10 +184,37 @@
                 let hasScore = false;
 
                 // ✅ 출석 점수 처리
-            if (attendanceData.attend_count === attendanceData.total_session) {
+            if (Number(attendanceData.attend_count) === Number(attendanceData.total_session)) {
                 hasScore = true;
                 document.getElementById("scoreAttendanceContainer").classList.remove("d-none");
                 document.getElementById("scoreAttendanceValue").innerText = `${attendanceData.attendance_score_percentage}%`;
+
+                fetch(`/api/exRelation/lifeEduStudent/lectureIsPass?studentId=${studentId}&enrollmentId=${enrollmentId}`)
+                    .then(res => res.ok ? res.json() : null)
+                    .then(data => {
+                        // if (!data || typeof data.is_passed !== "boolean") return;
+
+                        const scoreContainer = document.getElementById("scoreContainer");
+                        const scoreCheck = document.getElementById("scoreCheck");
+
+                        const resultText = data.passed ? "P" : "F";
+                        scoreCheck.textContent = resultText;  // innerHTML 대신 textContent로 텍스트만 넣기
+
+                        // 그리고 P/F에 스타일을 직접 주고 싶으면 클래스 토글로 처리
+                        scoreCheck.classList.remove("font-color", "text-danger", "fw-bold", "fs-5");
+                        if (data.passed) {
+                        scoreCheck.classList.add("font-color", "fw-bold", "fs-5");
+                        } else {
+                        scoreCheck.classList.add("text-danger", "fw-bold", "fs-5");
+                        }
+
+                        scoreContainer.classList.remove("d-none");
+                    })
+                    .catch(err => {
+                        console.error("수료 여부 조회 실패:", err);
+                    });
+
+
             }
 
                 // ✅ 과제 성적 출력
@@ -220,6 +247,8 @@
                         assignmentList.appendChild(wrapper);
                     });
                 }
+
+                
 
                 // ✅ 시험 성적 출력
                 // if (examJson.length > 0) {
@@ -593,6 +622,32 @@
                                                 <div class="col-auto pe-1" id="scoreAttendanceValue">-</div>
                                                 <div class="col-auto px-0">/</div>
                                                 <div class="col-auto ps-1">100%</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 수료 P/F -->
+                    <div class="row d-none" id="scoreContainer">
+                        <div class="col px-5">
+                            <div class="row mt-4 mb-3">
+                                <div class="col px-0">
+                                    <div class="d-flex align-items-center bg-light rounded-3 py-2 px-3 shadow-sm">
+                                        <i class="bi bi-award-fill font-color me-2 fs-5"></i>
+                                        <div class="fw-bold fs-5 text-dark">수료 여부</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <div class="row card mb-2 shadow-sm">
+                                        <div class="col">
+                                            <div class="row card-body d-flex justify-content-between align-items-center">
+                                                <div class="col fw-medium text-dark">수료 여부</div>
+                                                <div class="col-auto" id="scoreCheck"></div>
                                             </div>
                                         </div>
                                     </div>
