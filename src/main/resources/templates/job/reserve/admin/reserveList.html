@@ -38,6 +38,44 @@
         .font-2 {
             font-size: 2rem;
         } */
+    body {
+      color: #1C1C1E;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: #495057;
+      font-size: 0.84rem;
+    }
+
+    #dataListContainerR {
+      /* min-height: calc(48px * 8);  8줄 * 줄 높이 */
+      min-height: 24rem;
+      /* 3rem × 8줄 */
+    }
+
+    #paginationContainer {
+      margin-top: 1.5rem;
+      /* 적당히 띄우기 */
+    }
+
+    #dataListContainerN {
+      min-height: 24rem;
+      /* 3rem × 8줄 */
+    }
+
+    #confirmedPaginationContainer {
+      margin-top: 1.5rem;
+      /* 적당히 띄우기 */
+    }
+
+    .page-btn.prev,
+    .page-btn.next {
+      border: none !important;
+      background-color: transparent;
+      box-shadow: none;
+    }
+
     .filter {
       border: 1px solid #dee2e6;
       padding: 0.6rem;
@@ -73,6 +111,49 @@
 
     .no-radius {
       border-radius: 0 !important;
+    }
+  </style>
+  <style>
+    /* 전체 페이징 wrapper */
+    .pagination-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 2rem;
+      width: 100%;
+      max-width: 1152px;
+      /* 리스트 최대 폭과 동일하게 맞춤 */
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* 페이지 버튼 */
+    .page-btn {
+      display: inline-block;
+      padding: 0.25rem 0.45rem;
+      margin: 0 0.2rem;
+      font-size: 0.875rem;
+      border: 1px solid #ced4da;
+      background-color: #ffffff;
+      color: #999999;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    /* 선택된 버튼 */
+    .page-btn.active {
+      background-color: #6C757D;
+      color: #ffffff;
+      font-weight: bold;
+      border-color: #6C757D;
+    }
+
+    /* 비활성화된 버튼 */
+    .page-btn.disabled {
+      pointer-events: none;
+      background-color: #e9ecef;
+      color: #adb5bd;
+      border-color: #dee2e6;
     }
   </style>
   <style>
@@ -136,13 +217,14 @@
     }
 
     .statusBox.status-request {
-      color: #0d6efd;
+      color: #5575a5;
       /* Bootstrap primary (파란색) */
       font-weight: bold;
     }
 
     .statusBox.status-done {
-      color: #dc3545;
+      /* color: #dc3545; */
+      color: #d30b1f;
       /* Bootstrap danger (빨간색) */
       font-weight: bold;
     }
@@ -319,23 +401,32 @@
           }
         });
     }
-    // 2:56 6/21
-    function renderConfirmedOnly(list) {
+
+    let confirmedCurrentPage = 1;
+    const confirmedPageSize = 8;
+    let confirmedFiltered = [];
+
+    function renderConfirmedOnly(fullList) {
       const container = document.getElementById("dataListContainerN");
       container.innerHTML = "";
 
-      const filtered = list.filter(r => r.isCancel === "N");
-      if (filtered.length === 0) {
+      confirmedFiltered = fullList.filter(r => r.isCancel === "N");
+      if (confirmedFiltered.length === 0) {
         container.innerHTML = `<div class="row text-center py-3"><div class="col">예약 확정된 정보가 없습니다.</div></div>`;
+        document.getElementById("confirmedPaginationContainer").innerHTML = "";
         return;
       }
 
-      filtered.forEach((reserve, idx) => {
+      const startIdx = (confirmedCurrentPage - 1) * confirmedPageSize;
+      const pageData = confirmedFiltered.slice(startIdx, startIdx + confirmedPageSize);
+
+      pageData.forEach((reserve, idx) => {
         const template = document.querySelector(".template-reserve-row");
         const clone = template.cloneNode(true);
         clone.classList.remove("d-none");
 
-        clone.querySelector(".idxBox").textContent = idx + 1;
+        // clone.querySelector(".idxBox").textContent = startIdx + idx + 1;
+        clone.querySelector(".idxBox").textContent = reserve.id;
         clone.querySelector(".nameBox").textContent = reserve.studentName ?? "-";
         clone.querySelector(".roomBox").textContent = reserve.roomName ?? "-";
         clone.querySelector(".dateBox").innerHTML = reserve.reserveDate ?? "-";
@@ -347,7 +438,8 @@
         actionBox.innerHTML = "";
 
         statusBox.textContent = "예약완료";
-        statusBox.className = "col statusBox fw-bold"; // ✅ 확정 상태 강조 (초록색)
+        statusBox.className = "col statusBox fw-bold";
+        statusBox.style.color = "#4b6587";
 
         const detailBtn = document.createElement("button");
         detailBtn.className = "btn btn-sm btn-outline-primary no-radius";
@@ -358,25 +450,166 @@
 
         container.appendChild(clone);
       });
+
+      renderConfirmedPagination();
     }
+
+    function renderConfirmedPagination() {
+      const totalPages = Math.ceil(confirmedFiltered.length / confirmedPageSize);
+      const container = document.getElementById("confirmedPaginationContainer");
+      container.innerHTML = "";
+      if (totalPages <= 1) return;
+
+      const pageGroupSize = 5;
+      let currentGroup = Math.floor((confirmedCurrentPage - 1) / pageGroupSize);
+      let groupStart = currentGroup * pageGroupSize + 1;
+      let groupEnd = Math.min(groupStart + pageGroupSize - 1, totalPages);
+
+      if (groupEnd === totalPages && groupEnd - groupStart + 1 < pageGroupSize) {
+        groupStart = Math.max(1, totalPages - pageGroupSize + 1);
+      }
+
+      const prev = document.createElement("button");
+      prev.className = "page-btn";
+      prev.innerHTML = "&lt;";
+      prev.disabled = groupStart === 1;
+      prev.onclick = () => {
+        confirmedCurrentPage = groupStart - 1;
+        renderConfirmedOnly(confirmedFiltered);
+      };
+      container.appendChild(prev);
+
+      for (let i = groupStart; i <= groupEnd; i++) {
+        const btn = document.createElement("button");
+        btn.className = `page-btn${i === confirmedCurrentPage ? " active" : ""}`;
+        btn.textContent = i;
+        btn.onclick = () => {
+          confirmedCurrentPage = i;
+          renderConfirmedOnly(confirmedFiltered);
+        };
+        container.appendChild(btn);
+      }
+
+      const next = document.createElement("button");
+      next.className = "page-btn";
+      next.innerHTML = "&gt;";
+      next.disabled = groupEnd === totalPages;
+      next.onclick = () => {
+        confirmedCurrentPage = groupEnd + 1;
+        renderConfirmedOnly(confirmedFiltered);
+      };
+      container.appendChild(next);
+    }
+    // 2:56 6/21
+    // function renderConfirmedOnly(list) {
+    //   const container = document.getElementById("dataListContainerN");
+    //   container.innerHTML = "";
+
+    //   const filtered = list.filter(r => r.isCancel === "N");
+    //   if (filtered.length === 0) {
+    //     container.innerHTML = `<div class="row text-center py-3"><div class="col">예약 확정된 정보가 없습니다.</div></div>`;
+    //     return;
+    //   }
+
+    //   filtered.forEach((reserve, idx) => {
+    //     const template = document.querySelector(".template-reserve-row");
+    //     const clone = template.cloneNode(true);
+    //     clone.classList.remove("d-none");
+
+    //     clone.querySelector(".idxBox").textContent = idx + 1;
+    //     clone.querySelector(".nameBox").textContent = reserve.studentName ?? "-";
+    //     clone.querySelector(".roomBox").textContent = reserve.roomName ?? "-";
+    //     clone.querySelector(".dateBox").innerHTML = reserve.reserveDate ?? "-";
+    //     clone.querySelector(".timeBox").innerHTML = reserve.reserveTime ?? "-";
+    //     clone.querySelector(".cancelDateBox").textContent = reserve.registerDate?.split("T")[0] ?? "-";
+
+    //     const statusBox = clone.querySelector(".statusBox");
+    //     const actionBox = clone.querySelector(".actionBox");
+    //     actionBox.innerHTML = "";
+
+    //     statusBox.textContent = "예약완료";
+    //     statusBox.className = "col statusBox fw-bold"; // ✅ 확정 상태 강조 (초록색)
+    //     statusBox.style.color = "#4b6587";
+    //     const detailBtn = document.createElement("button");
+    //     detailBtn.className = "btn btn-sm btn-outline-primary no-radius";
+    //     detailBtn.textContent = "상세보기";
+    //     detailBtn.dataset.reserveId = reserve.id;
+    //     bindDetailButton(detailBtn, reserve.id);
+    //     actionBox.appendChild(detailBtn);
+
+    //     container.appendChild(clone);
+    //   });
+    // }
     // 테스트
+
     // ✅ 취소요청 시 색상 class 적용
-    function renderCancelRequestOnly(list) {
+    // function renderCancelRequestOnly(list) {
+    //   const container = document.getElementById("dataListContainerR");
+    //   container.innerHTML = "";
+
+    //   const filtered = list.filter(r => r.isCancel === "R");
+    //   if (filtered.length === 0) {
+    //     container.innerHTML = `<div class="row text-center py-3"><div class="col">취소 요청된 예약이 없습니다.</div></div>`;
+    //     return;
+    //   }
+
+    //   filtered.forEach((reserve, idx) => {
+    //     const template = document.querySelector(".template-reserve-row");
+    //     const clone = template.cloneNode(true);
+    //     clone.classList.remove("d-none");
+
+    //     clone.querySelector(".idxBox").textContent = idx + 1;
+    //     clone.querySelector(".nameBox").textContent = reserve.studentName ?? "-";
+    //     clone.querySelector(".roomBox").textContent = reserve.roomName ?? "-";
+    //     clone.querySelector(".dateBox").innerHTML = reserve.reserveDate ?? "-";
+    //     clone.querySelector(".timeBox").innerHTML = reserve.reserveTime ?? "-";
+    //     clone.querySelector(".cancelDateBox").textContent = reserve.cancelRequestDate?.split("T")[0] ?? "-";
+    //     const statusBox = clone.querySelector(".statusBox");
+    //     const actionBox = clone.querySelector(".actionBox");
+    //     actionBox.innerHTML = "";
+
+    //     // 🔵 여기서 className으로 상태별 강조 색상 제어
+    //     statusBox.textContent = "취소요청";
+    //     statusBox.className = "col statusBox status-request";
+
+    //     const approveBtn = document.createElement("button");
+    //     approveBtn.className = "btn btn-sm btn-danger approve-btn no-radius";
+    //     approveBtn.textContent = "취소승인";
+    //     approveBtn.style.backgroundColor = "#c73a3afa";
+    //     approveBtn.dataset.reserveId = reserve.id;
+    //     bindApproveButton(approveBtn, reserve.id);
+    //     actionBox.appendChild(approveBtn);
+
+    //     container.appendChild(clone);
+    //   });
+    // }
+
+    // ✅ 취소요청 시 색상 class 적용 + 페이징 포함
+    let cancelCurrentPage = 1;
+    const cancelPageSize = 8;
+    let cancelFiltered = [];
+
+    function renderCancelRequestOnly(fullList) {
       const container = document.getElementById("dataListContainerR");
       container.innerHTML = "";
 
-      const filtered = list.filter(r => r.isCancel === "R");
-      if (filtered.length === 0) {
+      cancelFiltered = fullList.filter(r => r.isCancel === "R");
+      if (cancelFiltered.length === 0) {
         container.innerHTML = `<div class="row text-center py-3"><div class="col">취소 요청된 예약이 없습니다.</div></div>`;
+        document.getElementById("cancelPaginationContainer").innerHTML = "";
         return;
       }
 
-      filtered.forEach((reserve, idx) => {
+      const startIdx = (cancelCurrentPage - 1) * cancelPageSize;
+      const pageData = cancelFiltered.slice(startIdx, startIdx + cancelPageSize);
+
+      pageData.forEach((reserve, idx) => {
         const template = document.querySelector(".template-reserve-row");
         const clone = template.cloneNode(true);
         clone.classList.remove("d-none");
 
-        clone.querySelector(".idxBox").textContent = idx + 1;
+        // clone.querySelector(".idxBox").textContent = startIdx + idx + 1;
+        clone.querySelector(".idxBox").textContent = reserve.id;
         clone.querySelector(".nameBox").textContent = reserve.studentName ?? "-";
         clone.querySelector(".roomBox").textContent = reserve.roomName ?? "-";
         clone.querySelector(".dateBox").innerHTML = reserve.reserveDate ?? "-";
@@ -386,7 +619,6 @@
         const actionBox = clone.querySelector(".actionBox");
         actionBox.innerHTML = "";
 
-        // 🔵 여기서 className으로 상태별 강조 색상 제어
         statusBox.textContent = "취소요청";
         statusBox.className = "col statusBox status-request";
 
@@ -400,7 +632,57 @@
 
         container.appendChild(clone);
       });
+
+      renderCancelPagination();
     }
+
+    function renderCancelPagination() {
+      const totalPages = Math.ceil(cancelFiltered.length / cancelPageSize);
+      const container = document.getElementById("cancelPaginationContainer");
+      container.innerHTML = "";
+      if (totalPages <= 1) return;
+
+      const pageGroupSize = 5;
+      let currentGroup = Math.floor((cancelCurrentPage - 1) / pageGroupSize);
+      let groupStart = currentGroup * pageGroupSize + 1;
+      let groupEnd = Math.min(groupStart + pageGroupSize - 1, totalPages);
+
+      if (groupEnd === totalPages && groupEnd - groupStart + 1 < pageGroupSize) {
+        groupStart = Math.max(1, totalPages - pageGroupSize + 1);
+      }
+
+      const prev = document.createElement("button");
+      prev.className = "page-btn";
+      prev.innerHTML = "&lt;";
+      prev.disabled = groupStart === 1;
+      prev.onclick = () => {
+        cancelCurrentPage = groupStart - 1;
+        renderCancelRequestOnly(cancelFiltered);
+      };
+      container.appendChild(prev);
+
+      for (let i = groupStart; i <= groupEnd; i++) {
+        const btn = document.createElement("button");
+        btn.className = `page-btn${i === cancelCurrentPage ? " active" : ""}`;
+        btn.textContent = i;
+        btn.onclick = () => {
+          cancelCurrentPage = i;
+          renderCancelRequestOnly(cancelFiltered);
+        };
+        container.appendChild(btn);
+      }
+
+      const next = document.createElement("button");
+      next.className = "page-btn";
+      next.innerHTML = "&gt;";
+      next.disabled = groupEnd === totalPages;
+      next.onclick = () => {
+        cancelCurrentPage = groupEnd + 1;
+        renderCancelRequestOnly(cancelFiltered);
+      };
+      container.appendChild(next);
+    }
+
 
     // 예약취소시 나오는 환불 로직
     function renderCancelDoneOnly(list) {
@@ -575,18 +857,21 @@
         <div id="status1" class="tab-pane">
           <!-- 흠 -->
           <!-- 안내 박스 -->
-          <div class="guide-box border p-4 mb-4" style="background-color: #f8f9fa; border-left: 6px solid #dc3545;">
+          <div class="guide-box border px-4 mb-4 mt-3" style="padding-top: 1rem;padding-bottom: 0rem; background-color: #f8f9fa; border-left: 6px solid #dc3545;">
             <strong class="d-block mb-2" style="color: #383838;">예약 취소 요청 처리 안내</strong>
 
             <p class="mb-2 text-muted" style="font-size: 0.875rem;">
-              이 화면은 학생이 신청한 강의실 <strong>예약 취소 요청</strong>을 <strong>검토</strong>하고, <strong>관리자</strong>가 <strong>승인 여부</strong>를 결정하는 공간입니다.
+              이 화면은 학생이 신청한 강의실 <strong>예약 취소 요청</strong>을 <strong>검토</strong>하고, <strong>관리자</strong>가 <strong>승인
+                여부</strong>를 결정하는 공간입니다.
             </p>
             <p class="mb-2 text-muted" style="font-size: 0.875rem;">
-              <strong>승인</strong>되며 시 해당 예약은 <strong>취소</strong> 처리, 차단되어 있던 시간대는 <strong>자동</strong>으로 <strong>복구</strong>되어 다른 사용자가 다시 예약할 수 있습니다.
+              <strong>승인</strong>되며 시 해당 예약은 <strong>취소</strong> 처리, 차단되어 있던 시간대는 <strong>자동</strong>으로
+              <strong>복구</strong>되어 다른 사용자가 다시 예약할 수 있습니다.
             </p>
 
             <p class="mb-2 text-muted" style="font-size: 0.875rem;">
-              이 페이지는 <strong>예약 상태</strong>만 <strong>변경</strong>하며, <strong>결제 환불</strong>은 별도의 <strong>환불 처리 페이지</strong>에서 따로 진행됩니다.
+              이 페이지는 <strong>예약 상태</strong>만 <strong>변경</strong>하며, <strong>결제 환불</strong>은 별도의 <strong>환불 처리
+                페이지</strong>에서 따로 진행됩니다.
             </p>
 
             <p class="mt-1 text-danger fw-bold" style="font-size: 1.05rem;">
@@ -594,7 +879,7 @@
             </p>
           </div>
           <!-- 🔽 리스트 헤더 -->
-          <div class="row mx-auto fw-bold text-center border-bottom bg-light py-2" style="color: #383838;">
+          <div class="row mx-auto fw-bold text-center border-bottom border-top bg-light py-2" style="color: #383838;">
             <div class="col-1 border-end">번호</div>
             <div class="col-2 border-end">이름</div>
             <div class="col-1 border-end">강의실명</div>
@@ -602,7 +887,7 @@
             <div class="col-1 border-end">예약시간</div>
             <div class="col-2 border-end">요청일</div>
             <div class="col border-end">상태 </div>
-            <div class="col border-end">관리</div>
+            <div class="col">관리</div>
           </div>
 
           <!-- 🔽 목록 컨테이너 -->
@@ -611,14 +896,14 @@
               <div class="col">정보를 불러오는 중입니다...</div>
             </div>
           </div>
+          <div id="cancelPaginationContainer" class="pagination-wrapper mt-3"></div>
+          <!-- <div id="paginationContainer" class="mt-4 text-center"></div> -->
 
-          <!-- ◀ 페이징 영역 -->
-          <div id="paginationContainer" class="mt-4 text-center"></div>
         </div>
         <div id="status2" class="tab-pane d-none">
 
           <!-- 🔽 리스트 헤더 -->
-          <div class="row mx-auto fw-bold text-center border-bottom bg-light py-2">
+          <div class="row mx-auto fw-bold text-center border-top border-bottom bg-light py-2">
             <div class="col-1 border-end">번호</div>
             <div class="col-2 border-end">이름</div>
             <div class="col-1 border-end">강의실명</div>
@@ -626,7 +911,7 @@
             <div class="col-1 border-end">예약시간</div>
             <div class="col-2 border-end">취소일</div>
             <div class="col border-end">상태</div>
-            <div class="col border-end">관리</div>
+            <div class="col">관리</div>
           </div>
 
           <!-- 🔽 목록 컨테이너 -->
@@ -637,7 +922,7 @@
           </div>
 
           <!-- ◀ 페이징 영역 -->
-          <div id="paginationContainer" class="mt-4 text-center"></div>
+
         </div>
         <div id="status3" class="tab-pane d-none" style="color: #383838;">
 
@@ -698,7 +983,7 @@
               </div>
             </div>
           </div>
-          <div class="row mx-auto fw-bold text-center border-bottom bg-light py-2">
+          <div class="row mx-auto fw-bold text-center border-bottom border-top bg-light py-2">
             <div class="col-1 border-end">번호</div>
             <div class="col-2 border-end">이름</div>
             <div class="col-1 border-end">강의실명</div>
@@ -706,7 +991,7 @@
             <div class="col-1 border-end">예약시간</div>
             <div class="col-2 border-end">신청일</div>
             <div class="col border-end">상태</div>
-            <div class="col border-end">관리</div>
+            <div class="col">관리</div>
           </div>
 
           <!-- 🔽 목록 컨테이너 -->
@@ -715,8 +1000,10 @@
               <div class="col">정보를 불러오는 중입니다...</div>
             </div>
           </div>
+          <div id="confirmedPaginationContainer" class="pagination-wrapper mt-3"></div>
         </div>
 
+        <!-- <div id="confirmedPaginationContainer" class="mt-3 text-center"></div> -->
 
 
         <!--하단-->
