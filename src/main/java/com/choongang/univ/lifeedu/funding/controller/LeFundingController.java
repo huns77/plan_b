@@ -195,13 +195,14 @@ public class LeFundingController {
         status = (status == null) ? "" : status;
         sort = (sort == null) ? "recent" : sort;
 
+        List<String> statusList = null;
         // status가 CLOSED인 경우, CLOSED_SUCCESS와 CLOSED_FAIL 모두를 포함하도록 처리
         if ("CLOSED".equals(status)) {
-            status = "CLOSED_SUCCESS,CLOSED_FAIL";
-        }
-        // 무조건 검색 실행
-        List<Map<String, Object>> fundingList = leFundingService.getFundingListByKeyword(keyword, category, status,
-                sort);
+        statusList = List.of("CLOSED_SUCCESS", "CLOSED_FAIL");
+    }
+
+        List<Map<String, Object>> fundingList = leFundingService.getFundingListByKeyword(keyword, category, status, statusList, sort);
+
 
         model.addAttribute("fundingList", fundingList);
         model.addAttribute("keyword", keyword);

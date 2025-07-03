@@ -316,14 +316,14 @@ public class LeFundingService {
     }
 
     // 키워드 기반 검색 + 참여자 수 포함
-    public List<Map<String, Object>> getFundingListByKeyword(String keyword, String category, String status,
-            String sort) {
+    public List<Map<String, Object>> getFundingListByKeyword(String keyword, String category, String status, List<String> statusList, String sort) {
         List<Map<String, Object>> resultList = new ArrayList<>();
 
         Map<String, Object> paramMap = new HashMap<>();
         paramMap.put("keyword", keyword);
         paramMap.put("category", category);
         paramMap.put("status", status);
+        paramMap.put("statusList", statusList);
         paramMap.put("sort", sort);
 
         List<LeFundingDto> fundingList = leFundingMapper.selectFundingListByKeyword(paramMap);
