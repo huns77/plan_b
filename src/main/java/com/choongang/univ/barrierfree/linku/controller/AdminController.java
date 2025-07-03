@@ -217,12 +217,19 @@ public class AdminController {
     }
 
     @RequestMapping("updateNoticeProcessManagement")
-    public String updateNoticeProcessManagement(LinkuNoticeDto linkuNoticeDto) {
+    public String updateNoticeProcessManagement(LinkuNoticeDto linkuNoticeDto,
+                                            @RequestParam(value = "uploadFile", required = false) MultipartFile uploadFile) {
 
-        linkuService.updateNotice(linkuNoticeDto);
-
-        return "redirect:/admin/barrierFree/linkuNoticeManagement";
+    // 파일이 업로드된 경우만 새 이미지 저장 및 경로 업데이트
+    if (uploadFile != null && !uploadFile.isEmpty()) {
+        Map<String, String> savedPaths = linkuService.saveImageWithThumbnail(uploadFile);
+        linkuNoticeDto.setFilePath(savedPaths.get("original"));
     }
+
+    linkuService.updateNotice(linkuNoticeDto);
+
+    return "redirect:/admin/barrierFree/linkuNoticeManagement";
+}
 
     @RequestMapping("deleteArticleProcessManagement")
     public String deleteArticleProcessManagement(@RequestParam("id") int id) {
