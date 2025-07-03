@@ -116,6 +116,23 @@
                 });
             }
 
+            const damagedImg = document.getElementById("damagedImg");
+            const infoSection = document.getElementById("damagedInfoSection");
+
+            damagedImg.onload = function () {
+                const width = damagedImg.naturalWidth;
+                const height = damagedImg.naturalHeight;
+
+                if (height / width > 1.2) {
+                    // 세로로 길다 → 가로 배치 (옆에 메모)
+                    infoSection.style.flexDirection = "row";
+                } else {
+                    // 가로로 길거나 정사각형 → 세로 배치 (메모 아래)
+                    infoSection.style.flexDirection = "column";
+                }
+            };
+
+
             // 상태 선택 라디오 변경 시 상세입력창 toggle
             document.querySelectorAll('input[name="returnStatus"]').forEach(el => {
                 el.addEventListener("change", () => {
@@ -1035,31 +1052,24 @@
                 <div class="modal-header" style="background-color: #244568; color: white; border-radius: 0;">
                     <h5 class="modal-title" id="approveRepairModalLabel">수리 완료 확인서</h5>
                 </div>
-                <div class="modal-body m-4 mb-0 py-3 p-4">
+                <div class="modal-body pe-0 mx-4 pb-0 py-3 p-4">
                     <div class="row align-items-stretch">
                         <div class="col"> 
                             <div class="row">
-                                <div id="damagedInfoSection" class="row h-100 p-3 bg-light">
-                                    <div class="fw-normal mb-2" style="font-size: 20px;">파손 정보</div>
-                                    <div class="col-auto">
-                                        <div class="mb-3">
-                                            <img class="damagedImg img-fluid" id="damagedImg" alt="파손 사진" src=""/>
-                                        </div>
+                                <div id="damagedInfoSection" class="d-flex flex-wrap p-3 bg-light">
+                                    <div class="me-3 mb-3">
+                                        <img id="damagedImg" class="img-fluid" alt="파손 사진"
+                                            src="" style="max-width: 100%; height: auto; max-height: 400px; object-fit: contain;">
                                     </div>
-                                    <div class="col">
-                                        <div class="row mb-3">
-                                            <div class="damagedMemo" id="damagedMemo"></div>
-                                        </div>
-                                        <div class="row mb-1 text-muted">
-                                            <div class="col"></div>
-                                            <div class="col-auto px-0 createdAt" id="createdAt"></div>
-                                        </div>
+                                    <div class="flex-grow-1">
+                                        <div id="damagedMemo" class="mb-2"></div>
+                                        <div class="text-end text-muted" id="createdAt"></div>
                                     </div>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col">
-                                    <div id="repairInfoSection" class="row row-gap-2  p-3">
+                                    <div id="repairInfoSection" class="row ps-0 row-gap-2  p-3">
                                         <div class="fw-normal" style="font-size: 20px;">수리 정보 입력</div>
                                         <div class="mb-3">
                                             <label for="repairCost" class="form-label">수리 비용 (₩)</label>
