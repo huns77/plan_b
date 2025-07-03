@@ -22,6 +22,13 @@
       table td.text-center {
         text-align: center !important;
       }
+      .table-fixed th,
+      .table-fixed td {
+        white-space: nowrap; /* 줄바꿈 방지 */
+        overflow: hidden;
+        text-overflow: ellipsis; /* 너무 길면 ... 처리 */
+        text-align: center;
+      }
     </style>
   </head>
   <body>
@@ -84,55 +91,93 @@
               </div>
               <ul class="nav nav-tabs mt-2 mb-3">
                 <li class="nav-item">
-                  <a class="nav-link" th:href="@{/lifeedu/admin/funding(keyword=${param.keyword})}"
-                     th:classappend="${param.status == null or param.status == ''} ? 'active' : ''">전체</a>
+                  <a
+                    class="nav-link"
+                    th:href="@{/lifeedu/admin/funding(keyword=${param.keyword})}"
+                    th:classappend="${param.status == null or param.status == ''} ? 'active' : ''"
+                    >전체</a
+                  >
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" th:href="@{/lifeedu/admin/funding(status='SUBMITTED', keyword=${param.keyword})}"
-                     th:classappend="${#strings.equalsIgnoreCase(param.status, 'SUBMITTED')} ? 'active' : ''">제출</a>
+                  <a
+                    class="nav-link"
+                    th:href="@{/lifeedu/admin/funding(status='SUBMITTED', keyword=${param.keyword})}"
+                    th:classappend="${#strings.equalsIgnoreCase(param.status, 'SUBMITTED')} ? 'active' : ''"
+                    >검토</a
+                  >
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" th:href="@{/lifeedu/admin/funding(status='APPROVED', keyword=${param.keyword})}"
-                     th:classappend="${#strings.equalsIgnoreCase(param.status, 'APPROVED')} ? 'active' : ''">승인</a>
+                  <a
+                    class="nav-link"
+                    th:href="@{/lifeedu/admin/funding(status='APPROVED', keyword=${param.keyword})}"
+                    th:classappend="${#strings.equalsIgnoreCase(param.status, 'APPROVED')} ? 'active' : ''"
+                    >승인</a
+                  >
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" th:href="@{/lifeedu/admin/funding(status='REJECTED', keyword=${param.keyword})}"
-                     th:classappend="${#strings.equalsIgnoreCase(param.status, 'REJECTED')} ? 'active' : ''">반려</a>
+                  <a
+                    class="nav-link"
+                    th:href="@{/lifeedu/admin/funding(status='REJECTED', keyword=${param.keyword})}"
+                    th:classappend="${#strings.equalsIgnoreCase(param.status, 'REJECTED')} ? 'active' : ''"
+                    >반려</a
+                  >
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" th:href="@{/lifeedu/admin/funding(status='OPENED', keyword=${param.keyword})}"
-                     th:classappend="${#strings.equalsIgnoreCase(param.status, 'OPENED')} ? 'active' : ''">오픈</a>
+                  <a
+                    class="nav-link"
+                    th:href="@{/lifeedu/admin/funding(status='OPENED', keyword=${param.keyword})}"
+                    th:classappend="${#strings.equalsIgnoreCase(param.status, 'OPENED')} ? 'active' : ''"
+                    >오픈</a
+                  >
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" th:href="@{/lifeedu/admin/funding(status='CLOSED', keyword=${param.keyword})}"
-                     th:classappend="${#strings.equalsIgnoreCase(param.status, 'CLOSED')} ? 'active' : ''">마감</a>
+                  <a
+                    class="nav-link"
+                    th:href="@{/lifeedu/admin/funding(status='CLOSED_SUCCESS', keyword=${param.keyword})}"
+                    th:classappend="${#strings.equalsIgnoreCase(param.status, 'CLOSED_SUCCESS')} ? 'active' : ''"
+                    >성공</a
+                  >
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" th:href="@{/lifeedu/admin/funding(status='CLOSED_SUCCESS', keyword=${param.keyword})}"
-                     th:classappend="${#strings.equalsIgnoreCase(param.status, 'CLOSED_SUCCESS')} ? 'active' : ''">성공</a>
+                  <a
+                    class="nav-link"
+                    th:href="@{/lifeedu/admin/funding(status='CLOSED_FAIL', keyword=${param.keyword})}"
+                    th:classappend="${#strings.equalsIgnoreCase(param.status, 'CLOSED_FAIL')} ? 'active' : ''"
+                    >실패</a
+                  >
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" th:href="@{/lifeedu/admin/funding(status='CLOSED_FAIL', keyword=${param.keyword})}"
-                     th:classappend="${#strings.equalsIgnoreCase(param.status, 'CLOSED_FAIL')} ? 'active' : ''">실패</a>
+                  <a
+                    class="nav-link"
+                    th:href="@{/lifeedu/admin/funding(status='CLOSED', keyword=${param.keyword})}"
+                    th:classappend="${#strings.equalsIgnoreCase(param.status, 'CLOSED')} ? 'active' : ''"
+                    >종료</a
+                  >
                 </li>
               </ul>
             </div>
 
             <div class="mb-2">
-              <strong>총 <span th:text="${#lists.size(fundingList)}"></span>건</strong>
+              <strong
+                >총
+                <span th:text="${#lists.size(fundingList)}"></span>건</strong
+              >
             </div>
-            <table class="table table-hover align-middle">
+            <table
+              class="table table-bordered table-fixed"
+              style="table-layout: fixed; width: 100%"
+            >
               <thead class="table-light">
                 <tr>
-                  <th class="text-center">번호</th>
-                  <th class="text-center">제목</th>
-                  <th class="text-center">신청자</th>
-                  <th class="text-center">분류</th>
-                  <th class="text-center">성공여부</th>
-                  <th class="text-center">상태</th>
-                  <th class="text-center">기간</th>
-                  <th class="text-center">신청일</th>
-                  <th class="text-center">관리</th>
+                  <th class="text-center" style="width: 50px">번호</th>
+                  <th class="text-start" style="width: 200px">제목</th>
+                  <th class="text-center" style="width: 80px">신청자</th>
+                  <th class="text-center" style="width: 110px">분류</th>
+                  <th class="text-center" style="width: 180px">기간</th>
+                  <th class="text-center" style="width: 100px">신청일</th>
+                  <th class="text-center" style="width: 100px">관리상황</th>
+                  <th class="text-center" style="width: 90px">상태</th>
+                  <th class="text-center" style="width: 80px">삭제</th>
                 </tr>
               </thead>
               <tbody>
@@ -140,11 +185,10 @@
                   <td th:text="${iterStat.count}" style="text-align: center">
                     1
                   </td>
-                  <td>
+                  <td class="text-start">
                     <a
                       th:href="@{/lifeedu/admin/funding/{id}(id=${item.funding.id})}"
                       th:text="${item.funding.title}"
-                      style="text-align: center"
                       >펀딩 제목</a
                     >
                   </td>
@@ -157,96 +201,189 @@
                   >
                     분류
                   </td>
-                  <td>
-                    <span th:if="${item.funding.status == 'CLOSED'}">
-                      <span
-                        th:if="${item.funding.successYn == 'Y'}"
-                        class="badge bg-success"
-                        >성공</span
-                      >
-                      <span
-                        th:if="${item.funding.successYn == 'N'}"
-                        class="badge bg-danger"
-                        >실패</span
-                      >
-                      <span
-                        th:if="${item.funding.successYn == null}"
-                        class="badge bg-secondary"
-                        >판단중</span
-                      >
-                    </span>
-                    <span th:unless="${item.funding.status == 'CLOSED'}"
-                      >-</span
-                    >
-                  </td>
-                  <td>
-                    <form
-                      th:action="@{/lifeedu/admin/funding/updateStatus}"
-                      method="post"
-                      class="d-inline"
-                    >
-                      <input
-                        type="hidden"
-                        name="id"
-                        th:value="${item.funding.id}"
-                      />
-                      <select
-                        name="status"
-                        class="form-select form-select-sm d-inline w-auto"
-                        onchange="this.form.submit()"
-                      >
-                        <option
-                          th:value="SUBMITTED"
-                          th:selected="${item.funding.status == 'SUBMITTED'}"
-                        >
-                          제출
-                        </option>
-                        <option
-                          th:value="APPROVED"
-                          th:selected="${item.funding.status == 'APPROVED'}"
-                        >
-                          승인
-                        </option>
-                        <option
-                          th:value="REJECTED"
-                          th:selected="${item.funding.status == 'REJECTED'}"
-                        >
-                          반려
-                        </option>
-                        <option
-                          th:value="OPENED"
-                          th:selected="${item.funding.status == 'OPENED'}"
-                        >
-                          오픈
-                        </option>
-                        <option
-                          th:value="CLOSED"
-                          th:selected="${item.funding.status == 'CLOSED'}"
-                        >
-                          마감
-                        </option>
-                        <option
-                          th:value="CLOSED_SUCCESS"
-                          th:selected="${item.funding.status == 'CLOSED_SUCCESS'}"
-                        >
-                          성공
-                        </option>
-                        <option
-                          th:value="CLOSED_FAIL"
-                          th:selected="${item.funding.status == 'CLOSED_FAIL'}"
-                        >
-                          실패
-                        </option>
-                      </select>
-                    </form>
-                  </td>
+
                   <td
                     th:text="${(item.funding.openDate != null and item.funding.closeDate != null) ? #temporals.format(item.funding.openDate, 'yyyy-MM-dd') + ' ~ ' + #temporals.format(item.funding.closeDate, 'yyyy-MM-dd') : '기간 미정'}"
                   ></td>
                   <td
                     th:text="${#temporals.format(item.funding.createdAt, 'yyyy-MM-dd')}"
+                    style="text-align: center"
                   >
                     2025-06-30
+                  </td>
+                  <td style="text-align: center">
+                    <th:block th:if="${item.funding.status != 'CLOSED_SUCCESS' and item.funding.status != 'CLOSED_FAIL'}">
+                      <div
+                        class="d-flex align-items-center justify-content-center"
+                      >
+                        <form
+                          th:action="@{/lifeedu/admin/funding/updateStatus}"
+                          method="post"
+                          class="me-1"
+                        >
+                          <input
+                            type="hidden"
+                            name="id"
+                            th:value="${item.funding.id}"
+                          />
+                          <select
+                            name="status"
+                            class="form-select form-select-sm d-inline w-auto"
+                            th:attr="data-current-status=${item.funding.status}"
+                          >
+                            <option value="-" th:selected="${item.funding.status == 'OPENED'}">-</option>
+                            <option
+                              th:if="${item.funding.status == 'OPENED'}"
+                              th:value="REJECTED"
+                              th:selected="${item.funding.status == 'REJECTED'}"
+                            >
+                              반려
+                            </option>
+                            <option
+                              th:if="${item.funding.status != 'OPENED'}"
+                              th:value="SUBMITTED"
+                              th:selected="${item.funding.status == 'SUBMITTED'}"
+                            >
+                              검토
+                            </option>
+                            <option
+                              th:if="${item.funding.status != 'OPENED'}"
+                              th:value="APPROVED"
+                              th:selected="${item.funding.status == 'APPROVED'}"
+                            >
+                              승인
+                            </option>
+                            <option
+                              th:if="${item.funding.status != 'OPENED'}"
+                              th:value="REJECTED"
+                              th:selected="${item.funding.status == 'REJECTED'}"
+                            >
+                              반려
+                            </option>
+                          </select>
+                        </form>
+                      </div>
+                      <!-- Modal -->
+                      <div
+                        class="modal fade"
+                        th:id="'rejectModal__' + ${item.funding.id}"
+                        tabindex="-1"
+                        aria-labelledby="rejectModalLabel"
+                        aria-hidden="true"
+                      >
+                        <div class="modal-dialog">
+                          <div class="modal-content">
+                            <form
+                              th:action="@{/lifeedu/admin/funding/rejectReason}"
+                              method="post"
+                            >
+                              <div class="modal-header">
+                                <h5 class="modal-title" id="rejectModalLabel">
+                                  반려 사유 입력
+                                </h5>
+                                <button
+                                  type="button"
+                                  class="btn-close"
+                                  data-bs-dismiss="modal"
+                                  aria-label="닫기"
+                                ></button>
+                              </div>
+                              <div class="modal-body">
+                                <input
+                                  type="hidden"
+                                  name="fundingId"
+                                  th:value="${item.funding.id}"
+                                />
+                                <input
+                                  type="hidden"
+                                  name="redirect"
+                                  value="list"
+                                />
+                                <textarea
+                                  name="reason"
+                                  class="form-control"
+                                  placeholder="반려 사유를 입력하세요."
+                                  required
+                                ></textarea>
+                              </div>
+                              <div class="modal-footer">
+                                <button
+                                  type="button"
+                                  class="btn btn-secondary"
+                                  data-bs-dismiss="modal"
+                                >
+                                  닫기
+                                </button>
+                                <button type="submit" class="btn btn-danger">
+                                  반려 등록
+                                </button>
+                              </div>
+                            </form>
+                          </div>
+                        </div>
+                      </div>
+                    </th:block>
+                    <th:block th:if="${item.funding.status == 'CLOSED_SUCCESS' or item.funding.status == 'CLOSED_FAIL'}">
+                      <span>-</span>
+                    </th:block>
+                  </td>
+                  <td style="text-align: center">
+                    <span th:switch="${item.funding.status}">
+                      <span th:case="'APPROVED'">대기중</span>
+                      <span th:case="'OPENED'">진행중</span>
+                      <span th:case="'CLOSED_SUCCESS'">펀딩 성공</span>
+                      <span th:case="'CLOSED_FAIL'">펀딩 실패</span>
+                      <span th:case="'REJECTED'">
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-secondary"
+                          data-bs-toggle="modal"
+                          data-bs-target="#reasonModal__[[${item.funding.id}]]"
+                          style="text-align: center"
+                        >
+                          사유보기
+                        </button>
+                        <!-- Modal for REJECTED reason -->
+                        <div
+                          class="modal fade"
+                          id="reasonModal__[[${item.funding.id}]]"
+                          tabindex="-1"
+                          aria-labelledby="reasonModalLabel"
+                          aria-hidden="true"
+                        >
+                          <div class="modal-dialog">
+                            <div class="modal-content">
+                              <div class="modal-header">
+                                <h5 class="modal-title" id="reasonModalLabel">
+                                  반려 사유
+                                </h5>
+                                <button
+                                  type="button"
+                                  class="btn-close"
+                                  data-bs-dismiss="modal"
+                                  aria-label="닫기"
+                                ></button>
+                              </div>
+                              <div class="modal-body">
+                                <p
+                                  th:text="${item.rejectionReason != null ? item.rejectionReason : '사유 없음'}"
+                                ></p>
+                              </div>
+                              <div class="modal-footer">
+                                <button
+                                  type="button"
+                                  class="btn btn-secondary"
+                                  data-bs-dismiss="modal"
+                                >
+                                  닫기
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </span>
+                      <span th:case="*">-</span>
+                    </span>
                   </td>
                   <td>
                     <form
@@ -284,5 +421,62 @@
       integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
       crossorigin="anonymous"
     ></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll("select[name='status']").forEach((select) => {
+          select.addEventListener("change", function (event) {
+            const selectedValue = this.value;
+            const form = this.closest("form");
+            const fundingId = form.querySelector("input[name='id']").value;
+
+            if (selectedValue === "REJECTED") {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+
+              const modalId = `rejectModal__${fundingId}`;
+              const modalElement = document.getElementById(modalId);
+              if (modalElement) {
+                const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+                modal.show();
+
+                // 선택 원래대로 복구 (현재 상태로)
+                const currentStatus = form
+                  .querySelector("select[name='status']")
+                  .getAttribute("data-current-status");
+                Array.from(
+                  form.querySelector("select[name='status']").options
+                ).forEach((opt, i) => {
+                  if (opt.value === currentStatus) {
+                    form.querySelector("select[name='status']").selectedIndex =
+                      i;
+                  }
+                });
+              }
+            } else {
+              const statusLabel = {
+                SUBMITTED: "검토",
+                APPROVED: "승인",
+                OPENED: "오픈",
+                CLOSED: "마감",
+                CLOSED_SUCCESS: "성공",
+                CLOSED_FAIL: "실패",
+              };
+
+              const confirmText = `[${
+                statusLabel[selectedValue] || selectedValue
+              }] 상태로 변경하시겠습니까?`;
+              if (confirm(confirmText)) {
+                form.submit();
+              } else {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                this.selectedIndex = 0;
+              }
+            }
+          });
+        });
+      });
+    </script>
   </body>
 </html>

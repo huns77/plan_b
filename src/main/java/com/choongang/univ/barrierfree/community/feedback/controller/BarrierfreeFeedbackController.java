@@ -90,7 +90,7 @@ public class BarrierfreeFeedbackController {
         if (studentDto == null) {
             return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/feedback"; // 로그인 페이지 URL로 리다이렉트
         }
-        return "barrierFree/community/feedback/writeFeedback";
+        return "barrierfree/community/feedback/writeFeedback";
     }
 
 @RequestMapping("writeFeedbackProcess")

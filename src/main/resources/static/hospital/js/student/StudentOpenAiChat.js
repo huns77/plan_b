@@ -1,10 +1,48 @@
-// src/main/resources/static/hospital/js/student/StudentOpenAiChat.js
+// StudentOpenAiChat.js
+
 document.addEventListener('DOMContentLoaded', () => {
     const chatWindow = document.getElementById('chatWindow');
-    const chatInput  = document.getElementById('chatInput');
-    const sendBtn    = document.getElementById('sendBtn');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const dateEl     = document.getElementById('initialDate');
 
     let isSending = false; // 중복 전송 방지 플래그
+
+    // 오늘 날짜 문자열 생성
+    const d = new Date();
+    dateEl.innerText = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+
+    // 현재 시각 HH:MM 반환
+    function getCurrentTime() {
+        const d = new Date();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${hh}:${mm}`;
+    }
+
+    // AI 타이핑 인디케이터 관리
+    let typingIndicator = null;
+
+    function showTyping() {
+        typingIndicator = document.createElement('div');
+        typingIndicator.className = 'd-flex mb-2';
+        typingIndicator.innerHTML = `
+            <div class="p-2 bg-secondary bg-opacity-25 rounded-3 d-inline-block" style="max-width:70%; word-break:break-word;">
+                <div class="d-flex align-items-baseline mb-1">
+                    <small class="text-light me-2">AI</small>
+                    <span>...</span>
+                </div>
+            </div>`;
+        chatWindow.append(typingIndicator);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function hideTyping() {
+        if (typingIndicator) {
+            typingIndicator.remove();
+            typingIndicator = null;
+        }
+    }
 
     async function sendMessage() {
         if (isSending) return;
@@ -13,52 +51,65 @@ document.addEventListener('DOMContentLoaded', () => {
 
         isSending = true;
         sendBtn.disabled = true;
-        chatInput.value = '';      // 즉시 클리어
+        chatInput.value = '';
         chatInput.focus();
 
-        // 학생 메시지 오른쪽 정렬
+        // 1) 사용자 말풍선
+        const timeStr = getCurrentTime();
         const userDiv = document.createElement('div');
         userDiv.className = 'd-flex justify-content-end mb-2';
         userDiv.innerHTML = `
-      <div class="p-2 bg-white rounded-3" style="max-width:70%;">
-        <small class="text-muted">${studentName}</small>
-        <p class="mb-0">${text}</p>
-      </div>`;
+            <div class="p-2 bg-white rounded-3 d-inline-block" style="max-width:70%; word-break:break-word;">
+                <div class="d-flex align-items-baseline mb-1">
+                    <small class="text-muted me-2">${studentName}</small>
+                    <span>${text}</span>
+                </div>
+                <div class="text-end" style="font-size:0.75rem; color:#6c757d;">${timeStr}</div>
+            </div>`;
         chatWindow.append(userDiv);
         chatWindow.scrollTop = chatWindow.scrollHeight;
 
-        // OpenAI 요청
+        // 2) AI 타이핑 표시
+        showTyping();
+
+        // 3) OpenAI 요청
         try {
             const res = await fetch('/api/hosp/std/openai/message', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ prompt: text })
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({prompt: text})
             });
-            const data   = await res.json();
+            const data = await res.json();
             const aiText = data.answer || '죄송합니다. 응답이 없습니다.';
 
-            // AI 메시지 왼쪽 정렬
+            // 4) AI 응답 말풍선
+            hideTyping();
+            const aiTime = getCurrentTime();
             const aiDiv = document.createElement('div');
             aiDiv.className = 'd-flex mb-2';
             aiDiv.innerHTML = `
-        <div class="p-2 bg-primary text-white rounded-3" style="max-width:70%;">
-          <small class="text-light">AI</small>
-          <p class="mb-0">${aiText}</p>
-        </div>`;
+  <div class="p-2 bg-primary text-white rounded-3 d-inline-block" style="max-width:70%; word-break:break-word;">
+    <div class="d-flex align-items-baseline mb-1">
+      <small class="text-light me-2">AI</small>
+      <span>${aiText}</span>
+    </div>
+    <div class="text-end" style="font-size:0.75rem; color:rgba(255,255,255,0.7);">
+      ${aiTime}
+    </div>
+  </div>`
             chatWindow.append(aiDiv);
             chatWindow.scrollTop = chatWindow.scrollHeight;
         } catch (err) {
             console.error('OpenAI 요청 실패:', err);
+            hideTyping();
         } finally {
             isSending = false;
             sendBtn.disabled = false;
         }
     }
 
-    // 클릭 이벤트
+    // 이벤트 핸들러
     sendBtn.addEventListener('click', sendMessage);
-
-    // Enter 키 처리: IME 조합 중일 때는 무시, 기본 동작 방지
     chatInput.addEventListener('keydown', e => {
         if (e.key === 'Enter' && !e.isComposing) {
             e.preventDefault();

@@ -1,6 +1,8 @@
 package com.choongang.univ.job.career.controller;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,10 +45,19 @@ public class RestJobCareerCompanyController {
         map.put("result", companyDto);
         // 기업 아이디 가지고 오늘자로 통계 내기
         int WeeklyUploadRecruitmentCount = jobCareerCompanyService.findRecruitmentWeeklyCountByCompanyId(companyDto.getId());
-        map.put("WeeklyUploadRecruitmentCount", WeeklyUploadRecruitmentCount);
+        // 특정 회사가 올린 공고 누적 개수
+        int uploadAllRecruitmentCount = jobCareerCompanyService.findAllRecruitmentCountByCompanyId(companyDto.getId());
+        map.put("uploadAllRecruitmentCount", uploadAllRecruitmentCount);
+        // // 기업 아이디 가지고 오늘자로 통계 내기
+        // int WeeklyUploadRecruitmentCount = jobCareerCompanyService.findRecruitmentWeeklyCountByCompanyId(companyDto.getId());
+        // map.put("WeeklyUploadRecruitmentCount", WeeklyUploadRecruitmentCount);
         // 해당 기업의 공고에 오늘 지원한 모든 지원자들 수 통계내기
-        int todayApplyCount = jobCareerCompanyService.findApplyTodayCountByCompanyId(companyDto.getId());
-        map.put("todayApplyCount", todayApplyCount);
+        // int todayApplyCount = jobCareerCompanyService.findApplyTodayCountByCompanyId(companyDto.getId());
+        // map.put("todayApplyCount", todayApplyCount);
+
+        // 해당 기업의 공고에 지원한 모든 지원자들 수 통계내기
+        int allApplyCount = jobCareerCompanyService.findApplyAllCountByCompanyId(companyDto.getId());
+        map.put("allApplyCount", allApplyCount);
         // 회사에 지원이 온 공고 최신TOP 5
         List<Map<String,Object>> fiveRecruitment = jobCareerCompanyService.findTopLatestApplyFiveByCompanyId(companyDto.getId());
         map.put("fiveRecruitment", fiveRecruitment);
@@ -55,10 +66,76 @@ public class RestJobCareerCompanyController {
 
         map.put("topReadCountTitle", topReadCountTitle);
 
+        // 통계값 Service 에서 받아오기
+        int active   = jobCareerCompanyService.findActiveRecruitmentCountByCompanyId(companyDto.getId());
+        int closed   = jobCareerCompanyService.findClosedRecruitmentCountByCompanyId(companyDto.getId());
+        double avg   = jobCareerCompanyService.findAvgApplyPerPostingByCompanyId(companyDto.getId());
+        Map<String,Object> statusCnt = jobCareerCompanyService.findStatusCountByCompanyId(companyDto.getId());
+
+        // JSON 삽입
+        map.put("activeRecruitmentCount", active);
+        map.put("closedRecruitmentCount", closed);
+        map.put("avgApplyPerPosting"   , avg);
+        map.put("statusCount"          , statusCnt);
 
 
         return map;
     }
+
+
+
+    @RequestMapping("monthlyRecruitmentCount")
+    public List<Map<String,Object>> monthlyRecruitmentCount(HttpSession session) {
+
+        ExRelationDto ex = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        if (ex == null) return Collections.emptyList();
+
+        JobCareerExternalCompanyDto company =
+            jobCareerCompanyService.findExternalCompanyByRelationId(ex.getId());
+
+        return jobCareerCompanyService.getMonthlyRecruitmentCount(company.getId());
+    }
+
+    @RequestMapping("openApplyStatusRatio")
+    public Map<String, Integer> openApplyStatusRatio(HttpSession session) {
+        ExRelationDto rel = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        if (rel == null) {
+            return Collections.emptyMap(); // 로그인 안 되어 있을 때는 빈 값 반환
+        }
+
+        JobCareerExternalCompanyDto cmp = jobCareerCompanyService.findExternalCompanyByRelationId(rel.getId());
+
+        return jobCareerCompanyService.getOpenApplyStatusRatio(cmp.getId());
+    }
+
+    @RequestMapping("readCountByPositionTop5")
+    public List<Map<String, Object>> findReadCountByPositionTop5(HttpSession session) {
+        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        Map<String, Object> map = new HashMap<>();
+        List<Map<String, Object>> list = new ArrayList<>();
+        if (exRelationDto == null) {
+            map.put("result", "fail");
+            list.add(map);
+            return list;
+        }
+        // 기업 정보 가져오기
+        JobCareerExternalCompanyDto companyDto = jobCareerCompanyService.findExternalCompanyByRelationId(exRelationDto.getId());
+        map.put("result", companyDto);
+        int companyId = companyDto.getId();
+        return jobCareerCompanyService.findReadCountByPositionTop5(companyId);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
