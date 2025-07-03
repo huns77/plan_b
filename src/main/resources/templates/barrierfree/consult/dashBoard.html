@@ -74,6 +74,7 @@
     <script>
         let disabilityChart = null;
         let monthlyChart = null;
+        let avgRatingChart = null;
 
         function loadSummaryStats() {
             fetch("/api/counselor/summary")
@@ -170,7 +171,67 @@
                 })
                 .catch(console.error);
         }
+        function fetchAvgRatingData() {
+            fetch("/api/counselor/avg-rating")
+                .then(res => res.json())
+                .then(data => {
+                    const labels = data.map(item => item.counselor_name); // 상담사 이름
+                    const avgRatings = data.map(item => item.avg_rating); // 평균 평점
 
+                    // 상담사별 평균 평점 그래프 업데이트
+                    if (avgRatingChart) {
+                        avgRatingChart.data.labels = labels;
+                        avgRatingChart.data.datasets[0].data = avgRatings;
+                        avgRatingChart.update();
+                    } else {
+                        const ctx = document.getElementById("avgRatingChart").getContext("2d");
+                        avgRatingChart = new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: labels,
+                                datasets: [{
+                                    label: '평균 평점',
+                                    data: avgRatings,
+                                    backgroundColor: 'rgba(255, 206, 86, 0.6)',
+                                    borderColor: 'rgba(255, 206, 86, 1)',
+                                    borderWidth: 1
+                                }]
+                            },
+                            options: {
+                                indexAxis: 'y', // 👈 수평 막대!
+                                responsive: true,
+                                scales: {
+                                    x: {
+                                        beginAtZero: true,
+                                        max: 5 // 평점 5점 기준
+                                    }
+                                },
+                                plugins: {
+                                    datalabels: {
+                                        anchor: 'end',
+                                        align: 'right',
+                                        color: '#333',
+                                        font: {
+                                            weight: 'bold'
+                                        },
+                                        formatter: (value) => `${value.toFixed(1)}점`
+                                    },
+                                    legend: {
+                                        display: false
+                                    },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: ctx => `${ctx.raw}점`
+                                        }
+                                    }
+                                }
+                            },
+                            plugins: [ChartDataLabels] // 👈 플러그인 등록
+                        });
+                    }
+                })
+                .catch(console.error);
+        }
 
         // 월별 상담 건수 차트 데이터 조회 및 렌더링
         function fetchMonthlyData(counselorId) {
@@ -227,7 +288,22 @@
         document.addEventListener("DOMContentLoaded", () => {
             loadCounselorList();
             loadSummaryStats();
+            fetchAvgRatingData();
         });
+    </script>
+    <!-- session 확인용: 인터셉터 설정전 임시 스니펫 -->
+    <script>
+    window.addEventListener("DOMContentLoaded", () => {
+    fetch("/api/portal/auth/adminSessionCheck")
+        .then(res => res.json())
+        .then(data => {
+            const {login} = data;
+
+            if (!login) {
+                location.href = "/portal/adminLoginPage";
+            }
+        });
+    });
     </script>
 
 </head>
@@ -365,11 +441,22 @@
                         </div>
                     </div>
                 </div>
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title">상담사별 평균 평점</h6>
+                                <canvas id="avgRatingChart"></canvas> <!-- 여기에 차트가 그려짐 -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
 
             </div> <!-- col-10 종료 -->
         </div> <!-- row 종료 -->
     </div> <!-- container-fluid 종료 -->
-
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
