@@ -236,8 +236,9 @@
                                       label: '수료율 (%)',
                                       data: completeRates,
                                       borderColor: '#FF6384',
+                                      borderWidth: 1.8, 
                                       tension: 0.3,
-                                      pointRadius: 4,
+                                      pointRadius: 3,
                                       pointBackgroundColor: '#FF6384',
                                       yAxisID: 'y2'
                                     },
@@ -250,7 +251,8 @@
                                   ]
                                 },
                                 options: {
-                                  responsive: true,
+  responsive: true,
+  maintainAspectRatio: false,
                                   devicePixelRatio: 3,
                                   scales: {
                                     y: {
@@ -282,7 +284,7 @@
                               </div>
 
                               <script th:inline="javascript">
-                                const dailyViewApplyList = [[${dailyViewApplyList}]] || [];
+                                const dailyViewApplyList = /*[[${dailyViewApplyList}]]*/ [];
 
                                 console.log("📊 일별 조회수/신청수 리스트", dailyViewApplyList);
 
@@ -304,8 +306,9 @@
                                         label: '신청 수',
                                         data: dailyApplyCounts,
                                         borderColor: '#FF6384',
+                                        borderWidth: 1.8,
                                         tension: 0.3,
-                                        pointRadius: 4,
+                                        pointRadius: 3,
                                         pointBackgroundColor: '#FF6384'
                                       },
                                       {
@@ -317,7 +320,8 @@
                                     ]
                                   },
                                   options: {
-                                    responsive: true,
+  responsive: true,
+  maintainAspectRatio: false,
                                     devicePixelRatio: 3,
                                     scales: {
                                       y: { beginAtZero: true }
@@ -349,7 +353,7 @@
                                 </div>
 
                                   <script th:inline="javascript">
-                                    const dailyApplyCloseList = [[${dailyApplyCloseList}]] || [];
+                                    const dailyApplyCloseList = /*[[${dailyApplyCloseList}]]*/ [];
 
                                     const days = dailyApplyCloseList.map(item => {
                                       const rawDate = item.date || item.DATE;
@@ -369,6 +373,7 @@
                                             label: '마감 수',
                                             data: dailyCloses,
                                             borderColor: '#FF6384',
+                                            borderWidth: 1.8,
                                             pointBackgroundColor: '#FF6384',
                                             tension: 0.3,
                                             fill: false
@@ -382,7 +387,8 @@
                                         ]
                                       },
                                       options: {
-                                        responsive: true,
+  responsive: true,
+  maintainAspectRatio: false,
                                         devicePixelRatio: 3,
                                         scales: {
                                           y: { beginAtZero: true }
@@ -423,8 +429,9 @@
                                         label: '수료자 수',
                                         data: completeCounts,
                                         borderColor: '#FF6384',
+                                        borderWidth: 1.8, 
                                         tension: 0.3,
-                                        pointRadius: 4,
+                                        pointRadius: 3,
                                         pointBackgroundColor: '#FF6384'
                                       },
                                       {
@@ -436,7 +443,8 @@
                                     ]
                                   },
                                   options: {
-                                    responsive: true,
+  responsive: true,
+  maintainAspectRatio: false,
                                     devicePixelRatio: 3,
                                     scales: {
                                       y: { beginAtZero: true }
@@ -456,12 +464,12 @@
 
                           <!-- 6] 카테고리별 등록 프로그램 수 -->
                             <div class="col-md-6">
-                              <div class="card shadow-sm h-140">
+                              <div class="card shadow-sm h-100">
                                   <div class="card-header semi-title">카테고리별 프로그램 등록 수</div>
                                   <div class="card-body">
                                   <div class="row align-items-center">
                                       <!-- 도넛 차트 -->
-                                      <div class="col-6">
+                                      <div class="col-6 d-flex align-items-center" style="height: 300px;">
                                       <canvas id="categoryProgramCountChart" style="max-width: 100%;"></canvas>
                                       </div>
 
@@ -485,44 +493,52 @@
 
                                       // 도넛 차트
                                       new Chart(document.getElementById('categoryProgramCountChart'), {
-                                      type: 'doughnut',
-                                      data: {
+                                        type: 'doughnut',
+                                        data: {
                                           labels: donutLabels,
                                           datasets: [{
-                                          data: donutCounts,
-                                          backgroundColor: donutColors
+                                            data: donutCounts,
+                                            backgroundColor: donutColors
                                           }]
-                                      },
-                                      options: {
+                                        },
+                                        options: {
+                                          responsive: true,
+                                          maintainAspectRatio: false,
+                                          devicePixelRatio: window.devicePixelRatio || 2,
                                           cutout: '60%',
                                           plugins: {
-                                          legend: { display: false },
-                                          tooltip: { enabled: false },
-                                          datalabels: {
+                                            legend: { display: false },
+                                            tooltip: { enabled: false },
+                                            datalabels: {
                                               color: '#000',
                                               font: { weight: 'bold', size: 12 },
                                               formatter: (value, context) => {
-                                              const sum = context.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
-                                              const percentage = (value / sum * 100).toFixed(1);
-                                              return percentage + '%';
+                                                const sum = context.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                                                return ((value / sum) * 100).toFixed(1) + '%';
                                               }
+                                            }
                                           }
-                                          }
-                                      },
-                                      plugins: [ChartDataLabels]
+                                        },
+                                        plugins: [ChartDataLabels]
                                       });
 
                                       // 오른쪽 카테고리 텍스트 + 색상 박스 렌더링
                                       const legendList = document.getElementById('categoryLegendList');
                                       donutLabels.forEach((label, index) => {
-                                      const li = document.createElement('li');
-                                      li.className = 'mb-2 d-flex align-items-center';
-                                      li.innerHTML = `
+                                        const count = donutCounts[index];
+                                        const total = donutCounts.reduce((a, b) => a + b, 0);
+                                        const percent = ((count / total) * 100).toFixed(1);
+
+                                        const li = document.createElement('li');
+                                        li.className = 'mb-2 d-flex align-items-center';
+                                        li.innerHTML = `
                                           <span style="display:inline-block; width:12px; height:12px; background-color:${donutColors[index]}; margin-right:8px; border-radius: 2px;"></span>
                                           <span style="font-size: 0.9rem; color: #6c757d;">${label}</span>
-                                      `;
-                                      legendList.appendChild(li);
+                                          <span style="font-size: 0.85rem; color: #444; margin-left: 0.5rem;">${count}개 (${percent}%)</span>
+                                        `;
+                                        legendList.appendChild(li);
                                       });
+
                                   </script>
                                   </div>
                               </div>
@@ -531,9 +547,9 @@
 
                             <!-- 7] 카테고리별 평균 평점 -->
                             <div class="col-md-6">
-                                <div class="card shadow-sm">
+                                <div class="card shadow-sm h-100">
                                 <div class="card-header semi-title">카테고리별 평균 평점</div>
-                                <div class="card-body">
+                                <div class="card-body d-flex align-items-center" style="height: 300px;">
                                     <canvas id="categoryAvgRatingChart" width="600"></canvas>
                                 </div>
                                 </div>
@@ -556,6 +572,8 @@
                                     }]
                                     },
                                     options: {
+                                        responsive: true,
+  maintainAspectRatio: false,
                                     indexAxis: 'y',
                                     devicePixelRatio: 3,
                                     scales: {

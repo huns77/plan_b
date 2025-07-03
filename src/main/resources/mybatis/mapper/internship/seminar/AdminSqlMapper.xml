@@ -347,6 +347,7 @@
   </where>
     GROUP BY DATE_FORMAT(s.recruit_start_date, '%Y-%m'), e.ex_relation_name
     order by month asc, exRelationName ASC
+    
 </select>
 <select id="getApplicationStatusCounts" resultType="map">
   SELECT 
@@ -421,4 +422,17 @@ left join isp_ex_relation e on e.ex_relation_id  = s.agency_id
 group by c.category_name, e.ex_relation_name
 having count > 0;
 </select>
+<select id="getParticipatingAgencyCount" resultType="int">
+    SELECT COUNT(DISTINCT agency_id)
+    FROM isp_seminar
+    <where>
+      1=1
+    <if test="startMonth != null">
+      AND recruit_start_date &gt;= #{startMonth}
+    </if>
+    <if test="endMonth != null">
+      AND recruit_end_date &lt;= #{endMonth}
+    </if>
+    </where>
+  </select>
 </mapper>

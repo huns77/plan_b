@@ -38,6 +38,40 @@
         color: #959595;
     }
 
+    .table th, .table td {
+    padding: 0.45rem 0.6rem !important;
+    font-size: 0.92rem;
+    vertical-align: middle;
+    text-align: center;
+    }
+
+    .table th {
+        background-color: #002855;
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .table td {
+        background-color: #ffffff;
+        color: #333;
+    }
+
+    /* 섹션 간격 */
+    .table-section {
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        padding: 1.2rem 1.5rem;
+        margin-bottom: 1.8rem;
+        background-color: #fdfdfd;
+    }
+
+    /* 섹션 제목 */
+    .table-section h5 {
+        font-weight: bold;
+        margin-bottom: 1rem;
+        color: #002855;
+        font-size: 1.1rem;
+    }
     </style>
 </head>
 <body>
@@ -66,35 +100,46 @@
                         <!-- 학생정보 -->
                         <div class="border p-3 mb-4" style="text-align: center;">
                             <h5 class="fw-bold mb-3">학생 정보</h5>
-                            <table class="table table-bordered table-sm">
-                                <tbody>
-                                    <tr>
-                                        <th class="w-25">학생 이름</th>
-                                        <td th:text="${consult.studentName}"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>학번</th>
-                                        <td th:text="${consult.studentNo}"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>상담 날짜</th>
-                                        <td th:text="${consult.counselDate}"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>신청 일자</th>
-                                        <td th:text="${consult.createdAt}"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>신청 유형</th>
-                                        <td th:text="${consult.typeName}"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>상태</th>
-                                        <td><span class="badge bg-warning text-dark" th:text="${consult.counselState}"></span></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
+                            <table class="table table-bordered table-hover table-sm align-middle text-center shadow-sm">
+                            <!-- 헤더 색 강조 -->
+                            <div class="table-section">
+                                <h5>해당 페이지에서는 학생이 신청한 상담 내역의 세부 정보를 확인하고, 상담 상태를 승인하거나 반려 처리할 수 있습니다. 신청자의 기본 정보와 사전 설문 응답 내용, 최근 변경 이력까지 확인 가능하며, 관리자는 필요한 경우 코멘트를 남기거나 상태를 변경할 수 있습니다.
+상담 신청서의 내용이 충분하지 않거나 보완이 필요한 경우, 반려 사유를 입력하여 학생에게 피드백을 전달하세요.</h5>
+                                <table class="table table-bordered table-hover table-sm shadow-sm">
+                                    <tbody>
+                                        <tr>
+                                            <th class="w-25">학생 이름</th>
+                                            <td th:text="${consult.studentName}"></td>
+                                        </tr>
+                                        <tr>
+                                            <th>학번</th>
+                                            <td th:text="${consult.studentNo}"></td>
+                                        </tr>
+                                        <tr>
+                                            <th>상담 날짜</th>
+                                            <td th:text="${consult.counselDate}"></td>
+                                        </tr>
+                                        <tr>
+                                            <th>신청 일자</th>
+                                            <td th:text="${consult.createdAt}"></td>
+                                        </tr>
+                                        <tr>
+                                            <th>신청 유형</th>
+                                            <td th:text="${consult.typeName}"></td>
+                                        </tr>
+                                        <tr>
+                                            <th>상태</th>
+                                            <td>
+                                                <span th:classappend="
+                                                    ${consult.counselState == '대기'} ? 'badge bg-warning text-dark' :
+                                                    (${consult.counselState == '승인'} ? 'badge bg-primary' : 
+                                                    (${consult.counselState == '반려'} ? 'badge bg-danger' : 'badge bg-secondary'))
+                                                " th:text="${consult.counselState}"></span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
 
                         <!-- 설문응답 -->
                         <div class="border p-3 mb-4" style="text-align: center;">
@@ -142,6 +187,10 @@
                         <div class="border p-3 mb-4">
                             <h5 class="fw-bold mb-3">관리자 코멘트</h5>
                             <textarea class="form-control" rows="3" placeholder="개인적인 메모를 작성해 주세요."></textarea>
+                            <div class="d-flex gap-2 justify-content-end mt-2">
+                                <button type="submit" class="btn btn-outline-primary">등록</button>
+                                <button type="button" class="btn btn-outline-secondary">수정</button>
+                            </div>
                         </div>
 
                         <!-- 버튼 영역 -->

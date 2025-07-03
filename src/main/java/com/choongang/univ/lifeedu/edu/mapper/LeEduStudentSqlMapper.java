@@ -287,4 +287,10 @@ public interface LeEduStudentSqlMapper {
 
     // 게시글에서 조회수 올리는 메소드
     public void updateReadCountByArticleId(int lectureArticleId);
+
+    // 수료 여부 확인
+    public LeEnrollmentDto findLectureIsPass(
+        @Param("studentId") int studentId,
+        @Param("enrollmentId") int enrollmentId
+    );
 }
