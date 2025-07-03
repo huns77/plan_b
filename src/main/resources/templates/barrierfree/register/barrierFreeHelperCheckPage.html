@@ -345,11 +345,19 @@ document.querySelectorAll('.content-input-btn').forEach(button => {
   const saveBtn = document.getElementById('modalSaveBtn');
   if (saveBtn) {
     saveBtn.addEventListener('click', function() {
+      const present = document.querySelector('input[name="present"]:checked').value;
+      const statusDetail = document.getElementById('statusDetail').value.trim();
+
+      // validation: '이상 있음'인데 상세 내용이 비어 있으면 경고
+      if (present === '이상 있음' && statusDetail === '') {
+        alert('이상이 있다면 상세 내용을 입력해주세요.');
+        return;
+      }
       const dto = {
         matchingId: document.getElementById('modalMatchingId').value,
         weekId: document.getElementById('modalWeekId').value,
-        present: document.querySelector('input[name="present"]:checked').value,
-        statusDetail: document.getElementById('statusDetail').value
+        present,
+        statusDetail
       };
 
       fetch('/api/barrierFree/register/presentProcess', {
