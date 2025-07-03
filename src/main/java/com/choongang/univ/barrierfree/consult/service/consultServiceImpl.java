@@ -326,6 +326,10 @@ public class consultServiceImpl {
         return consultSqlMapper.countMonthlyCounselingByCounselor(counselorId);
     }
 
+    public List<Map<String,Object>> getAverageRatings(){
+        return consultSqlMapper.reviewAvgById();
+    }
+
     public int countTotalConsulting() {
         return consultSqlMapper.countTotalConsulting();
     }

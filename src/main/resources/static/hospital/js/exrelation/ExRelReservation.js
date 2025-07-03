@@ -249,8 +249,10 @@ function reservationByDate(date) {
             const box = document.getElementById('colReservationDateListBox');
             box.innerHTML = '';
 
+
             list.forEach((resv, idx) => {
-                const row = document.querySelector('#template .rowEachReservation').cloneNode(true);
+                const row = document.querySelector('#template .rowEachReservationHtml').cloneNode(true);
+                console.log(row);
                 row.dataset.reservationId = resv.id;
                 row.querySelector('.spanReservationName').innerText  = resv.name;
                 row.querySelector('.spanReservationStdNo').innerText = `(${resv.studentNo})`;

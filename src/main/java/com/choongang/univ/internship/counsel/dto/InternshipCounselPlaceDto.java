@@ -12,4 +12,6 @@ public class InternshipCounselPlaceDto {
 	private String address;
 	private String imageLink;
 	private LocalDateTime createdAt;
+	private String isDeleted;
+
 }
