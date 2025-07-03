@@ -88,15 +88,19 @@ document.addEventListener('DOMContentLoaded', () => {
             const aiDiv = document.createElement('div');
             aiDiv.className = 'd-flex mb-2';
             aiDiv.innerHTML = `
-  <div class="p-2 bg-primary text-white rounded-3 d-inline-block" style="max-width:70%; word-break:break-word;">
-    <div class="d-flex align-items-baseline mb-1">
-      <small class="text-light me-2">AI</small>
-      <span>${aiText}</span>
-    </div>
-    <div class="text-end" style="font-size:0.75rem; color:rgba(255,255,255,0.7);">
-      ${aiTime}
-    </div>
-  </div>`
+            <div class="p-2 bg-primary text-white rounded-3 d-inline-block" style="max-width:70%; word-break:break-word;">
+                <div class="d-flex align-items-baseline mb-1">
+                    <small class="text-light me-2" style="white-space: nowrap;">AI:</small>
+                    <span>${aiText
+                        .replace(/\r\n/g, '\n')     // CRLF 통일
+                        .replace(/\n/g, '<br>')}
+                    </span>
+                </div>
+                <div class="text-end" style="font-size:0.75rem; color:rgba(255,255,255,0.7);">
+                    ${aiTime}
+                </div>
+            </div>`;
+
             chatWindow.append(aiDiv);
             chatWindow.scrollTop = chatWindow.scrollHeight;
         } catch (err) {
