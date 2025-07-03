@@ -176,13 +176,13 @@ public String applyToProgramProcess(
 public String showStudentMyApplicationList(HttpSession session, Model model) {
     StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
 
-    // ✅ 로그인 사용자 정보 동기화
+    // 로그인 사용자 정보 동기화
     if (loginUser != null && session.getAttribute("studentLoginInfo") == null) {
         session.setAttribute("studentLoginInfo", loginUser);
     }
 
     if (loginUser == null) {
-        return "redirect:/portal/studentLoginPage";
+        return "redirect:/portal/studentLoginPage?redirectUrl=/job/program/student/showStudentMyApplicationList";
     }
 
     int studentId = loginUser.getId();
