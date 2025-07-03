@@ -175,6 +175,11 @@ public class HospExRelServiceImpl implements  HospExRelService{
     }
 
     @Override
+    public StudentDto getSearchStudent(String str) {
+        return hospExRelSqlMapper.selectForSearch(str);
+    }
+
+    @Override
     public void postChart(List<HospDiseaseDto> hospDiseaseDtoList, List<HospRxMeRequestDto> hospRxMeRequestDtoList, HospChartRequestDto hospChartRequestDto, List<MultipartFile> multipartFileList) {
         hospExRelSqlMapper.insertChart(hospChartRequestDto);
 
