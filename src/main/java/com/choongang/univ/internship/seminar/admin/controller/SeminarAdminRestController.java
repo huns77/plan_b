@@ -308,6 +308,4 @@ public class SeminarAdminRestController {
         }
         return map;
     }
-
-    
 }

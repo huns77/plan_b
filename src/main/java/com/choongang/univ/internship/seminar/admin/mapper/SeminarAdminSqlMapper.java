@@ -94,6 +94,8 @@ public interface SeminarAdminSqlMapper {
 
     //카테고리, 기관 별 세미나 수
     public List<Map<String,Object>> getCategoryAgencyCount(InternshipDashboardDto internshipDashboardDto);
+    //참여 기관 수
+    public int getParticipatingAgencyCount(InternshipDashboardDto internshipDashboardDto);
 }
 
 
