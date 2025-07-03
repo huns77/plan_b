@@ -223,34 +223,66 @@ values (4, 5, 3, 3, 1,'주의10');
 
 
 insert into hosp_disease (dis3_id, name)
-values (1, '병명1');
+values (1, '감기');
 insert into hosp_disease (dis3_id, name)
-values (2, '병명2');
+values (2, '인후염');
 insert into hosp_disease (dis3_id, name)
-values (1, '병명3');
+values (1, '편도선염');
 insert into hosp_disease (dis3_id, name)
-values (2, '병명4');
+values (2, '급성 위염');
 insert into hosp_disease (dis3_id, name)
-values (3, '병명5');
+values (3, '장염');
 insert into hosp_disease (dis3_id, name)
-values (4, '병명6');
+values (4, '요통');
 insert into hosp_disease (dis3_id, name)
-values (5, '병명7');
+values (5, '알레르기 비염');
+insert into hosp_disease (dis3_id, name)
+values (5, '고혈압');
+insert into hosp_disease (dis3_id, name)
+values (5, '당뇨병');
+insert into hosp_disease (dis3_id, name)
+values (5, '역류성 식도염');
+insert into hosp_disease (dis3_id, name)
+values (5, '피부염');
 
 insert into hosp_medicine (med3_id, name)
-values (1, '약명1');
+values (1, '타이레놀');
 insert into hosp_medicine (med3_id, name)
-values (1, '약명2');
+values (1, '부루펜');
 insert into hosp_medicine (med3_id, name)
-values (3, '약명3');
+values (3, '지르텍');
 insert into hosp_medicine (med3_id, name)
-values (2, '약명4');
+values (2, '클라리틴');
 insert into hosp_medicine (med3_id, name)
-values (4, '약명5');
+values (4, '넥시움');
 insert into hosp_medicine (med3_id, name)
-values (2, '약명6');
+values (2, '개비스콘');
 insert into hosp_medicine (med3_id, name)
-values (1, '약명7');
+values (1, '가스터');
+insert into hosp_medicine (med3_id, name)
+values (1, '로프민');
+insert into hosp_medicine (med3_id, name)
+values (1, '비오플');
+insert into hosp_medicine (med3_id, name)
+values (1, '포스파루겔');
+insert into hosp_medicine (med3_id, name)
+values (1, '부스코판');
+insert into hosp_medicine (med3_id, name)
+values (1, '미오날');
+insert into hosp_medicine (med3_id, name)
+values (1, '디오반');
+insert into hosp_medicine (med3_id, name)
+values (1, '노바스크');
+insert into hosp_medicine (med3_id, name)
+values (1, '코자');
+insert into hosp_medicine (med3_id, name)
+values (1, '글루코파지');
+insert into hosp_medicine (med3_id, name)
+values (1, '아마릴');
+insert into hosp_medicine (med3_id, name)
+values (1, '리도멕스');
+insert into hosp_medicine (med3_id, name)
+values (1, '더모베이트');
 
 #
 # insert into hosp_doc (name, registration_no, gender, birth, comment, specialty, phone, room)
