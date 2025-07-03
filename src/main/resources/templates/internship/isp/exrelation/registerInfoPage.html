@@ -110,6 +110,25 @@
 
     <script>
 
+        // 이메일 유효성 검사
+        function validateEmail() {
+            const emailInput = document.getElementById("email").value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (emailInput === "") {
+                alert("이메일을 입력해 주세요.");
+                return false;
+            }
+
+            if (!emailRegex.test(emailInput)) {
+                alert("이메일 형식이 올바르지 않습니다.");
+                return false;
+            }
+
+            // 유효하면 true 반환
+            return true;
+        }
+
         // phone 하이픈 붙이기
         function formatPhoneNumber(phoneNumber) {
             phoneNumber = phoneNumber.replace(/\D/g, "");
@@ -204,6 +223,10 @@
         // 스피너
         document.addEventListener("DOMContentLoaded", function () {
             const spinner = document.getElementById("page-loading-spinner");
+            const emailInput = document.getElementById("email");
+            const emailError = document.getElementById("emailError");
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const emailRow = emailInput.closest(".row.mb-4");
 
             if (!spinner) return;
 
@@ -231,6 +254,26 @@
                     spinner.classList.remove("d-none");
                 });
             });
+
+            // 입력할 때마다 검사
+            emailInput.addEventListener("input", function() {
+                const value = emailInput.value.trim();
+
+                if (value === "") {
+                    emailError.textContent = "이메일을 입력해 주세요.";
+                    emailRow.classList.remove("mb-4");
+                    emailRow.classList.add("mb-2");
+                } else if (!emailRegex.test(value)) {
+                    emailError.textContent = "이메일 형식이 올바르지 않습니다.";
+                    emailRow.classList.remove("mb-4");
+                    emailRow.classList.add("mb-2");
+                } else {
+                    emailError.textContent = ""; // 유효하면 메시지 비움
+                    emailRow.classList.remove("mb-2");
+                    emailRow.classList.add("mb-4");
+                }
+            });
+
         });
 
         window.addEventListener("pageshow", function (event) {
@@ -298,7 +341,16 @@
                             <span>이메일</span>
                         </div>
                         <div class="col-3">
-                            <input type="text" class="form-control w-100" name="email">
+                            <div class="row">
+                                <div class="col">
+                                    <input type="text" class="form-control w-100" name="email" id="email" placeholder="예: example@example.com">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col" style="font-size: small; margin-left: 1em;">
+                                    <span id="emailError" class="text-danger"></span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 

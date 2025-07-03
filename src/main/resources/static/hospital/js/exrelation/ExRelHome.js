@@ -259,6 +259,7 @@ function renderRx(info) {
     const bodyBox   = modalEl.querySelector('#modalBodyBox');
     bodyBox.innerHTML = '';
     const templateRx = document.querySelector('#template .rowEachRx').cloneNode(true);
+    templateRx.querySelector('.modalStdName').innerText  = info.name;
     templateRx.querySelector('.modalStdNo').innerText  = info.studentNo;
     templateRx.querySelector('.modalGender').innerText = info.gender === 'M' ? '남' : '여';
     bodyBox.appendChild(templateRx);
