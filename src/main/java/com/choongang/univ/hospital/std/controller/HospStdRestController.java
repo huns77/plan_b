@@ -18,19 +18,19 @@ import java.util.Map;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/hosp/std")
+@RequestMapping("api/hosp/std")
 public class HospStdRestController {
 
     private final HospStdService hospStdService;
 
     private static final String SESSION_ATTR = "studentLoginInfo";
 
-    @GetMapping("/reservationList")
+    @GetMapping("reservationList")
     public List<HospResDetailDto> reservationList() {
         return hospStdService.getReservationListForStudent();
     }
 
-    @GetMapping("/loginInfo")
+    @GetMapping("loginInfo")
     public ResponseEntity<StudentDto> loginInfo(HttpSession session) {
         StudentDto login = (StudentDto) session.getAttribute(SESSION_ATTR);
         if (login == null) {
@@ -41,7 +41,7 @@ public class HospStdRestController {
         return ResponseEntity.ok(login);
     }
 
-    @GetMapping("/reservationCheck")
+    @GetMapping("reservationCheck")
     public List<HospResDetailDto> reservationCheck(
             HttpSession session
     ) {
@@ -49,7 +49,7 @@ public class HospStdRestController {
         return hospStdService.getStudentReservation(studentDto.getId());
     }
 
-    @RequestMapping("/cancelReservation")
+    @RequestMapping("cancelReservation")
     public Map<String, Object> cancelReservation(
             @RequestParam("id") int id
     ) {
@@ -57,7 +57,7 @@ public class HospStdRestController {
         return Map.of("result", "success");
     }
 
-    @GetMapping("/studentChart")
+    @GetMapping("studentChart")
     public List<HospPtWithStudentDto> studentChart(
             HttpSession session
     ) {
@@ -70,7 +70,7 @@ public class HospStdRestController {
         return hospStdService.getStudentChart(studentDto.getId());
     }
 
-    @PostMapping("/reserve")
+    @PostMapping("reserve")
     public Map<String , Object> reserve(
             HttpSession session,
             @RequestBody HospResRequestDto hospResRequestDto
