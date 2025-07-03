@@ -403,7 +403,7 @@ public class JobProgramAdminServiceImpl {
         return appliedCount == 0 ? 0 : Math.round((reviewCount * 100.0 / appliedCount) * 10) / 10.0;
     }
 
-    public double getAverageRating() {
+    public Double getAverageRating() {
         return jobProgramAdminMapper.findAverageRating();
     }
 

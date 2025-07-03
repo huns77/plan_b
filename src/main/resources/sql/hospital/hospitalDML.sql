@@ -56,7 +56,7 @@ values (3, '2025-06-30', '11:00');
 insert into hosp_res (std_id, time_id, comment)
 values (62, 114, '아파1');
 insert into hosp_res (std_id, time_id, comment)
-values (62, 113, '아파1');
+values (62, 8, '복통');
 
 insert into hosp_res (std_id, time_id, comment)
 values (62, 159, '7월1일');
@@ -284,6 +284,101 @@ values (1, '리도멕스');
 insert into hosp_medicine (med3_id, name)
 values (1, '더모베이트');
 
-#
-# insert into hosp_doc (name, registration_no, gender, birth, comment, specialty, phone, room)
-# values ('화타', '010101-1111111', 'M', '2001-01-01', '안녕하세요 화타입니다', 'surgery', '010-1010-1010', '101호');
+
+insert into hosp_pt (std_id, doc_id, comment, temp, created_at)
+values (62, 3, '비염', 36.0, '2025-05-26');
+
+insert into hosp_dx (pt_id, symptom, history, medication, dx, guide, created_at)
+values (1, '비염', '알레르기 비염', '비염약', '비염', '비염약 처방', '2025-05-26');
+
+insert into hosp_dx_dis (dx_id, dis_id, created_at)
+values (1, 7, '2025-05-26');
+
+insert into hosp_rx (dx_id, expiry, created_at)
+values (1, 3, '2025-05-26');
+
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, created_at)
+values (1, 3, 3, 2, 1, '2025-05-26');
+
+insert into hosp_receipt (dx_id, amount, created_at)
+values (1, 20000, '2025-05-26');
+
+insert into hosp_payment (receipt_id, method, created_at)
+values (1, 'KAKAO', '2025-05-26');
+
+
+
+insert into hosp_pt (std_id, doc_id, comment, temp, created_at)
+values (62, 3, '복통', 36.0, '2025-05-30 14:00');
+
+insert into hosp_dx (pt_id, symptom, history, exam, judge, dx, guide, created_at)
+values (2, '복통', '과민성 대장 증후군', '청진', '복부 가스','장염', '지사제, 정장제 처방', '2025-05-30  14:00');
+
+insert into hosp_dx_dis (dx_id, dis_id, created_at)
+values (2, 5, '2025-05-30  14:00');
+
+insert into hosp_rx (dx_id, expiry, created_at)
+values (2, 3, '2025-05-30  14:00');
+
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, created_at)
+values (2, 8, 3, 2, 1, '2025-05-30  14:00');
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, created_at)
+values (2, 9, 3, 2, 1, '2025-05-30  14:00');
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, created_at)
+values (2, 10, 3, 2, 1, '2025-05-30  14:00');
+
+insert into hosp_receipt (dx_id, amount, created_at)
+values (2, 20000, '2025-05-30  14:00');
+
+insert into hosp_payment (receipt_id, method, created_at)
+values (2, 'KAKAO', '2025-05-30  14:00');
+
+
+
+insert into hosp_pt (std_id, doc_id, comment, temp, created_at)
+values (62, 3, '감기', 36.0, '2025-06-11 10:00');
+
+insert into hosp_dx (pt_id, symptom, exam, temp, medication,judge, dx, guide, created_at)
+values (3, '감기', '후두경 검사', '38.4','일반 감기약','감기 몸살','감기', '해열진통제 처방', '2025-06-11 10:00');
+
+insert into hosp_dx_dis (dx_id, dis_id, created_at)
+values (3, 1, '2025-06-11 10:00');
+
+insert into hosp_rx (dx_id, expiry, created_at)
+values (3, 3, '2025-06-11 10:00');
+
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, created_at)
+values (3, 1, 3, 2, 1, '2025-06-11 10:00');
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, created_at)
+values (3, 2, 3, 2, 1, '2025-06-11 10:00');
+
+insert into hosp_receipt (dx_id, amount, created_at)
+values (3, 20000, '2025-06-11 10:00');
+
+insert into hosp_payment (receipt_id, method, created_at)
+values (3, 'KAKAO', '2025-06-11 10:00');
+
+
+
+insert into hosp_pt (std_id, doc_id, comment, temp, created_at)
+values (62, 3, '역류성 식도염', 36.0, '2025-06-20 11:00');
+
+insert into hosp_dx (pt_id, symptom, exam, judge, dx, guide, created_at)
+values (4, '역류성 식도염', '후두경 검사', '식도염','역류성 식도염', '위산 분비 억제제 처방', '2025-06-20 11:00');
+
+insert into hosp_dx_dis (dx_id, dis_id, created_at)
+values (4, 10, '2025-06-20 11:00');
+
+insert into hosp_rx (dx_id, expiry, created_at)
+values (4, 3, '2025-06-20 11:00');
+
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, created_at)
+values (4, 5, 3, 2, 1, '2025-06-20 11:00');
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, created_at)
+values (4, 7, 3, 2, 1, '2025-06-20 11:00');
+
+insert into hosp_receipt (dx_id, amount, created_at)
+values (4, 20000, '2025-06-20 11:00');
+
+insert into hosp_payment (receipt_id, method, created_at)
+values (4, 'KAKAO', '2025-06-20 11:00')

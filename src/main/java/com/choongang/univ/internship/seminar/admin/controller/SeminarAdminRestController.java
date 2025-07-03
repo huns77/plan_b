@@ -128,9 +128,11 @@ public class SeminarAdminRestController {
     }
     @GetMapping("/getSeminarRoomDeatil")
     public Map<String,Object> getSeminarRoomList(@RequestParam("roomId")int roomId){
-        Map<String,Object> map = new HashMap<>();        
+        Map<String,Object> map = new HashMap<>();
+        List<InternshipSeminarRoomDto> roomList = seminarRoomImageServiceImpl.getSeminarRoomById(roomId);
         List<InternshipSeminarRoomImgDto> roomImgList = seminarRoomImageServiceImpl.getImagesBySeminarRoomId(roomId);
         map.put("images", roomImgList);
+        map.put("room", roomList);
 
         return map;
     }
