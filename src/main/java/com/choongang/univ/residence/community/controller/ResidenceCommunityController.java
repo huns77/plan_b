@@ -305,6 +305,10 @@ public class ResidenceCommunityController {
         int accessPermitted = 0;
         int registerPermitted = 0;
         
+        int userIdOnModal = 0;
+        String userNicknameOnModal = "";
+        String userProfileIntroductionOnModal = "";
+        
         int boardCount = 0;
         ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
         List<ResidenceCommunityBoardDto> residenceCommunityBoardDtoList = new ArrayList<>();
@@ -461,6 +465,9 @@ public class ResidenceCommunityController {
 
         model.addAttribute("accessPermitted", accessPermitted);
         model.addAttribute("registerPermitted", registerPermitted);
+        model.addAttribute("userIdOnModal", userIdOnModal);
+        model.addAttribute("userNicknameOnModal", userNicknameOnModal);
+        model.addAttribute("userProfileIntroductionOnModal", userProfileIntroductionOnModal);
         model.addAttribute("boardCount", boardCount);
         model.addAttribute("residenceCommunityBoardDto", residenceCommunityBoardDto); // Dto
         model.addAttribute("residenceCommunityBoardDtoList", residenceCommunityBoardDtoList); // Dto + List
@@ -611,6 +618,11 @@ public class ResidenceCommunityController {
 
         int accessPermitted = 0;
         int registerPermitted = 0;
+        
+        int userIdOnModal = 0;
+        String userNicknameOnModal = "";
+        String userProfileIntroductionOnModal = "";
+        
         int residenceCommunityUserId = 0;
         int boardCount = 0;
         ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
@@ -898,6 +910,9 @@ public class ResidenceCommunityController {
 
         model.addAttribute("accessPermitted", accessPermitted);
         model.addAttribute("registerPermitted", registerPermitted);
+        model.addAttribute("userIdOnModal", userIdOnModal);
+        model.addAttribute("userNicknameOnModal", userNicknameOnModal);
+        model.addAttribute("userProfileIntroductionOnModal", userProfileIntroductionOnModal);
         model.addAttribute("residenceCommunityUserId", residenceCommunityUserId);
         model.addAttribute("boardCount", boardCount);
         model.addAttribute("residenceCommunityBoardDto", residenceCommunityBoardDto);

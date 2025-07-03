@@ -27,7 +27,7 @@ public interface SeminarAdminSqlMapper {
     public void insertSeminarRoomImage(InternshipSeminarRoomImgDto internshipSeminarRoomImgDto);
 
     // 해당 세미나실 이미지 목록
-    public List<InternshipSeminarRoomImgDto> selectImagesBySeminarRoomId(int seminarRoomId);
+    public List<InternshipSeminarRoomImgDto> getImagesBySeminarRoomId(int seminarRoomId);
 
     // 승인대기 세미나 목록
     public List<InternshipSeminarDto> findSeminarByStatus(String status);

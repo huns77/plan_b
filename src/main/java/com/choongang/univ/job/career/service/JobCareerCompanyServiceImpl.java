@@ -308,6 +308,11 @@ public class JobCareerCompanyServiceImpl {
         return jobCareerCompanyMapper.findRecruitmentWeeklyCountByCompanyId(companyId);
     }
 
+    // 특정 회사가 올린 공고 누적 개수
+    public int findAllRecruitmentCountByCompanyId(int companyId) {
+        return jobCareerCompanyMapper.findAllRecruitmentCountByCompanyId(companyId);
+    }
+
     // 회사에 지원이 온 공고 최신TOP 5
     public List<Map<String,Object>> findTopLatestApplyFiveByCompanyId(int companyId) {
         List<Map<String,Object>> map = jobCareerCompanyMapper.findTopLatestApplyFiveByCompanyId(companyId);
@@ -330,10 +335,66 @@ public class JobCareerCompanyServiceImpl {
         return jobCareerCompanyMapper.findApplyTodayCountByCompanyId(companyId);
     }
 
+    // 회사에 지원한 누적 지원자 수
+    public int findApplyAllCountByCompanyId(int companyId) {
+        return jobCareerCompanyMapper.findApplyAllCountByCompanyId(companyId);
+    }
+
     // 기업이 올린 진행 중 공고 중에서 가장 조회 수 높은 채용 공고 제목
     public Map<String,Object> findTopReadCountTitle(int companyId) {
         return jobCareerCompanyMapper.findTopReadCountTitle(companyId);
     }
+
+    public int findActiveRecruitmentCountByCompanyId(int companyId){
+        return jobCareerCompanyMapper.findActiveRecruitmentCountByCompanyId(companyId);
+    }
+    public int findClosedRecruitmentCountByCompanyId(int companyId){
+        return jobCareerCompanyMapper.findClosedRecruitmentCountByCompanyId(companyId);
+    }
+    public double findAvgApplyPerPostingByCompanyId(int companyId){
+        return jobCareerCompanyMapper.findAvgApplyPerPostingByCompanyId(companyId);
+    }
+    public Map<String,Object> findStatusCountByCompanyId(int companyId){
+        return jobCareerCompanyMapper.findStatusCountByCompanyId(companyId);
+    }
+
+    public List<Map<String,Object>> getMonthlyRecruitmentCount(int companyId) {
+        return jobCareerCompanyMapper.findMonthlyRecruitmentCount(companyId);
+    }
+
+
+    public Map<String, Integer> getOpenApplyStatusRatio(int companyId) {
+        Map<String, Object> raw = jobCareerCompanyMapper.selectOpenApplyStatusRatio(companyId);
+
+        Map<String, Integer> result = new HashMap<>();
+        result.put("apply_complete", toInt(raw.get("apply_complete")));
+        result.put("pass",           toInt(raw.get("pass")));
+        result.put("fail",           toInt(raw.get("fail")));
+
+        return result;
+    }
+
+    private int toInt(Object value) {
+        if (value == null) return 0;
+        if (value instanceof Number) {
+            return ((Number) value).intValue();
+        }
+
+        try {
+            return Integer.parseInt(value.toString());
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    public List<Map<String, Object>> findReadCountByPositionTop5(int companyId) {
+        return jobCareerCompanyMapper.findReadCountByPositionTop5(companyId);
+    }
+
+
+
+
+
 
 
 

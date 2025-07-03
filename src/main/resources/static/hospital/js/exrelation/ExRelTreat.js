@@ -1,6 +1,7 @@
 window.addEventListener("DOMContentLoaded", () => {
     renderWaitingList();
     // setInterval(renderWaitingList, 3000);
+    setupStudentSearch();
 
     showWaitingListBtnAction();
     showReservationListBtnAction();
@@ -19,7 +20,7 @@ function setupVisitHistoryPagination(list, listContainer, paginationContainer, u
     let currentPage = 1;
 
     // id 내림차순
-    list.sort((a, b) => b.hospDxDetailDto.id - a.hospDxDetailDto.id);
+    list.sort((a, b) => b.id - a.id);
 
     function renderPage(page) {
         currentPage = page;
@@ -146,34 +147,56 @@ const renderMedicine = function (id, name) {
 };
 
 const renderModalPersonalChart = function (patient) {
-    fetch(`/api/hosp/exrelation/personalChart?stdId=${patient['stdId']}`)
+    fetch(`/api/hosp/exrelation/personalChart?stdId=${patient.stdId}`)
         .then(response => response.json())
         .then(list => {
 
-            const modalTitleChartName = document.getElementById('modalTitleChartName');
-            modalTitleChartName.innerText = patient['name'];
+            // --- 기존 기본 정보 세팅 ---
+            document.getElementById('modalTitleChartName').innerText = patient.name;
+            document.getElementById('modalChartStdName').innerText = patient.name;
 
-            const modalChartGender = document.getElementById('modalChartGender');
-            modalChartGender.innerText = patient['gender'] === 'F' ? '여성' : '남성';
+            const genderElem = document.getElementById('modalChartGender');
+            genderElem.innerText = patient.gender === 'F' ? '여성' : '남성';
 
-            const modalChartStdNo = document.getElementById('modalChartStdNo');
-            modalChartStdNo.innerText = patient['studentNo'];
+            document.getElementById('modalChartStdNo').innerText = patient.studentNo;
 
-            const modalChartTemp = document.getElementById('modalChartTemp');
-            modalChartTemp.innerText = patient['temp'];
+            // --- 체온(row) 처리 ---
+            const tempVal  = patient.temp;
+            const tempElem = document.getElementById('modalChartTemp');
+            const tempRow  = tempElem.closest('.row');
+            if (tempVal != null && tempVal !== 'null') {
+                tempElem.innerText = tempVal;
+                tempRow.style.display = '';
+            } else {
+                tempRow.style.display = 'none';
+            }
 
-            const modalChartComment = document.getElementById('modalChartComment');
-            modalChartComment.innerText = patient['comment'];
+            // --- 증상(row) 처리 ---
+            const commentVal  = patient.comment;
+            const commentElem = document.getElementById('modalChartComment');
+            const commentRow  = commentElem.closest('.row');
+            if (commentVal != null && commentVal !== 'null') {
+                commentElem.innerText = commentVal;
+                commentRow.style.display = '';
+            } else {
+                commentRow.style.display = 'none';
+            }
 
-            const modalChartIsEr = document.getElementById('modalChartIsEr');
-            modalChartIsEr.innerText = patient['er'] === true ? '응급' : '';
+            // --- 응급 여부(row) 처리 ---
+            const erVal = patient.er;
+            const erElem = document.getElementById('modalChartIsEr');
+            const erRow  = erElem.closest('.row');
+            if (erVal === true) {
+                erElem.innerText = '응급';
+                erRow.style.display = '';
+            } else {
+                erRow.style.display = 'none';
+            }
 
-            const colModalVisitHistoryListBox = document.getElementById('colModalVisitHistoryListBox');
-            colModalVisitHistoryListBox.innerHTML = '';
-
-            const modalContainer = document.getElementById('colModalVisitHistoryListBox');
-            const modalPagination = document.getElementById('modalVisitHistoryPagination');
-            setupVisitHistoryPagination(list, modalContainer, modalPagination, /*useBootstrap=*/true);
+            // --- 내원 이력 페이징 ---
+            const listBox       = document.getElementById('colModalVisitHistoryListBox');
+            const paginationBox = document.getElementById('modalVisitHistoryPagination');
+            setupVisitHistoryPagination(list, listBox, paginationBox, true);
 
             popupModalPersonalChart();
         });
@@ -427,7 +450,7 @@ const tempImg = function () {
             reader.onload = e => {
                 const img = document.createElement('img');
                 img.src = e.target.result;
-                img.className = 'img-fluid rounded';
+                img.className = 'img-fluid rounded-0';
                 img.style.maxHeight = '6rem';
                 img.style.objectFit = 'cover';
                 img.style.display = 'inline-block';
@@ -912,7 +935,7 @@ function attachAutocomplete(inputId, apiPath, onSelect) {
 
     // 드롭다운 박스
     const box = document.createElement('div');
-    box.className = 'list-group position-absolute w-100';
+    box.className = 'list-group position-absolute w-100 rounded-0';
     box.style.top    = `${inputEl.offsetHeight}px`;
     box.style.zIndex = '1000';
     inputEl.parentNode.appendChild(box);
@@ -1080,3 +1103,73 @@ const updateCurrentDateTime = function() {
         dateTimeElement.textContent = formattedDateTime;
     }
 };
+
+
+// ─────────────────────────────────────────────────────────────────
+// ❾ 학생 검색 & 드롭다운 → 개인 차트 모달 띄우기
+// ─────────────────────────────────────────────────────────────────
+function setupStudentSearch() {
+    const input = document.getElementById('profPasswordInput');
+    // 검색창 부모를 position:relative 로 잡아야 절대위치 드롭다운이 제대로 붙습니다.
+    input.parentNode.style.position = 'relative';
+
+    // 드롭다운 컨테이너 생성
+    const dropdown = document.createElement('div');
+    dropdown.id = 'searchDropdown';
+    dropdown.className = 'list-group position-absolute rounded-0';
+    dropdown.style.top = `${input.offsetHeight}px`;
+    dropdown.style.left = '0';
+    dropdown.style.fontSize = '0.8rem';
+    dropdown.style.width = '100%';
+    dropdown.style.zIndex = '1000';
+    dropdown.style.display = 'none'; // 초기 숨김
+    input.parentNode.appendChild(dropdown);
+
+    // Enter 키로 검색
+    input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+            const q = input.value.trim();
+            if (!q) return;
+            fetch(`/api/hosp/exrelation/searchStudent?str=${encodeURIComponent(q)}`)
+                .then(res => res.ok ? res.json() : Promise.reject(res.status))
+                .then(student => {
+                    dropdown.innerHTML = '';
+                    // 단일 결과만 반환한다고 가정
+                    const item = document.createElement('button');
+                    item.type = 'button';
+                    item.className = 'list-group-item list-group-item-action';
+                    item.textContent = `${student.name} (${student.studentNo})`;
+                    // 클릭 시 개인 차트 모달 띄우기
+                    item.addEventListener('click', () => {
+                        // renderModalPersonalChart → fetch로 차트 데이터를 채우고 팝업 띄우는 내부 로직
+                        renderModalPersonalChart({
+                            stdId:      student.id,
+                            name:       student.name,
+                            studentNo:  student.studentNo,
+                            gender:     student.gender,
+                            birth:      student.birth,
+                            // 아래 필드는 없으면 빈값으로
+                            temp:       null,
+                            comment:    null,
+                            er:         false
+                        });
+                        dropdown.style.display = 'none';
+                        input.value = '';
+                    });
+                    dropdown.appendChild(item);
+                    dropdown.style.display = 'block';
+                })
+                .catch(err => {
+                    console.error('학생 검색 오류:', err);
+                    dropdown.style.display = 'none';
+                });
+        }
+    });
+
+    // 외부 클릭 시 드롭다운 숨기기
+    document.addEventListener('click', e => {
+        if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.style.display = 'none';
+        }
+    });
+}

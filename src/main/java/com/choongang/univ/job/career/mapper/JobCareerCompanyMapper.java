@@ -83,11 +83,34 @@ public interface JobCareerCompanyMapper {
     public Map<String,Object> findCompanyDataById(int companyId);
     // 특정 회사가 일주일간 올린 공고 개수
     public int findRecruitmentWeeklyCountByCompanyId(int companyId);
+    // 특정 회사가 올린 공고 누적 개수
+    public int findAllRecruitmentCountByCompanyId(int companyId);
     // 회사에 지원이 온 공고 최신 TOP 5
     public List<Map<String,Object>> findTopLatestApplyFiveByCompanyId(int companyId);
+    // 회사에 지원한 누적 지원자 수
+    public int findApplyAllCountByCompanyId(int companyId);
     // 오늘 회사에 지원한 지원자 수
     public int findApplyTodayCountByCompanyId(int companyId);
     // 기업이 올린 진행 중 공고 중에서 가장 조회 수 높은 채용 공고 제목
     public Map<String,Object> findTopReadCountTitle(int companyId);
+
+    // 통계를 위한 메서드
+    public int findActiveRecruitmentCountByCompanyId(int companyId);
+    public int findClosedRecruitmentCountByCompanyId(int companyId);
+    public double findAvgApplyPerPostingByCompanyId(int companyId);
+    public Map<String,Object> findStatusCountByCompanyId(int companyId);
+
+    List<Map<String,Object>> findMonthlyRecruitmentStatsByCompanyId(int companyId);
+    List<Map<String,Object>> findMonthlyApplicationStatsByCompanyId(int companyId);
+    Map<String,Object>       findApplicationStatusDistribution(int companyId);
+
+
+    List<Map<String,Object>> findMonthlyRecruitmentCount(@Param("companyId") int companyId);
+    Map<String, Object> selectOpenApplyStatusRatio(@Param("companyId") int companyId);
+
+    List<Map<String, Object>> findReadCountByPositionTop5(int companyId);
+
+
+
 
 }
