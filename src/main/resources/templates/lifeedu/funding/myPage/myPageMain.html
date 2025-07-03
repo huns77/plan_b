@@ -219,13 +219,39 @@
 
                   <!-- 탭 -->
                   <div class="container mt-4">
+                    <div class="row text-center mb-4">
+                      <div class="col">
+                        <div class="p-3 border rounded shadow-sm">
+                          <div class="text-muted">제안한 펀딩</div>
+                          <div class="fs-4 fw-bold text-primary" th:text="${myProposalList.size()}">0</div>
+                        </div>
+                      </div>
+                      <div class="col">
+                        <div class="p-3 border rounded shadow-sm">
+                          <div class="text-muted">참여한 펀딩</div>
+                          <div class="fs-4 fw-bold text-info" th:text="${myParticipatedList.size()}">0</div>
+                        </div>
+                      </div>
+                      <div class="col">
+                        <div class="p-3 border rounded shadow-sm">
+                          <div class="text-muted">작성한 댓글</div>
+                          <div class="fs-4 fw-bold text-warning" th:text="${myComments.size()}">0</div>
+                        </div>
+                      </div>
+                      <div class="col">
+                        <div class="p-3 border rounded shadow-sm">
+                          <div class="text-muted">작성한 Q&amp;A</div>
+                          <div class="fs-4 fw-bold text-danger" th:text="${myQna.size()}">0</div>
+                        </div>
+                      </div>
+                    </div>
                     <div class="row mt-4">
                       <ul
-                        class="nav nav-tabs w-100 d-flex text-center"
+                        class="nav nav-tabs justify-content-center text-center"
                         id="myPageTab"
                         role="tablist"
                       >
-                        <li class="nav-item col" role="presentation">
+                        <li class="nav-item mx-3" role="presentation">
                           <button
                             class="nav-link active"
                             id="proposed-tab"
@@ -238,7 +264,7 @@
                             펀딩
                           </button>
                         </li>
-                        <li class="nav-item col" role="presentation">
+                        <li class="nav-item mx-3" role="presentation">
                           <button
                             class="nav-link"
                             id="participated-tab"
@@ -251,7 +277,7 @@
                             참여한 펀딩
                           </button>
                         </li>
-                        <li class="nav-item col" role="presentation">
+                        <li class="nav-item mx-3" role="presentation">
                           <button
                             class="nav-link"
                             id="comments-tab"
@@ -263,7 +289,7 @@
                             <i class="bi bi-chat-dots-fill me-1"></i>작성한 댓글
                           </button>
                         </li>
-                        <li class="nav-item col" role="presentation">
+                        <li class="nav-item mx-3" role="presentation">
                           <button
                             class="nav-link"
                             id="qna-tab"
@@ -295,6 +321,7 @@
                             <th>상태</th>
                             <th>등록일</th>
                             <th>진행률</th>
+                            <th>기타</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -309,15 +336,41 @@
                             <td
                               th:text="${map.categoryLabel != null ? map.categoryLabel : '카테고리없음'}"
                             ></td>
-                            <td
-                              th:text="${map.statusLabel != null ? map.statusLabel : '상태없음'}"
-                            ></td>
+                            <td>
+                              <span th:if="${map.statusLabel == '반려됨'}" th:text="${map.statusLabel}">반려됨</span>
+                              <span th:unless="${map.statusLabel == '반려됨'}" th:text="${map.statusLabel}">상태없음</span>
+                            </td>
                             <td
                               th:text="${map.funding != null && map.funding.createdAt != null ? #temporals.format(map.funding.createdAt,'yyyy-MM-dd') : '날짜없음'}"
                             ></td>
                             <td
                               th:text="${map.participantCount != null && map.funding != null && map.funding.goalCount != null ? map.participantCount + '명 / ' + map.funding.goalCount + '명' : '0명 / 0명'}"
                             ></td>
+                            <td>
+                              <span th:if="${map.statusLabel == '반려됨'}">
+                                <a href="#" data-bs-toggle="modal" th:attr="data-bs-target='#rejectReasonModal' + ${map.funding.id}">
+                                  사유보기
+                                </a>
+
+                                <!-- Modal for Rejection Reason -->
+                                <div class="modal fade" th:id="'rejectReasonModal' + ${map.funding.id}" tabindex="-1" aria-hidden="true">
+                                  <div class="modal-dialog">
+                                    <div class="modal-content">
+                                      <div class="modal-header">
+                                        <h5 class="modal-title">반려 사유</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                      </div>
+                                      <div class="modal-body">
+                                        <p th:text="${#maps.containsKey(map, 'rejectionReason') and map.rejectionReason != null ? map.rejectionReason : '사유 없음'}"></p>
+                                      </div>
+                                      <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </span>
+                            </td>
                           </tr>
                         </tbody>
                       </table>
@@ -355,9 +408,7 @@
                             <td
                               th:text="${map.studentName != null ? map.studentName : '이름없음'}"
                             ></td>
-                            <td
-                              th:text="${map.funding != null && map.funding.createdAt != null ? #temporals.format(map.funding.createdAt,'yyyy-MM-dd') : '날짜없음'}"
-                            ></td>
+                           <td th:text="${map.participatedAt != null ? map.participatedAt.substring(0, 10) : '참여일 없음'}"></td>
                           </tr>
                         </tbody>
                       </table>
@@ -444,7 +495,13 @@
       th:replace="~{common/studentFooter::studentFooter}"
       style="background: #e9ecef"
     ></div>
-
+    <script>
+      function showReason(button) {
+        const reason = button.getAttribute('data-reason');
+        const modalBody = document.getElementById('modalReasonContent');
+        modalBody.innerText = reason || '사유가 등록되지 않았습니다.';
+      }
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
   </body>
 </html>

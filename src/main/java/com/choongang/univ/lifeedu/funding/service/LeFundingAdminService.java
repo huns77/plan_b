@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Comparator;
+import java.math.BigDecimal;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -163,7 +165,7 @@ public class LeFundingAdminService {
                     statusLabel = "알 수 없음";
                     break;
             }
-            
+
             resultMap.put("status", status);
             resultMap.put("statusLabel", statusLabel);
             resultMap.put("count", count);
@@ -173,4 +175,162 @@ public class LeFundingAdminService {
 
         return resultList;
     }
+
+    // 전체 펀딩 수
+    public int countTotalFunding() {
+        return leFundingAdminMapper.countTotalFunding();
+    }
+
+    // 선택된 월 기준 펀딩 수 조회
+    public List<Map<String, Object>> countFundingByMonth(String month) {
+        return leFundingAdminMapper.countFundingByMonth(month);
+    }
+
+    // 카테고리별 펀딩 수
+    public List<Map<String, Object>> countFundingByCategory() {
+        List<Map<String, Object>> resultList = leFundingAdminMapper.countFundingByCategoryByMonth(null);
+
+        // 정렬 기준 정의
+        Map<String, Integer> orderMap = Map.of(
+            "CURRICULUM", 1,
+            "SUPPORT", 2,
+            "WELFARE", 3,
+            "ETC", 4
+        );
+
+        // 정렬 수행
+        resultList.sort(Comparator.comparingInt(
+            m -> orderMap.getOrDefault((String) m.get("category"), 999)
+        ));
+
+        return resultList;
+    }
+
+    // 펀딩 성공률 계산
+    public Map<String, Object> getFundingSuccessRate() {
+        Map<String, Object> result = new HashMap<>();
+        Map<String, Object> rawData = leFundingAdminMapper.getFundingSuccessRate();
+
+        long successCount = (rawData.get("success_count") != null) ? (long) rawData.get("success_count") : 0L;
+        long totalClosed = (rawData.get("total_closed") != null) ? (long) rawData.get("total_closed") : 0L;
+
+        double successRate = 0.0;
+        double failRate = 0.0;
+
+        if (totalClosed > 0) {
+            successRate = (double) successCount * 100.0 / totalClosed;
+            failRate = 100.0 - successRate;
+        }
+
+        result.put("successRate", successRate);
+        result.put("failRate", failRate);
+        result.put("successCount", successCount);
+        result.put("totalClosed", totalClosed);
+
+        return result;
+    }
+
+    // 월별 전체 펀딩 수 조회
+    public int countTotalFundingByMonth(String month) {
+        return leFundingAdminMapper.countTotalFundingByMonth(month);
+    }
+
+    // 월별 펀딩 성공률 계산
+    public Map<String, Object> getFundingSuccessRateByMonth(String month) {
+        Map<String, Object> result = new HashMap<>();
+        Map<String, Object> rawData = leFundingAdminMapper.getFundingSuccessRateByMonth(month);
+
+        BigDecimal successCountDecimal = (rawData.get("success_count") != null)
+            ? new BigDecimal(String.valueOf(rawData.get("success_count")))
+            : BigDecimal.ZERO;
+        BigDecimal totalClosedDecimal = (rawData.get("total_closed") != null)
+            ? new BigDecimal(String.valueOf(rawData.get("total_closed")))
+            : BigDecimal.ZERO;
+
+        long successCount = successCountDecimal.longValue();
+        long totalClosed = totalClosedDecimal.longValue();
+
+        double successRate = 0.0;
+        double failRate = 0.0;
+
+        if (totalClosed > 0) {
+            successRate = (double) successCount * 100.0 / totalClosed;
+            failRate = 100.0 - successRate;
+        }
+
+        result.put("successRate", successRate);
+        result.put("failRate", failRate);
+        result.put("successCount", successCount);
+        result.put("totalClosed", totalClosed);
+
+        return result;
+    }
+
+    // 월별 카테고리별 펀딩 수 조회
+    public List<Map<String, Object>> countFundingByCategoryByMonth(String month) {
+        List<Map<String, Object>> resultList = leFundingAdminMapper.countFundingByCategoryByMonth(month);
+
+        // 정렬 기준 정의
+        Map<String, Integer> orderMap = Map.of(
+            "CURRICULUM", 1,
+            "SUPPORT", 2,
+            "WELFARE", 3,
+            "ETC", 4
+        );
+
+        // 정렬 수행
+        resultList.sort(Comparator.comparingInt(
+            m -> orderMap.getOrDefault((String) m.get("category"), 999)
+        ));
+
+        return resultList;
+    }
+
+    // 월별 상태별 펀딩 수 조회
+   public List<Map<String, Object>> countFundingByStatusByMonth(String month) {
+    List<Map<String, Object>> resultList = new ArrayList<>();
+    List<Map<String, Object>> statusList = leFundingAdminMapper.countFundingByStatusByMonth(month);
+
+    for (Map<String, Object> statusMap : statusList) {
+        Map<String, Object> resultMap = new HashMap<>();
+        String status = (String) statusMap.get("status");
+        long count = (long) statusMap.get("count");
+
+        String statusLabel;
+        switch (status) {
+            case "SUBMITTED":
+                statusLabel = "제출";
+                break;
+            case "APPROVED":
+                statusLabel = "승인";
+                break;
+            case "REJECTED":
+                statusLabel = "반려";
+                break;
+            case "OPENED":
+                statusLabel = "오픈";
+                break;
+            case "CLOSED":
+                statusLabel = "마감";
+                break;
+            case "CLOSED_SUCCESS":
+                statusLabel = "펀딩 성공";
+                break;
+            case "CLOSED_FAIL":
+                statusLabel = "펀딩 실패";
+                break;
+            default:
+                statusLabel = "알 수 없음";
+                break;
+        }
+
+        resultMap.put("status", status);
+        resultMap.put("statusLabel", statusLabel);
+        resultMap.put("count", count);
+
+        resultList.add(resultMap);
+    }
+
+    return resultList;
+}
 }

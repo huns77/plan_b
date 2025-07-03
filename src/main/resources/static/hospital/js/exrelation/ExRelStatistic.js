@@ -5,8 +5,8 @@ window.addEventListener("DOMContentLoaded", () => {
     loadVisitorsTrend(
         7,
         "visitorsThisWeekChart",
-        "spanReservationDate",
-        "spanReservationCountDate"
+        // "spanReservationDate",
+        // "spanReservationCountDate"
     );
 
     // 2) 일별 수납 (7일)

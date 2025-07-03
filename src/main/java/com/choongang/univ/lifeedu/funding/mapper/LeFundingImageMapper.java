@@ -17,5 +17,5 @@ public interface LeFundingImageMapper {
     public LeFundingImageDto selectFundingImageById(@Param("imageId") int imageId);
 
     // 4. 이미지 삭제
-    public int deleteFundingImageById(@Param("imageId") int imageId);
+    public int deleteFundingImageById(int fundingId);
 }

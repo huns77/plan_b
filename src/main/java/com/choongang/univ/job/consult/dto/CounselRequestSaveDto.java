@@ -12,7 +12,7 @@ public class CounselRequestSaveDto {
     private int jobCounselorId;
     private int counselTypeId;
     private LocalDate counselDate;
-    private LocalDateTime counselTime;
+    private String counselTime;
     private String interestJob;
     private String jobReadyState;
     private String wishPoint;

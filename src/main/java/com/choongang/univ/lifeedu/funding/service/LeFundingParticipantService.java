@@ -38,6 +38,7 @@ public class LeFundingParticipantService {
             // 3. Map에 담아서 리턴용 리스트에 추가
             map.put("leFundingParticipantDto", leFundingParticipantDto);
             map.put("leStudentDto", leStudentDto);
+            map.put("participatedAt", leFundingParticipantDto.getParticipatedAt());
 
             dataList.add(map);
         }

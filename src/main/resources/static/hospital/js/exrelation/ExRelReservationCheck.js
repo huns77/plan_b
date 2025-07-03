@@ -91,7 +91,7 @@ const generateTimeButtons = async () => {
 
             // 개방된 시간인 경우
             if (openedTimes.includes(time)) {
-                btn.className = "btn btn-secondary text-white opacity-75 opened-time"; // opened-time 클래스 추가
+                btn.className = "btn btn-secondary text-white opacity-75 rounded-0 opened-time"; // opened-time 클래스 추가
                 btn.innerHTML = `<s>${time}</s>`;
                 btn.onclick = () => {
                     // 선택 중 서로 다른 종류인지 체크
@@ -308,7 +308,7 @@ const loadReservationList = async () => {
                 <div class="row small text-secondary">
                     <div class="col">예약 등록일: ${resv.createdAt.substring(0, 10)} - ${resv.createdAt.substring(11, 16)}</div>
                     <div class="col text-end">
-                        <button class="btn btn-sm btn-outline-danger" onclick="cancelReservation(${resv.id})">
+                        <button class="btn btn-sm btn-outline-danger rounded-0" onclick="cancelReservation(${resv.id})">
                             예약 취소
                         </button>
                     </div>

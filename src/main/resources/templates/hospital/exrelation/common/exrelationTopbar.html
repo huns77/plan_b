@@ -1,35 +1,9 @@
 <div th:fragment="exrelationTopbar">
 
-    <script src="/hospital/js/exrelation/common/ExRelTopbar.js"></script>
+    <script src="/hospital/js/exrelation/common/ExRelTopbar.js" ></script>
 
 
     <div class="row py-2 align-items-center">
-
-        <!--        <div class="col">-->
-        <!--            <div class="row mx-5 rounded align-items-center" >-->
-        <!--                -->
-        <!--                <div class="col-auto" style="font-size: 1.1rem">-->
-        <!--                    접수-->
-        <!--                </div>-->
-
-        <!--                <div class="col"></div>-->
-
-
-        <!--                <div class="col-auto box-height border border-1 rounded">-->
-        <!--                    <div class="row align-items-center">-->
-        <!--                        <div class="col-1 text-center">-->
-        <!--                            <i class="bi bi-search"></i>-->
-        <!--                        </div>-->
-        <!--                        <div class="col-10">-->
-        <!--                            <input id="profPasswordInput" type="password"-->
-        <!--                                   class="form-control form-control-sm border-0 shadow-none"-->
-        <!--                                   placeholder="환자 차트 검색">-->
-        <!--                        </div>-->
-        <!--                    </div>-->
-        <!--                </div>-->
-
-        <!--            </div>-->
-        <!--        </div>-->
 
         <div id="registerBtn" class="col-auto ms-5 btn" style="font-size: 1.1rem">
             접수
@@ -44,10 +18,20 @@
                     <i class="bi bi-search"></i>
                 </div>
                 <div class="col-10">
-                    <input id="profPasswordInput" type="password"
-                           class="form-control form-control-sm border-0 shadow-none"
-                           placeholder="환자 검색">
+                    <!-- form 태그로 감싸고 id 추가 -->
+                    <form id="searchForm" class="position-relative">
+                        <input id="searchStudent" type="text"
+                               class="form-control form-control-sm border-0 shadow-none"
+                               placeholder="환자 검색" autocomplete="off">
+                        <!-- 검색 결과 드롭다운 -->
+                        <ul id="searchDropdown"
+                            class="list-group position-absolute w-100 d-none"
+                            style="z-index:1000; top:100%; left:0;">
+                            <!-- JS 로 <li>들을 채웁니다 -->
+                        </ul>
+                    </form>
                 </div>
+
             </div>
         </div>
 
@@ -131,4 +115,112 @@
         </div>
     </div>
 
+    <!-- 학생 예약·진료 기록 모달 -->
+    <div class="modal fade rounded-0" id="modalStudentInfo" tabindex="-1" aria-labelledby="modalStudentInfoLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalStudentInfoLabel">학생 정보</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- 예약 섹션 -->
+                    <h5 class="fw-bold mb-3">진료 예약</h5>
+                    <div id="modalReservationList">
+                        <!-- JavaScript 로 여기에 #template .rowEachReservation 이 복제되어 들어갑니다 -->
+                    </div>
+                    <hr/>
+                    <!-- 진료 기록 섹션 -->
+                    <h5 class="fw-bold mb-3">진료 기록</h5>
+                    <div id="modalChartList">
+                        <!-- JavaScript 로 여기에 #template .rowEachTreat 이 복제되어 들어갑니다 -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 템플릿 (예약/진료 리스트) -->
+    <div id="template" class="d-none">
+
+        <!-- 예약 템플릿 -->
+        <div class="row rowEachReservation mt-2">
+            <div class="col-12">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center gx-3">
+                            <div class="col-4">
+                                <span class="stdName"></span>
+                                <small class="text-muted">(<span class="stdNo"></span>)</small>
+                                <span class="text-muted">- 담당의사: <span class="docName"></span></span>
+                            </div>
+                            <div class="col-auto"></div>
+                            <div class="col-3">
+                                <span class="fw-semibold">증상 :</span>
+                                <span class="resComment"></span>
+                            </div>
+                            <div class="col"></div>
+                            <div class="col-3 text-end">
+                                <span class="fw-semibold">일시 :</span>
+                                <span class="resDate"></span> - <span class="resTime"></span>
+                            </div>
+                            <div class="col-auto">
+                                <button class="btn btn-outline-danger btn-sm reservationCancelBtn">예약 취소</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 진료 기록 템플릿 -->
+        <div class="row rowEachTreat mt-2">
+            <div class="col-12">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center gx-3">
+                            <!-- 기존 정보들 -->
+                            <div class="col-4">
+                                <span class="stdName"></span>
+                                <small class="text-muted">(<span class="stdNo"></span>)</small>
+                                <span class="text-muted">- 담당의사: <span class="docName"></span></span>
+                            </div>
+                            <div class="col-auto"></div>
+                            <div class="col-3">
+                                <span class="fw-semibold">증상 :</span>
+                                <span class="resComment"></span>
+                            </div>
+                            <div class="col"></div>
+                            <div class="col-3 text-end">
+                                <span class="fw-semibold">일시 :</span>
+                                <span class="resDate"></span> - <span class="resTime"></span>
+                            </div>
+                        </div>
+
+                        <!-- ↓ 추가: 결제 정보 섹션 -->
+                        <div class="receipt-section mt-3 d-none">
+                            <h6 class="fw-bold">결제 정보</h6>
+                            <div class="row mb-2">
+                                <div class="col-4 fw-bold">금액</div>
+                                <div class="col-8 receiptAmount"></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-4 fw-bold">결제수단</div>
+                                <div class="col-8 receiptMethod"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
 </div>
+
+
