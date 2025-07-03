@@ -410,6 +410,20 @@
         WHERE DATE(jca.created_at) = CURDATE() AND jcrp.external_company_id = #{companyId}
     </select>
 
+    <!-- 회사에 지원한 누적 지원자 수 -->
+    <select id="findApplyAllCountByCompanyId" resultType="int">
+        SELECT COUNT(*) FROM job_career_application jca
+        INNER JOIN job_career_recruitment_posting jcrp ON jca.recruitment_id = jcrp.id
+        WHERE jcrp.external_company_id = #{companyId}
+    </select>
+
+    <!-- 특정 회사 누적 공고 개수 -->
+    <select id="findAllRecruitmentCountByCompanyId" resultType="int">
+        SELECT COUNT(*)
+        FROM job_career_recruitment_posting
+        WHERE external_company_id = #{companyId}
+    </select>
+
     <!-- 특정 회사가 일주일간 올린 공고 개수 -->
     <select id="findRecruitmentWeeklyCountByCompanyId" resultType="int">
         SELECT COUNT(*)
@@ -426,6 +440,85 @@
         WHERE jcrp.external_company_id = #{companyId} AND (jcrp.is_end = 'N' OR jcrp.apply_deadline &gt;= CURDATE())
         ORDER BY jcrp.read_count DESC
         LIMIT 1
+    </select>
+
+
+    <!-- 진행 중 공고 -->
+    <select id="findActiveRecruitmentCountByCompanyId" resultType="int">
+        SELECT COUNT(*)
+        FROM job_career_recruitment_posting
+        WHERE external_company_id = #{companyId}
+            AND is_end = 'N'
+            AND apply_deadline &gt;= CURDATE()
+    </select>
+
+    <!-- 마감된 공고 -->
+    <select id="findClosedRecruitmentCountByCompanyId" resultType="int">
+        SELECT COUNT(*)
+        FROM job_career_recruitment_posting
+        WHERE external_company_id = #{companyId}
+            AND (is_end = 'Y' OR apply_deadline &lt; CURDATE())
+    </select>
+
+    <!-- 공고당 평균 지원자 수 (소수 2자리) -->
+    <select id="findAvgApplyPerPostingByCompanyId" resultType="double">
+        SELECT IFNULL(ROUND(COUNT(jca.id) / NULLIF(COUNT(DISTINCT jcrp.id),0),2),0)
+        FROM job_career_recruitment_posting jcrp
+        LEFT JOIN job_career_application jca ON jca.recruitment_id = jcrp.id
+        WHERE jcrp.external_company_id = #{companyId}
+    </select>
+
+    <!-- 지원 결과 분포 -->
+    <select id="findStatusCountByCompanyId" resultType="map">
+        SELECT
+            SUM(CASE WHEN apply_result = '지원완료' THEN 1 ELSE 0 END) AS apply_complete,
+            SUM(CASE WHEN apply_result = '서류합격' THEN 1 ELSE 0 END) AS pass,
+            SUM(CASE WHEN apply_result = '불합격'   THEN 1 ELSE 0 END) AS fail
+        FROM job_career_application jca
+        INNER JOIN job_career_recruitment_posting jcrp
+            ON jca.recruitment_id = jcrp.id
+        WHERE jcrp.external_company_id = #{companyId}
+    </select>
+
+
+
+    <select id="findMonthlyRecruitmentCount" resultType="map">
+        SELECT
+            DATE_FORMAT(created_at, '%Y-%m') AS month,
+            COUNT(*) AS cnt
+        FROM job_career_recruitment_posting
+        WHERE external_company_id = #{companyId}
+        GROUP BY DATE_FORMAT(created_at, '%Y-%m')
+        ORDER BY month
+    </select>
+
+
+    <select id="selectOpenApplyStatusRatio" resultType="map">
+        SELECT
+            COALESCE(SUM(CASE WHEN jca.apply_result = '지원완료' THEN 1 END), 0) AS apply_complete,
+            COALESCE(SUM(CASE WHEN jca.apply_result = '서류합격' THEN 1 END), 0) AS pass,
+            COALESCE(SUM(CASE WHEN jca.apply_result = '불합격'   THEN 1 END), 0) AS fail
+        FROM job_career_application jca
+        JOIN job_career_recruitment_posting jcrp ON jca.recruitment_id = jcrp.id
+        WHERE jcrp.external_company_id = #{companyId} AND jcrp.is_end = 'N' AND jcrp.apply_deadline &gt;= CURRENT_DATE
+    </select>
+
+    <!-- 직무별 공고 조회수 합산해서 top 5 -->
+    <select id="findReadCountByPositionTop5" resultType="map">
+        SELECT
+            jcmwc.name AS middle_cate_name,
+            MAX(jcrp.title) AS top_recruitment_title,
+            SUM(jcrp.read_count) AS total_read_count,
+            COUNT(jcrp.id) AS recruitment_count
+        FROM job_career_recruitment_posting jcrp
+        INNER JOIN job_career_recruitment_work_category jcrwc ON jcrp.id = jcrwc.recruitment_id
+        INNER JOIN job_career_middle_work_category jcmwc ON jcrwc.middle_work_category_id = jcmwc.id
+        INNER JOIN job_career_major_work_catgory jcmajorwc ON jcmwc.major_category_id = jcmajorwc.id
+        INNER JOIN job_career_external_company jcec ON jcrp.external_company_id = jcec.id
+        WHERE jcrp.external_company_id = #{companyId} AND (jcrp.apply_deadline &gt;= CURDATE() OR jcrp.is_end = 'N')
+        GROUP BY jcmwc.id, jcmwc.name
+        ORDER BY total_read_count DESC
+        LIMIT 5
     </select>
 
 

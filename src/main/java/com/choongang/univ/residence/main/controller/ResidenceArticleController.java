@@ -34,4 +34,6 @@ public class ResidenceArticleController {
 
         return "redirect:/admin/residence/manage/articles";
     }
+
+    
 }
