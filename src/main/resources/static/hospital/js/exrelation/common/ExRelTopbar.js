@@ -7,6 +7,90 @@ window.addEventListener("DOMContentLoaded", () => {
     initStudentSearch();
 });
 
+function setupBootstrapPagination(list, pageSize, listContainer, pageContainer, renderRow) {
+    let currentPage = 1;
+    const totalPages = () => Math.ceil(list.length / pageSize);
+
+    function renderPage(page) {
+        currentPage = page;
+        listContainer.innerHTML = '';
+        const start = (page - 1) * pageSize;
+        list.slice(start, start + pageSize)
+            .forEach(item => renderRow(item, listContainer));
+        renderControls();
+    }
+
+    function renderControls() {
+        pageContainer.innerHTML = '';
+        if (list.length <= pageSize) return;  // threshold
+
+        const ul = document.createElement('ul');
+        ul.className = 'pagination justify-content-center';
+
+        // ◀ 이전
+        ul.append(createPageItem('‹', currentPage > 1, () => renderPage(currentPage - 1)));
+        // 번호
+        for (let i = 1; i <= totalPages(); i++) {
+            ul.append(createPageItem(i, true, () => renderPage(i), i === currentPage));
+        }
+        // 다음 ▶
+        ul.append(createPageItem('›', currentPage < totalPages(), () => renderPage(currentPage + 1)));
+
+        pageContainer.appendChild(ul);
+    }
+
+    function createPageItem(label, enabled, onClick, active = false) {
+        const li = document.createElement('li');
+        li.className = 'page-item' + (enabled ? '' : ' disabled') + (active ? ' active' : '');
+        const a = document.createElement('a');
+        a.className = 'page-link';
+        a.href = '#';
+        a.innerHTML = label;
+        if (enabled) a.addEventListener('click', e => { e.preventDefault(); onClick(); });
+        li.appendChild(a);
+        return li;
+    }
+
+    renderPage(1);
+}
+
+// ───────── 모달 전용 렌더러 ─────────
+function renderModalReservationRow(r, container) {
+    const row = document.querySelector('#template .rowEachReservation').cloneNode(true);
+    row.querySelector('.stdName').innerText    = r.name;
+    row.querySelector('.stdNo').innerText      = r.studentNo;
+    row.querySelector('.docName').innerText    = r.hospResTimeDetailDto.hospDocDto?.name || '–';
+    row.querySelector('.resDate').innerText    = r.hospResTimeDetailDto.date;
+    row.querySelector('.resTime').innerText    = r.hospResTimeDetailDto.time.slice(0,5);
+    row.querySelector('.resComment').innerText = r.comment;
+    row.querySelector('.reservationCancelBtn')
+        .onclick = () => {
+        if (confirm('정말 취소하시겠습니까?')) {
+            fetch(`/api/hosp/exrelation/cancelReservation?id=${r.id}`)
+                .then(() => fetchReservationAndChart(currentStudentId, currentStudentName, currentStudentNo));
+        }
+    };
+    container.appendChild(row);
+}
+
+function renderModalChartRow(c, container) {
+    const row = document.querySelector('#template .rowEachTreat').cloneNode(true);
+    row.querySelector('.stdName').innerText    = c.name;
+    row.querySelector('.stdNo').innerText      = c.studentNo;
+    row.querySelector('.docName').innerText    = c.hospDocDto.name;
+    row.querySelector('.resDate').innerText    = c.hospDxDetailDto.createdAt.substr(0,10);
+    row.querySelector('.resTime').innerText    = c.hospDxDetailDto.createdAt.substr(11,5);
+    row.querySelector('.resComment').innerText = c.comment;
+    const receipt = c.hospDxDetailDto.hospReceiptDetailDto;
+    if (receipt?.amount != null) {
+        const sec = row.querySelector('.receipt-section');
+        sec.classList.remove('d-none');
+        row.querySelector('.receiptAmount').innerText = receipt.amount.toLocaleString() + '원';
+        row.querySelector('.receiptMethod').innerText = receipt.hospPaymentDto?.method || '–';
+    }
+    container.appendChild(row);
+}
+
 const registerModalSubmitAction = function () {
     const submitRegister = document.getElementById('submitRegister');
     submitRegister.onclick = () => {
@@ -23,8 +107,13 @@ const modalReset = function () {
             return;
         }
         modalEl.querySelectorAll('input, textarea, select').forEach(el => {
-            if (el.tagName === 'SELECT') el.selectedIndex = 0;
-            else el.value = '';
+            if (el.tagName === 'SELECT') {
+                el.selectedIndex = 0;
+            } else if (el.type === 'checkbox') {
+                el.checked = false;
+            } else {
+                el.value = '';
+            }
         });
     });
 };
@@ -41,7 +130,8 @@ const registerPt = function () {
     const patientStdNo   = document.getElementById('patientStdNo').value;
     const patientComment = document.getElementById('patientComment').value;
     const patientTempVal = parseFloat(document.getElementById('patientTemp').value);
-    const patientIsEr    = document.getElementById('patientIsEr').value === 'true';
+    // 변경: .value → .checked
+    const patientIsEr    = document.getElementById('patientIsEr').checked;
 
     const patient = {
         name:      patientName,
@@ -159,62 +249,36 @@ function initStudentSearch() {
 }
 
 async function fetchReservationAndChart(studentId, studentName, studentNo) {
-    const [reservations, charts] = await Promise.all([
-        fetch(`/api/hosp/exrelation/reservationCheck?id=${studentId}`).then(r => r.json()),
-        fetch(`/api/hosp/exrelation/studentChart?id=${studentId}`).then(r => r.json())
-    ]);
+
 
     // 모달 타이틀 설정
     document.getElementById('modalStudentInfoLabel')
         .innerText = `${studentName} (${studentNo})`;
 
-    // 예약 항목 렌더
-    const resContainer = document.getElementById('modalReservationList');
-    resContainer.innerHTML = '';
-    if (reservations.length) {
-        reservations.forEach(r => {
-            const row = document.querySelector('#template .rowEachReservation').cloneNode(true);
-            row.querySelector('.stdName').innerText    = r.name;
-            row.querySelector('.stdNo').innerText      = r.studentNo;
-            row.querySelector('.docName').innerText    = r.hospResTimeDetailDto.hospDocDto.name;
-            row.querySelector('.resDate').innerText    = r.hospResTimeDetailDto.date;
-            row.querySelector('.resTime').innerText    = r.hospResTimeDetailDto.time.slice(0,5);
-            row.querySelector('.resComment').innerText = r.comment;
-            row.querySelector('.reservationCancelBtn').onclick = () => {
-                if (confirm('정말 취소하시겠습니까?')) {
-                    fetch(`/api/hosp/exrelation/cancelReservation?id=${r.id}`)
-                        .then(() => fetchReservationAndChart(studentId, studentName, studentNo));
-                }
-            };
-            resContainer.append(row);
-        });
-    } else {
-        resContainer.innerHTML = `<div class="text-center text-muted py-3">예약 내역이 없습니다</div>`;
-    }
+    const [reservations, charts] = await Promise.all([
+        fetch(`/api/hosp/exrelation/reservationCheck?id=${studentId}`).then(r => r.json()),
+        fetch(`/api/hosp/exrelation/studentChart?id=${studentId}`).then(r => r.json())
+    ]);
 
-    // 진료 기록 렌더
+    // 예약 리스트 페이징 (3개씩, 4개부터)
+    const resContainer = document.getElementById('modalReservationList');
+    const resNav       = document.getElementById('modalReservationPagination');
+    setupBootstrapPagination(
+        reservations,
+        2,
+        resContainer,
+        resNav,
+        renderModalReservationRow
+    );
+
+    // 진료 기록 페이징 (5개씩, 6개부터)
     const chartContainer = document.getElementById('modalChartList');
-    chartContainer.innerHTML = '';
-    if (charts.length) {
-        charts.forEach(c => {
-            const row = document.querySelector('#template .rowEachTreat').cloneNode(true);
-            row.querySelector('.stdName').innerText    = c.name;
-            row.querySelector('.stdNo').innerText      = c.studentNo;
-            row.querySelector('.docName').innerText    = c.hospDocDto.name;
-            row.querySelector('.resDate').innerText    = c.hospDxDetailDto.createdAt.substr(0,10);
-            row.querySelector('.resTime').innerText    = c.hospDxDetailDto.createdAt.substr(11,5);
-            row.querySelector('.resComment').innerText = c.comment;
-            // 결제 정보
-            const receiptDto     = c.hospDxDetailDto.hospReceiptDetailDto;
-            const receiptSection = row.querySelector('.receipt-section');
-            if (receiptDto && receiptDto.amount != null) {
-                receiptSection.classList.remove('d-none');
-                row.querySelector('.receiptAmount').innerText = receiptDto.amount.toLocaleString('ko-KR') + '원';
-                row.querySelector('.receiptMethod').innerText = receiptDto.hospPaymentDto?.method || '—';
-            }
-            chartContainer.append(row);
-        });
-    } else {
-        chartContainer.innerHTML = `<div class="text-center text-muted py-3">진료 기록이 없습니다</div>`;
-    }
+    const chartNav       = document.getElementById('modalChartPagination');
+    setupBootstrapPagination(
+        charts,
+        3,
+        chartContainer,
+        chartNav,
+        renderModalChartRow
+    );
 }
