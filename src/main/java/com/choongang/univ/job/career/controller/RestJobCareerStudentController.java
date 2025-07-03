@@ -196,12 +196,12 @@ public class RestJobCareerStudentController {
 
         if (dataList != null && !dataList.isEmpty()) {
             session.setAttribute("applyPassIdList", jobCareerStudentService.extractApplyPassIdList(dataList));
-            System.out.println("applyPassIdList " + jobCareerStudentService.extractApplyPassIdList(dataList));
+            // System.out.println("applyPassIdList " + jobCareerStudentService.extractApplyPassIdList(dataList));
         } else {
             session.removeAttribute("applyPassIdList");
         }
 
-        System.out.println("학생의 서류합격 정보 : " + dataList);
+        // System.out.println("학생의 서류합격 정보 : " + dataList);
         return dataList;
     }
 

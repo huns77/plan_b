@@ -299,32 +299,32 @@
                 const detailAddress = form.querySelector("input[name='detailAddress']").value.trim();
                 const photoInput = form.querySelector("input[name='photoInput']");
                 const resumeFileInput = form.querySelector("input[name='resumeFile']");
-                const file = resumeFileInput.files[0];
+
 
                 console.log(title);
                 console.log(phone);
                 console.log(email);
                 console.log(basicAddress);
                 console.log(detailAddress);
+                // console.log(file);
 
-
-                // (1) 파일 용량 체크 (20MB = 20 * 1024 * 1024)
-                if (file && file.size > 20 * 1024 * 1024) {
-                    showWarning("첨부파일은 20MB 이내로 업로드해주세요.");
-                    e.preventDefault();
-                    return;
+                // **파일을 선택하지 않았다면 name 속성 제거 → 서버로 전송 안 됨**
+                if (resumeFileInput.files && resumeFileInput.files.length <= 0) {
+                    resumeFileInput.removeAttribute("name");
+                } else {
+                    const file = resumeFileInput.files[0];
+                    // (1) 파일 용량 체크 (20MB = 20 * 1024 * 1024)
+                    if (file && file.size > 20 * 1024 * 1024) {
+                        showWarning("첨부파일은 20MB 이내로 업로드해주세요.");
+                        e.preventDefault();
+                        return;
+                    }
                 }
 
                 // **파일을 선택하지 않았다면 name 속성 제거 → 서버로 전송 안 됨**
                 if (!photoInput) {
                     resumeFileInput.removeAttribute("name");
                 }
-
-                // **파일을 선택하지 않았다면 name 속성 제거 → 서버로 전송 안 됨**
-                if (!file) {
-                    resumeFileInput.removeAttribute("name");
-                }
-
 
                 if (!title) {
                     showWarning("이력서 제목을 입력해 주세요");
@@ -355,6 +355,8 @@
                     e.preventDefault();
                     return;
                 }
+
+                return;
 
             });
 
@@ -529,7 +531,7 @@
                                     <!-- <span th:text="${jobCareerResumeDto.imageLink}"></span> -->
                                     <div class="col border px-0 position-relative" style="aspect-ratio: 3 / 4; width: 190px;  overflow: hidden;">
                                         <img id="profilePhoto" th:if="${jobCareerResumeDto.imageLink != null}" th:src="|/uploadFiles/${jobCareerResumeDto.imageLink}|" alt="증명사진" class="w-100 h-100 object-fit-cover d-none" >
-                                        <img id="profilePhoto" th:unless="${jobCareerResumeDto.imageLink != null}" th:src="@{'/uploadFiles/std/' + ${studentDto.studentNo} + '/' + ${studentDto.idPhotoLoc}}" alt="증명사진" class="w-100 h-100 object-fit-cover d-none" >
+                                        <img id="profilePhoto" th:unless="${jobCareerResumeDto.imageLink != null}" th:src="@{'/uploadFiles/' + ${studentDto.idPhotoLoc}}" alt="증명사진" class="w-100 h-100 object-fit-cover d-none" >
 
                                         <button id="addPhotoBtn" type="button" class="btn w-100 h-100 d-flex align-items-center justify-content-center">
                                             <div class="row">
@@ -1202,7 +1204,7 @@
                                                 </div>
                                             </div>
                                             <div class="col d-grid">
-                                                <input type="file" id="resumeFileInput" name="resumeFile" style="display: none;" onchange="updateFileLabel(this)">
+                                                <input type="file" id="resumeFileInput" name="resumeFile" style="display: none;" accept="application/pdf" onchange="updateFileLabel(this)" th:value="|/uploadFiles/${jobCareerResumeDto.fileLink}|">
                                                 <div class="input-group">
                                                     <label for="resumeFileInput" class="btn rounded-0 border" style="background-color: #f8f9fa">파일 선택</label>
                                                     <!-- 파일명이 있을 때만 값 표시 -->
@@ -1213,7 +1215,7 @@
                                                     <!-- 없을 때는 그냥 비워진 input -->
                                                     <input type="text" class="form-control rounded-0" id="fileNameDisplay"
                                                         th:unless="${jobCareerResumeDto.originalFilename != null}"
-                                                        placeholder="첨부파일 크기는 20MB 이내로 업로드해주세요." readonly>
+                                                        placeholder="첨부파일은 PDF형식으로 크기는 20MB 이내로 업로드해주세요." readonly>
                                                 </div>
                                             </div>
                                         </div>

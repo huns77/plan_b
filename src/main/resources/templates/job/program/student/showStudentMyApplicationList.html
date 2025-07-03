@@ -169,6 +169,19 @@
       border-color: #1c2c50;
     }
 
+.ellipsis {
+  max-width: 260px; /* 원하는 최대 너비 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+
 
     </style>
 
@@ -209,7 +222,7 @@
                                 <span>취업 창업 센터</span>
                             </a>
                             <span>&gt;</span>
-                            <a class="a-text" href="/job/career/student/resumeListPage">
+                            <a class="a-text" href="/job/program/student/showStudentProgramListPage">
                                 <span>취업 지원 프로그램</span>
                             </a>
                             <span>&gt;</span>
@@ -243,9 +256,6 @@
                     </div>
                 </div>
 
-                  <div th:if="${applyCount == 0}" class="text-center text-muted small mt-2">
-    현재 진행 예정인 프로그램이 없습니다.
-  </div>
             </div>
 
             <!-- 진행 중 -->
@@ -274,13 +284,13 @@
         <table class="table table-hover align-middle mt-2">
           <thead class="table-light text-center">
             <tr>
-              <th scope="col" style="color: #1c2c50;">번호</th>
-              <th scope="col" style="color: #1c2c50;">프로그램 제목</th>
-              <th scope="col" style="color: #1c2c50;">진행 기간</th>
-              <th scope="col" style="color: #1c2c50;">진행 상태</th>
-              <th scope="col" style="color: #1c2c50;">수료 여부</th>
-              <th scope="col" style="color: #1c2c50;">후기 작성</th>
-              <th scope="col" style="color: #1c2c50;">작성한 후기</th>
+              <th style="width: 5%;">번호</th>
+              <th style="width: 30%;">프로그램 제목</th>
+              <th style="width: 20%;">진행 기간</th>
+              <th style="width: 15%;">진행 상태</th>
+              <th style="width: 10%;">수료 여부</th>
+              <th style="width: 10%;">후기 작성</th>
+              <th style="width: 10%;">작성한 후기</th>
             </tr>
           </thead>
 
@@ -295,7 +305,7 @@
                     <i class="bi bi-clipboard-x fs-2 text-muted"></i>
                     <p class="mt-2 mb-0 text-muted">신청한 프로그램이 아직 없습니다.</p>
                     <p class="text-muted small">취업지원 프로그램 목록에서 원하는 프로그램을 신청해보세요.</p>
-                    <a href="/job/program/student/showStudentProgramListPage" class="btn btn-sm btn-outline-primary mt-2">프로그램 보러가기</a>
+                    <a href="/job/program/student/showStudentProgramListPage" class="btn btn-sm mt-2" style="background-color: #1C2D5A; color: #ffffff;">프로그램 보러가기</a>
                   </div>
                 </td>
               </tr>
@@ -303,9 +313,18 @@
 
                 <tr th:each="program, stat : ${appliedProgramList}"
                     class="text-center program-row"
-                    th:attr="data-status=${program.isCompleted == 'Y' ? 'completed' : (program.isRunning == 'Y' ? 'running' : 'scheduled')}">
+                    th:attr="data-status=${
+                            program.isCompleted == 'Y' ? 'completed' :
+                            (program.isRunning == 'Y' ? 'running' :
+                            (program.isEnded == 'Y' ? 'ended' : 'scheduled'))}">
                 <td th:text="${stat.index + 1}">1</td>
-                <td class="text-start">
+
+  <!-- ✅ isRunning 값 디버깅용 -->
+  <!-- <td>
+    <span class="badge bg-secondary" th:text="'isRunning: ' + ${program.isRunning}">?</span>
+  </td> -->
+
+                <td class="text-start ellipsis">
                     <a th:href="@{'/job/program/student/showStudentProgramDetailPage'(programId=${program.programId})}"
                     th:text="${program.programTitle}"
                     class="fw-bold text-decoration-none" style="color: #1c2c50;">창의설계캠프</a>
@@ -597,7 +616,7 @@
 
       <!-- 헤더 -->
       <div class="modal-header text-white px-4 py-2" style="background-color: #1c2c50;">
-        <h5 class="modal-title fw-bold">작성한 프로그램 후기 확인</h5>
+        <h5 class="modal-title fw-bold">작성 후기 확인</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
 
@@ -606,8 +625,8 @@
 
         <!-- 안내 문구 -->
         <div class="px-4 pt-5">
-          <div class="text-center mb-4">
-            <h4 class="fw-bold mb-2" style="color: #1c2c50;">후기를 남겨주셔서 감사합니다</h4>
+          <div class="text-center mb-5">
+            <h4 class="fw-bold mb-4" style="color: #1c2c50;">후기를 남겨주셔서 감사합니다</h4>
             <p class="text-muted small mb-0">
               여러분이 남긴 후기는 다른 학생들의 선택에 큰 도움이 됩니다.<br>
               또한, 더 나은 프로그램을 만들기 위한 소중한 자료로 활용됩니다.
@@ -704,12 +723,12 @@
             </tr>
             </tbody>
 
-<!-- 신청 내역 없음 안내 문구 (기본은 숨김) -->
-<div id="noRunningProgramMessage" class="text-center text-muted py-5" style="display: none;">
+<!-- 진행 중 프로그램이 없을 경우에만 노출 -->
+<!-- <div th:if="${runningCount == 0}" class="text-center text-muted py-5">
   <i class="bi bi-clipboard-x fs-2"></i>
   <p class="mt-2 mb-0">현재 진행 중인 프로그램이 없습니다.</p>
-</div>
-        
+</div> -->
+
 
         </table>
 
@@ -788,7 +807,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const filterCards = document.querySelectorAll('.filter-card');
     const programRows = document.querySelectorAll('.program-row');
     const programTable = document.querySelector('table');
-    const noRunningProgramMessage = document.getElementById('noRunningProgramMessage');
+    // const noRunningProgramMessage = document.getElementById('noRunningProgramMessage');
 
     filterCards.forEach(card => {
       card.addEventListener('click', () => {
@@ -814,7 +833,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (selectedFilter === 'running' && visibleRowCount === 0) {
           programTable.style.display = 'none';
-          noRunningProgramMessage.style.display = 'block';
+          // noRunningProgramMessage.style.display = 'block';
         } else {
           programTable.style.display = '';
           noRunningProgramMessage.style.display = 'none';

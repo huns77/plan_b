@@ -378,6 +378,9 @@ public void updateCounselSchduleService() {
   private final RestTemplate restTemplate = new RestTemplate();
   public String reviewSummary(int adminId){
     // System.out.println("OpenAI KEY하얀: " + OPENAI_MINJI_KEY);
+    if(OPENAI_MINJI_KEY == null || OPENAI_MINJI_KEY.equals("default_api_key")){
+      return "ai 요약을 불러오지 못했습니다";
+    }else{
     List<InternshipCounselReviewDto> reviewDtos = administratorMapper.allReviewByAdminId(adminId);
    
     
@@ -415,7 +418,7 @@ public void updateCounselSchduleService() {
         List<Map<String, Object>> choices = (List<Map<String, Object>>) response.getBody().get("choices");
         Map<String, Object> message = (Map<String, Object>) choices.get(0).get("message");
 
-        return message.get("content").toString().trim();
+        return message.get("content").toString().trim();}
   }
 
   public Double starscoreService(int adminId){
