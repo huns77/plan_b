@@ -194,7 +194,7 @@ public interface JobProgramAdminMapper {
     public int findTotalProgramCount();
     public int findTotalReviewCount();
     public int findTotalApplicationCount(); // 후기 작성률 계산용
-    public double findAverageRating();
+    public Double findAverageRating();
 
 
     // 2. 프로그램 조회수 랭킹 Top 5

@@ -243,9 +243,6 @@
                     </div>
                 </div>
 
-                  <div th:if="${applyCount == 0}" class="text-center text-muted small mt-2">
-    현재 진행 예정인 프로그램이 없습니다.
-  </div>
             </div>
 
             <!-- 진행 중 -->
@@ -295,7 +292,7 @@
                     <i class="bi bi-clipboard-x fs-2 text-muted"></i>
                     <p class="mt-2 mb-0 text-muted">신청한 프로그램이 아직 없습니다.</p>
                     <p class="text-muted small">취업지원 프로그램 목록에서 원하는 프로그램을 신청해보세요.</p>
-                    <a href="/job/program/student/showStudentProgramListPage" class="btn btn-sm btn-outline-primary mt-2">프로그램 보러가기</a>
+                    <a href="/job/program/student/showStudentProgramListPage" class="btn btn-sm mt-2" style="background-color: #1C2D5A; color: #ffffff;">프로그램 보러가기</a>
                   </div>
                 </td>
               </tr>
@@ -305,6 +302,12 @@
                     class="text-center program-row"
                     th:attr="data-status=${program.isCompleted == 'Y' ? 'completed' : (program.isRunning == 'Y' ? 'running' : 'scheduled')}">
                 <td th:text="${stat.index + 1}">1</td>
+
+  <!-- ✅ isRunning 값 디버깅용 -->
+  <!-- <td>
+    <span class="badge bg-secondary" th:text="'isRunning: ' + ${program.isRunning}">?</span>
+  </td> -->
+
                 <td class="text-start">
                     <a th:href="@{'/job/program/student/showStudentProgramDetailPage'(programId=${program.programId})}"
                     th:text="${program.programTitle}"
@@ -704,12 +707,12 @@
             </tr>
             </tbody>
 
-<!-- 신청 내역 없음 안내 문구 (기본은 숨김) -->
-<div id="noRunningProgramMessage" class="text-center text-muted py-5" style="display: none;">
+<!-- 진행 중 프로그램이 없을 경우에만 노출 -->
+<!-- <div th:if="${runningCount == 0}" class="text-center text-muted py-5">
   <i class="bi bi-clipboard-x fs-2"></i>
   <p class="mt-2 mb-0">현재 진행 중인 프로그램이 없습니다.</p>
-</div>
-        
+</div> -->
+
 
         </table>
 
@@ -788,7 +791,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const filterCards = document.querySelectorAll('.filter-card');
     const programRows = document.querySelectorAll('.program-row');
     const programTable = document.querySelector('table');
-    const noRunningProgramMessage = document.getElementById('noRunningProgramMessage');
+    // const noRunningProgramMessage = document.getElementById('noRunningProgramMessage');
 
     filterCards.forEach(card => {
       card.addEventListener('click', () => {
@@ -814,7 +817,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (selectedFilter === 'running' && visibleRowCount === 0) {
           programTable.style.display = 'none';
-          noRunningProgramMessage.style.display = 'block';
+          // noRunningProgramMessage.style.display = 'block';
         } else {
           programTable.style.display = '';
           noRunningProgramMessage.style.display = 'none';

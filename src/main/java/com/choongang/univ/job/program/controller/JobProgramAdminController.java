@@ -105,8 +105,8 @@ public class JobProgramAdminController {
     public String adminRegisterProgramCompletePage(@RequestParam("programId") int programId, Model model) {
         JobProgramDto program = jobProgramAdminService.getProgramByProgramId(programId);
 
-            System.out.println("🧾 카테고리명: " + program.getCategoryName());
-    System.out.println("🖼️ 썸네일: " + program.getThumbnailPath());
+        System.out.println("🧾 카테고리명: " + program.getCategoryName());
+        System.out.println("🖼️ 썸네일: " + program.getThumbnailPath());
 
         model.addAttribute("program", program);
 
@@ -435,7 +435,13 @@ public class JobProgramAdminController {
         model.addAttribute("totalProgramCount", jobProgramAdminService.getTotalProgramCount());
         model.addAttribute("totalReviewCount", jobProgramAdminService.getTotalReviewCount());
         model.addAttribute("reviewRate", jobProgramAdminService.getReviewRate());
-        model.addAttribute("avgRating", jobProgramAdminService.getAverageRating());
+        // model.addAttribute("avgRating", jobProgramAdminService.getAverageRating());
+
+        Double avgRating = jobProgramAdminService.getAverageRating();
+        model.addAttribute("avgRating", avgRating != null ? avgRating : 0.0);
+
+
+        
 
         // 2. 프로그램 조회수 랭킹 Top 5
         model.addAttribute("topViewedPrograms", jobProgramAdminService.getTopViewedPrograms());
