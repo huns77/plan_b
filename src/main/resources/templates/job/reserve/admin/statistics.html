@@ -103,32 +103,8 @@
     }
   </style>
   <script>
-    // function getCurrentMonthDateRange() {
-    //   const now = new Date();
 
-    //   // KST 기준으로 날짜 조정 (UTC 기준 시간 오차로 인한 문제 방지)
-    //   const offsetMs = now.getTimezoneOffset() * 60 * 1000;
-    //   const kstNow = new Date(now.getTime() - offsetMs + 9 * 60 * 60 * 1000);
-
-    //   const year = kstNow.getFullYear();
-    //   const month = kstNow.getMonth(); // 0~11 (6월이면 5)
-
-    //   const startDate = new Date(year, month, 1);
-    //   const endDate = new Date(year, month + 1, 0); // 다음 달 0일 = 이번 달 마지막 날
-
-    //   const format = (date) => {
-    //     const yyyy = date.getFullYear();
-    //     const mm = String(date.getMonth() + 1).padStart(2, '0');
-    //     const dd = String(date.getDate()).padStart(2, '0');
-    //     return `${yyyy}-${mm}-${dd}`;
-    //   };
-
-    //   return {
-    //     monthLabel: `${month + 1}월`, // UI에 "6월 총 결제액" 이런 용도
-    //     startDate: format(startDate),
-    //     endDate: format(endDate)
-    //   };
-    // }
+    // 현월 기준 결제액
     function getCurrentMonthDateRange() {
       const now = new Date(); // 한국 브라우저 기준이면 이미 KST임
 
@@ -260,13 +236,13 @@
           <div class="row">
             <div class="col-md-6">
               <div class="dashboard-card">
-                <div class="section-title">일별 예약 금액 추이</div>
+                <div class="section-title">예약 금액(최근 4주)</div>
                 <canvas id="dailyAmountChart"></canvas>
               </div>
             </div>
             <div class="col-md-6">
               <div class="dashboard-card">
-                <div class="section-title">일별 예약 건수 추이</div>
+                <div class="section-title">예약 건수(최근 4주)</div>
                 <canvas id="dailyCountChart"></canvas>
               </div>
             </div>
@@ -351,33 +327,446 @@
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
         <script>
           const randomData = (len, max) => [...Array(len)].map(() => Math.floor(Math.random() * max));
+          // 최근 30일 날짜 범위 + 라벨 생성
+          function getLast30DaysInfo() {
+            const today = new Date();
+            today.setDate(today.getDate() - 1); // 오늘 제외
 
-          new Chart(document.getElementById('dailyAmountChart'), {
-            type: 'line',
-            data: {
-              labels: [...Array(30)].map((_, i) => `${i + 1}일`),
-              datasets: [{
-                label: '예약 금액',
-                data: randomData(30, 250000),
-                borderColor: '#5e50f9',
-                backgroundColor: 'rgba(94, 80, 249, 0.1)',
-                tension: 0.3,
-                fill: true
-              }]
-            }
-          });
+            const start = new Date();
+            start.setDate(today.getDate() - 29);
 
-          new Chart(document.getElementById('dailyCountChart'), {
-            type: 'bar',
-            data: {
-              labels: [...Array(30)].map((_, i) => `${i + 1}일`),
-              datasets: [{
-                label: '예약 건수',
-                data: randomData(30, 6),
-                backgroundColor: '#5e50f9'
-              }]
+            const format = (d) => {
+              const yyyy = d.getFullYear();
+              const mm = String(d.getMonth() + 1).padStart(2, '0');
+              const dd = String(d.getDate()).padStart(2, '0');
+              return `${yyyy}-${mm}-${dd}`;
+            };
+
+            const labels = [];
+            const dateKeys = [];
+
+            for (let i = 0; i < 30; i++) {
+              const d = new Date(start);
+              d.setDate(start.getDate() + i);
+              labels.push(`${d.getDate()}일`);
+              dateKeys.push(format(d));
             }
+
+            return { labels, dateKeys, startDate: format(start), endDate: format(today) };
+          }
+
+          // fetch로 받아와서 차트 렌더링
+          function renderDailyAmountChart() {
+            const { labels, dateKeys, startDate, endDate } = getLast30DaysInfo();
+
+            fetch(`/api/job/reserve/admin/dailyAmount`)
+              .then(res => res.json())
+              .then(data => {
+                console.log("📦 서버 응답 데이터:", data); // 여기에 로그 1
+
+                if (!Array.isArray(data)) {
+                  console.error("❌ 응답이 배열이 아님:", data);
+                  throw new Error("응답이 배열이 아닙니다.");
+                }
+
+                const map = new Map();
+                data.forEach((item, idx) => {
+                  if (!item || !item.date || item.amount == null) {
+                    console.warn(`⚠️ 데이터 누락 at index ${idx}:`, item);
+                  } else {
+                    map.set(item.date, item.amount);
+                  }
+                });
+
+                const values = dateKeys.map(date => map.get(date) || 0);
+                console.log("✅ 최종 amount 리스트:", values); // 로그 2
+
+                new Chart(document.getElementById('dailyAmountChart'), {
+                  type: 'line',
+                  data: {
+                    labels: labels,
+                    datasets: [{
+                      label: '예약 금액',
+                      data: values,
+                      borderColor: '#837dff',
+                      borderWidth: 1.5,
+                      backgroundColor: 'rgba(94, 80, 249, 0.1)',
+                      tension: 0.3,
+                      fill: true,
+                      pointRadius: 3,
+                      pointBackgroundColor: '#5e50f9'
+                    }]
+                  },
+                  options: {
+                    responsive: true,
+                    plugins: {
+                      legend: {
+                        labels: {
+                          font: {
+                            weight: 'bold'
+                          }
+                        }
+                      },
+                      tooltip: {
+                        callbacks: {
+                          label: function (context) {
+                            return context.parsed.y.toLocaleString() + '원';
+                          }
+                        }
+                      }
+                    },
+                    scales: {
+                      y: {
+                        beginAtZero: true,
+                        ticks: {
+                          callback: value => value.toLocaleString() + '원'
+                        }
+                      }
+                    }
+                  }
+                });
+              })
+              .catch(err => {
+                console.error("❌ 일별 예약 금액 불러오기 실패:", err); // 로그 3
+              });
+          }
+
+
+          function renderDailyCountChart() {
+            const { labels, dateKeys, startDate, endDate } = getLast30DaysInfo();
+
+            fetch(`/api/job/reserve/admin/dailyCount`)
+              .then(res => res.json())
+              .then(data => {
+                console.log("📦 서버 응답 데이터 (건수):", data); // 로그 1
+
+                if (!Array.isArray(data)) {
+                  console.error("❌ 응답이 배열이 아님:", data);
+                  throw new Error("응답이 배열이 아닙니다.");
+                }
+
+                const map = new Map();
+                data.forEach((item, idx) => {
+                  if (!item || !item.date || item.count == null) {
+                    console.warn(`⚠️ 건수 데이터 누락 at index ${idx}:`, item);
+                  } else {
+                    map.set(item.date, item.count);
+                  }
+                });
+
+                const values = dateKeys.map(date => map.get(date) || 0);
+                console.log("✅ 최종 count 리스트:", values); // 로그 2
+
+                new Chart(document.getElementById('dailyCountChart'), {
+                  type: 'bar',
+                  data: {
+                    labels: labels,
+                    datasets: [{
+                      label: '예약 건수',
+                      data: values,
+                      backgroundColor: '#a39dff'
+                    }]
+                  },
+                  options: {
+                    responsive: true,
+                    plugins: {
+                      legend: {
+                        labels: {
+                          font: {
+                            weight: 'bold'
+                          }
+                        }
+                      },
+                      tooltip: {
+                        callbacks: {
+                          label: function (context) {
+                            return context.parsed.y + '건';
+                          }
+                        }
+                      }
+                    },
+                    scales: {
+                      y: {
+                        beginAtZero: true,
+                        ticks: {
+                          stepSize: 1,
+                          callback: value => value + '건'
+                        }
+                      }
+                    }
+                  }
+                });
+              })
+              .catch(err => {
+                console.error("❌ 일별 예약 건수 불러오기 실패:", err); // 로그 3
+              });
+          }
+          // function renderHourlyVacancyChart() {
+          //   fetch("/api/job/reserve/admin/vacancyRate/hourly")
+          //     .then(res => {
+          //       console.log("📡 응답 상태코드:", res.status);
+          //       return res.json();
+          //     })
+          //     .then(data => {
+          //       console.log("📦 서버 응답 데이터 (공실률):", data);
+
+          //       if (!Array.isArray(data)) {
+          //         console.error("❌ 받은 데이터가 배열이 아님:", data);
+          //         return;
+          //       }
+
+          //       const labels = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
+          //       const rateMap = new Map(data.map(item => [item.time, item.vacancyRate]));
+          //       console.log("📊 시간-공실률 매핑:", rateMap);
+
+          //       const values = labels.map(time => {
+          //         const rate = rateMap.get(time) || 0;
+          //         console.log(`🕘 ${time} → ${rate}%`);
+          //         return rate;
+          //       });
+
+          //       console.log("✅ 최종 공실률 배열:", values);
+
+          //       new Chart(document.getElementById("vacancyTimeChart"), {
+          //         type: "line",
+          //         data: {
+          //           labels: labels,
+          //           datasets: [{
+          //             label: "공실률 (%)",
+          //             data: values,
+          //             borderColor: "#dc3545",
+          //             backgroundColor: "rgba(220, 53, 69, 0.1)",
+          //             tension: 0.3,
+          //             fill: true
+          //           }]
+          //         },
+          //         options: {
+          //           scales: {
+          //             y: {
+          //               min: 0,
+          //               max: 100,
+          //               ticks: {
+          //                 callback: value => value + "%"
+          //               }
+          //             }
+          //           }
+          //         }
+          //       });
+          //     })
+          //     .catch(err => {
+          //       console.error("❌ 공실률 데이터 fetch 실패:", err);
+          //     });
+          // }
+          // function renderHourlyVacancyChart() {
+          //   fetch("/api/job/reserve/admin/vacancyHourRate")
+          //     .then(res => {
+          //       console.log("📡 응답 상태코드:", res.status);
+          //       return res.json();
+          //     })
+          //     .then(data => {
+          //       console.log("📦 서버 응답 데이터 (공실률):", data);
+
+          //       const labels = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
+          //       const rateMap = new Map(
+          //         data.map(item => [item.time.substring(0, 5), item.vacancyRate])
+          //       );
+
+          //       data.forEach((item, idx) => {
+          //         if (!item || !item.time || item.vacancyRate == null) {
+          //           console.warn(`⚠️ 데이터 누락 at index ${idx}:`, item);
+          //         } else {
+          //           rateMap.set(item.time, item.vacancyRate);
+          //         }
+          //       });
+
+          //       console.log("📊 시간-공실률 매핑:", rateMap);
+
+          //       const values = labels.map(time => {
+          //         const rate = rateMap.get(time);
+          //         console.log(`🕘 ${time} → ${rate ?? 0}%`);
+          //         return rate ?? 0;
+          //       });
+
+          //       console.log("✅ 최종 공실률 배열:", values);
+
+          //       new Chart(document.getElementById("vacancyTimeChart"), {
+          //         type: "line",
+          //         data: {
+          //           labels: labels,
+          //           datasets: [{
+          //             label: "공실률 (%)",
+          //             data: values,
+          //             borderColor: "#dc3545",
+          //             backgroundColor: "rgba(220, 53, 69, 0.1)",
+          //             tension: 0.3,
+          //             fill: true
+          //           }]
+          //         },
+          //         options: {
+          //           responsive: true,
+          //           plugins: {
+          //             legend: {
+          //               labels: {
+          //                 font: {
+          //                   weight: "bold"
+          //                 }
+          //               }
+          //             },
+          //             tooltip: {
+          //               callbacks: {
+          //                 label: context => context.parsed.y + "%"
+          //               }
+          //             }
+          //           },
+          //           scales: {
+          //             y: {
+          //               min: 0,
+          //               max: 100,
+          //               ticks: {
+          //                 callback: value => value + "%"
+          //               }
+          //             }
+          //           }
+          //         }
+          //       });
+          //     })
+          //     .catch(err => {
+          //       console.error("❌ 공실률 차트 렌더링 실패:", err);
+          //     });
+          // }
+          function renderHourlyVacancyChart() {
+            fetch("/api/job/reserve/admin/vacancyHourRate")
+              .then(res => res.json())
+              .then(data => {
+                console.log("📦 서버 응답 데이터 (공실률):", data);
+
+                const labels = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
+
+                // 💡 "09:00:00" → "09:00"으로 변환해서 맵핑
+                const rateMap = new Map(
+                  data.map(item => [item.time.substring(0, 5), item.vacancyRate])
+                );
+                console.log("📊 시간-공실률 매핑:", rateMap);
+
+                const values = labels.map(time => {
+                  const value = rateMap.get(time) || 0;
+                  console.log(`🕘 ${time} → ${value}%`);
+                  return value;
+                });
+
+                console.log("✅ 최종 공실률 배열:", values);
+
+                new Chart(document.getElementById("vacancyTimeChart"), {
+                  type: "line",
+                  data: {
+                    labels: labels,
+                    datasets: [{
+                      label: "공실률 (%)",
+                      data: values,
+                      borderColor: "#dc3545",
+                      borderWidth: 1.5,
+                      // backgroundColor: "rgba(220, 53, 69, 0.1)",
+                      backgroundColor: "rgba(220, 53, 69, 0.05)",
+                      tension: 0.3,
+                      fill: true
+                    }]
+                  },
+                  options: {
+                    scales: {
+                      y: {
+                        min: 0,
+                        max: 100,
+                        ticks: {
+                          callback: value => value + "%"
+                        }
+                      }
+                    }
+                  }
+                });
+              });
+          }
+          function renderWeeklyVacancyChart() {
+            fetch("/api/job/reserve/admin/weeklyVacancyRate")
+              .then(res => res.json())
+              .then(data => {
+                console.log("📦 서버 응답 데이터 (주간 공실률):", data);
+
+                // 💡 예: 2025-04-14 → "04/14"
+                const labels = data.map(item => {
+                  const date = item.weekStartDate;
+                  return date.slice(5, 10).replace("-", "/");
+                });
+
+                const values = data.map(item => item.vacancyRate);
+
+                console.log("📊 주차 라벨:", labels);
+                console.log("📈 주간 공실률 데이터:", values);
+
+                new Chart(document.getElementById("vacancyWeeklyChart"), {
+                  type: "line",
+                  data: {
+                    labels: labels,
+                    datasets: [{
+                      label: "주간 평균 공실률",
+                      data: values,
+                      borderColor: "#0d6efd",
+                      backgroundColor: "rgba(13, 110, 253, 0.1)",
+                      tension: 0.3,
+                      fill: true
+                    }]
+                  },
+                  options: {
+                    scales: {
+                      y: {
+                        min: 0,
+                        max: 100,
+                        ticks: {
+                          callback: value => value + "%"
+                        }
+                      }
+                    }
+                  }
+                });
+              });
+          }
+
+
+          // DOM 로드 후 실행
+          document.addEventListener("DOMContentLoaded", () => {
+            renderDailyAmountChart();
+            renderDailyCountChart();
+            renderHourlyVacancyChart();
+            renderWeeklyVacancyChart();
+            // renderHourlyVacancyChart();
           });
+          // #1
+          // new Chart(document.getElementById('dailyAmountChart'), {
+          //   type: 'line',
+          //   data: {
+          //     labels: [...Array(30)].map((_, i) => `${i + 1}일`),
+          //     datasets: [{
+          //       label: '예약 금액',
+          //       data: randomData(30, 250000),
+          //       borderColor: '#5e50f9',
+          //       backgroundColor: 'rgba(94, 80, 249, 0.1)',
+          //       tension: 0.3,
+          //       fill: true
+          //     }]
+          //   }
+          // });
+
+          // #2
+          // new Chart(document.getElementById('dailyCountChart'), {
+          //   type: 'bar',
+          //   data: {
+          //     labels: [...Array(30)].map((_, i) => `${i + 1}일`),
+          //     datasets: [{
+          //       label: '예약 건수',
+          //       data: randomData(30, 6),
+          //       backgroundColor: '#5e50f9'
+          //     }]
+          //   }
+          // });
 
           // new Chart(document.getElementById('placeChart'), {
           //   type: 'bar',
@@ -406,63 +795,63 @@
 
 
           // 공실률 차트 샘플 데이터
-          const vacancyTimeCtx = document.getElementById("vacancyTimeChart");
-          new Chart(vacancyTimeCtx, {
-            type: "line",
-            data: {
-              labels: ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"],
-              datasets: [{
-                label: "공실률 (%)",
-                data: [40, 50, 35, 60, 70, 80, 75, 55, 45],
-                borderColor: "#dc3545",
-                backgroundColor: "rgba(220, 53, 69, 0.1)",
-                tension: 0.3,
-                fill: true
-              }]
-            },
-            options: {
-              scales: {
-                y: {
-                  min: 0,
-                  max: 100,
-                  ticks: {
-                    callback: value => value + "%"
-                  }
-                }
-              }
-            }
-          });
+          // const vacancyTimeCtx = document.getElementById("vacancyTimeChart");
+          // new Chart(vacancyTimeCtx, {
+          //   type: "line",
+          //   data: {
+          //     labels: ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"],
+          //     datasets: [{
+          //       label: "공실률 (%)",
+          //       data: [40, 50, 35, 60, 70, 80, 75, 55, 45],
+          //       borderColor: "#dc3545",
+          //       backgroundColor: "rgba(220, 53, 69, 0.1)",
+          //       tension: 0.3,
+          //       fill: true
+          //     }]
+          //   },
+          //   options: {
+          //     scales: {
+          //       y: {
+          //         min: 0,
+          //         max: 100,
+          //         ticks: {
+          //           callback: value => value + "%"
+          //         }
+          //       }
+          //     }
+          //   }
+          // });
           // 주간 공실률 (일요일 기준, 최근 3개월 = 12주)
-          const vacancyWeeklyCtx = document.getElementById("vacancyWeeklyChart");
-          new Chart(vacancyWeeklyCtx, {
-            type: "line",
-            data: {
-              labels: [
-                "04/14", "04/21", "04/28", "05/05",
-                "05/12", "05/19", "05/26", "06/02",
-                "06/09", "06/16", "06/23", "06/30"
-              ],
-              datasets: [{
-                label: "주간 평균 공실률",
-                data: [62, 66, 70, 72, 69, 75, 73, 78, 76, 79, 81, 83],
-                borderColor: "#0d6efd",
-                backgroundColor: "rgba(13, 110, 253, 0.1)",
-                tension: 0.3,
-                fill: true
-              }]
-            },
-            options: {
-              scales: {
-                y: {
-                  min: 0,
-                  max: 100,
-                  ticks: {
-                    callback: value => value + "%"
-                  }
-                }
-              }
-            }
-          });
+          // const vacancyWeeklyCtx = document.getElementById("vacancyWeeklyChart");
+          // new Chart(vacancyWeeklyCtx, {
+          //   type: "line",
+          //   data: {
+          //     labels: [
+          //       "04/14", "04/21", "04/28", "05/05",
+          //       "05/12", "05/19", "05/26", "06/02",
+          //       "06/09", "06/16", "06/23", "06/30"
+          //     ],
+          //     datasets: [{
+          //       label: "주간 평균 공실률",
+          //       data: [62, 66, 70, 72, 69, 75, 73, 78, 76, 79, 81, 83],
+          //       borderColor: "#0d6efd",
+          //       backgroundColor: "rgba(13, 110, 253, 0.1)",
+          //       tension: 0.3,
+          //       fill: true
+          //     }]
+          //   },
+          //   options: {
+          //     scales: {
+          //       y: {
+          //         min: 0,
+          //         max: 100,
+          //         ticks: {
+          //           callback: value => value + "%"
+          //         }
+          //       }
+          //     }
+          //   }
+          // });
           new Chart(document.getElementById('timeChart'), {
             type: 'line',
             data: {

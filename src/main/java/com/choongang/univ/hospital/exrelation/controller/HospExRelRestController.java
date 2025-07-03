@@ -2,8 +2,11 @@ package com.choongang.univ.hospital.exrelation.controller;
 
 import com.choongang.univ.hospital.dto.*;
 import com.choongang.univ.hospital.exrelation.service.HospExRelService;
+import com.choongang.univ.hospital.std.service.HospStdService;
+import com.choongang.univ.portal.dto.StudentDto;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -26,18 +29,13 @@ public class HospExRelRestController {
 
     private final HospExRelService hospExRelService;
     private final ObjectMapper objectMapper;
+    private final HospStdService hospStdService;
 
     @GetMapping("waitingAndTreatPTList")
     public List<HospPtWithStudentDto> showWaitingAndTreatPTList() {
         return hospExRelService.getWaitingAndTreatHospPtStudentList();
     }
 
-//    @PostMapping("/treatFinProcess")
-//    public Map<String , Object> treatFinProcess(
-//            @RequestBody  ) {
-//
-//        return Map.of();
-//    }
 
     @GetMapping("reservationList")
     public List<HospResWithStudentDto> showReservationList(
@@ -231,74 +229,13 @@ public class HospExRelRestController {
         }
 
         hospExRelService.postChart(hospDiseaseDtoList,
-                hospRxMeRequestDtoList ,dto, photos);
+                hospRxMeRequestDtoList, dto, photos);
 
         // ... 나머지 비즈니스 로직 ...
 
         return Map.of("status", "OK");
     }
 
-//    @PostMapping(
-//            path = "submitChart",
-//            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
-//    )
-//    public Map<Object, Object> submitChart(
-//            @RequestParam Long ptId,
-//            @RequestParam String symptom,
-//            @RequestParam String treatEx,
-//            @RequestParam String history,
-//            @RequestParam String medicine,
-//            @RequestParam String exam,
-//            @RequestParam String judge,
-//            @RequestParam String dx,
-//            @RequestParam String followPlan,
-//            @RequestParam String guide,
-//            @RequestParam String comment,
-//            @RequestParam String diagnoses,      // JSON 으로 직렬화된 문자열
-//            @RequestParam String prescriptions,  // JSON 으로 직렬화된 문자열
-//            @RequestPart(value = "photos", required = false) List<MultipartFile> photos
-//    ) throws Exception {
-//        // 1) JSON 파싱
-//        List<HospDiseaseDto> hospDiseaseDtoList = objectMapper.readValue(
-//                diagnoses, new TypeReference<List<HospDiseaseDto>>() {
-//                }
-//        );
-//        for (HospDiseaseDto di : hospDiseaseDtoList) {
-//            System.out.println("di = " + di);
-//        }
-//
-//        List<HospRxMeRequestDto> hospRxMeRequestDtoList = objectMapper.readValue(
-//                prescriptions, new TypeReference<List<HospRxMeRequestDto>>() {
-//                }
-//        );
-//        for (HospRxMeRequestDto rx : hospRxMeRequestDtoList) {
-//            System.out.println("rx = " + rx);
-//        }
-//
-//        // 2) 전체 요청 DTO에 세팅
-//        HospChartRequestDto dto = new HospChartRequestDto();
-//        dto.setPtId(ptId);
-//        dto.setSymptom(symptom);
-//        dto.setTreatEx(treatEx);
-//        dto.setHistory(history);
-//        dto.setMedicine(medicine);
-//        dto.setExam(exam);
-//        dto.setJudge(judge);
-//        dto.setDx(dx);
-//        dto.setFollowPlan(followPlan);
-//        dto.setGuide(guide);
-//        dto.setComment(comment);
-//        dto.setHospDiseaseDtoList(hospDiseaseDtoList);
-//        dto.setHospRxMeRequestDtoList(hospRxMeRequestDtoList);
-//
-//        System.out.println("dto = " + dto);
-//
-//        for (MultipartFile mu : photos) {
-//            System.out.println("mu = " + mu);
-//        }
-//
-//        return Map.of();
-//    }
 
     @GetMapping("showAlreadyRegisteredReservationDateTime")
     public List<String> showAlreadyRegisteredReservationDateTime(@RequestParam String date) {
@@ -321,7 +258,7 @@ public class HospExRelRestController {
         }
     }
 
-    @PostMapping("/cancelReservationTime")
+    @PostMapping("cancelReservationTime")
     public ResponseEntity<Void> cancelReservationTime(@RequestBody List<HospResTimeDto> dtoList) {
         if (dtoList == null || dtoList.isEmpty()) {
             return ResponseEntity.badRequest().build();
@@ -331,15 +268,41 @@ public class HospExRelRestController {
         return ResponseEntity.ok().build();
     }
 
-    @DeleteMapping("/cancelReservation/{id}")
+    @DeleteMapping("cancelReservation/{id}")
     public ResponseEntity<Void> cancelReservation(@PathVariable int id) {
         hospExRelService.cancelReservationById(id);
         return ResponseEntity.ok().build();
     }
 
-    @PatchMapping("/enterReservation")
+    @PatchMapping("enterReservation")
     public ResponseEntity<Void> enterReservation(@RequestBody HospResDto dto) {
         hospExRelService.enterReservation(dto);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("searchStudent")
+    public ResponseEntity<StudentDto> searchStudent(@RequestParam("str") String str) {
+        System.out.println("str = " + str);
+        StudentDto student = hospExRelService.getSearchStudent(str);
+        if (student == null) {
+            // 검색 결과가 없으면 204로 응답
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(student);
+    }
+
+
+    @GetMapping("reservationCheck")
+    public List<HospResDetailDto> reservationCheck(
+            @RequestParam("id") int id
+    ) {
+        return hospStdService.getStudentReservation(id);
+    }
+
+    @GetMapping("studentChart")
+    public List<HospPtWithStudentDto> studentChart(
+            @RequestParam("id") int id
+    ) {
+        return hospStdService.getStudentChart(id);
     }
 }

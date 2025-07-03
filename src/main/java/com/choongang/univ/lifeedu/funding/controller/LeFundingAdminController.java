@@ -1,10 +1,13 @@
 package com.choongang.univ.lifeedu.funding.controller;
 
+import com.choongang.univ.lifeedu.funding.dto.LeFundingRejectionReasonDto;
+
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.funding.dto.LeFundingDto;
 import com.choongang.univ.lifeedu.funding.dto.LeFundingImageDto;
 
 import com.choongang.univ.lifeedu.funding.service.LeFundingAdminService;
+import com.choongang.univ.lifeedu.funding.service.LeFundingRejectionReasonService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingService;
 import com.choongang.univ.portal.dto.AdministrationDto;
 
@@ -15,6 +18,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -26,7 +31,8 @@ public class LeFundingAdminController {
     private LeFundingAdminService leFundingAdminService;
     @Autowired
     private LeFundingService leFundingService;
-
+    @Autowired
+    private LeFundingRejectionReasonService leFundingRejectionReasonService;
 
     // 펀딩 상세보기
     @GetMapping("/{id}")
@@ -115,9 +121,9 @@ public class LeFundingAdminController {
     // 펀딩 관리자 메인 및 상태별 조회
     @GetMapping
     public String fundingList(@RequestParam(name = "status", required = false) String status,
-                              @RequestParam(name = "keyword", required = false) String keyword,
-                              Model model,
-                              HttpSession session) {
+            @RequestParam(name = "keyword", required = false) String keyword,
+            Model model,
+            HttpSession session) {
 
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if (administrationDto == null) {
@@ -125,6 +131,12 @@ public class LeFundingAdminController {
         }
 
         List<Map<String, Object>> fundingList = leFundingAdminService.getFundingList(status, keyword);
+        // Add rejection reason to each funding item
+        for (Map<String, Object> item : fundingList) {
+            LeFundingDto funding = (LeFundingDto) item.get("funding");
+            LeFundingRejectionReasonDto reasonDto = leFundingRejectionReasonService.getRejectionReasonByFundingId(funding.getId());
+            item.put("rejectionReason", reasonDto != null ? reasonDto.getReason() : null);
+        }
         List<Map<String, Object>> statusCountList = leFundingAdminService.countFundingByStatus();
 
         model.addAttribute("fundingList", fundingList);
@@ -132,5 +144,56 @@ public class LeFundingAdminController {
 
         return "lifeedu/funding/admin/fundingAdmin";
     }
-    
+
+    @GetMapping("/statistics")
+    public String fundingStatistics(@RequestParam(name = "month", required = false) String month,
+            Model model, HttpSession session) {
+
+        // 관리자 로그인 여부 체크
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if (administrationDto == null) {
+            return "redirect:/portal/adminLoginPage?redirectUrl=/lifeedu/admin/funding/statistics";
+        }
+        if (month == null || month.isEmpty()) {
+            LocalDate now = LocalDate.now();
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM");
+            month = now.format(formatter); // 현재 월 기본값
+        }
+        // 월별 펀딩 수
+        int totalFunding = leFundingAdminService.countTotalFundingByMonth(month);
+
+        // 성공률, 상태, 카테고리 통계 (월 기준)
+        Map<String, Object> successRateMap = leFundingAdminService.getFundingSuccessRateByMonth(month);
+        List<Map<String, Object>> statusCount = leFundingAdminService.countFundingByStatusByMonth(month);
+        List<Map<String, Object>> categoryCount = leFundingAdminService.countFundingByCategoryByMonth(month);
+
+        // 모델에 담기
+        model.addAttribute("totalFunding", totalFunding);
+        model.addAttribute("categoryCount", categoryCount);
+        model.addAttribute("successRateMap", successRateMap);
+        model.addAttribute("statusCount", statusCount);
+        model.addAttribute("month", month);
+
+        return "lifeedu/funding/admin/fundingStatistics";
+    }
+
+    // 반려 사유 등록 처리
+    @PostMapping("/rejectReason")
+    public String rejectFundingWithReason(@RequestParam("fundingId") int fundingId,
+                                          @RequestParam("reason") String reason,
+                                          @RequestParam(name = "redirect", required = false, defaultValue = "list") String redirect) {
+        LeFundingRejectionReasonDto leFundingRejectionReasonDto = new LeFundingRejectionReasonDto();
+        leFundingRejectionReasonDto.setFundingId(fundingId);
+        leFundingRejectionReasonDto.setReason(reason);
+
+        leFundingRejectionReasonService.insertRejectionReason(leFundingRejectionReasonDto);
+        leFundingAdminService.updateFundingStatus(fundingId, "REJECTED");
+
+        if ("detail".equals(redirect)) {
+            return "redirect:/lifeedu/admin/funding/" + fundingId;
+        } else {
+            return "redirect:/lifeedu/admin/funding";
+        }
+    }
+
 }

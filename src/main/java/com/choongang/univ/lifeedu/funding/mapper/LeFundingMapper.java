@@ -41,5 +41,10 @@ public interface LeFundingMapper {
     // 종료 된 펀딩 리스트 조회
     public List<LeFundingDto> selectClosedFundingList();
 
+    public void updateFundingStatus(int id, String status);
 
+    public void updateParticipantCount(int fundingId, int participantCount);
+
+    // 펀딩 수정
+    public int updateFundingById (LeFundingDto leFundingDto);
 }

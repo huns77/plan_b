@@ -41,17 +41,17 @@ public class LeMarketTradeController {
 
         List<Map<String, Object>> articleList = articleService.getArticleList();
 
-        model.addAttribute("articleList", articleList);
-
         // 1000단위 콤마표시
         for(Map<String, Object> article : articleList){
             LeMarketTradeArticleDto articleDto = (LeMarketTradeArticleDto) article.get("leMarketTradeArticleDto");
             if(articleDto != null){
                 NumberFormat numberFormat = NumberFormat.getInstance();
                 String formattedPrice = numberFormat.format(articleDto.getPrice());
-                model.addAttribute("formattedPrice", formattedPrice);
+                article.put("formattedPrice", formattedPrice);
             }
         }
+
+        model.addAttribute("articleList", articleList);
 
         ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
         LeStudentDto leStudentDto = (LeStudentDto) session.getAttribute("leStudentLoginInfo");
@@ -80,7 +80,7 @@ public class LeMarketTradeController {
         if(articleDto != null){
             NumberFormat numberFormat = NumberFormat.getInstance();
             String formattedPrice = numberFormat.format(articleDto.getPrice());
-            model.addAttribute("formattedPrice", formattedPrice);
+            articleData.put("formattedPrice", formattedPrice);
         }
 
         List<Map<String, Object>> commentList = articleService.getLeMarketCommentList(id);
@@ -130,6 +130,11 @@ public class LeMarketTradeController {
         }
         params.setStudentId(leStudentDto.getId());
 
+        // 파일첨부
+        if(!leMarketTradeImageDtoList.isEmpty()){
+            params.setImageAddress(leMarketTradeImageDtoList.get(0).getLocation());
+        }
+
         articleService.createArticle(params, leMarketTradeImageDtoList);
 //      model.addAttribute("sessionLeStudentDto", sessionLeStudentDto); ??????????
 
@@ -146,7 +151,30 @@ public class LeMarketTradeController {
     }
 
     @RequestMapping("updateTradeProcess")
-    public String updateTradeProcess(@ModelAttribute LeMarketTradeArticleDto params){
+    public String updateTradeProcess(HttpSession session,
+                                     @ModelAttribute LeMarketTradeArticleDto params,
+                                     @RequestParam(value = "uploadFile", required = false) MultipartFile uploadFiles
+    ){
+        // 1) 로그인 유저 확인 및 studentId 설정
+        LeStudentDto leStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        if(leStudentDto != null){
+            params.setStudentId(leStudentDto.getId());
+        }
+        // 2)새 이미지 파일이 업로드됐으면 서버에 저장하고 경로 설정
+        if(uploadFiles != null && !uploadFiles.isEmpty()){
+            try{
+                LeMarketTradeImageDto imageDto = articleService.saveImage(
+                        uploadFiles.getBytes(),
+                        uploadFiles.getOriginalFilename()
+                );
+                //imageAdderess 세팅
+                params.setImageAddress(imageDto.getLocation());
+            }catch (Exception e){
+                e.printStackTrace(); ///나중에 로깅처리로 대체해도됨..?????뭔소리임
+            }
+        }
+
+        // 3) DB에 게시글 수정 반영
         articleService.updateArticle(params);
         return "redirect:/exRelation/lifeEduStudent/market/trade/readTradeArticlePage?id="+params.getId();
     }

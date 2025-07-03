@@ -26,4 +26,7 @@ public interface LeFundingParticipantMapper {
 
     // 펀딩 참여 취소
     public void deleteParticipation(@Param("fundingId") int fundingId, @Param("studentId") int studentId);
+
+    // 내가 참여한 펀딩 리스트에서 날짜 조회
+    public List<LeFundingParticipantDto> selectParticipatedFundingDetailList(@Param("relationId") int relationId);
 }

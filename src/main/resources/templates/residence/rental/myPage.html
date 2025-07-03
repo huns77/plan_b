@@ -444,10 +444,10 @@ p {
             box-sizing: border-box;
             flex-wrap: nowrap; /* 가로 방향 유지 */
             }
-                    body {
-                        font-family: 'Noto Sans KR', sans-serif;
-                    }
-                    #rentalDueSoonList {
+            body {
+                font-family: 'Noto Sans KR', sans-serif;
+            }
+            #rentalDueSoonList {
             list-style: none;
             padding: 0;
             margin: 0;
@@ -750,56 +750,96 @@ p {
                 list.innerHTML = "";
                 const overDueList = document.getElementById("overDueList");
                 overDueList.innerHTML = "";
-                data.forEach(item => {
-                    if(item.remainingTime === "ok"){
+                // 반납 임박 항목만 필터링
+                const dueSoonItems = data.filter(item => item.remainingTime === "ok");
+                const overDueItems = data.filter(item => item.remainingTime === "over");
+
+                // 반납 임박 항목 처리
+                if (dueSoonItems.length === 0) {
+                    const emptyDiv = document.createElement("div");
+                    emptyDiv.classList.add("text-center", "py-4");
+
+                    const icon = document.createElement("i");
+                    icon.className = "bi bi-ban";
+                    icon.style.fontSize = "48px";       // 아이콘 크기
+                    icon.style.color = "#ccc";          // 색상 (회색)
+                    icon.style.display = "block";       // 가운데 정렬
+                    icon.style.margin = "0 auto";
+
+                    const msg = document.createElement("p");
+                    msg.textContent = "곧 반납해야 할 대여가 없습니다.";
+                    msg.style.color = "#666";
+                    msg.style.marginTop = "10px";
+                    msg.style.fontSize = "15px";
+
+                    emptyDiv.appendChild(icon);
+                    emptyDiv.appendChild(msg);
+                    list.appendChild(emptyDiv);
+                } else {
+                    dueSoonItems.forEach(item => {
                         const li = document.createElement("li");
                         li.classList.add("due-soon-item");
 
-                        // item-name
                         const nameSpan = document.createElement("span");
                         nameSpan.classList.add("item-name");
                         nameSpan.textContent = item.itemName;
 
-                        // item-status
                         const statusSpan = document.createElement("span");
                         statusSpan.classList.add("item-status");
                         statusSpan.textContent = item.appliedAt;
-
                         statusSpan.style.color = "#244568";
                         statusSpan.style.fontWeight = "bold";
 
-                        // 요소 조립
                         li.appendChild(nameSpan);
                         li.appendChild(statusSpan);
                         list.appendChild(li);
-                    }else if(item.remainingTime === "over"){
-                        // 날짜 빠른 순으로 정렬 (오래된 순)
-                        const sortedList = [item].sort((a, b) => {
-                            return new Date(a.appliedAt) - new Date(b.appliedAt);
-                        });
+                    });
+                }
 
-                        // DOM 생성
-                        sortedList.forEach(item => {
-                            const li = document.createElement("li");
-                            li.classList.add("overDue-rentals");
+                // 연체 항목 처리
+                if (overDueItems.length === 0) {
+                    const emptyDiv = document.createElement("div");
+                    emptyDiv.classList.add("text-center", "py-4");
 
-                            const nameSpan = document.createElement("span");
-                            nameSpan.classList.add("item-name");
-                            nameSpan.textContent = item.itemName;
+                    const icon = document.createElement("i");
+                    icon.className = "bi bi-ban";
+                    icon.style.fontSize = "48px";       // 아이콘 크기
+                    icon.style.color = "#ccc";          // 색상 (회색)
+                    icon.style.display = "block";       // 가운데 정렬
+                    icon.style.margin = "0 auto";
 
-                            const statusSpan = document.createElement("span");
-                            statusSpan.classList.add("item-status");
-                            statusSpan.textContent = item.appliedAt;
-                            statusSpan.style.color = "#d94a4a";
-                            statusSpan.style.fontWeight = "bold";
+                    const msg = document.createElement("p");
+                    msg.textContent = "연체 중인 대여가 없습니다.";
+                    msg.style.color = "#666";
+                    msg.style.marginTop = "10px";
+                    msg.style.fontSize = "15px";
 
-                            li.appendChild(nameSpan);
-                            li.appendChild(statusSpan);
-                            overDueList.appendChild(li);
-                        });
-                    }
+                    emptyDiv.appendChild(icon);
+                    emptyDiv.appendChild(msg);
+                    overDueList.appendChild(emptyDiv);
+                } else {
+                    // 날짜 순 정렬
+                    const sortedList = overDueItems.sort((a, b) => new Date(a.appliedAt) - new Date(b.appliedAt));
 
-                });
+                    sortedList.forEach(item => {
+                        const li = document.createElement("li");
+                        li.classList.add("overDue-rentals");
+
+                        const nameSpan = document.createElement("span");
+                        nameSpan.classList.add("item-name");
+                        nameSpan.textContent = item.itemName;
+
+                        const statusSpan = document.createElement("span");
+                        statusSpan.classList.add("item-status");
+                        statusSpan.textContent = item.appliedAt;
+                        statusSpan.style.color = "#d94a4a";
+                        statusSpan.style.fontWeight = "bold";
+
+                        li.appendChild(nameSpan);
+                        li.appendChild(statusSpan);
+                        overDueList.appendChild(li);
+                    });
+                }
             });
 
         // 포인트 정보
@@ -1133,14 +1173,15 @@ p {
             title: '신청 취소',
             text: '물품 대여 신청을 취소하시겠습니까?',
             showCancelButton: true,
+            confirmButtonText: '유지',
             cancelButtonText: '신청 취소',
-            confirmButtonText: '신청 유지',
+            reverseButtons: true,     
             customClass: {
-                confirmButton: 'custom-confirm-btn',
-                cancelButton: 'custom-cancel-btn'
+                confirmButton: 'custom-cancel-btn',   // 오른쪽 버튼
+                cancelButton: 'custom-confirm-btn'      // 왼쪽 버튼
             }
             }).then((result) => {
-            if (result.isDismissed) {
+            if (result.dismiss === Swal.DismissReason.cancel) {
                 // 사용자가 '신청 취소' 버튼을 눌렀을 때 실행
                 fetch(`/api/residence/student/rental/cancleRental?applyId=${applyId}`)
                 .then(response => response.json())

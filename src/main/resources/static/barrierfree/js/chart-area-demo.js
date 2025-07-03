@@ -63,7 +63,10 @@ fetch('/api/admin/barrierFree/getMonthlyRentalStats')
           }],
           yAxes: [{
             ticks: {
-              maxTicksLimit: 6,
+              min: 20,
+              suggestedMin: 30,
+              stepSize: 5, 
+              suggestedMax: 35, 
               padding: 10,
               callback: function(value) {
                 return number_format(value) + '건';
