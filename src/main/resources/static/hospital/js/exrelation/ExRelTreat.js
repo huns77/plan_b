@@ -20,7 +20,7 @@ function setupVisitHistoryPagination(list, listContainer, paginationContainer, u
     let currentPage = 1;
 
     // id 내림차순
-    list.sort((a, b) => b.hospDxDetailDto.id - a.hospDxDetailDto.id);
+    list.sort((a, b) => b.id - a.id);
 
     function renderPage(page) {
         currentPage = page;
@@ -153,6 +153,7 @@ const renderModalPersonalChart = function (patient) {
 
             // --- 기존 기본 정보 세팅 ---
             document.getElementById('modalTitleChartName').innerText = patient.name;
+            document.getElementById('modalChartStdName').innerText = patient.name;
 
             const genderElem = document.getElementById('modalChartGender');
             genderElem.innerText = patient.gender === 'F' ? '여성' : '남성';
@@ -449,7 +450,7 @@ const tempImg = function () {
             reader.onload = e => {
                 const img = document.createElement('img');
                 img.src = e.target.result;
-                img.className = 'img-fluid rounded';
+                img.className = 'img-fluid rounded-0';
                 img.style.maxHeight = '6rem';
                 img.style.objectFit = 'cover';
                 img.style.display = 'inline-block';
@@ -934,7 +935,7 @@ function attachAutocomplete(inputId, apiPath, onSelect) {
 
     // 드롭다운 박스
     const box = document.createElement('div');
-    box.className = 'list-group position-absolute w-100';
+    box.className = 'list-group position-absolute w-100 rounded-0';
     box.style.top    = `${inputEl.offsetHeight}px`;
     box.style.zIndex = '1000';
     inputEl.parentNode.appendChild(box);
@@ -1115,9 +1116,10 @@ function setupStudentSearch() {
     // 드롭다운 컨테이너 생성
     const dropdown = document.createElement('div');
     dropdown.id = 'searchDropdown';
-    dropdown.className = 'list-group position-absolute';
+    dropdown.className = 'list-group position-absolute rounded-0';
     dropdown.style.top = `${input.offsetHeight}px`;
     dropdown.style.left = '0';
+    dropdown.style.fontSize = '0.8rem';
     dropdown.style.width = '100%';
     dropdown.style.zIndex = '1000';
     dropdown.style.display = 'none'; // 초기 숨김

@@ -314,42 +314,6 @@
   </style>
   <script>
 
-    // function checkUserReservation(date, roomId) {
-    //   fetch("/api/job/reserve/student/hasReservation", {
-    //     method: "POST",
-    //     headers: {
-    //       "Content-Type": "application/json"
-    //     },
-    //     body: JSON.stringify({ date, roomId })
-    //   })
-    //   .then(res => res.json())
-    //   .then(result => {
-    //     if (result.exists) {
-    //       alert("❗ 이미 해당 날짜에 예약이 존재합니다.");
-    //       // 필요시 여기서 예약 버튼 비활성화 등 처리
-    //     }
-    //   })
-    //   .catch(error => {
-    //     console.error("중복 예약 확인 실패:", error);
-    //   });
-    // }
-    // function checkUserReservation(date, roomId) {
-    //   return fetch("/api/job/reserve/student/hasReservation", {
-    //     method: "POST",
-    //     headers: {
-    //       "Content-Type": "application/json"
-    //     },
-    //     body: JSON.stringify({ date, roomId })
-    //   })
-    //   .then(res => res.json())
-    //   .then(result => {
-    //     return result.exists;
-    //   })
-    //   .catch(error => {
-    //     console.error("중복 예약 확인 실패:", error);
-    //     return false; // 실패 시 그냥 통과시켜버리는 기본값
-    //   });
-    // }
     function showPreparingAlert() {
       alert("준비중인 결제 기능입니다.");
     }
@@ -438,47 +402,7 @@
         document.getElementById("approxAreaText").textContent = approx + " 평";
       }
     });
-    // function showReservationModal() {
-    //   if (!selectedDateStr) {
-    //     alert("날짜를 선택해주세요.");
-    //     return;
-    //   }
 
-    //   const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
-    //     .map(slot => slot.dataset.time);
-
-    //   if (selectedTimes.length === 0) {
-    //     alert("시간을 선택해주세요.");
-    //     return;
-    //   }
-    // checkUserReservation(selectedDateStr, roomId).then(exists => {
-    //   if (exists) {
-    //     alert("이미 예약이 존재합니다.");
-    //     return;
-    //   }
-    // });
-
-    //     // ✅ 여기서 수량을 반영해야 함!!!
-    //   const qtyInput = document.querySelector(".qty-input");
-    //   if (qtyInput) {
-    //     validateQty(qtyInput);  // 🔥 이거 빠져서 반영이 안 됨
-    //   }
-
-    //   // 모달에 날짜/시간 정보 삽입
-    //   document.getElementById("modalDate").textContent = selectedDateStr;
-
-    //   const modalTimesList = document.getElementById("modalTimes");
-    //   modalTimesList.innerHTML = "";  // 초기화
-    //   selectedTimes.forEach(time => {
-    //     const li = document.createElement("li");
-    //     li.textContent = time;
-    //     modalTimesList.appendChild(li);
-    //   });
-
-    //   // 부트스트랩 모달 띄우기
-    //   const modal = new bootstrap.Modal(document.getElementById("confirmModal"));
-    //   modal.show();
-    // }
     function showReservationModal() {
       if (!selectedDateStr) {
         alert("날짜를 선택해주세요.");
@@ -510,13 +434,7 @@
         // 날짜, 시간 렌더링
         document.getElementById("modalDate").textContent = selectedDateStr;
 
-        // const modalTimesList = document.getElementById("modalTimes");
-        // modalTimesList.innerHTML = "";
-        // selectedTimes.forEach(time => {
-        //   const li = document.createElement("li");
-        //   li.textContent = time;
-        //   modalTimesList.appendChild(li);          
-        // });
+
         const modalTimesSpan = document.getElementById("modalTimes");
         modalTimesSpan.textContent = selectedTimes.join(" ");
         // 🔥 모달은 여기서만 실행돼야 함
@@ -646,49 +564,158 @@
     function renderReservedTimes(reservedTimes) {
       const allSlots = document.querySelectorAll(".time-slot");
 
+      const now = new Date();
+      const todayStr = now.toISOString().split("T")[0];
+      const isToday = selectedDateStr === todayStr;
+
       allSlots.forEach(slot => {
         const time = slot.dataset.time;
         slot.classList.remove("reserved", "selected", "available");
-
-        // 모든 슬롯을 기본 상태로 되돌리고
         slot.classList.add("available");
 
-        // 클릭 이벤트 초기화 (중복 방지용)
-        slot.replaceWith(slot.cloneNode(true));  // 이벤트 제거용
-
+        // 클릭 이벤트 제거
+        slot.replaceWith(slot.cloneNode(true));
         const newSlot = document.querySelector(`.time-slot[data-time="${time}"]`);
 
+        // ✅ 1. 예약된 시간 → 무조건 reserved 처리
         if (reservedTimes.includes(time)) {
-          // 예약된 시간인 경우 reserved로 표시하고 클릭 이벤트 연결
           newSlot.classList.remove("available");
           newSlot.classList.add("reserved");
-
           newSlot.addEventListener("click", () => {
             alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
           });
-        } else {
-
-          newSlot.addEventListener("click", () => {
-            if (newSlot.classList.contains("reserved")) {
-              alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
-              return;
-            }
-
-            const selectedCount = document.querySelectorAll(".time-slot.selected").length;
-
-            // 새로 선택하려고 할 때, 이미 3개 선택되어 있으면 막기
-            if (!newSlot.classList.contains("selected") && selectedCount >= 3) {
-              alert("최대 3개까지만 선택할 수 있습니다.");
-              return;
-            }
-
-            newSlot.classList.toggle("selected");
-            console.log("선택한 시간:", time);
-            updateTotalFeeDisplay();
-          });
+          return;
         }
+
+        // ✅ 2. 예약된 시간은 아니지만, 오늘 && 현재 시각보다 전인 시간 → reserved처럼 막기
+        if (isToday) {
+          const [h, m] = time.split(":").map(Number);
+          const slotDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m);
+          if (slotDate <= now) {
+            newSlot.classList.remove("available");
+            newSlot.classList.add("reserved");
+            newSlot.addEventListener("click", () => {
+              alert(`지나간 시간 (${time})은 예약 불가능합니다.`);
+            });
+            return;
+          }
+        }
+
+        // ✅ 3. 클릭 가능한 경우
+        newSlot.addEventListener("click", () => {
+          if (newSlot.classList.contains("reserved")) {
+            alert(`해당 시간 (${time})은 선택할 수 없습니다.`);
+            return;
+          }
+
+          const selectedCount = document.querySelectorAll(".time-slot.selected").length;
+          if (!newSlot.classList.contains("selected") && selectedCount >= 3) {
+            alert("최대 3개까지만 선택할 수 있습니다.");
+            return;
+          }
+
+          newSlot.classList.toggle("selected");
+          updateTotalFeeDisplay();
+        });
       });
     }
+    // function renderReservedTimes(reservedTimes) {
+    //   const allSlots = document.querySelectorAll(".time-slot");
+
+    //   allSlots.forEach(slot => {
+    //     const time = slot.dataset.time;
+    //     slot.classList.remove("reserved", "selected", "available");
+
+    //     // 모든 슬롯을 기본 상태로 되돌리고
+    //     slot.classList.add("available");
+
+    //     // 클릭 이벤트 초기화 (중복 방지용)
+    //     slot.replaceWith(slot.cloneNode(true));  // 이벤트 제거용
+
+    //     const newSlot = document.querySelector(`.time-slot[data-time="${time}"]`);
+
+    //     if (reservedTimes.includes(time)) {
+    //       // 예약된 시간인 경우 reserved로 표시하고 클릭 이벤트 연결
+    //       newSlot.classList.remove("available");
+    //       newSlot.classList.add("reserved");
+
+    //       newSlot.addEventListener("click", () => {
+    //         alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
+    //       });
+    //     } else {
+
+    //       newSlot.addEventListener("click", () => {
+    //         if (newSlot.classList.contains("reserved")) {
+    //           alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
+    //           return;
+    //         }
+
+    //         const selectedCount = document.querySelectorAll(".time-slot.selected").length;
+
+    //         // 새로 선택하려고 할 때, 이미 3개 선택되어 있으면 막기
+    //         if (!newSlot.classList.contains("selected") && selectedCount >= 3) {
+    //           alert("최대 3개까지만 선택할 수 있습니다.");
+    //           return;
+    //         }
+
+    //         newSlot.classList.toggle("selected");
+    //         console.log("선택한 시간:", time);
+    //         updateTotalFeeDisplay();
+    //       });
+    //     }
+    //   });
+    // }
+    
+    // function renderReservedTimes(reservedTimes) {
+
+
+    //   const allSlots = document.querySelectorAll(".time-slot");
+
+    //   allSlots.forEach(slot => {
+    //     const time = slot.dataset.time;
+    //     slot.classList.remove("reserved", "selected", "available");
+
+    //     // 모든 슬롯을 기본 상태로 되돌리고
+    //     slot.classList.add("available");
+
+
+
+    //     // 클릭 이벤트 초기화 (중복 방지용)
+    //     slot.replaceWith(slot.cloneNode(true));  // 이벤트 제거용
+
+    //     const newSlot = document.querySelector(`.time-slot[data-time="${time}"]`);
+
+    //     if (reservedTimes.includes(time)) {
+    //       // 예약된 시간인 경우 reserved로 표시하고 클릭 이벤트 연결
+    //       newSlot.classList.remove("available");
+    //       newSlot.classList.add("reserved");
+
+    //       newSlot.addEventListener("click", () => {
+    //         alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
+    //       });
+    //     } else {
+
+    //       newSlot.addEventListener("click", () => {
+    //         if (newSlot.classList.contains("reserved")) {
+    //           alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
+    //           return;
+    //         }
+
+    //         const selectedCount = document.querySelectorAll(".time-slot.selected").length;
+
+    //         // 새로 선택하려고 할 때, 이미 3개 선택되어 있으면 막기
+    //         if (!newSlot.classList.contains("selected") && selectedCount >= 3) {
+    //           alert("최대 3개까지만 선택할 수 있습니다.");
+    //           return;
+    //         }
+
+    //         newSlot.classList.toggle("selected");
+    //         console.log("선택한 시간:", time);
+    //         updateTotalFeeDisplay();
+    //       });
+    //     }
+    //   });
+    // }
     async function submitReserveIntent(payload) {
       const res = await fetch("/api/job/pay/submit-reserve-intent", {
         method: "POST",
@@ -773,66 +800,6 @@
       }
     }
 
-    // function submitReservation() {
-    //   if (!selectedDateStr) {
-    //     alert("날짜를 선택해주세요.");
-    //     return;
-    //   }
-
-    //   const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
-    //     .map(slot => slot.dataset.time);
-
-    //   if (selectedTimes.length === 0) {
-    //     alert("시간을 선택해주세요.");
-    //     return;
-    //   }
-
-    //   const qty = parseInt(document.querySelector(".qty-input")?.value || "1");
-    //   const payload = {
-    //     date: selectedDateStr,
-    //     times: selectedTimes,
-    //     roomId: roomId,
-    //     qty: qty
-    //   };
-
-    //   // ✅ 예약 중복 확인 먼저
-    //   checkUserReservation(payload.date, payload.roomId)
-    //     .then(exists => {
-    //       if (exists) {
-    //         alert("❗ 이미 해당 날짜에 예약이 존재합니다.");
-    //         return;
-    //       }
-
-    //       // ✅ 예약이 없을 때만 서버로 전송
-    //       return fetch("/api/job/reserve/student/submit", {
-    //         method: "POST",
-    //         headers: { "Content-Type": "application/json" },
-    //         body: JSON.stringify(payload)
-    //       });
-    //     })
-    //     .then(res => {
-    //       // ✅ 위에서 예약 중복이면 null 이라서 처리 필요
-    //       if (!res) return;
-    //       return res.json();
-    //     })
-    //     .then(data => {
-    //       if (!data) return; // 중복이면 아무것도 안함
-    //       console.log("예약 응답:", data);
-    //       // ✅ 예약 성공 후 결제 완료 페이지로 이동
-    //       const params = new URLSearchParams({
-    //         roomId: roomId,
-    //         date: selectedDateStr,
-    //         times: selectedTimes.join(",")
-    //       });
-    //       window.location.href = "/job/reserve/student/paymentCompletePage?" + params.toString();
-    //       // 예약 성공 시 모달2 띄우거나 알림 등 추가
-    //     })
-    //     .catch(error => {
-    //       console.error("예약 실패:", error);
-    //       alert("예약 중 오류가 발생했습니다.");
-    //     });
-    // }
-
     window.addEventListener("DOMContentLoaded", () => {
       const qtyInput = document.querySelector(".qty-input");
       if (qtyInput) {
@@ -876,22 +843,11 @@
         const confirmModal = bootstrap.Modal.getOrCreateInstance(document.getElementById("confirmModal"));
         confirmModal.hide();
 
-        // 3. 모달2 바로 띄움 (성공 여부 상관없이)
-        // const resultModal = new bootstrap.Modal(document.getElementById("resultModal"));
-        // resultModal.show();
       });
 
-      // 달력 토글버튼 주석.. ㅠㅠ
-      // const toggleRow = document.getElementById("calendarToggleRow");
-      // toggleRow.addEventListener("click", toggleCalendarVisibility);
 
 
       document.getElementById("submitReservation").addEventListener("click", showReservationModal);
-
-      // 예약 확인버튼 클릭시 
-      //   document.getElementById("goToReservationPage").addEventListener("click", () => {
-      //   window.location.href = "/job/reserve/student/myPage";
-      // });
 
       function validateQty(input) {
         let value = parseInt(input.value);
@@ -1062,13 +1018,14 @@
             <!-- <p>책과 대화 공간을 벗어나면 멋진 관경 연출이 가능합니다...</p> -->
             <div class="space-info">
               <div class="space-description">
-                이 공간은 <span style="font-weight: bold;" th:text="|${roomInfo.capacity}명|">12</span>까지 수용 가능한 소규모 <span style="font-weight: bold;" th:text="${roomInfo.status}">실습실</span>용도의 강의실입니다.
+                이 공간은 <span style="font-weight: bold;" th:text="|${roomInfo.capacity}명|">12</span>까지 수용 가능한 소규모 <span
+                  style="font-weight: bold;" th:text="${roomInfo.status}">실습실</span>용도의 강의실입니다.
               </div>
               <div class="space-feature">
-                프로젝터와 기본적인 실습 장비가 구비되어 있으며, 주로 팀별 프로젝트,                
+                프로젝터와 기본적인 실습 장비가 구비되어 있으며
               </div>
               <div>
-                 코딩 실습, 발표 연습 등의 목적으로 활용됩니다.
+                주로 팀별 프로젝트, 코딩 실습, 발표 연습 등의 목적으로 활용됩니다.
               </div>
               <div class="space-environment">
                 실내는 방음 처리가 되어 있어 조용한 환경에서 집중할 수 있습니다.
@@ -1117,19 +1074,7 @@
 
             <!-- 환불규정 -->
             <div class="section-title mb-2">환불규정</div>
-            <!-- <ul>
-              <li>예약일 기준 7일 이전 취소 시 100% 환불</li>
-              <li>3일 전 취소 시 50% 환불</li>
-              <li>천재지변 등 불가항력적 사유로 인한 취소 시 : 100% 환불</li>
-              <li>쉐어잇 및 호스트의 사유로 인한 취소 시 : 100% 환불</li>
-              <li>결제 후, 3시간 이내 취소 시, 100% 환불됩니다. <br>
-                (단, 이용시작 시간 12시간 이내에 취소 시에는 환불 불가입니다.)
-              </li>
-              <li>견적상품은 예약접수 이후 대관계약서를 통해 환불 규정을 확인하실 수 있습니다.</li>
-              <li>이용일 기준 30일 전까지 취소 시 : 환불 불가</li>
-            </ul> -->
             <ul class="font-0-9">
-
               <li>이용일 기준 <strong>7일 전</strong>까지 취소: <strong>전액 환불</strong></li>
               <li>이용일 기준 <strong>3일 전</strong>까지 취소: <strong>50% 환불</strong></li>
               <li>천재지변 등 <strong>불가항력적 사유</strong> 발생 시: <strong>전액 환불</strong></li>
@@ -1462,27 +1407,6 @@
           </div>
         </div>
 
-
-
-
-        <!-- #2 모달 -->
-        <!-- 예약 완료 결과 모달 -->
-        <!-- <div class="modal fade" id="resultModal" tabindex="-1" aria-labelledby="resultModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="resultModalLabel">예약 완료</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
-      </div>
-      <div class="modal-body">
-        예약이 정상적으로 완료되었습니다.<br>예약 내역을 확인하시겠습니까?
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-primary" id="goToReservationPage">확인</button>
-      </div>
-    </div>
-  </div>
-</div> -->
         <input type="hidden" id="maxQty" th:value="${jobRoomDto.capacity}">
 
         <!-- Footer -->
