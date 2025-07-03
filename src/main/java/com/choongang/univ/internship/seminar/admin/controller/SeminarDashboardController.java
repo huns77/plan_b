@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -130,5 +131,25 @@ public class SeminarDashboardController {
         internshipDashboardDto.setKeywordType(keywordType);
 
         return seminarAdminServiceImpl.getCategoryAgencyCount(internshipDashboardDto);
+    }
+
+    @GetMapping("getParticipatingAgencyCount")
+    public int getParticipatingAgencyCount(        
+        @RequestParam(value = "startMonth", required = false) String startMonth,
+        @RequestParam(value = "endMonth", required = false) String endMonth){
+        InternshipDashboardDto internshipDashboardDto = new InternshipDashboardDto();
+        LocalDate start = null;
+        LocalDate end = null;
+
+        if (startMonth != null && !startMonth.isEmpty()) {
+            start = LocalDate.parse(startMonth + "-01");
+        }
+
+        if (endMonth != null && !endMonth.isEmpty()) {
+            end = LocalDate.parse(endMonth + "-01");
+        }
+        internshipDashboardDto.setStartMonth(start);
+        internshipDashboardDto.setEndMonth(end);
+        return seminarAdminServiceImpl.getParticipatingAgencyCount(internshipDashboardDto);
     }
 }

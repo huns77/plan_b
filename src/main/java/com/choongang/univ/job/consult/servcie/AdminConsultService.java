@@ -178,7 +178,7 @@ public class AdminConsultService {
     
     public JobCounselorProfileImageDto saveImageService(byte[] buffer, String originalFilename){
         //저장경로
-        String save = fileRootPath + "consultImage/"; //저장루트
+       String save = System.getProperty("user.dir") + "/src/main/resources/static/uploadFiles/consultImage/"; //저장루트
         String uuid = UUID.randomUUID().toString(); //랜덤이름.. 파일이름
         long currentTime = System.currentTimeMillis(); //지금만드는시간 부여해서
 
@@ -190,7 +190,6 @@ public class AdminConsultService {
         String todayPath = simpleDateFormat.format(new Date()); //얘도이름임
 
         File fileTodatPath = new File(save + todayPath); //여기에서 파일이름을 합친거임
-
         if(!fileTodatPath.exists()){fileTodatPath.mkdirs();} //이파일업으면 여기에서 파일만들겟다 이런느낌 mkdirs이게 파일만드는거임..
             ByteArrayInputStream inputStream = new ByteArrayInputStream(buffer);
         try{

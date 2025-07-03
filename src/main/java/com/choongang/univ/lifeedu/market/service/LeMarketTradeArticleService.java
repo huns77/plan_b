@@ -155,20 +155,34 @@ public class LeMarketTradeArticleService {
     }
 
 
-
-
-
-
-
         // 최신순
         // 가격 높은순
         // 가격 낮은순
 
     // 판매글 검색
-        // 상품명
-        // 내용
-        // 판매중
-        // 판매완료
+        public List<LeMarketTradeArticleDto> searchArticles(String keyword, String searchType){
+            switch (searchType){
+                case "title":
+                    return leMarketTradeArticleSqlMapper.searchByTitle(keyword);
+                case "content":
+                    return leMarketTradeArticleSqlMapper.searchByContent(keyword);
+                case "all":
+                default:
+                    return leMarketTradeArticleSqlMapper.searchByTitleOrContent(keyword);
+            }
+        }
+
+        // 작성자 정보 조회
+        public LeStudentDto findStudentById(int studentId){
+            return leEduStudentSqlMapper.findStudentById(studentId);
+        }
+
+        //댓글 수 조회
+        public int countCommentByArticleId(int articleId){
+            return leMarketTradeArticleSqlMapper.countCommentByArticleId(articleId);
+        }
+
+
 
     // 판매 사진첨부
 

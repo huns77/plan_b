@@ -106,7 +106,12 @@ public class RestIspStudentController {
         @RequestParam("year") int year){
             Map<String, Object> map = new HashMap<>();
             StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-            List<Map<String,Object>> list = ispStudentService.getMyGradeInfoToFilter(studentDto.getId(), year);
+            List<Map<String,Object>> list;
+            if (year == 0) {
+                list = ispStudentService.getMyGradeInfo(studentDto.getId());
+            } else {
+                list = ispStudentService.getMyGradeInfoToFilter(studentDto.getId(), year);
+            }
             map.put("result", list);
             return map;
     }

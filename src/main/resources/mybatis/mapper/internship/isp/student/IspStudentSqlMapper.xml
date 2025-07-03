@@ -62,7 +62,7 @@
     <!-- 전체 목록 가져오기 리스트 -->
     <select id="getAllRecruitListForSearch">
         SELECT ir.* FROM isp_recruit ir
-        <if test="searchOption == 'ex_relation_name'">
+        <if test="searchOption == 'exRelationName'">
             INNER JOIN isp_ex_relation ier ON ir.ex_relation_id = ier.ex_relation_id
         </if>
         
@@ -74,7 +74,7 @@
                     <when test="searchOption == 'title'">
                         AND ir.title LIKE CONCAT('%', #{searchWord}, '%')
                     </when>
-                    <when test="searchOption == 'ex_relation_name'">
+                    <when test="searchOption == 'exRelationName'">
                         AND ier.ex_relation_name LIKE CONCAT('%', #{searchWord}, '%')
                     </when>
                     <when test="searchOption == 'description'">
@@ -92,9 +92,11 @@
     <select id="countArticle" resultType="int">
         SELECT COUNT(*) 
         FROM isp_recruit ir
-        INNER JOIN isp_ex_relation ier ON ir.ex_relation_id = ier.ex_relation_id
+        <if test="searchOption == 'ex_relation_name'">
+            INNER JOIN isp_ex_relation ier ON ir.ex_relation_id = ier.ex_relation_id
+        </if>
         <where>
-            ir.state = '승인'
+            ir.state = '승인' AND ir.progress = '실습예정'
             <if test="searchOption != null and searchWord != null and searchWord != ''">
                 <choose>
                     <when test="searchOption == 'title'">
@@ -182,8 +184,8 @@
 
     <!-- 실습글 종료년도 맞춰서 불러오기 -->
     <select id="getRecruitEndYearByYearAndStudentId">
-        SELECT ir.* FROM isp_recruit ir
-        INNER jOIN isp_internship_student iis ON ir.id = iis.recruit_id
+        SELECT DISTINCT ir.* FROM isp_recruit ir
+        INNER JOIN isp_internship_student iis ON ir.id = iis.recruit_id
         WHERE iis.student_id = #{studentId} AND YEAR(ir.end_date) = #{year} AND ir.progress = '실습종료'
     </select>
 
