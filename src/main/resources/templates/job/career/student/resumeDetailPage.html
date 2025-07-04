@@ -114,7 +114,7 @@
 
         .main-title {
             color: #1B1B1B;
-            font-size: 2.25rem;
+            font-size: 1.9rem;
             padding-left: 0.5rem;
         }
 
@@ -239,6 +239,7 @@
                 .catch(err => alert("복사에 실패했습니다."));
         }
 
+
         window.addEventListener("DOMContentLoaded", () => {
             const urlParams = new URLSearchParams(window.location.search);
             const resumeId = urlParams.get('resumeId');
@@ -287,9 +288,13 @@
                         document.querySelector(".etcCommentsWrapper").remove();
                     }
 
+                    // console.log(resume.fileLink);
+
                     // 첨부파일 여부
                     if(resume.originalFilename != null)  {
-                        document.querySelector(".uploadFilesSpan").innerHTML = formatTextWithLineBreaks(resume.originalFilename);
+                        // document.querySelector(".uploadFilesSpan").innerText = "/uploadFiles/"+ resume.fileLink;
+                        const filePath = "/uploadFiles/"+ resume.fileLink;
+                        document.querySelector(".uploadFilesSpan").setAttribute("onclick", `window.open('${filePath}', '_blank')`);
                     } else {
                         document.querySelector(".uploadFilesWrapper").remove();
                     }
@@ -563,13 +568,13 @@
                                             <div class="col-2 title-box p-2 border-end border">
                                                 <span class="fw-bold font-color-414141 ps-2">첨부파일</span>
                                             </div>
-                                            <div class="col border d-flex align-items-center">
+                                            <div class="col d-flex align-items-center ">
                                                 <!-- <a th:href="@{'/uploadFiles?filename=' + ${fileName}}"
                                                 th:text="${fileName}"
                                                 download
                                                 class="py-3 ps-2 text-decoration-underline">
-                                                </a>
-                                                <span class="uploadFilesSpan py-3 ps-2"></span> -->
+                                                </a>-->
+                                                <span class="uploadFilesSpan font-color-5f5f5f ps-2" style="cursor:pointer;"><i class="bi bi-file-earmark-pdf-fill pe-1"></i>PDF 파일 보기</span>
                                             </div>
                                         </div>
                                     </div>
@@ -644,7 +649,44 @@
 
     </div>
 
-
+    <!-- 모달 -->
+    <!-- 이력서 삭제 버튼 눌렀을 때 모달 -->
+    <div class="modal fade" id="resumeDeleteCheckModal" tabindex="-1" aria-labelledby="staticBackdropLabel" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fs-5 text-center w-100 fw-bold fw-bold" id="staticBackdropLabel">이력서 삭제 확인</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center py-5 pb-2">
+                    <div class="row mb-3">
+                        <div class="col">
+                            <i class="bi bi-exclamation-circle text-danger" style="font-size: 4rem;"></i>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <div class="row">
+                                <div class="col">
+                                    <span class="">
+                                        정말로 이력서를 삭제하시겠습니까?<br> 확인 버튼을 누르시면 해당 이력서의 정보가 모두 삭제되며 <br>이후 해당 이력서로 이력서 지원 및 열람이 불가능해집니다.
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center border-0 pt-0 pb-4 mt-4">
+                    <button type="button" class="btn btn-outline-secondary back-page-btn rounded-0  fw-bold" data-bs-dismiss="modal">
+                        취소
+                    </button>
+                    <button type="button" class="btn text-danger back-page-btn rounded-0 fw-bold resumeDeleteOkBtn">
+                        확인
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
 
 

@@ -15,5 +15,4 @@ public class MyParticipationIdeaDto {
     private int likeCount;
     private int participationCount;
     private String adminApprovalStatus;
-    private int participatedCount;
 }

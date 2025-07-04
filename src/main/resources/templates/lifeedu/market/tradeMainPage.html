@@ -67,16 +67,31 @@
 
             <!-- 검색 + 글쓰기 버튼 -->
             <div class="row align-items-center ps-5 pt-4 pb-3">
-
                 <div class="col">
-                    <form class="d-flex" method="get" action="/exRelation/lifeEduStudent/ArticleTradesearch">
-                        <input type="text" style="width: 50rem;" class="form-control" placeholder="검색어를 입력하세요">
-                        <button style="margin-left:1rem; width: 5rem;" class="btn btn-outline-primary" type="button">검색</button>
+                    <form class="d-flex align-items-center" method="get" action="/exRelation/lifeEduStudent/market/trade">
 
+                        <!-- 검색 카테고리 select -->
+                        <select name="searchType" class="form-select me-3" style="width: 10rem; font-size: 1.1rem;">
+                            <option value="all" th:selected="${searchType == 'all'}" selected>제목+내용</option>
+                            <option value="title" th:selected="${searchType == 'title'}">제목</option>
+                            <option value="content" th:selected="${searchType == 'content'}">내용</option>
+                        </select>
+
+                        <!-- 검색어 입력 -->
+                        <input type="text" name="keyword"
+                               class="form-control me-3"
+                               placeholder="검색어를 입력하세요"
+                               style="width: 40rem; font-size: 1.2rem;"
+                               th:value="${keyword}">
+
+                        <!-- 검색 버튼 -->
+                        <button type="submit" class="btn btn-outline-primary me-3" style="width: 5rem;">검색</button>
+
+                        <!-- 글쓰기 버튼 -->
                         <div th:if="${sessionLeStudentDto != null}">
                             <a href="/exRelation/lifeEduStudent/market/trade/writeTradeArticlePage"
-                                style="margin-left:1rem; width: 5rem;" class="btn btn-primary fw-bold">글쓰기
-                            </a>
+                               class="btn btn-primary fw-bold"
+                               style="width: 5rem;">글쓰기</a>
                         </div>
                     </form>
                 </div>
@@ -85,6 +100,7 @@
             <div class="row">
                 <div class="col-10" style="padding-left: 5rem;">
                     <div class="row py-2 border-bottom" th:each="xxx : ${articleList}">
+
                         <div class="col">
                             <div class="row">
                                 <div class="col-11">
@@ -94,34 +110,38 @@
                             <div class="row">
                                 <div class="col mt-1">
                                         <div class="d-flex align-items-center gap-1">
-                                                <div style="font-weight: bold">
+                                                <div style="font-weight: bold; font-size: 1.1em;"
+                                                     th:classappend="${xxx.leMarketTradeArticleDto.status == '판매완료'} ? ' text-secondary text-decoration-line-through'">
                                                 <span th:text="'[' + ${xxx.leMarketTradeArticleDto.status} + ']'"></span>
                                             </div>
-                                            <div class="fw-bold">
+                                            <div class="fw-bold" style="font-size: 1.2em"
+                                                 th:classappend="${xxx.leMarketTradeArticleDto.status == '판매완료'} ? ' text-secondary text-decoration-line-through'">
                                                 <a th:href="|/exRelation/lifeEduStudent/market/trade/readTradeArticlePage?id=${xxx.leMarketTradeArticleDto.id}|"
                                                     th:text="${xxx.leMarketTradeArticleDto.title}">
                                                 </a>
-                                                <span th:if="${xxx.commentCount > 0}" style="color: salmon; font-size: 0.8em;" th:text="'(' + ${xxx.commentCount} + ')'"></span>
+                                                <span th:if="${xxx.commentCount > 0}" style="color: salmon;" th:text="'(' + ${xxx.commentCount} + ')'"></span>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                            <div class="row" style="font-size: 0.8em">
+                            <div class="row" style="font-size: 0.9em">
                                 <div class="col-auto pe-0 text-secondary" th:text="${xxx.leStudentDto.name}"></div>
                                 <div class="col-auto px-1">|</div>
-                                <div class="col-auto px-1" th:text="${xxx.leMarketTradeArticleDto.createdAt}">
+                                <div class="col-auto px-1">
                                     <span th:text="${#temporals.format(xxx.leMarketTradeArticleDto.createdAt, 'yyyy-MM-dd')}"></span>
                                     <span th:text="${#temporals.format(xxx.leMarketTradeArticleDto.createdAt, 'HH:mm')}"></span>
                                 </div>
                                 <div class="col-auto px-1">|</div>
                                 <div class="col-auto">
-                                    <span class="text-secondary" style="font-size: 0.8em">조회수 </span>
+                                    <span class="text-secondary">조회수 </span>
                                     <span th:text="${xxx.leMarketTradeArticleDto.readCount}"></span>
                                 </div>
 
                                 <div class="row mt-1">
-                                    <div class="col-auto" style="color: #3495ac">
-                                        <span style="font-size: 1.5em; font-weight: bold" th:text="${xxx.formattedPrice}"></span>
+                                    <div class="col-auto" style="color: #3495ac"
+                                         th:classappend="${xxx.leMarketTradeArticleDto.status == '판매완료'} ? ' text-secondary text-decoration-line-through'">
+                                        <span style="font-size: 1.5em; font-weight: bold"
+                                              th:text="${xxx.formattedPrice}"></span>
                                     </div>
                                 </div>
 
