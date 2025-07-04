@@ -22,6 +22,7 @@ public class JobReservationViewDto {
     private int buildingId;
     private String collegeName;
     private int collegeId;
+    private int capacity;
     private String tid;
     private LocalDate reserveDate;
     private LocalTime reserveTime;
