@@ -73,6 +73,14 @@ public interface IspApplicationSqlMapper {
     // 실습신청 취소
     public void deleteApplicationByApplicationId(@Param("applicationId") int applicationId);
 
+    // 실습신청 여부
+    public int isItApplyRecruitByRecruitIdAndStudentId(@Param("recruitId") int recruitId, @Param("studentId") int studentId);
+
+    // 만족도 평가 여부
+    public int isItEvaluationByRecruitIdAndStudentId(@Param("recruitId") int recruitId, @Param("studentId") int studentId);
+
+
+
 
 
 

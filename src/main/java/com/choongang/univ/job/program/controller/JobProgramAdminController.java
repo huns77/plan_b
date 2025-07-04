@@ -105,12 +105,12 @@ public class JobProgramAdminController {
     public String adminRegisterProgramCompletePage(@RequestParam("programId") int programId, Model model) {
         JobProgramDto program = jobProgramAdminService.getProgramByProgramId(programId);
 
-            System.out.println("🧾 카테고리명: " + program.getCategoryName());
-    System.out.println("🖼️ 썸네일: " + program.getThumbnailPath());
+        System.out.println("🧾 카테고리명: " + program.getCategoryName());
+        System.out.println("🖼️ 썸네일: " + program.getThumbnailPath());
 
         model.addAttribute("program", program);
 
-        model.addAttribute("currentMenu", "adminRegisterProgramCompletePage");
+        model.addAttribute("currentMenu", "registerProgramPage");
 
         return "job/program/admin/adminRegisterProgramCompletePage";
     }
@@ -130,7 +130,7 @@ public class JobProgramAdminController {
         model.addAttribute("programDto", programDto);
         model.addAttribute("lectureList", lectureList);
 
-        model.addAttribute("currentMenu", "registerLecturePlanPage");
+        model.addAttribute("currentMenu", "registerProgramPage");
 
         return "job/program/admin/registerLecturePlanPage";
     }
@@ -290,7 +290,7 @@ public class JobProgramAdminController {
         model.addAttribute("applicantList", applicantList);
 
 
-        model.addAttribute("currentMenu", "showAttendanceDetailPage");
+        model.addAttribute("currentMenu", "showAttendanceListPage");
         
         return "job/program/admin/showAttendanceDetailPage";
     }
@@ -418,7 +418,7 @@ public class JobProgramAdminController {
         model.addAttribute("reviewCount", reviewCount);
         model.addAttribute("programId", programId);
 
-        model.addAttribute("currentMenu", "adminReviewListByProgramIdPage");
+        model.addAttribute("currentMenu", "adminAllProgramReviewListPage");
 
         return "job/program/admin/adminReviewListByProgramIdPage";
     }
@@ -435,7 +435,13 @@ public class JobProgramAdminController {
         model.addAttribute("totalProgramCount", jobProgramAdminService.getTotalProgramCount());
         model.addAttribute("totalReviewCount", jobProgramAdminService.getTotalReviewCount());
         model.addAttribute("reviewRate", jobProgramAdminService.getReviewRate());
-        model.addAttribute("avgRating", jobProgramAdminService.getAverageRating());
+        // model.addAttribute("avgRating", jobProgramAdminService.getAverageRating());
+
+        Double avgRating = jobProgramAdminService.getAverageRating();
+        model.addAttribute("avgRating", avgRating != null ? avgRating : 0.0);
+
+
+        
 
         // 2. 프로그램 조회수 랭킹 Top 5
         model.addAttribute("topViewedPrograms", jobProgramAdminService.getTopViewedPrograms());

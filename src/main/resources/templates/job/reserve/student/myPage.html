@@ -13,12 +13,14 @@
   <link rel="stylesheet" href="/job/common/css/std.css">
   <link rel="stylesheet" href="/job/common/css/color.css">
   <link rel="stylesheet" th:href="@{/job/reserve/css/hmm.css}" />
+  <link rel="stylesheet" href="/job/common/css/stdTitle.css">
   <title>취창업센터</title>
 
   <style>
     body {
       font-family: 'Noto Sans KR', sans-serif;
       overflow-x: hidden;
+       color: #1C1C1E;
     }
 
     .sticky-box {
@@ -602,6 +604,21 @@
       document.getElementById("facilityFee").textContent = fee.toLocaleString();
       document.getElementById("timeCount").textContent = timeCount;
       document.getElementById("totalFee").textContent = (fee * timeCount).toLocaleString();
+
+      document.getElementById("detail").addEventListener("click", () => {
+        const roomId = data.roomId; // 서버에서 받은 데이터에 roomId가 포함되어 있어야 함
+        if (!roomId) {
+          console.warn("roomId가 없습니다.");
+          return;
+        }
+
+        // 페이지 이동
+        window.location.href = `/job/reserve/student/reservePage?roomId=${roomId}`;
+      });
+      document.getElementById("detail2").addEventListener("click", () => {
+        alert("준비중인 기능입니다.");
+      });
+
     }
     function formatReserveTimeRange(startTime) {
       if (!startTime) return "-";
@@ -949,11 +966,11 @@
 </head>
 
 <body>
-  <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+
   <!-- student common start -->
+  <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
   <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
   <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
-    <!-- studentTopbar & sideNavi -->
     <img src="/common/img/visual.png" />
     <div class="row">
       <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
@@ -961,34 +978,41 @@
         </div>
       </div>
 
-      <!-- current page path -->
-      <div class="col ms-1 mt-4">
-        <div class="row mx-auto mb-2">
+      <div class="col">
+
+        <!-- page path & main title 한 줄에 정렬 -->
+        <div class="row mx-auto mb-2 mt-4">
+
+          <!-- 1. main title start -->
           <div class="col">
-            <span class="font-0-8 page-category-gray d-flex justify-content-end align-items-center gap-2">
-              <a href="/job/center/jobStudentCenterIntro">
-                <span>취업 창업 센터</span>
-              </a>
-              <span>&gt;</span>
-              <span>취업 지원 프로그램</span>
-              <span>&gt;</span>
-              <span>프로그램 신청 내역</span>
-            </span>
-          </div>
-        </div>
-
-        <!-- main title & description -->
-        <div class="row mx-auto mb-4">
-          <div class="col mt-4">
-
             <div class="d-flex align-items-center gap-2">
-              <div style="width: 4px; height: 1.7rem; background-color: #d1d1d1fb;"></div>
+              <div style="width: 4px; height: 1.7rem; background-color: #d1d1d1fb; margin-top: 0.25em;">
+              </div>
               <span class="fw-bold main-title">강의실 예약 내역 조회</span>
             </div>
-            <p class="description mt-2 mb-0 text-muted" style="font-size: 0.9rem;">
+            <p class="description mt-2 mb-0 text-muted ps-3" style="font-size: 0.9rem;">
               신청한 강의실의 예약 현황을 확인하고, 상태를 관리할 수 있습니다.
             </p>
           </div>
+          <!-- main title end -->
+
+          <!-- 2. page path start -->
+          <div class="col">
+            <span class="font-0-8 page-category-gray d-flex justify-content-end align-items-center gap-2">
+              <!-- <a class="a-text" href="/job/center/jobStudentCenterIntro">
+                                <span>취업 창업 센터</span>
+                            </a>
+                            <span>&gt;</span> -->
+              <a class="a-text" href="/job/career/student/resumeListPage">
+                <span>취업 창업 센터</span>
+              </a>
+              <span>&gt;</span>
+              <span>창업 강의실 대여</span>
+              <span>&gt;</span>
+              <span>강의실 대여 소개</span>
+            </span>
+          </div>
+          <!-- page path end -->
         </div>
 
         <!-- student common end -->
@@ -998,7 +1022,7 @@
 
 
 
-            <div class="row mb-2">
+            <div class="row mb-2 mt-3">
               <div class="col-auto ps-4 px-0">
                 <h4 class="fw-bold" style="color: #016ad3;">▪</h4>
               </div>
@@ -1014,7 +1038,7 @@
 
                   <!-- 상단 라벨 -->
                   <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div class="fw-bold text-dark" id="reservationTitleDate">2025-06-23 (일)</div>
+                    <div class="fw-bold" style="color: #1C1C1E;" id="reservationTitleDate">2025-06-23 (일)</div>
                     <a href="#" class="text-primary fw-semibold text-decoration-none small">예약목록 &gt;</a>
                   </div>
 
@@ -1029,12 +1053,12 @@
 
                     <!-- 우측 정보 -->
                     <div class="col-6 small text-body d-flex flex-column gap-1">
-                      <div><strong class="me-2">강의실명:</strong><span id="roomName">스카이라운지 -2</span></div>
-                      <div><strong class="me-2">결제일시:</strong><span id="registerDate">2025-06-21 10:25:58</span></div>
-                      <div><strong class="me-2">예약날짜:</strong><span id="reserveDate">2025-06-21</span></div>
-                      <div><strong class="me-2">예약시간:</strong><span id="reserveTime">15:00:00</span></div>
-                      <div><strong class="me-2">예약자명:</strong><span id="studentName">진준형</span></div>
-                      <div><strong class="me-2">예약인원:</strong><span id="humanCount">0명</span></div>
+                      <div><strong class="me-2" style="color: #1C1C1E;">강의실명:</strong><span id="roomName">스카이라운지 -2</span></div>
+                      <div><strong class="me-2" style="color: #1C1C1E;">결제일시:</strong><span id="registerDate">2025-06-21 10:25:58</span></div>
+                      <div><strong class="me-2" style="color: #1C1C1E;">예약날짜:</strong><span id="reserveDate">2025-06-21</span></div>
+                      <div><strong class="me-2" style="color: #1C1C1E;">예약시간:</strong><span id="reserveTime">15:00:00</span></div>
+                      <div><strong class="me-2" style="color: #1C1C1E;">예약자명:</strong><span id="studentName">진준형</span></div>
+                      <div><strong class="me-2" style="color: #1C1C1E;">예약인원:</strong><span id="humanCount">0명</span></div>
                       <div>
                         <strong class="me-2">결제금액:</strong>
                         <span id="facilityFee">1000000</span>원 ×
@@ -1047,8 +1071,8 @@
 
                   <!-- 버튼 -->
                   <div class="d-flex gap-2 mt-3">
-                    <button class="btn btn-outline-secondary btn-sm w-50">상세 보기</button>
-                    <button class="btn btn-outline-primary btn-sm w-50">이용 정보</button>
+                    <button id="detail" class="btn btn-outline-secondary btn-sm w-50">상세 보기</button>
+                    <button id="detail2" class="btn btn-outline-primary btn-sm w-50">이용 정보</button>
                   </div>
                 </div>
                 <div class="text-muted small mt-2 ps-3">
@@ -1104,7 +1128,7 @@
             </div>
 
 
-            <div class="row mb-2 mt-3">
+            <div class="row mb-2" style="padding-top: 2.06rem;">
               <div class="col-auto ps-4 px-0">
                 <h4 class="fw-bold" style="color: #016ad3;">▪</h4>
               </div>
@@ -1129,18 +1153,18 @@
                 </div>
                 <!-- 월 선택 그리드 -->
                 <div class="row mx-auto" id="monthTabs">
-                  <div class="col month-tab fw-bold" data-month="0">Jan</div>
-                  <div class="col month-tab fw-bold" data-month="1">Feb</div>
-                  <div class="col month-tab fw-bold" data-month="2">Mar</div>
-                  <div class="col month-tab fw-bold" data-month="3">Apr</div>
-                  <div class="col month-tab fw-bold" data-month="4">May</div>
-                  <div class="col month-tab fw-bold" data-month="5">Jun</div>
-                  <div class="col month-tab fw-bold" data-month="6">Jul</div>
-                  <div class="col month-tab fw-bold" data-month="7">Aug</div>
-                  <div class="col month-tab fw-bold" data-month="8">Sep</div>
-                  <div class="col month-tab fw-bold" data-month="9">Oct</div>
-                  <div class="col month-tab fw-bold" data-month="10">Nov</div>
-                  <div class="col month-tab fw-bold" data-month="11">Dec</div>
+                  <div class="col month-tab fw-bold" data-month="0">1월</div>
+                  <div class="col month-tab fw-bold" data-month="1">2월</div>
+                  <div class="col month-tab fw-bold" data-month="2">3월</div>
+                  <div class="col month-tab fw-bold" data-month="3">4월</div>
+                  <div class="col month-tab fw-bold" data-month="4">5월</div>
+                  <div class="col month-tab fw-bold" data-month="5">6월</div>
+                  <div class="col month-tab fw-bold" data-month="6">7월</div>
+                  <div class="col month-tab fw-bold" data-month="7">8월</div>
+                  <div class="col month-tab fw-bold" data-month="8">9월</div>
+                  <div class="col month-tab fw-bold" data-month="9">10월</div>
+                  <div class="col month-tab fw-bold" data-month="10">11월</div>
+                  <div class="col month-tab fw-bold" data-month="11">12월</div>
                 </div>
                 <!-- 선 추가 (연도 아래) -->
                 <div class="row gx-0 my-0 py-0">
@@ -1167,13 +1191,13 @@
                         <!-- 클릭시 해당 월 -->
                         <!-- 요일 -->
                         <div class="calendar-grid" id="calendarWeekdays">
-                          <div class="weekday">SUN</div>
-                          <div class="weekday">MON</div>
-                          <div class="weekday">TUE</div>
-                          <div class="weekday">WEN</div>
-                          <div class="weekday">THU</div>
-                          <div class="weekday">FRI</div>
-                          <div class="weekday">SAT</div>
+                          <div class="weekday">일</div>
+                          <div class="weekday">월</div>
+                          <div class="weekday">화</div>
+                          <div class="weekday">수</div>
+                          <div class="weekday">목</div>
+                          <div class="weekday">금</div>
+                          <div class="weekday">토</div>
                         </div>
                         <!-- 날짜 -->
                         <div class="calendar-grid" id="calendarDates"></div>

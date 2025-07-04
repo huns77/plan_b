@@ -48,7 +48,7 @@ public class IspStudentController {
         }
 
         // 승인된 실습목록
-        List<Map<String, Object>> info = ispStudentService.getAllRecruitListForSearch(searchOption, searchWord, (page-1)*10);
+        List<Map<String, Object>> info = ispStudentService.getAllRecruitListForSearch(searchOption, searchWord, (page-1)*10, studentDto.getId());
         model.addAttribute("information", info);
 
 
@@ -66,6 +66,7 @@ public class IspStudentController {
             supportCountMap.put(application.getId(), count);
         }
         model.addAttribute("applyCount", supportCountMap);
+
 
         // 페이징을 위함
         int totalCount = ispStudentService.getArticleTotalCount(searchOption, searchWord);

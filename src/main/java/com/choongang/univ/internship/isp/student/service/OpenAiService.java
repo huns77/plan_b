@@ -22,7 +22,7 @@ import org.springframework.boot.web.client.RestTemplateBuilder;
 @RequiredArgsConstructor
 public class OpenAiService {
 
-    @Value("${openai.haemin-api-key:default_api_key}")
+    @Value("${openai.haemin-api-key}")
     private String apiKey;
 
     @Value("${openai.haemin-api-url}")
@@ -30,7 +30,6 @@ public class OpenAiService {
 
     @PostConstruct
     public void checkApiKey() {
-        System.out.println("OpenAI API Key 확인: " + apiKey);
     }
 
     private final RestTemplateBuilder restTemplateBuilder;

@@ -15,16 +15,20 @@
     <title>취창업센터</title>
 
     <style>
+        .wrapperX {
+            margin-left: 0.75rem;
+            margin-right: 0.75rem;
+        }
+
         .page-category-gray {
             color: rgb(142, 142, 147);
         }
 
-        .main-title {
+        /* .main-title {
             color: #1b2347;
             font-size: 2.25rem;
-            padding-left: 0.5rem;
-            /* margin-top: 1rem; */
-        }
+            padding-left: 0.5rem;        
+        } */
 
         .description {
             color: #1B1B1B;
@@ -58,9 +62,10 @@
 
         .filter {
             border: 1px solid #dee2e6;
-            padding: 1rem;
+            margin-top: 1.4rem;
+            padding: 0.3rem 2rem 0.83rem 2rem;
             /* background-color: #f8f9fa; */
-            border-radius: 0.5rem;
+            border-radius: 0.25rem;
         }
 
         /* .search {
@@ -133,6 +138,37 @@
         }
     </style>
     <script>
+        function renderAiRoomCards(rooms) {
+            const resultArea = document.getElementById("aiResultArea");
+            const guideMessage = document.getElementById("aiGuideMessage");
+            resultArea.innerHTML = "";
+
+            if (!Array.isArray(rooms) || rooms.length === 0) {
+                resultArea.innerHTML = `<p class="text-muted">추천된 강의실이 없습니다.</p>`;
+                guideMessage.classList.add("d-none");
+            } else {
+                guideMessage.classList.remove("d-none");
+                rooms.forEach(room => {
+                    const card = document.createElement("div");
+                    card.className = "col-md-4 mb-3";
+                    card.innerHTML = `
+                <a href="/job/reserve/student/reservePage?roomId=${room.id}" class="text-decoration-none text-dark">
+                <div class="card h-100 shadow-sm p-3">
+                    <h5 class="fw-bold">${room.roomName}</h5>
+                    <p class="mb-1 text-muted">${room.buildingName} / ${room.collegeName}</p>
+                    <p class="mb-1 small">수용 인원: ${room.capacity}명</p>
+                    <p class="mb-2 small">시설 사용료: ${room.facilityFee?.toLocaleString() ?? '없음'}원</p>
+                    <button type="button" class="btn btn-outline-primary btn-sm mt-2">바로가기</button>
+                </div>
+                </a>
+            `;
+                    resultArea.appendChild(card);
+                });
+            }
+
+            resultArea.style.display = "flex";
+            document.getElementById("aiInputArea").style.display = "none";
+        }
 
         function checkAndGo(event, roomId) {
             fetch('/api/job/reserve/student/sessionCheck')
@@ -321,61 +357,110 @@
 
 
 
-        // function renderFilteredRoomList() {
-        //     // const start = (filteredCurrentPage - 1) * filteredPageSize;
-        //     // const end = start + filteredPageSize;
-        //     // const pageData = filteredData.slice(start, end);
+        // new
+        function fetchAiRecommendedRooms(keyword) {
+            fetch(`/api/job/ai/recommendRoomByDate?keyword=${encodeURIComponent(keyword)}`)
+                .then(res => res.json())
+                .then(result => {
+                    const resultArea = document.getElementById("aiResultArea");
+                    resultArea.innerHTML = "";
+                    resultArea.style.display = "flex";
+                    document.getElementById("aiInputArea").style.display = "none";
 
-        //     const container = document.getElementById("roomListContainer");
-        //     container.innerHTML = "";
+                    // 1. 예외 메시지가 존재하는 경우
+                    if (result.message) {
+                        resultArea.innerHTML = `<p class="text-danger">${result.message}</p>`;
+                        return;
+                    }
 
-        //     if (pageData.length === 0) {
-        //         container.innerHTML = "<div class='row text-center py-2'><div class='col'>검색 결과가 없습니다.</div></div>";
-        //         return;
-        //     }
+                    // 2. 추천 리스트 확인
+                    const rooms = result.recommendList;
+                    if (!Array.isArray(rooms) || rooms.length === 0) {
+                        resultArea.innerHTML = `<p class="text-muted">추천된 강의실이 없습니다.</p>`;
+                        return;
+                    }
 
-        //     pageData.forEach((room, index) => {
-        //         const html = `
-        //         <div class="card shadow-sm border-0 h-100" onclick="checkAndGo(event, ${room.id})" style="cursor: pointer;">
-        //             <img class="img-fluid" src="/uploadFiles/${room.imgLink || '/img/default.png'}"
-        //                 alt="강의실 이미지"
-        //                 style="border-radius: 0.5rem 0.5rem 0 0; width: 100%; aspect-ratio: 3/1.47; object-fit: cover;" />
-        //             <div class="p-3 text-start">
-        //                 <h5 class="mb-1">${room.name || ''}</h5>
-        //                 <p class="text-muted mb-1">${room.collegeName || '기타'}-${room.buildingName || ''}</p>                        
-        //                 <p class="small mb-1"><strong>유형:</strong> ${room.status || '기타'}</p>
-        //                 <p class="small mb-0"><strong>수용인원:</strong> ${room.capacity || 'N/A'}명</p>
-        //                 <a href="#" class="btn search w-100 py-2 mt-3"
-        //                     onclick="checkAndGo(event, ${room.id}); event.stopPropagation();">
-        //                     예약하기
-        //                 </a>
-        //             </div>
-        //         </div>
-        //         `;
+                    renderAiRoomCards(rooms);
+                })
+                .catch(err => {
+                    console.error("AI 추천 fetch 실패:", err);
+                    const resultArea = document.getElementById("aiResultArea");
+                    resultArea.innerHTML = `<p class="text-danger">서버 오류로 추천을 불러올 수 없습니다.</p>`;
+                    resultArea.style.display = "flex";
+                    document.getElementById("aiInputArea").style.display = "none";
+                });
+        }
 
+        // function fetchAiRecommendedRooms(keyword) {
+        //     fetch(`/api/job/ai/recommendRoomByDate?keyword=${encodeURIComponent(keyword)}`)
+        //         .then(res => res.json())
+        //         .then(result => {
+        //             const rooms = result.recommendList;
+        //             console.log(rooms);
 
+        //             if (!Array.isArray(rooms) || rooms.length === 0) {
+        //                 document.getElementById("aiResultArea").innerHTML = `<p class="text-muted">추천된 강의실이 없습니다.</p>`;
+        //                 return;
+        //             }
 
-        //         container.insertAdjacentHTML("beforeend", html);
-        //     });
-        // }        
-
-        // <div class="row text-center py-2 border-bottom mx-auto">
-        //     <div class="col-1">${start + index + 1}</div>
-        //     <div class="col-2">${room.buildingName}</div>
-        //     <div class="col-2">${room.name}</div>                        
-        //     <div class="col-2">${room.statusName}</div>
-        //     <div class="col-2">${room.capacity}</div>
-        //     <div class="col-2">${room.room_floor}</div>
-        //     <div class="col-1">
-        //         <a href="#" class="btn btn-sm no-radius" style="background-color: #4a5a87; border: 1px solid #3c4a6b; color: #ffffff;" onclick="checkAndGo(event, ${room.id})">예약</a>
-        //     </div>
-        // </div>
+        //             renderAiRoomCards(rooms);
+        //         })
+        //         .catch(err => {
+        //             console.error("AI 추천 fetch 실패:", err);
+        //         });
+        // }
 
 
         // ✅ 4. DOMContentLoaded 시 초기화 + 연도 이동 + 월 탭 클릭 연결
         window.addEventListener("DOMContentLoaded", () => {
 
             loadRoomList();
+
+            document.getElementById("aiRecommendCard").addEventListener("click", function () {
+                const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById("aiRecommendModal"));
+                modal.show();
+
+                // 이벤트 중복 방지용으로 먼저 제거하고 새로 바인딩
+                const submitBtn = document.getElementById("aiRecommendSubmit");
+                submitBtn.replaceWith(submitBtn.cloneNode(true));
+
+                // document.getElementById("aiRecommendSubmit").addEventListener("click", function () {
+                //     const keyword = document.getElementById("aiKeywordInput").value.trim();
+                //     fetchAiRecommendedRooms(keyword);
+                // });
+                document.getElementById("aiRecommendSubmit").addEventListener("click", function () {
+                    const keyword = document.getElementById("aiKeywordInput").value.trim();
+
+                    if (!keyword) {
+                        alert("검색 키워드를 입력해주세요.");
+                        return; // 입력 없으면 함수 호출 막음
+                    }
+
+                    fetchAiRecommendedRooms(keyword); // 정상 입력 시 호출
+                });
+                // 초기화
+                document.getElementById("aiResultArea").innerHTML = "";
+                document.getElementById("aiResultArea").style.display = "none";
+                document.getElementById("aiInputArea").style.display = "block";
+            });
+            // document.getElementById("aiRecommendBtn").addEventListener("click", function () {
+            //     const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById("aiRecommendModal"));
+            //     modal.show();
+
+            //     document.getElementById("aiRecommendSubmit").addEventListener("click", function () {
+            //         const keyword = document.getElementById("aiKeywordInput").value.trim();
+            //         fetchAiRecommendedRooms(keyword);
+            //     });
+
+
+
+            //     // 초기화
+            //     document.getElementById("aiResultArea").innerHTML = "";
+            //     document.getElementById("aiResultArea").style.display = "none";
+            //     document.getElementById("aiInputArea").style.display = "block";
+
+
+            // });
 
             // 🔹 셀렉트 박스 연동 (단과대 → 건물 → 강의실)
             const collegeFilter = document.getElementById("collegeFilter");
@@ -479,67 +564,226 @@
                                         <div class="col fw-bold fs-2 border-bottom pb-2 mb-3">&nbsp;<span class="vr me-2" style="width: 0.27rem;"></span><span style="font-size: larger;color: #253453;">강의실 관리</span></div>
                                       </div>                     -->
                 <!-- 필터 -->
-                <div class="row g-2 mb-4 pb-4 px-2 align-items-center filter mx-auto">
-                    <div class="col-3">
-                        <!-- <label for="collegeFilter" class="form-label mb-1 ">단과대</label> -->
-                        <select class="form-select border-radius" id="collegeFilter">
-                            <option value="">단과대</option>
-                            <option th:each="college : ${collegeList}" th:value="${college.id}"
-                                th:text="${college.name}"></option>
-                        </select>
-                    </div>
-                    <div class="col-3">
-                        <!-- <label for="buildingFilter" class="form-label mb-1">건물</label> -->
-                        <select class="form-select border-radius" id="buildingFilter">
-                            <option value="">건물</option>
-                        </select>
-                    </div>
-                    <div class="col-2">
-                        <!-- <label for="roomFilter" class="form-label mb-1">강의실</label> -->
-                        <select class="form-select border-radius" id="roomFilter">
-                            <option value="">강의실</option>
-                        </select>
-                    </div>
-                    <div class="col-2">
-                        <!-- <label for="statusFilter" class="form-label mb-1">유형</label> -->
-                        <select class="form-select border-radius" id="statusFilter">
-                            <option value="">유형</option>
-                            <option value="1">일반강의실</option>
-                            <option value="2">세미나실</option>
-                            <option value="3">실습실</option>
-                        </select>
-                    </div>
-                    <div class="col-2">
-                        <!-- <label class="form-label mb-1 invisible">검색</label> -->
-                        <span class="search-box search" onclick="filterRooms()">
-                            <i class="bi bi-search me-1"></i>검색
-                        </span>
-                    </div>
-                </div>
+                <!-- <button class="btn mt-2 ai-button" id="aiRecommendBtn">
+                    <i class="bi bi-stars me-2"></i>AI가 찾아주는 빈 강의실
+                </button> -->
+                <!-- <style>
+  .ai-recommend-card {
+    background-color: #eaf6ff;  /* 부드러운 파랑 느낌 */
+    border-left: 6px solid #0d6efd;
+    font-size: 0.95rem;
+  }
+</style> -->
+                <!-- <div class="ai-recommend-card d-flex align-items-center justify-content-between p-3 mb-4 rounded shadow-sm text-white"
+     style="background: linear-gradient(135deg, #a970ff, #745fff);">
+  <div class="small">
+    <i class="bi bi-stars me-2 fs-5" style="color: #fff;"></i>
+    <strong>AI가 빈 강의실을 추천해드려요!</strong><br>
+    원하는 시간, 요일을 입력하면 AI가 추천해줘요.
+  </div>
+  <button type="button" class="btn btn-light btn-sm" id="aiRecommendBtn" style="font-weight: 500;">
+    ✨ 추천받기
+  </button>
+</div> -->
+                <!-- <div class="ai-recommend-card p-3 rounded shadow-sm text-white mb-3"
+     style="background: linear-gradient(135deg, #b3ece4, #dccdf5); border-radius: 0.001rem;">
+  <div class="d-flex justify-content-between align-items-center">
+    <div>
+      <i class="bi bi-stars me-2 fs-5"></i>
+      <strong class="fs-6">AI가 빈 강의실을 추천해드려요!</strong><br>
+      <small>시간이나 요일을 입력해보세요 ✨</small>
+    </div>
+    <button class="btn btn-light btn-sm fw-semibold" id="aiRecommendBtn">추천받기</button>
+  </div>
+</div> -->
 
-                <!-- 리스트 내용 -->
-                <div id="roomListContainer">
-                    <!-- JS로 row-col 동적 생성 -->
-                    <div class="row text-center py-3">
-                        <div class="col">강의실 정보를 불러오는 중입니다...</div>
+                <style>
+                    .ai-recommend-card:hover {
+                        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+                    }
+                </style>
+                <!-- <div id="aiRecommendCard" class="ai-recommend-card p-3 shadow-sm mb-3"
+                    style="background: linear-gradient(135deg, #b3ece4, #dccdf5); border-radius: 0.25rem; cursor: pointer; transition: box-shadow 0.2s ease;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-stars me-2 fs-5 text-warning"></i>
+                            <strong class="fs-6 text-dark">AI가 빈 강의실을 추천해드려요!</strong><br>
+                            <small class="text-dark">시간이나 요일을 입력해보세요 ✨ <span class="ms-1">👉 클릭해서 추천받기</span></small>
+                        </div>
                     </div>
-                </div>
+                </div> -->
+                <div id="aiRecommendCard" class="shadow-sm mb-3 px-4 py-3 "
+                    style="background: linear-gradient(90deg, #b18ff0 0%, #9ccff9 50%, #68d2ff 100%); cursor: pointer; transition: box-shadow 0.2s ease;"
+                    onclick="document.getElementById('aiRecommendBtn').click()">
 
-                <!-- 페이징 -->
-                <div id="paginationContainer" class="mt-4 text-center"></div>
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <!-- 왼쪽: 아이콘 + 설명 -->
+                        <div class="d-flex align-items-center">
+                            <!-- 이미지 아이콘 (i 태그 fs-2 기준 약 1.5~2rem 정도 크기) -->
+                            <img src="/job/reserve/logo/gpt.png" alt="GPT 로고" class="me-3 flex-shrink-0"
+                                style="height: 2.4rem; width: auto;" />
+
+                            <!-- 텍스트 -->
+                            <div>
+                                <div class="fw-bold fs-4 text-white">AI가 원하는 날짜에 가장 적합한 빈 강의실을 찾아드려요</div>
+                                <div class="text-white" style="font-size: 0.95rem;">
+                                    시간, 요일, 날짜 등 원하는 조건을 입력하면 AI가 강의실 이용 가능 현황을 분석해 자동으로 추천해드립니다
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 오른쪽: 손가락 안내 -->
+                        <div class="px-3 py-1 bg-white bg-opacity-25 rounded text-white small fw-semibold">
+                            <i class="bi bi-cursor-fill me-1"></i> 클릭해서 추천받기
+                        </div>
+                    </div>
+
+                    <!-- 숨겨진 버튼 (트리거용) -->
+                    <button id="aiRecommendBtn" class="d-none" type="button">추천받기</button>
+                </div>
+                <div class="wrapperX">
+                    <div class="row g-2 mb-4 px-2 align-items-center filter mx-auto">
+                        <div class="col-3">
+                            <!-- <label for="collegeFilter" class="form-label mb-1 ">단과대</label> -->
+                            <select class="form-select border-radius" id="collegeFilter">
+                                <option value="">단과대</option>
+                                <option th:each="college : ${collegeList}" th:value="${college.id}"
+                                    th:text="${college.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-3">
+                            <!-- <label for="buildingFilter" class="form-label mb-1">건물</label> -->
+                            <select class="form-select border-radius" id="buildingFilter">
+                                <option value="">건물</option>
+                            </select>
+                        </div>
+                        <div class="col-2">
+                            <!-- <label for="roomFilter" class="form-label mb-1">강의실</label> -->
+                            <select class="form-select border-radius" id="roomFilter">
+                                <option value="">강의실</option>
+                            </select>
+                        </div>
+                        <div class="col-2">
+                            <!-- <label for="statusFilter" class="form-label mb-1">유형</label> -->
+                            <select class="form-select border-radius" id="statusFilter">
+                                <option value="">유형</option>
+                                <option value="1">일반강의실</option>
+                                <option value="2">세미나실</option>
+                                <option value="3">실습실</option>
+                            </select>
+                        </div>
+                        <div class="col-2">
+                            <!-- <label class="form-label mb-1 invisible">검색</label> -->
+                            <span class="search-box search" onclick="filterRooms()">
+                                <i class="bi bi-search me-1"></i>검색
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 리스트 내용 -->
+                    <div id="roomListContainer">
+                        <!-- JS로 row-col 동적 생성 -->
+                        <div class="row text-center py-3">
+                            <div class="col">강의실 정보를 불러오는 중입니다...</div>
+                        </div>
+                    </div>
+
+                    <!-- 페이징 -->
+                    <div id="paginationContainer" class="mt-4 text-center"></div>
+                </div>
             </div>
         </div>
 
         <!-- 학생 액터쪽 하단 푸터 -->
         <div th:replace="~{common/studentFooter::studentFooter}"></div>
     </div>
+    <style>
+        .modal-content {
+            background-color: #f9fbfd;
+            /* 약간 푸른 느낌의 밝은 배경 */
+            border: none;
+            border-radius: 0.5rem;
+            /* 부드러운 라운드 */
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-body {
+            color: #3c3c3c;
+            /* 전체 기본 텍스트 색상 */
+            font-size: 0.95rem;
+        }
+
+        .modal-body em {
+            color: #4a4a4a;
+            /* 예시 문구 같은 부분 */
+            font-style: italic;
+        }
+
+        .modal-body strong {
+            color: #212529;
+            /* 강조 텍스트 */
+            font-weight: 600;
+        }
+
+        .modal-body .text-muted,
+        .modal-body small {
+            color: #6c757d;
+            /* 설명 줄, 안내 메시지 등 */
+        }
+    </style>
+
+    <div class="modal fade" id="aiRecommendModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered  modal-lg ">
+            <div class="modal-content rounded-0">
+                <div class="modal-header text-white no-radius"
+                    style="background: linear-gradient(90deg, #b18ff0 0%, #9ccff9 50%, #68d2ff 100%);">
+                    <h5 class="modal-title fw-bold"> <img src="/job/reserve/logo/gpt.png" alt="GPT 로고"
+                            class="me-1 flex-shrink-0" style="height: 2.4rem; width: auto;" /> AI 기반 이용가능한 강의실 찾기</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="닫기"></button>
+                </div>
+                <!-- 바디 -->
+                <div class="modal-body">
+                    <div id="aiInputArea">
+                        <label for="aiKeywordInput" class="form-label">
+                            <strong>AI에게 물어보세요!</strong><br>
+                            예: "다음 주 수요일 오후에 사용 가능한 곳 알려줘",
+                            "11월에 빈 강의실 추천해줘",
+                            "이번 달 가능한 날짜 알려줘"<br><br>
+
+                            ※ '이번 주', '다음 주', '몇 월' 같은 표현도 이해할 수 있어요.<br>
+                            ※ 날짜가 모호한 경우, <strong>오늘 이후 가장 빠른 날짜</strong>로 추천해드려요.<br>
+                            ※ 과거 날짜는 자동으로 제외됩니다.
+                        </label>
+
+                        <!-- 입력창 + 버튼을 나란히 배치 -->
+                        <div class="d-flex gap-2">
+                            <input type="text" id="aiKeywordInput" class="form-control no-radius"
+                                placeholder="예: 이번 달에 예약 가능한 강의실 찾아줘">
+                            <button id="aiRecommendSubmit"
+                                class="btn btn-primary d-flex align-items-center justify-content-center fw-semibold px-3 py-2 no-radius"
+                                style=" background-color:  #a58df7;  border: 1px solid #c7c0e9; color: white;  white-space: nowrap; flex-shrink: 0;">
+                                <i class="bi bi-cursor-fill me-1"></i> 추천받기
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- AI 메시지 안내 -->
+                    <div id="aiGuideMessage" class="py-2 px-3 mb-3 small d-none mt-3 rounded"
+                        style="background-color: #dbe8f5; color: #4b4b4b;">
+                        🤖 AI가 <strong style="color:#333;">입력하신 키워드</strong>를 바탕으로 추천한 강의실입니다.
+                    </div>
 
 
+                    <!-- 추천 결과 출력 영역 -->
+                    <div id="aiResultArea" class="row mt-3" style="display: none;"></div>
+                </div>
+            </div>
 
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous"></script>
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+                integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+                crossorigin="anonymous"></script>
 </body>
 
 </html>

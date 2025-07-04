@@ -30,8 +30,10 @@ function number_format(number, decimals, dec_point, thousands_sep) {
 fetch('/api/admin/barrierFree/getYearlyRentalStats')
   .then(res => res.json())
   .then(data => {
-    const labels = data.map(item => item.year + "년");
-    const counts = data.map(item => item.count);
+    const recentData = data.slice(-5); 
+
+    const labels = recentData.map(item => item.year + "년");
+    const counts = recentData.map(item => item.count);
 
     var ctx = document.getElementById("myBarChart");
     var myBarChart = new Chart(ctx, {
@@ -62,6 +64,7 @@ fetch('/api/admin/barrierFree/getYearlyRentalStats')
         yAxes: [{
             ticks: {
             beginAtZero: true,
+            max: 100,  
             maxTicksLimit: 6,
             padding: 10,
             callback: function(value) {
