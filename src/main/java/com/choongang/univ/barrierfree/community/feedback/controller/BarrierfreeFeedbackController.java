@@ -90,29 +90,35 @@ public class BarrierfreeFeedbackController {
         if (studentDto == null) {
             return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/feedback"; // 로그인 페이지 URL로 리다이렉트
         }
-        return "barrierFree/community/feedback/writeFeedback";
+        return "barrierfree/community/feedback/writeFeedback";
     }
 
-    @RequestMapping("writeFeedbackProcess")
-    public String writeFeedbackProcess(
-            HttpSession session,
-            @ModelAttribute BarrierfreeFeedbackDto params,
-            @RequestParam("uploadFiles") List<MultipartFile> uploadFiles,
-            @RequestParam(value = "isSecret", defaultValue = "0") int isSecret) {
+@RequestMapping("writeFeedbackProcess")
+public String writeFeedbackProcess(
+        HttpSession session,
+        @ModelAttribute BarrierfreeFeedbackDto params,
+        @RequestParam(value = "uploadFiles", required = false) List<MultipartFile> uploadFiles,
+        @RequestParam(value = "isSecret", defaultValue = "0") int isSecret) {
 
-        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-        params.setStudentId(studentDto.getId());
-        params.setIsSecret(isSecret);
+    StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
 
-        try {
-            // 파일 저장 및 다운로드 링크 생성 포함
-            feedbackService.registerFeedbackWithAttachments(params, uploadFiles);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return "redirect:/barrierFree/feedback";
+    if (studentDto == null) {
+        return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/feedback";
     }
+
+    params.setStudentId(studentDto.getId());
+    params.setIsSecret(isSecret);
+
+    try {
+        feedbackService.registerFeedbackWithAttachments(params, uploadFiles);
+    } catch (Exception e) {
+        e.printStackTrace(); // 로그 찍기
+        return "redirect:/error"; // 안전하게 리다이렉트
+    }
+
+    return "redirect:/barrierFree/feedback";
+}
+
 
     @RequestMapping("readFeedback")
     public String readFeedback(@RequestParam("id") int id, Model model, HttpSession session) {

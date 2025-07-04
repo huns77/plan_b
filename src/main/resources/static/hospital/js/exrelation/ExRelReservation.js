@@ -126,9 +126,9 @@ function personalSequence(date) {
 
             // 2) 상단 카드 업데이트 (전체 기준)
             document.getElementById('spanPaymentCompleteCount').innerText =
-                `${origPaidCount}건`;
+                `${origPaidCount}`;
             document.getElementById('colPaymentCompleteAmount').innerText =
-                `${origPaidAmount.toLocaleString('ko-KR')}원`;
+                `${origPaidAmount.toLocaleString('ko-KR')}`;
 
             // 3) 기본 시간순 정렬 후 렌더
             currentSequenceList = [...list].sort((a, b) =>
@@ -185,7 +185,9 @@ function renderPersonalSequence(list) {
 
         const statusEl = row.querySelector('.spanPersonalStatus');
         const timeEl   = row.querySelector('.spanPersonalStatusTime');
+        const circleEl   = row.querySelector('.circle');
         if (!item.enter) {
+            circleEl.style.color = 'rgb(71, 129, 255)';
             statusEl.innerText = '대기 중 ';
             statusEl.classList.add('fw-bold');
             statusEl.style.cursor = 'pointer';
@@ -194,9 +196,11 @@ function renderPersonalSequence(list) {
             timeEl.classList.add('text-secondary');
         } else if (item.hospDxDetailDto.id === 0) {
             statusEl.classList.add('fw-bold');
+            circleEl.style.color = 'green';
             statusEl.innerText = '진료 중';
 
         } else if (item.hospDxDetailDto.hospRxDetailDto?.print === false) {
+            circleEl.style.color = 'rgb(255, 194, 0)';
             statusEl.innerText = '처방전 대기 ';
             statusEl.classList.add('fw-bold');
             statusEl.style.cursor = 'pointer';
@@ -206,6 +210,7 @@ function renderPersonalSequence(list) {
 
         } else if (item.hospDxDetailDto.hospReceiptDetailDto.hospPaymentDto.id === 0) {
             statusEl.innerText = '수납 대기 ';
+            circleEl.style.color = 'rgb(255, 123, 0)';
             statusEl.classList.add('fw-bold');
             statusEl.style.cursor = 'pointer';
             const receipt = item.hospDxDetailDto.hospReceiptDetailDto;
@@ -216,6 +221,7 @@ function renderPersonalSequence(list) {
         } else {
             statusEl.classList.add('fw-bold');
             statusEl.innerText = '수납 완료 ';
+            circleEl.style.color = 'gray';
             // paidCount++;
             // paidAmount += item.hospDxDetailDto.hospReceiptDetailDto.amount;
             timeEl.innerText = '(' + item.hospDxDetailDto.hospReceiptDetailDto.hospPaymentDto.createdAt.substring(11, 16) + ')';
@@ -243,8 +249,10 @@ function reservationByDate(date) {
             const box = document.getElementById('colReservationDateListBox');
             box.innerHTML = '';
 
+
             list.forEach((resv, idx) => {
-                const row = document.querySelector('#template .rowEachReservation').cloneNode(true);
+                const row = document.querySelector('#template .rowEachReservationHtml').cloneNode(true);
+                console.log(row);
                 row.dataset.reservationId = resv.id;
                 row.querySelector('.spanReservationName').innerText  = resv.name;
                 row.querySelector('.spanReservationStdNo').innerText = `(${resv.studentNo})`;

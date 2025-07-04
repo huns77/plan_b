@@ -45,10 +45,13 @@ public class LeMarketTradeArticleService {
         for(LeMarketTradeArticleDto leMarketTradeArticleDto : articleDtoList){
             Map<String, Object> map = new HashMap<>();
             LeStudentDto leStudentDto = leEduStudentSqlMapper.findStudentById(leMarketTradeArticleDto.getStudentId());
+            // 댓글 수
+            int commentCount = leMarketTradeArticleSqlMapper.countCommentByArticleId(leMarketTradeArticleDto.getId());
 
             map.put("leStudentDto", leStudentDto);
             map.put("leMarketTradeArticleDto", leMarketTradeArticleDto);
-            
+            map.put("commentCount", commentCount);
+
             articleList.add(map);
         }
         return articleList;
@@ -64,10 +67,6 @@ public class LeMarketTradeArticleService {
         LeStudentDto leStudentDto = leEduStudentSqlMapper.findStudentById(leMarketTradeArticleDto.getStudentId());
 
         List<LeMarketTradeImageDto> imageDtoList = leMarketTradeArticleSqlMapper.findAllArticleImages(id);
-
-        System.out.println("imageDtoList is null? → " + (imageDtoList == null));
-        System.out.println("imageDtoList size → " + (imageDtoList != null ? imageDtoList.size() : 0));
-
 
         map.put("leMarketTradeImageDtoList", imageDtoList);
         map.put("leStudentDto", leStudentDto);
@@ -95,27 +94,18 @@ public class LeMarketTradeArticleService {
         String ext = originalFilename.substring(originalFilename.lastIndexOf("."));
         filename += ext;
 
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy/MM/dd/");
-        String todayPath = simpleDateFormat.format(new Date());
-
-        File fileTodayPath = new File(uploadRootPath + todayPath);
-
-        if(!fileTodayPath.exists()){
-            fileTodayPath.mkdirs();
-        }
-
         ByteArrayInputStream inputStream = new ByteArrayInputStream(buffer);
 
         try{
             Thumbnails.of(inputStream)
                     .scale(1.0)
-                    .toFile(uploadRootPath + todayPath + filename);
+                    .toFile(uploadRootPath + filename);
         }catch(Exception e){
             e.printStackTrace();
         }
 
         LeMarketTradeImageDto leMarketTradeImageDto = new LeMarketTradeImageDto();
-        leMarketTradeImageDto.setLocation(todayPath + filename);
+        leMarketTradeImageDto.setLocation("/uploadFiles/" + filename);
         leMarketTradeImageDto.setOriginalFilename(originalFilename);
 
         return leMarketTradeImageDto;
@@ -165,17 +155,34 @@ public class LeMarketTradeArticleService {
     }
 
 
-
-
         // 최신순
         // 가격 높은순
         // 가격 낮은순
 
     // 판매글 검색
-        // 상품명
-        // 내용
-        // 판매중
-        // 판매완료
+        public List<LeMarketTradeArticleDto> searchArticles(String keyword, String searchType){
+            switch (searchType){
+                case "title":
+                    return leMarketTradeArticleSqlMapper.searchByTitle(keyword);
+                case "content":
+                    return leMarketTradeArticleSqlMapper.searchByContent(keyword);
+                case "all":
+                default:
+                    return leMarketTradeArticleSqlMapper.searchByTitleOrContent(keyword);
+            }
+        }
+
+        // 작성자 정보 조회
+        public LeStudentDto findStudentById(int studentId){
+            return leEduStudentSqlMapper.findStudentById(studentId);
+        }
+
+        //댓글 수 조회
+        public int countCommentByArticleId(int articleId){
+            return leMarketTradeArticleSqlMapper.countCommentByArticleId(articleId);
+        }
+
+
 
     // 판매 사진첨부
 

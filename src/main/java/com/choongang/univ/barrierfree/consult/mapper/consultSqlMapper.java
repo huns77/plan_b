@@ -64,6 +64,7 @@ public interface consultSqlMapper {
     //일정 삭제 및 여부
     public int deleteSchedule(int scheduleId);
     public int isScheduleReserved(int scheduleId);
+    public int updateRealSchedule(RealScheduleDto dto);
 
     //예약 등록
     public void reservationRegisterById(ReservationDto reservationDto);
@@ -92,6 +93,7 @@ public interface consultSqlMapper {
     //대시보드
     public List<Map<String, Object>> countDisabilityByCounselor(@Param("counselorId") int counselorId);
     public List<Map<String, Object>> countMonthlyCounselingByCounselor(@Param("counselorId") int counselorId);
+    public List<Map<String,Object>> reviewAvgById();
 
     public int countTotalConsulting();
     public int countNoShowConsulting();

@@ -64,35 +64,8 @@
                 .then(response => response.json())
                 .then(json => {
                     fullStudentList = json; // 전체 리스트 저장
+                    currentPage = 1; // 새로 받아올 때 페이지 초기화
                     renderStudentPointPage(); // 페이지 렌더링 함수 호출
-                    const itemListBox = document.getElementById("pointStudent");
-                    const searchName = document.getElementById("searchNameInput").value.trim().toLowerCase();
-
-                    itemListBox.innerHTML = ""; // 기존 내용 초기화
-
-                    // 이름 필터링
-                    const filteredList = json.filter(point =>
-                        point.studentName.toLowerCase().includes(searchName)
-                    );
-
-                    filteredList.forEach((point, index) => {
-                        const template = document.getElementById("pointStudentTemplete");
-                        const clone = template.content.firstElementChild.cloneNode(true);
-
-                        clone.querySelector(".number").textContent        = index + 1;
-                        clone.querySelector(".studentName").textContent   = point.studentName;
-                        clone.querySelector(".studentNumber").textContent = point.studentNumber;
-                        clone.querySelector(".studentGrade").textContent  = point.studentGrade;
-                        clone.querySelector(".studentMajor").textContent  = point.studentMajor;
-                        clone.querySelector(".phone").textContent         = point.studentPhone;
-                        clone.querySelector(".buildingName").textContent  = point.buildingName;
-                        clone.querySelector(".roomNumber").textContent    = point.roomNumber;
-                        const pointStatus = clone.querySelector(".pointStatus");
-                        pointStatus.textContent = point.sumPoint;
-                        if (point.sumPoint < 0) pointStatus.style.color = "#d94a4a";
-
-                        itemListBox.appendChild(clone);
-                    });
                 });
         }
         function renderStudentPointPage() {
@@ -180,6 +153,64 @@
                     </div>
 
                     <hr>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header fw-bold">검색 조건</div>
+                            <div class="card-body">
+                                <!-- 3행: 이름, 전화번호, 학번 -->
+                                <div class="row mb-2">
+                                    <div class="col">
+                                        <label class="form-label fw-bold" for="selectBuilding">건물명</label>
+                                        <select class="form-select" id="selectBuilding">
+                                            <option value="">전체</option>
+                                            <!-- JS에서 동적으로 건물명 채움 -->
+                                        </select>
+                                    </div>
+                                    <div class="col">
+                                        <label class="form-label fw-bold" for="inputStudentName">학생 이름</label>
+                                        <input type="text" class="form-control" id="inputStudentName" placeholder="이름 입력">
+                                    </div>
+                                    <div class="col">
+                                        <label class="form-label fw-bold" for="inputPhone">전화번호</label>
+                                        <input type="text" class="form-control" id="inputPhone" placeholder="전화번호 입력">
+                                    </div>
+                                    <div class="col">
+                                        <label class="form-label fw-bold" for="inputStudentNumber">학번</label>
+                                        <input type="text" class="form-control" id="inputStudentNumber" placeholder="학번 입력">
+                                    </div>
+                                </div>
+
+                                <!-- 4행: 물품번호, 방호수 -->
+                                <div class="row">
+                                    <div class="col">
+                                        <label class="form-label" for="inputItemName">물품명</label>
+                                        <input type="text" class="form-control" id="inputItemName" placeholder="물품명 입력">
+                                    </div>
+                                    <div class="col">
+                                        <label class="form-label" for="selectStatus">상태</label>
+                                        <select class="form-select" id="selectStatus">
+                                            <option value="">전체</option>
+                                            <option value="승인대기">승인대기</option>
+                                            <option value="대여중">대여중</option>
+                                            <option value="반납대기">반납대기</option>
+                                            <option value="반납완료">반납완료</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- 5행: 검색 버튼 -->
+                                <div class="row mt-3">
+                                    <div class="col text-end">
+                                        <button class="btn btn-primary" onclick="searchItems()">검색</button>
+                                        <button class="btn btn-secondary ms-2" onclick="resetSearch()">초기화</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="table bg-white py-3">

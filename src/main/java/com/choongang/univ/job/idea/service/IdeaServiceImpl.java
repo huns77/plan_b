@@ -13,6 +13,7 @@ import javax.management.RuntimeErrorException;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.kafka.KafkaProperties.Admin;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -28,6 +29,8 @@ import com.choongang.univ.job.idea.dto.IdeaParticipationDto;
 import com.choongang.univ.job.idea.dto.LikeDto;
 import com.choongang.univ.job.idea.dto.MyIdeaDto;
 import com.choongang.univ.job.idea.dto.MyIdeaSummaryDto;
+
+import com.choongang.univ.job.idea.dto.MyParticipationIdeaDto;
 import com.choongang.univ.job.idea.mapper.IdeaCategoryMapper;
 import com.choongang.univ.job.idea.mapper.IdeaMapper;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -150,8 +153,20 @@ public class IdeaServiceImpl {
         return ideaMapper.selectMyIdeaSummary(studentId);
     }
 
-   
+    public List<AdminNoticeDto> selectStudentNoticeList() {
+        return ideaMapper.selectStudentNoticeList();
+    }
+    public AdminNoticeDto selectStudentNoticeDetail(int noticeId) {
+        return ideaMapper.selectStudentNoticeDetail(noticeId);
+    }
+    public List<MyParticipationIdeaDto> selectMyParticipatedIdeas(int studentId) {
+        return ideaMapper.selectMyParticipatedIdeas(studentId);
+    }
 
+  
+}
+
+  
 
 
 
@@ -250,4 +265,3 @@ public class IdeaServiceImpl {
     //         ideaMapper.insertIdeaLike(ideaId, studentId);
     //     }
     // }
-}

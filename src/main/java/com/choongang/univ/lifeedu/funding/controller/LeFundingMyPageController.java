@@ -12,6 +12,7 @@ import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.funding.service.LeFundingCommentService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingMyPageService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingQnaService;
+import com.choongang.univ.lifeedu.funding.service.LeFundingRejectionReasonService;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -25,6 +26,8 @@ public class LeFundingMyPageController {
     private LeFundingCommentService leFundingCommentService;
     @Autowired
     private LeFundingQnaService leFundingQnaService;
+    @Autowired
+    private LeFundingRejectionReasonService leFundingRejectionReasonService;
 
     @RequestMapping("myPageMain")
     public String myPageMain(HttpSession session, Model model) {
@@ -38,11 +41,16 @@ public class LeFundingMyPageController {
 
         LeStudentDto studentInfo = leFundingMyPageService.getStudentByRelationId(relationId);
 
-        List<Map<String, Object>> myProposalList = leFundingMyPageService.getFundingListByRelationId(relationId);
-        List<Map<String, Object>> myParticipatedList = leFundingMyPageService.getParticipatedFundingList(relationId);
-        List<Map<String, Object>> myComments =leFundingCommentService.getMyFundingComments(relationId);
-        List<Map<String, Object>> myQna = leFundingQnaService.getMyFundingQna(relationId);
-
+        // Retrieve rejection reasons for this relationId
+       // 반려사유 조회
+       
+       List<Map<String, Object>> myRejectionReasons = leFundingRejectionReasonService.getRejectionReasonListByRelationId(relationId);
+       List<Map<String, Object>> myProposalList = leFundingMyPageService.getFundingListByRelationId(relationId);
+       List<Map<String, Object>> myParticipatedList = leFundingMyPageService.getParticipatedFundingList(relationId);
+       List<Map<String, Object>> myComments =leFundingCommentService.getMyFundingComments(relationId);
+       List<Map<String, Object>> myQna = leFundingQnaService.getMyFundingQna(relationId);
+       
+        model.addAttribute("myRejectionReasons", myRejectionReasons);
         model.addAttribute("sessionLeStudentDto", studentInfo); // ✔ sidebar에서 사용하는 변수로 등록
         model.addAttribute("studentInfo", studentInfo);
         model.addAttribute("myProposalList", myProposalList);

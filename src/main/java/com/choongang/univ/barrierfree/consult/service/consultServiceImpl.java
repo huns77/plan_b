@@ -279,6 +279,15 @@ public class consultServiceImpl {
         return consultSqlMapper.isScheduleReserved(scheduleId) > 0;
     }
 
+    //일정 수정
+    public boolean updateRealSchedule(RealScheduleDto dto) {
+        LocalTime start = dto.getStartTime();
+        LocalTime end = start.plusHours(1);
+        dto.setEndTime(end);
+
+        return consultSqlMapper.updateRealSchedule(dto) > 0;
+    }
+
     // 관리자 전체 에약 리스트
     public List<Map<String, Object>> getAllReservations() {
         return consultSqlMapper.findReservationAll();
@@ -315,6 +324,10 @@ public class consultServiceImpl {
 
     public List<Map<String, Object>> countMonthlyCounselingByCounselor(int counselorId) {
         return consultSqlMapper.countMonthlyCounselingByCounselor(counselorId);
+    }
+
+    public List<Map<String,Object>> getAverageRatings(){
+        return consultSqlMapper.reviewAvgById();
     }
 
     public int countTotalConsulting() {

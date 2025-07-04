@@ -73,13 +73,18 @@ public String showStudentProgramDetailPage(
 
     // 로그인 사용자 정보 동기화
     StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
+    Integer studentId = loginUser != null ? loginUser.getId() : null;
+
     if (loginUser != null && session.getAttribute("studentLoginInfo") == null) {
         session.setAttribute("studentLoginInfo", loginUser);
     }
 
+    // 1. 조회 로그 저장
+    jobProgramStudentService.insertProgramViewLog(programId, studentId);
+
     System.out.println("받은 programId: " + programId); // 로그로 확인
 
-    Map<String, Object> program = jobProgramStudentService.getProgramDetailByProgramId(programId); // 프로그램 정보
+    Map<String, Object> program = jobProgramStudentService.getProgramDetailByProgramId(programId, studentId); // 프로그램 정보
     List<String> detailImages = jobProgramStudentService.getProgramDetailImagesByProgramId(programId); // 이미지
     List<Map<String, Object>> recentReviews = jobProgramStudentService.getRecentVisibleReviewListByProgramId(programId, 3); // 후기
     
@@ -171,13 +176,13 @@ public String applyToProgramProcess(
 public String showStudentMyApplicationList(HttpSession session, Model model) {
     StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
 
-    // ✅ 로그인 사용자 정보 동기화
+    // 로그인 사용자 정보 동기화
     if (loginUser != null && session.getAttribute("studentLoginInfo") == null) {
         session.setAttribute("studentLoginInfo", loginUser);
     }
 
     if (loginUser == null) {
-        return "redirect:/portal/studentLoginPage";
+        return "redirect:/portal/studentLoginPage?redirectUrl=/job/program/student/showStudentMyApplicationList";
     }
 
     int studentId = loginUser.getId();

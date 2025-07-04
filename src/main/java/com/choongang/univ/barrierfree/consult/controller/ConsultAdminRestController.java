@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.barrierfree.consult.dto.CounselorDto;
+import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
 import com.choongang.univ.barrierfree.consult.service.consultServiceImpl;
 
 @RestController
@@ -53,6 +54,14 @@ public class ConsultAdminRestController {
             result.put("message", "일정 삭제 실패 (존재하지 않거나 삭제 불가)");
         }
         return result;
+    }
+
+    @RequestMapping("updateSchedule")
+    public Map<String, Object> updateSchedule(@ModelAttribute RealScheduleDto dto){
+        Map<String,Object> map = new HashMap<>();
+        consultService.updateRealSchedule(dto);
+        map.put("success",true);
+        return map;
     }
 
     // @PathVariable은 URL 경로 안의 값을 변수로 받아오는 방법
@@ -137,6 +146,11 @@ public class ConsultAdminRestController {
             @PathVariable("counselorId") int counselorId) {
         List<Map<String, Object>> result = consultService.countMonthlyCounselingByCounselor(counselorId);
         return ResponseEntity.ok(result);
+    }
+    // 상담사별 평균 평점
+    @GetMapping("/avg-rating")
+    public List<Map<String, Object>> getAvgRating() {
+        return consultService.getAverageRatings();
     }
 
     @RequestMapping("summary")

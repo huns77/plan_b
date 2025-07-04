@@ -14,6 +14,8 @@ import com.choongang.univ.job.idea.dto.LikeDto;
 import com.choongang.univ.job.idea.dto.MyIdeaDto;
 import com.choongang.univ.job.idea.dto.MyIdeaSummaryDto;
 
+import com.choongang.univ.job.idea.dto.MyParticipationIdeaDto;
+
 
 @Mapper
 public interface IdeaMapper {
@@ -73,4 +75,20 @@ public interface IdeaMapper {
 
     
     public MyIdeaSummaryDto selectMyIdeaSummary(int studentId);
+
+    // 학생이 보는 공지사항 목록 조회
+    public List<AdminNoticeDto> selectStudentNoticeList();
+
+// 학생이 보는 공지사항 상세 조회
+    public AdminNoticeDto selectStudentNoticeDetail(int noticeId);
+
+    // 내가 참여한 아이디
+    public List<MyParticipationIdeaDto> selectMyParticipatedIdeas(int studentId);
+
+
+
 }
+
+
+
+

@@ -22,12 +22,14 @@ public interface SeminarAdminSqlMapper {
     
     //모든 세미나실 조회
     public List<InternshipSeminarRoomDto> selectAllSeminarRooms();
+
+    public List<InternshipSeminarRoomDto> selectSeminarRoomById(int id);
     
     // 세미나실의 이미지 추가 
     public void insertSeminarRoomImage(InternshipSeminarRoomImgDto internshipSeminarRoomImgDto);
 
     // 해당 세미나실 이미지 목록
-    public List<InternshipSeminarRoomImgDto> selectImagesBySeminarRoomId(int seminarRoomId);
+    public List<InternshipSeminarRoomImgDto> getImagesBySeminarRoomId(int seminarRoomId);
 
     // 승인대기 세미나 목록
     public List<InternshipSeminarDto> findSeminarByStatus(String status);
@@ -92,6 +94,8 @@ public interface SeminarAdminSqlMapper {
 
     //카테고리, 기관 별 세미나 수
     public List<Map<String,Object>> getCategoryAgencyCount(InternshipDashboardDto internshipDashboardDto);
+    //참여 기관 수
+    public int getParticipatingAgencyCount(InternshipDashboardDto internshipDashboardDto);
 }
 
 

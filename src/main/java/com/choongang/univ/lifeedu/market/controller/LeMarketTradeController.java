@@ -3,6 +3,7 @@ package com.choongang.univ.lifeedu.market.controller;
 import java.io.File;
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -37,21 +38,50 @@ public class LeMarketTradeController {
 
     // 판매게시글 목록
     @RequestMapping("")
-    public String tradeMainPage(HttpSession session, Model model) {
+    public String tradeMainPage(HttpSession session, Model model,
+                                @RequestParam(name = "keyword", required = false) String keyword,
+                                @RequestParam(name = "searchType", required = false, defaultValue = "all") String searchType) {
 
-        List<Map<String, Object>> articleList = articleService.getArticleList();
+        List<Map<String, Object>> articleList = new ArrayList<>();
 
-        model.addAttribute("articleList", articleList);
+        // 검색어가 있으면 검색
+        if(keyword != null && !keyword.trim().isEmpty()){
+            List<LeMarketTradeArticleDto> searchResult = articleService.searchArticles(keyword, searchType);
 
-        // 1000단위 콤마표시
-        for(Map<String, Object> article : articleList){
-            LeMarketTradeArticleDto articleDto = (LeMarketTradeArticleDto) article.get("leMarketTradeArticleDto");
-            if(articleDto != null){
+            // 검색 결과도 getArticleList처럼 댓글 수와 작성자까지 매핑
+            for(LeMarketTradeArticleDto articleDto : searchResult){
+                Map<String, Object> map = new HashMap<>();
+                LeStudentDto studentDto = articleService.findStudentById(articleDto.getStudentId());
+                int commentCount = articleService.countCommentByArticleId(articleDto.getId());
+
+                map.put("leMarketTradeArticleDto", articleDto);
+                map.put("leStudentDto", studentDto);
+                map.put("commentCount", commentCount);
+
+                //가격 포맷팅
                 NumberFormat numberFormat = NumberFormat.getInstance();
-                String formattedPrice = numberFormat.format(articleDto.getPrice());
-                model.addAttribute("formattedPrice", formattedPrice);
+                map.put("formattedPrice", numberFormat.format(articleDto.getPrice()));
+
+                articleList.add(map);
+            }
+        }else{
+            //전체 리스트 (작성자+댓글수 포함)
+            articleList = articleService.getArticleList();
+
+            // 1000단위 콤마표시
+            for(Map<String, Object> article : articleList){
+                LeMarketTradeArticleDto articleDto = (LeMarketTradeArticleDto) article.get("leMarketTradeArticleDto");
+                if(articleDto != null){
+                    NumberFormat numberFormat = NumberFormat.getInstance();
+                    String formattedPrice = numberFormat.format(articleDto.getPrice());
+                    article.put("formattedPrice", formattedPrice);
+                }
             }
         }
+
+        model.addAttribute("articleList", articleList);
+        model.addAttribute("searchType", searchType);
+        model.addAttribute("keyword", keyword);
 
         ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
         LeStudentDto leStudentDto = (LeStudentDto) session.getAttribute("leStudentLoginInfo");
@@ -80,7 +110,7 @@ public class LeMarketTradeController {
         if(articleDto != null){
             NumberFormat numberFormat = NumberFormat.getInstance();
             String formattedPrice = numberFormat.format(articleDto.getPrice());
-            model.addAttribute("formattedPrice", formattedPrice);
+            articleData.put("formattedPrice", formattedPrice);
         }
 
         List<Map<String, Object>> commentList = articleService.getLeMarketCommentList(id);
@@ -130,6 +160,11 @@ public class LeMarketTradeController {
         }
         params.setStudentId(leStudentDto.getId());
 
+        // 파일첨부
+        if(!leMarketTradeImageDtoList.isEmpty()){
+            params.setImageAddress(leMarketTradeImageDtoList.get(0).getLocation());
+        }
+
         articleService.createArticle(params, leMarketTradeImageDtoList);
 //      model.addAttribute("sessionLeStudentDto", sessionLeStudentDto); ??????????
 
@@ -146,7 +181,30 @@ public class LeMarketTradeController {
     }
 
     @RequestMapping("updateTradeProcess")
-    public String updateTradeProcess(@ModelAttribute LeMarketTradeArticleDto params){
+    public String updateTradeProcess(HttpSession session,
+                                     @ModelAttribute LeMarketTradeArticleDto params,
+                                     @RequestParam(value = "uploadFile", required = false) MultipartFile uploadFiles
+    ){
+        // 1) 로그인 유저 확인 및 studentId 설정
+        LeStudentDto leStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        if(leStudentDto != null){
+            params.setStudentId(leStudentDto.getId());
+        }
+        // 2)새 이미지 파일이 업로드됐으면 서버에 저장하고 경로 설정
+        if(uploadFiles != null && !uploadFiles.isEmpty()){
+            try{
+                LeMarketTradeImageDto imageDto = articleService.saveImage(
+                        uploadFiles.getBytes(),
+                        uploadFiles.getOriginalFilename()
+                );
+                //imageAdderess 세팅
+                params.setImageAddress(imageDto.getLocation());
+            }catch (Exception e){
+                e.printStackTrace(); ///나중에 로깅처리로 대체해도됨..?????뭔소리임
+            }
+        }
+
+        // 3) DB에 게시글 수정 반영
         articleService.updateArticle(params);
         return "redirect:/exRelation/lifeEduStudent/market/trade/readTradeArticlePage?id="+params.getId();
     }
@@ -190,17 +248,10 @@ public class LeMarketTradeController {
 
     @RequestMapping("updateCommentProcess")
     public String updateCommentProcess(Model model, @ModelAttribute LeMarketCommentDto params){
-        Map<String, Object> commentData = articleService.getComment(params.getId());// 댓글번호
         articleService.updateCommentById(params);
 
-        model.addAttribute("updateId", params.getId());
-
-        model.addAttribute("commentData", commentData);
-
-        return "redirect:/exRelation/lifeEduStudent/market/trade/readTradeArticlePage?id="+params.getId();
+        return "redirect:/exRelation/lifeEduStudent/market/trade/readTradeArticlePage?id="+params.getArticleId();
     }
-
-
 
 
         // 최신순
@@ -208,10 +259,6 @@ public class LeMarketTradeController {
         // 가격 낮은순
 
     // 판매글 검색
-        // 상품명
-        // 내용
-        // 판매중
-        // 판매완료
 
     // 찜
 

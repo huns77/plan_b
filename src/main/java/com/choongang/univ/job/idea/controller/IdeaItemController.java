@@ -4,13 +4,14 @@ import java.io.File;
 import java.util.List;
 import java.util.UUID;
 
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
+
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
+
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,6 +25,7 @@ import com.choongang.univ.job.idea.dto.LikeDto;
 import com.choongang.univ.job.idea.dto.MyIdeaDto;
 import com.choongang.univ.job.idea.dto.MyIdeaSummaryDto;
 
+import com.choongang.univ.job.idea.dto.MyParticipationIdeaDto;
 import com.choongang.univ.job.idea.service.AdminNoticeServiceImpl;
 import com.choongang.univ.job.idea.service.CategoryServiceImpl;
 import com.choongang.univ.job.idea.service.IdeaServiceImpl;
@@ -90,7 +92,7 @@ public class IdeaItemController {
         model.addAttribute("currentMenu", "ideaMainPage");
         // 4. 아이디어 등록 페이지로 이동
         return "job/idea/ideaInsertPage";
-            }
+        }
         
 
         @RequestMapping("ideaInsertProccess")
@@ -279,10 +281,29 @@ public class IdeaItemController {
         // 승인된 아이디어
         List<MyIdeaDto> myIdeas = ideaService.selectMyIdeas(studentId);
         MyIdeaSummaryDto summary = ideaService.selectMySummary(studentId);
+
+        List<MyParticipationIdeaDto> myParticipationIdeas = ideaService.selectMyParticipatedIdeas(studentId);
+  
         model.addAttribute("myIdeas", myIdeas);
         model.addAttribute("summary", summary);
+        model.addAttribute("myParticipationIdeas", myParticipationIdeas);
+        
         return "job/idea/myIdeaListPage";
 
+    }
+
+    @RequestMapping("noticeList")
+    public String studentNoticeList(Model model){
+        List<AdminNoticeDto> noticeList = ideaService.selectStudentNoticeList();
+        model.addAttribute("noticeList", noticeList);
+        model.addAttribute("currentMenu", "noticeList");
+        return "job/idea/studentNoticeListPage";
+    }
+    @RequestMapping("noticeDetail")
+    public String studentNoticeDetail(@RequestParam("noticeId")int noticeId,Model model) {
+        AdminNoticeDto notice = ideaService.selectStudentNoticeDetail(noticeId);
+        model.addAttribute("notice", notice);
+        return "job/idea/studentNoticeDetailPage"; 
     }
 
 }

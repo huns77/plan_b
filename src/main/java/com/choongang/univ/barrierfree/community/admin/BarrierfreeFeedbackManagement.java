@@ -122,7 +122,7 @@ public class BarrierfreeFeedbackManagement {
         feedbackService.registerAnswer(answerDto);
 
         return "redirect:/admin/barrierFree/readFeedback?id=" + feedbackId;
-    }
+    }   
 
     @RequestMapping("deleteAnswer")
     public String deleteAnswer(@RequestParam("id") int answerId, @RequestParam("feedbackId") int feedbackId) {

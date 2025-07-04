@@ -122,12 +122,25 @@ window.addEventListener("DOMContentLoaded", () => {
             if (chartMapping.applicationStatusChart.instance) {
                 chartMapping.applicationStatusChart.instance.destroy();
             }
+
+            const applicationStatusColors = {
+                "서류미확인": "rgba(255, 159, 64, 0.8)", // 주황
+                "서류확인": "rgba(75, 192, 192, 0.8)",    // 청록
+                "서류부적합": "rgba(255, 99, 132, 0.8)",   // 빨강
+                "취소": "rgba(201, 203, 207, 0.8)"         // 회색
+            };
+
+            const labelsStatus = Object.keys(applicationStatusData);
+            const dataValuesStatus = Object.values(applicationStatusData);
+            const backgroundColorsStatus = labelsStatus.map(status => applicationStatusColors[status] || "rgba(0, 0, 0, 0.5)");
+
             chartMapping.applicationStatusChart.instance = new Chart(ctxApplicationStatus, {
                 type: "pie",
                 data: {
-                    labels: Object.keys(applicationStatusData),
+                    labels: labelsStatus,
                     datasets: [{
-                        data: Object.values(applicationStatusData),
+                        data: dataValuesStatus,
+                        backgroundColor: backgroundColorsStatus,
                         borderWidth: 1
                     }]
                 },
@@ -164,12 +177,25 @@ window.addEventListener("DOMContentLoaded", () => {
             if (chartMapping.applicationPassedChart.instance) {
                 chartMapping.applicationPassedChart.instance.destroy();
             }
+
+            const applicationPassedColors = {
+                "신청": "rgba(54, 162, 235, 0.8)",    // 파랑
+                "합격": "rgba(75, 192, 192, 0.8)",    // 청록
+                "불합격": "rgba(255, 99, 132, 0.8)",  // 빨강
+                "취소": "rgba(201, 203, 207, 0.8)"      // 회색
+            };
+
+            const labelsPassed = Object.keys(applicationPassedData);
+            const dataValuesPassed = Object.values(applicationPassedData);
+            const backgroundColorsPassed = labelsPassed.map(status => applicationPassedColors[status] || "rgba(0, 0, 0, 0.5)");
+
             chartMapping.applicationPassedChart.instance = new Chart(ctxApplicationPassed, {
                 type: "pie",
                 data: {
-                    labels: Object.keys(applicationPassedData),
+                    labels: labelsPassed,
                     datasets: [{
-                        data: Object.values(applicationPassedData),
+                        data: dataValuesPassed,
+                        backgroundColor: backgroundColorsPassed,
                         borderWidth: 1
                     }]
                 },
@@ -251,8 +277,14 @@ window.addEventListener("DOMContentLoaded", () => {
                 chartMapping.roomTypeCountChart.instance.destroy();
             }
 
-            const roomTypeLabels = roomTypeCountsData.map(item => `${item.gender === "M" ? "남성" : "여성"} ${item.capacity}인실`);
-            const roomTypeValues = roomTypeCountsData.map(item => item.count);
+            // gender가 'M' 또는 'F'인 데이터만 필터링
+            const filteredRoomTypeData = roomTypeCountsData
+                .filter(item => item.gender === "M" || item.gender === "F");
+
+            const roomTypeLabels = filteredRoomTypeData.map(item => {
+                return `${item.gender === "M" ? "남성" : "여성"} ${item.capacity}인실`;
+            });
+            const roomTypeValues = filteredRoomTypeData.map(item => item.count);
 
             chartMapping.roomTypeCountChart.instance = new Chart(ctxRoomTypeCount, {
                 type: "bar",

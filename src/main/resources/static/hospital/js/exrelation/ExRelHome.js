@@ -87,7 +87,7 @@ const personalSequenceToday = () => {
             );
             const rxBox = document.getElementById('colRxWaitListBox');
             rxBox.innerHTML = '';
-            document.getElementById('colRxWaitCount').innerText = rxWait.length + '명';
+            document.getElementById('colRxWaitCount').innerText = rxWait.length;
             document.getElementById('rxCountSpan').innerText = ' - ' + rxWait.length + '명';
             rxWait.forEach((info, idx) => {
                 const row = document.querySelector('#template .rowEachRxWaiting').cloneNode(true);
@@ -114,7 +114,7 @@ const personalSequenceToday = () => {
             );
             const colReceiptWaitCount = document.getElementById('colReceiptWaitCount');
             colReceiptWaitCount.innerHTML = '';
-            colReceiptWaitCount.innerText = receiptWait.length + '명';
+            colReceiptWaitCount.innerText = receiptWait.length ;
             document.getElementById('receiptCountSpan').innerText = ' - ' + receiptWait.length + '명';
 
             const payBox = document.getElementById('colReceiptWaitingListBox');
@@ -194,7 +194,7 @@ const renderWaitingList = () => {
             const list = json.filter(i => !i.enter && !i.cancel);
             const box = document.getElementById('colWaitingListBox');
             box.innerHTML = '';
-            document.getElementById('colWaitingCount').innerText = list.length + '명';
+            document.getElementById('colWaitingCount').innerText = list.length;
             document.getElementById('waitingCountSpan').innerText = ' - ' + list.length + '명';
             list.forEach((p, idx) => {
                 const row = document.querySelector('#template .rowEachWaiting').cloneNode(true);
@@ -259,6 +259,7 @@ function renderRx(info) {
     const bodyBox   = modalEl.querySelector('#modalBodyBox');
     bodyBox.innerHTML = '';
     const templateRx = document.querySelector('#template .rowEachRx').cloneNode(true);
+    templateRx.querySelector('.modalStdName').innerText  = info.name;
     templateRx.querySelector('.modalStdNo').innerText  = info.studentNo;
     templateRx.querySelector('.modalGender').innerText = info.gender === 'M' ? '남' : '여';
     bodyBox.appendChild(templateRx);

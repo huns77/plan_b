@@ -55,23 +55,25 @@
 
 <!-- 판매글 검색 -->
     <!-- 상품명 -->
-    <select id="findTradeArticleByTitle" resultType="com.choongang.univ.lifeedu.market.dto.LeMarketTradeArticleDto">
+    <select id="searchByTitle" resultType="com.choongang.univ.lifeedu.market.dto.LeMarketTradeArticleDto">
         SELECT * FROM le_market_trade_article
-        WHERE title LIKE CONCAT('%', #{title}, '%')
+        WHERE title LIKE CONCAT('%', #{keyword}, '%')
     </select>
     <!-- 내용 -->
-    <select id="findTradeArticleByContent" resultType="com.choongang.univ.lifeedu.market.dto.LeMarketTradeArticleDto">
+    <select id="searchByContent" resultType="com.choongang.univ.lifeedu.market.dto.LeMarketTradeArticleDto">
         SELECT * FROM le_market_trade_article
-        WHERE content LIKE CONCAT('%', #{content}, '%')
+        WHERE content LIKE CONCAT('%', #{keyword}, '%')
     </select>
-    <!-- 판매중 -->
-    <select id="findTradeArticleOnSale" resultType="com.choongang.univ.lifeedu.market.dto.LeMarketTradeArticleDto">
+
+    <select id="searchByTitleOrContent" resultType="com.choongang.univ.lifeedu.market.dto.LeMarketTradeArticleDto">
         SELECT * FROM le_market_trade_article
-        WHERE status = 'ON_SALE'
+        WHERE title LIKE CONCAT ('%', #{keyword}, '%')
+           OR content LIKE CONCAT('%', #{keyword}, '%')
     </select>
 
 
-    <update id="updateTradeArticle">
+
+    <update id="updateArticleById">
         UPDATE le_market_trade_article
         SET
             student_id = #{studentId},
@@ -132,7 +134,15 @@
         WHERE le_market_comment.id= #{id}
     </update>
 
-<!--사진저장-->
+    <!-- 댓글 갯수 -->
+    <select id="countCommentByArticleId" resultType="int">
+        SELECT COUNT(*)
+        FROM univ.le_market_comment
+        WHERE article_id = #{articleId}
+    </select>
+
+
+    <!--사진저장-->
     <select id="findAllArticleImages" resultType="com.choongang.univ.lifeedu.market.dto.LeMarketTradeImageDto">
         SELECT *
         FROM le_market_trade_image

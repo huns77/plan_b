@@ -374,4 +374,12 @@ public class RestEduStudentController {
         return map;
     }
 
+    // 수료 여부 확인
+    @RequestMapping("lectureIsPass")
+    public LeEnrollmentDto lectureIsPass(
+        @RequestParam("studentId") int studentId, 
+        @RequestParam("enrollmentId") int enrollmentId) {
+            return leEduStudentService.getLectureIsPass(studentId, enrollmentId);
+    }
+
 }

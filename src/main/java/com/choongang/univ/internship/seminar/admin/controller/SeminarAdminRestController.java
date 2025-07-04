@@ -1,6 +1,7 @@
 package com.choongang.univ.internship.seminar.admin.controller;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,7 @@ import com.choongang.univ.internship.seminar.admin.service.SeminarAdminServiceIm
 import com.choongang.univ.internship.seminar.admin.service.SeminarRoomImageServiceImpl;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomImgDto;
 import com.choongang.univ.portal.dto.AdministrationDto;
 
 import jakarta.servlet.http.HttpSession;
@@ -111,8 +113,28 @@ public class SeminarAdminRestController {
     }
     // 세미나실 목록
     @GetMapping("/getSeminarRoomList")
-    public List<InternshipSeminarRoomDto> getSeminarRoomList(){
-        return seminarRoomImageServiceImpl.getAllSeminarRooms();
+    public List<Map<String,Object>> getSeminarRoomList(){
+        List<Map<String,Object>> mapList = new ArrayList<>();
+        List<InternshipSeminarRoomDto> roomList = seminarRoomImageServiceImpl.getAllSeminarRooms();
+        for(InternshipSeminarRoomDto room : roomList){
+            Map<String,Object> map = new HashMap<>();
+            map.put("room", room);
+            List<InternshipSeminarRoomImgDto> roomImgList = seminarRoomImageServiceImpl.getImagesBySeminarRoomId(room.getId());
+            map.put("images", roomImgList);
+            mapList.add(map);
+        }
+
+        return mapList;
+    }
+    @GetMapping("/getSeminarRoomDeatil")
+    public Map<String,Object> getSeminarRoomList(@RequestParam("roomId")int roomId){
+        Map<String,Object> map = new HashMap<>();
+        List<InternshipSeminarRoomDto> roomList = seminarRoomImageServiceImpl.getSeminarRoomById(roomId);
+        List<InternshipSeminarRoomImgDto> roomImgList = seminarRoomImageServiceImpl.getImagesBySeminarRoomId(roomId);
+        map.put("images", roomImgList);
+        map.put("room", roomList);
+
+        return map;
     }
     @PostMapping("/addSeminarRoom")
     public Map<String, Object> addSeminarRoom(
@@ -286,6 +308,4 @@ public class SeminarAdminRestController {
         }
         return map;
     }
-
-    
 }

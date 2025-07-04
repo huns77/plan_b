@@ -10,13 +10,14 @@ window.addEventListener("DOMContentLoaded", () => {
 
     // 1) 오늘 이전 날짜 선택 못하도록 제한
     const openInput   = document.getElementById("openReservationDate");
-    const searchInput = document.getElementById("searchReservationDate");
+    // const searchInput = document.getElementById("searchReservationDate");
     if (openInput)   openInput.min   = today;
-    if (searchInput) searchInput.min = today;
+    // if (searchInput) searchInput.min = today;
 
     // 2) 기본값으로 오늘 날짜 세팅
+    document.getElementById("searchReservationDate").value = today;
     if (openInput)   openInput.value   = today;
-    if (searchInput) searchInput.value = today;
+    // if (searchInput) searchInput.value = today;
 
     // 3) 오늘 날짜 기준으로 초기 UI 그리기
     // — 예약 시간 개방 섹션
@@ -91,7 +92,7 @@ const generateTimeButtons = async () => {
 
             // 개방된 시간인 경우
             if (openedTimes.includes(time)) {
-                btn.className = "btn btn-secondary text-white opacity-75 opened-time"; // opened-time 클래스 추가
+                btn.className = "btn btn-secondary text-white opacity-75 rounded-0 opened-time"; // opened-time 클래스 추가
                 btn.innerHTML = `<s>${time}</s>`;
                 btn.onclick = () => {
                     // 선택 중 서로 다른 종류인지 체크
@@ -117,7 +118,7 @@ const generateTimeButtons = async () => {
             }
             // 개방되지 않은 시간인 경우
             else {
-                btn.className = "btn btn-outline-secondary";
+                btn.className = "btn btn-outline-secondary rounded-0";
                 btn.onclick = () => {
                     // 취소 대상이 이미 선택된 경우: 동시에 선택 방지
                     if (closeTargets.length > 0) {
@@ -132,6 +133,7 @@ const generateTimeButtons = async () => {
                         selectedTimes.push(time);
                     } else {
                         btn.classList.add("btn-outline-secondary");
+                        btn.classList.add("rounded-0");
                         selectedTimes = selectedTimes.filter(t => t !== time);
                     }
 
@@ -179,19 +181,19 @@ const submitOpenReservation = () => {
     container.innerHTML = `
         <div class="mb-3">
             <div class="fw-bold mb-1">선택한 날짜</div>
-            <div class="border rounded p-2 bg-light">${selectedDate}</div>
+            <div class="border rounded-0 p-2 bg-light">${selectedDate}</div>
         </div>
 
         <div class="mb-3">
             <div class="fw-bold mb-1">오전 시간</div>
-            <div class="border rounded p-2 bg-white" style="font-family: monospace;">
+            <div class="border rounded-0 p-2 bg-white" style="font-family: monospace;">
                 ${renderTimeList(amTimes)}
             </div>
         </div>
 
         <div>
             <div class="fw-bold mb-1">오후 시간</div>
-            <div class="border rounded p-2 bg-white" style="font-family: monospace;">
+            <div class="border rounded-0 p-2 bg-white" style="font-family: monospace;">
                 ${renderTimeList(pmTimes)}
             </div>
         </div>
@@ -272,9 +274,28 @@ const loadReservationList = async () => {
             const doc = resv.hospResTimeDetailDto.hospDocDto;
 
             const item = document.createElement("div");
-            item.className = "list-group-item";
+            item.className = "list-group-item rounded-0";
 
-            item.innerHTML = `
+            if (resv.enter) {
+                item.innerHTML = `
+                <div class="fw-semibold mb-1">${resv.name} (${resv.studentNo})</div>
+                <div class="row mb-2 small text-secondary">
+                    <div class="col">나이: ${age}세 (${resv.birth})</div>
+                    <div class="col">성별: ${resv.gender === 'M' ? '남자' : '여자'}</div>
+                    <div class="col">전화번호: ${resv.phone}</div>
+                </div>
+                <div class="row mb-2 small">
+                    <div class="col">📅 예약일시: ${resv.hospResTimeDetailDto.date} - ${time}</div>
+                    <div class="col">🩺 담당의사: ${doc.name} (${doc.specialty})</div>
+                    <div class="col">📝 증상: ${resv.comment}</div>
+                </div>
+                <div class="row small text-secondary">
+                    <div class="col">예약 등록일: ${resv.createdAt.substring(0, 10)} - ${resv.createdAt.substring(11, 16)}</div>
+                </div>
+            `;
+
+            } else {
+                item.innerHTML = `
                 <div class="fw-semibold mb-1">${resv.name} (${resv.studentNo})</div>
                 <div class="row mb-2 small text-secondary">
                     <div class="col">나이: ${age}세 (${resv.birth})</div>
@@ -289,12 +310,13 @@ const loadReservationList = async () => {
                 <div class="row small text-secondary">
                     <div class="col">예약 등록일: ${resv.createdAt.substring(0, 10)} - ${resv.createdAt.substring(11, 16)}</div>
                     <div class="col text-end">
-                        <button class="btn btn-sm btn-outline-danger" onclick="cancelReservation(${resv.id})">
+                        <button class="btn btn-sm btn-outline-danger rounded-0" onclick="cancelReservation(${resv.id})">
                             예약 취소
                         </button>
                     </div>
                 </div>
             `;
+            }
 
             list.appendChild(item);
         });
@@ -439,6 +461,7 @@ function selectAllOpenableTimes() {
         targetBtns.forEach(btn => {
             btn.classList.remove("active", "btn-primary");
             btn.classList.add("btn-outline-secondary");
+            btn.classList.add("rounded-0");
         });
     } else {
         // 아무것도 선택되지 않은 상태 -> 모든 대상 시간 선택
@@ -469,6 +492,7 @@ function selectAllClosableTimes() {
     document.querySelectorAll(".btn-primary.active")?.forEach(b => {
         b.classList.remove("btn-primary", "active");
         b.classList.add("btn-outline-secondary");
+        b.classList.add("rounded-0");
     });
 
     // 이미 개방된 시간 버튼('btn-secondary.opened-time' 클래스)을 모두 찾습니다.

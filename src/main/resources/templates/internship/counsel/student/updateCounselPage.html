@@ -175,24 +175,26 @@ outline: none;
         const counselId = urlParams.get("counselId");
         let existingDateStr = null;
         let existingTimeStr = null;
-
+        let existingTimeId = null;
         function counselRecord() {
             return fetch(`/api/internship/counsel/student/selectCounselProcess?counselId=${counselId}`)
             .then(response => response.json())
             .then(json => {
+                console.log("🔍 전체 응답 json:", json);
                 const content1 = document.getElementById("content1");
                 content1.innerText = json.counsel.content;
                 const counselCategory = document.getElementById("counselCategory");
                 counselCategory.value = json.counsel.counselCategory;
                 const counselDate = document.getElementById("counselDate");
-                counselDate.innerText = json.time.counselDate;
+                // counselDate.innerText = json.time.counselDate;
                 const counselTime = document.getElementById("counselTime");
-                counselTime.innerText = json.time.counselTime;
+                // counselTime.innerText = json.time.counselTime;
                 const counselTimeId = document.getElementById("counselTimeId");
                 counselTimeId.value = json.time.id;
 
                 existingDateStr = json.time.counselDate;
                 existingTimeStr = json.time.counselTime;
+                existingTimeId = json.time.id;
 
                 // 🔥 여기 추가!
                 const now = new Date();
@@ -534,7 +536,7 @@ outline: none;
                     selectedTimeElement = el;
 
                     document.getElementById("counselTime").innerText = existingTimeStr.slice(0, 5);
-
+                    document.getElementById("counselTimeId").value =existingTimeId;
                     const item = availableList.find(x =>
                         x.counselDate === existingDateStr && x.counselTime === existingTimeStr);
                     if (item) {
@@ -617,43 +619,38 @@ outline: none;
        
         
         document.addEventListener("DOMContentLoaded", () => {
-            counselRecord();
+           
             firstAvaiiableTime();
+            counselRecord();
             // 선택 버튼 클릭 시 자동 선택 처리
             const checkBtn = document.getElementById("check");
             checkBtn.addEventListener("click", () => {
             fetch("/api/internship/counsel/student/availablefirstTimeProcess")
                 .then(response => response.json())
                 .then(json => {
-                const dateStr = json.counselDate;
-                const timeStr = json.counselTime;
-                const id = json.id;
+                    const dateStr = json.counselDate;
+                    const timeStr = json.counselTime;
+                    const id = json.id;
 
-                // 날짜 표시
-                document.getElementById("counselDate").innerText = dateStr;
-                document.getElementById("counselTime").innerText = timeStr.slice(0,5);
-                    
-                document.getElementById("counselTimeId").value = id;
+                    document.getElementById("counselDate").innerText = dateStr;
+                    document.getElementById("counselTimeId").value = id;
 
-                // 날짜 셀 선택 강조
-                document.querySelectorAll(".day-cell").forEach(c => {
-                    if (c.dataset.date === dateStr) {
-                    c.style.backgroundColor = "rgb(0, 36, 83)";
-                    c.style.color = "white";
-                    } else {
-                    c.style.backgroundColor = "";
-                    c.style.color = "";
-                    }
-                });
+                    // 날짜 셀 강조
+                    document.querySelectorAll(".day-cell").forEach(c => {
+                        if (c.dataset.date === dateStr) {
+                            c.style.backgroundColor = "rgb(0, 36, 83)";
+                            c.style.color = "white";
+                        } else {
+                            c.style.backgroundColor = "";
+                            c.style.color = "";
+                        }
+                    });
 
-                clickCalendar(dateStr);
+                    // 먼저 시간 리스트 렌더링
+                    clickCalendar(dateStr);
 
-                
-
-            // 시간 선택 강조
-                const allTimeElements = document.querySelectorAll(".time");
-            
-                setTimeout(() => {
+                    // 시간이 렌더링 된 후 실행
+                    setTimeout(() => {
                         const allTimeElements = document.querySelectorAll(".time");
                         allTimeElements.forEach(el => {
                             if (el.dataset.time === timeStr) {
@@ -666,8 +663,9 @@ outline: none;
                                 el.style.color = "";
                             }
                         });
-               // 여기서 시간을 마지막에 넣자!
-               document.getElementById("counselTime").innerText = timeStr.slice(0, 5);
+                        clickTime(timeStr, id);
+                        // 여기서 시간을 마지막에 넣자!
+                        document.getElementById("counselTime").innerText = timeStr.slice(0, 5);
                     }, 10);
                 });
             });
@@ -919,14 +917,14 @@ outline: none;
                                                                     </div>
                                                                     <div id="counselDate" name="counselDate" class=" pt-2   p-0 m-0 col-auto  pe-1 fw-bold" style="color:  rgb(0, 0, 0);"> 위에서 선택해 주세요.</div>
                                                                     <div id="counselTime" name="counselTime" class=" pt-2  col-auto p-0 m-0 fw-bold" style="color:  rgb(0, 0, 0);"> </div>  
-                                                                    <input type="hidden" id="counselTimeId" name="counselTimeId">
+                                                                    <input type="hidden"  id="counselTimeId" name="counselTimeId">
                                                                 </div> 
                                                             </div>
                                                             <!-- </div> -->
                                                         </div>
                                                         <div class="row pt-1 ">
                                                             <div class="col pb-1 ps-1">
-                                                                <textarea id="content1" style="width: 70.85em;  height: 7em;  resize: none;  border: 1px solid #999999;  border-radius: 0; "  class=" form-control " placeholder="추가 기재사항을 입력해주세요 "></textarea>
+                                                                <textarea id="content1" style="width: 70.85em;  height: 7em; overflow-y: auto;  resize: none;  border: 1px solid #999999;  border-radius: 0; "  class=" form-control " placeholder="추가 기재사항을 입력해주세요 "></textarea>
                                                             </div>
                                                             
                                                         </div> 

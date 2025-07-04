@@ -47,13 +47,13 @@ function personalSequence(date) {
             const completeSum = completeList.reduce((s, i) =>
                 s + i.hospDxDetailDto.hospReceiptDetailDto.amount, 0);
 
-            document.getElementById('pendingSummaryCount').innerText  = `${pendingList.length}건`;
-            document.getElementById('pendingSummaryAmount').innerText = `${pendingSum.toLocaleString('ko-KR')}원`;
+            document.getElementById('pendingSummaryCount').innerText  = `${pendingList.length}`;
+            document.getElementById('pendingSummaryAmount').innerText = `${pendingSum.toLocaleString('ko-KR')}`;
             document.getElementById('pendingCount').innerText  = `${pendingList.length}건`;
             document.getElementById('pendingAmount').innerText = `- ${pendingSum.toLocaleString('ko-KR')}원` + ` / `;
 
-            document.getElementById('completeSummaryCount').innerText  = `${completeList.length}건`;
-            document.getElementById('completeSummaryAmount').innerText = `${completeSum.toLocaleString('ko-KR')}원`;
+            document.getElementById('completeSummaryCount').innerText  = `${completeList.length}`;
+            document.getElementById('completeSummaryAmount').innerText = `${completeSum.toLocaleString('ko-KR')}`;
             document.getElementById('completeCount').innerText  = `${completeList.length}건`;
             document.getElementById('completeAmount').innerText = `- ${completeSum.toLocaleString('ko-KR')}원 / `;
 

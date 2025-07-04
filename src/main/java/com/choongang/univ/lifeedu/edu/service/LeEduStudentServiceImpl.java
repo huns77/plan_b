@@ -1217,5 +1217,15 @@ public class LeEduStudentServiceImpl {
         return leEduStudentSqlMapper.findLectureArticleById(lectureArticleI);
     }
 
+    // 시험 id로 시험 정보 가져오기
+    public LeExamDto getExamDto(int examId) {
+        return leEduStudentSqlMapper.findExamById(examId);
+    } 
+
+    // 수료 여부 확인
+    public LeEnrollmentDto getLectureIsPass(int studentId, int enrollmentId) {
+        return leEduStudentSqlMapper.findLectureIsPass(studentId, enrollmentId);
+    }
+
 }
 
