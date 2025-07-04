@@ -15,8 +15,10 @@ import org.springframework.stereotype.Service;
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
 import com.choongang.univ.job.reserve.dto.JobPaySelectDto;
+import com.choongang.univ.job.reserve.dto.JobReservationViewDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
 import com.choongang.univ.job.reserve.dto.ReservationCheckDto;
+import com.choongang.univ.job.reserve.mapper.JobReserveAiSqlMapper;
 import com.choongang.univ.job.reserve.mapper.JobReserveSqlMapper;
 
 @Service
@@ -25,13 +27,20 @@ public class JobReserveServiceImpl {
     @Autowired
     private JobReserveSqlMapper jobReserveSqlMapper;
 
+    @Autowired
+    private JobReserveAiSqlMapper jobReserveAiSqlMapper;
+
+    public List<JobReservationViewDto> getSearchDateInfo(LocalDate targetDate) {
+        return jobReserveAiSqlMapper.getAvailableRoomsByDate(targetDate);
+    }
+
     // 강의실 선택한 정보 임시저장
     public int savePreReservation(JobPaySelectDto dto) {
         jobReserveSqlMapper.insertPreReserve(dto);
         return dto.getId();
     }
 
-    public int updateStatusToSuccess(int id){
+    public int updateStatusToSuccess(int id) {
         return jobReserveSqlMapper.updateStatusToSuccess(id);
     }
 
@@ -40,11 +49,10 @@ public class JobReserveServiceImpl {
         jobReserveSqlMapper.updateTidById(id, tid);
     }
 
-    // 강의실 요금 
-    public int getFacilityFee(int roomId){
+    // 강의실 요금
+    public int getFacilityFee(int roomId) {
         return jobReserveSqlMapper.getFacilityFee(roomId);
     }
-
 
     public List<String> searchDate(int roomId, LocalDate date) {
 
