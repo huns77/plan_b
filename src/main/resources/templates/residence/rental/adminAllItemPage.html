@@ -116,37 +116,20 @@
                 });
             }
 
-            const damagedImg = document.getElementById("damagedImg");
-            const infoSection = document.getElementById("damagedInfoSection");
-
-            damagedImg.onload = function () {
-                const width = damagedImg.naturalWidth;
-                const height = damagedImg.naturalHeight;
-
-                if (height / width > 1.2) {
-                    // 세로로 길다 → 가로 배치 (옆에 메모)
-                    infoSection.style.flexDirection = "row";
-                } else {
-                    // 가로로 길거나 정사각형 → 세로 배치 (메모 아래)
-                    infoSection.style.flexDirection = "column";
-                }
-            };
-
-
             // 상태 선택 라디오 변경 시 상세입력창 toggle
             document.querySelectorAll('input[name="returnStatus"]').forEach(el => {
                 el.addEventListener("change", () => {
                     const detailGroup = document.getElementById("damageDetailContainer");
                     const checkedValue = document.querySelector('input[name="returnStatus"]:checked').value;
                     detailGroup.style.display = (checkedValue === "파손") ? "block" : "none";
-                    // 여기에서 요소 참조
+
                     const imageUpload = document.getElementById("damageImage");
                     imageUpload.style.display = (checkedValue === "파손") ? "block" : "none";
                 });
             });
+
             // 승인 버튼 클릭 시 approveReturn 실행
             document.getElementById("confirmApproveReturnBtn").addEventListener("click", () => {
-                // 먼저 현재 상태 읽기
                 const status = document.querySelector('input[name="returnStatus"]:checked')?.value;
 
                 if (!status) {
@@ -158,10 +141,11 @@
                 const confirmMessage = `'${statusText}' 상태로 처리하시겠습니까?`;
 
                 if (confirm(confirmMessage)) {
-                    approveReturn(pendingApproveApplyId);  // 이 시점에서 approveReturn 내부에서 상태 처리
+                    approveReturn(pendingApproveApplyId);
                 }
             });
 
+            // 수리 완료 버튼
             const approveBtn = document.getElementById("confirmApproveRepairBtn");
             if (approveBtn) {
                 approveBtn.addEventListener("click", handleRepairApproval);
@@ -816,8 +800,17 @@
                     currentItemId = itemId; // 저장
                     const showModal = document.getElementById("showModal");
 
-                    const imgTag = showModal.querySelector(".damagedImg");
-                    const damagedMemoDiv = showModal.querySelector(".damagedMemo");
+                    const imgTag = document.getElementById("damagedImg");
+                    if (imgTag) {
+                        imgTag.src = json.imgLink
+                            ? (json.imgLink.startsWith("/uploadFiles/") ? json.imgLink : `/uploadFiles/${json.imgLink}`)
+                            : "https://via.placeholder.com/300x200.png?text=이미지+없음";
+                        imgTag.alt = json.imgLink || "이미지 없음";
+                    }
+                    const damagedMemoDiv = document.getElementById("damagedMemo");
+                    if (damagedMemoDiv) {
+                        damagedMemoDiv.textContent = json.damagedMemo || "내용 없음";
+                    }
                     const createdAtDiv = showModal.querySelector(".createdAt");
 
                     // 날짜 포맷 함수

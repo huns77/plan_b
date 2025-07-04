@@ -13,6 +13,7 @@ import com.choongang.univ.job.idea.dto.IdeaParticipationDto;
 import com.choongang.univ.job.idea.dto.LikeDto;
 import com.choongang.univ.job.idea.dto.MyIdeaDto;
 import com.choongang.univ.job.idea.dto.MyIdeaSummaryDto;
+
 import com.choongang.univ.job.idea.dto.MyParticipationIdeaDto;
 
 
@@ -83,6 +84,8 @@ public interface IdeaMapper {
 
     // 내가 참여한 아이디
     public List<MyParticipationIdeaDto> selectMyParticipatedIdeas(int studentId);
+
+
 
 }
 

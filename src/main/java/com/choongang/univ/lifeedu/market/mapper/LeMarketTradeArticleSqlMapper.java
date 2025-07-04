@@ -38,9 +38,11 @@ public interface LeMarketTradeArticleSqlMapper {
 
     // 판매글 검색
         // 상품명
+        public List<LeMarketTradeArticleDto> searchByTitle(String keyword);
         // 내용
-        // 판매중
-        // 판매완료
+        public List<LeMarketTradeArticleDto> searchByContent(String keyword);
+        // 전체
+        public List<LeMarketTradeArticleDto> searchByTitleOrContent(String keyword);
 
     // 판매 사진첨부
     public void createArticleImage(LeMarketTradeImageDto leMarketTradeImageDto);
