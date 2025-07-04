@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const userDiv = document.createElement('div');
         userDiv.className = 'd-flex justify-content-end mb-2';
         userDiv.innerHTML = `
-            <div class="p-2 bg-white rounded-3 d-inline-block" style="max-width:70%; word-break:break-word;">
+            <div class="p-2 bg-body-secondary rounded-3 d-inline-block" style="max-width:70%; word-break:break-word;">
                 <div class="d-flex align-items-baseline mb-1">
                     <small class="text-muted me-2">${studentName}</small>
                     <span>${text}</span>
@@ -88,15 +88,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const aiDiv = document.createElement('div');
             aiDiv.className = 'd-flex mb-2';
             aiDiv.innerHTML = `
-            <div class="p-2 bg-primary text-white rounded-3 d-inline-block" style="max-width:70%; word-break:break-word;">
+            <div class="p-2 bg-body-secondary  rounded-3 d-inline-block" style="max-width:70%; word-break:break-word;">
                 <div class="d-flex align-items-baseline mb-1">
-                    <small class="text-light me-2" style="white-space: nowrap;">AI:</small>
+                    <small class="text-muted me-2" style="white-space: nowrap;">AI:</small>
                     <span>${aiText
                         .replace(/\r\n/g, '\n')     // CRLF 통일
                         .replace(/\n/g, '<br>')}
                     </span>
                 </div>
-                <div class="text-end" style="font-size:0.75rem; color:rgba(255,255,255,0.7);">
+                <div class="text-end" style="font-size:0.75rem; color:#6c757d;">
                     ${aiTime}
                 </div>
             </div>`;
