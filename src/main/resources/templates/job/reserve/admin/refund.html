@@ -38,9 +38,95 @@
         .font-2 {
             font-size: 2rem;
         } */
-         body{
-          color: #1C1C1E;
-         }
+    #dataListContainerY {
+      min-height: 24rem;
+      /* 3rem × 8줄 */
+    }
+
+    #dataListContainerF {
+      min-height: 24rem;
+      /* 3rem × 8줄 */
+    }
+
+    .pagination-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 2rem;
+      width: 100%;
+      max-width: 1152px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .page-btn {
+      display: inline-block;
+      padding: 0.25rem 0.45rem;
+      margin: 0 0.2rem;
+      font-size: 0.875rem;
+      border: 1px solid #ced4da;
+      background-color: #ffffff;
+      color: #999999;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .page-btn.active {
+      background-color: #6C757D;
+      color: #ffffff;
+      font-weight: bold;
+      border-color: #6C757D;
+
+      /* color: #fff;
+      background-color: #253b78;
+      border-color: #253b78; */
+    }
+
+    /* .pagination-wrapper {
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 1.5rem;
+      width: 100%;
+      max-width: 1152px; */
+    /* 리스트 최대 폭과 동일하게 맞춤 */
+    /* margin-left: auto;
+      margin-right: auto;
+    } */
+
+    /* 페이지 버튼 */
+    /* .page-btn {
+      display: inline-block;
+      padding: 0.25rem 0.45rem;
+      margin: 0 0.2rem;
+      font-size: 0.875rem;
+      border: 1px solid #ced4da;
+      background-color: #ffffff;
+      color: #999999;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    } */
+
+    /* 선택된 버튼 */
+    /* .page-btn.active {
+      background-color: #6C757D;
+      color: #ffffff;
+      font-weight: bold;
+      border-color: #6C757D;
+    } */
+
+    /* 비활성화된 버튼 */
+    .page-btn.disabled {
+      pointer-events: none;
+      background-color: #e9ecef;
+      color: #adb5bd;
+      border-color: #dee2e6;
+    }
+
+    body {
+      color: #1C1C1E;
+    }
 
     .filter {
       border: 1px solid #dee2e6;
@@ -97,6 +183,17 @@
     }
   </style>
   <script>
+    let refundWaitCurrentPage = 1;
+    const refundWaitPageSize = 8;
+    let refundWaitFiltered = [];
+
+    let refundDoneCurrentPage = 1;
+    const refundDonePageSize = 8;
+    let refundDoneFiltered = [];
+
+
+
+
     // 선택된 예약 정보를 담는 전역 변수
     let selectedRefundInfo = null;
     // 수정 0624
@@ -201,8 +298,6 @@
         .then(data => {
           renderCancelDoneOnly(data);      // 환불 대기 (Y)
           renderAlreadyRefunded(data);     // 환불 완료 (F)
-          // if (statusType === "Y") renderCancelDoneOnly(data);
-          // else if (statusType === "C") renderAlreadyRefunded(data);
 
         })
         .catch(err => {
@@ -220,23 +315,33 @@
           }
         });
     }
-    // 예약취소시 나오는 환불 로직
-    function renderCancelDoneOnly(list) {
+
+
+    let cancelDoneCurrentPage = 1;
+    const cancelDonePageSize = 8;
+    let cancelDoneFiltered = [];
+
+    function renderCancelDoneOnly(fullList) {
       const container = document.getElementById("dataListContainerY");
       container.innerHTML = "";
 
-      const filtered = list.filter(r => r.isCancel === "Y");
-      if (filtered.length === 0) {
+      cancelDoneFiltered = fullList.filter(r => r.isCancel === "Y");
+      if (cancelDoneFiltered.length === 0) {
         container.innerHTML = `<div class="row text-center py-3"><div class="col">취소 완료된 예약이 없습니다.</div></div>`;
+        document.getElementById("cancelDonePaginationContainer").innerHTML = "";
         return;
       }
 
-      filtered.forEach((reserve, idx) => {
+      // ✅ 페이징 범위 지정
+      const startIdx = (cancelDoneCurrentPage - 1) * cancelDonePageSize;
+      const pageData = cancelDoneFiltered.slice(startIdx, startIdx + cancelDonePageSize);
+
+      pageData.forEach((reserve, idx) => {
         const template = document.querySelector(".template-reserve-row");
         const clone = template.cloneNode(true);
         clone.classList.remove("d-none");
 
-        clone.querySelector(".idxBox").textContent = idx + 1;
+        clone.querySelector(".idxBox").textContent = reserve.id;
         clone.querySelector(".nameBox").textContent = reserve.studentName ?? "-";
         clone.querySelector(".roomBox").textContent = reserve.roomName ?? "-";
         clone.querySelector(".dateBox").innerHTML = reserve.reserveDate ?? "-";
@@ -257,7 +362,6 @@
         detailBtn.dataset.reserveId = reserve.id;
 
         detailBtn.addEventListener("click", () => {
-          // ✅ 전역 변수에 저장
           selectedRefundInfo = {
             id: reserve.id,
             studentName: reserve.studentName,
@@ -271,10 +375,8 @@
             cancelDate: reserve.cancelDate,
             tid: reserve.tid,
             cancelAmount: reserve.facilityFee
-
           };
-          console.log("🐛 reserve.facilityFee:", reserve.facilityFee);
-          // ✅ 모달 내용 채우기
+
           document.getElementById("cancelModalName").textContent = selectedRefundInfo.studentName ?? "-";
           document.getElementById("cancelModalBirth").textContent = selectedRefundInfo.birth ?? "-";
           document.getElementById("cancelModalPhone").textContent = selectedRefundInfo.phone ?? "-";
@@ -285,38 +387,91 @@
           document.getElementById("cancelModalReserveTime").textContent = selectedRefundInfo.reserveTime ?? "-";
           document.getElementById("cancelModalCancelDate").textContent = selectedRefundInfo.cancelDate?.split("T")[0] ?? "-";
 
-          // ✅ 모달 열기
-          console.log("📦 selectedRefundInfo", selectedRefundInfo);
           bootstrap.Modal.getOrCreateInstance(document.getElementById("cancelDoneDetailModal")).show();
         });
 
         actionBox.appendChild(detailBtn);
         container.appendChild(clone);
       });
+
+      renderCancelDonePagination();
+    }
+    function renderCancelDonePagination() {
+      const totalPages = Math.ceil(cancelDoneFiltered.length / cancelDonePageSize);
+      const container = document.getElementById("cancelDonePaginationContainer");
+      container.innerHTML = "";
+      if (totalPages <= 1) return;
+
+      const pageGroupSize = 5;
+      const currentGroup = Math.floor((cancelDoneCurrentPage - 1) / pageGroupSize);
+      let groupStart = currentGroup * pageGroupSize + 1;
+      let groupEnd = Math.min(groupStart + pageGroupSize - 1, totalPages);
+
+      if (groupEnd === totalPages && groupEnd - groupStart + 1 < pageGroupSize) {
+        groupStart = Math.max(1, totalPages - pageGroupSize + 1);
+      }
+
+      const prev = document.createElement("button");
+      prev.className = "page-btn";
+      prev.innerHTML = "&lt;";
+      prev.disabled = groupStart === 1;
+      prev.onclick = () => {
+        cancelDoneCurrentPage = groupStart - 1;
+        renderCancelDoneOnly(cancelDoneFiltered);
+      };
+      container.appendChild(prev);
+
+      for (let i = groupStart; i <= groupEnd; i++) {
+        const btn = document.createElement("button");
+        btn.className = `page-btn${i === cancelDoneCurrentPage ? " active" : ""}`;
+        btn.textContent = i;
+        btn.onclick = () => {
+          cancelDoneCurrentPage = i;
+          renderCancelDoneOnly(cancelDoneFiltered);
+        };
+        container.appendChild(btn);
+      }
+
+      const next = document.createElement("button");
+      next.className = "page-btn";
+      next.innerHTML = "&gt;";
+      next.disabled = groupEnd === totalPages;
+      next.onclick = () => {
+        cancelDoneCurrentPage = groupEnd + 1;
+        renderCancelDoneOnly(cancelDoneFiltered);
+      };
+      container.appendChild(next);
     }
 
-    function renderAlreadyRefunded(list) {
+    let refundedCurrentPage = 1;
+    const refundedPageSize = 8;
+    let refundedFiltered = [];
+
+    function renderAlreadyRefunded(fullList) {
       const container = document.getElementById("dataListContainerF");
       container.innerHTML = "";
 
-      const filtered = list.filter(r => r.isCancel === "F");
-      if (filtered.length === 0) {
+      refundedFiltered = fullList.filter(r => r.isCancel === "F");
+      if (refundedFiltered.length === 0) {
         container.innerHTML = `<div class="row text-center py-3"><div class="col">환불 완료된 예약이 없습니다.</div></div>`;
+        document.getElementById("refundPaginationContainer").innerHTML = "";
         return;
       }
 
-      filtered.forEach((reserve, idx) => {
+      const startIdx = (refundedCurrentPage - 1) * refundedPageSize;
+      const pageData = refundedFiltered.slice(startIdx, startIdx + refundedPageSize);
+
+      pageData.forEach((reserve, idx) => {
         const template = document.querySelector(".template-reserve-row");
         const clone = template.cloneNode(true);
         clone.classList.remove("d-none");
 
-        clone.querySelector(".idxBox").textContent = idx + 1;
+        clone.querySelector(".idxBox").textContent = reserve.id;
         clone.querySelector(".nameBox").textContent = reserve.studentName ?? "-";
         clone.querySelector(".roomBox").textContent = reserve.roomName ?? "-";
         clone.querySelector(".dateBox").innerHTML = reserve.reserveDate ?? "-";
         clone.querySelector(".timeBox").innerHTML = reserve.reserveTime ?? "-";
         clone.querySelector(".cancelDateBox").textContent = reserve.refundDate?.split("T")[0] ?? "-";
-        // clone.querySelector(".cancelDateBox").textContent = (reserve.refundDate ?? reserve.cancelDate)?.split("T")[0] ?? "-";
 
         const statusBox = clone.querySelector(".statusBox");
         const actionBox = clone.querySelector(".actionBox");
@@ -325,14 +480,12 @@
         statusBox.textContent = "환불완료";
         statusBox.className = "col statusBox status-done fw-bold text-secondary";
 
-        // 🔍 보기 버튼
         const detailBtn = document.createElement("button");
         detailBtn.className = "btn btn-sm btn-outline-secondary no-radius";
         detailBtn.textContent = "상세보기";
         detailBtn.dataset.reserveId = reserve.id;
 
         detailBtn.addEventListener("click", () => {
-          // ✅ selectedRefundInfo 저장
           selectedRefundInfo = {
             id: reserve.id,
             studentName: reserve.studentName,
@@ -348,7 +501,6 @@
             facilityFee: reserve.facilityFee
           };
 
-          // ✅ 환불 모달에 정보 채우기
           document.getElementById("refundModalName").textContent = selectedRefundInfo.studentName ?? "-";
           document.getElementById("refundModalBirth").textContent = selectedRefundInfo.birth ?? "-";
           document.getElementById("refundModalPhone").textContent = selectedRefundInfo.phone ?? "-";
@@ -358,22 +510,70 @@
           document.getElementById("refundModalReserveDate").textContent = selectedRefundInfo.reserveDate ?? "-";
           document.getElementById("refundModalReserveTime").textContent = selectedRefundInfo.reserveTime ?? "-";
           document.getElementById("refundModalCancelDate").textContent = selectedRefundInfo.cancelDate?.split("T")[0] ?? "-";
-          // document.getElementById("refundModalRefundDate").textContent = selectedRefundInfo.refundDate?.split("T")[0] ?? "-";
           const fullDateTime = selectedRefundInfo.refundDate;
           document.getElementById("refundModalRefundDate").textContent = fullDateTime
-            ? fullDateTime.replace("T", " ").split(".")[0]  // "T" → " " 치환, 밀리초 제거
+            ? fullDateTime.replace("T", " ").split(".")[0]
             : "-";
           document.getElementById("refundModalPayType").textContent = "카카오페이";
           document.getElementById("refundModalAmount").textContent =
             selectedRefundInfo.facilityFee?.toLocaleString() + "원" ?? "-";
 
-          // ✅ 모달 열기
           bootstrap.Modal.getOrCreateInstance(document.getElementById("refundDoneViewModal")).show();
         });
 
         actionBox.appendChild(detailBtn);
         container.appendChild(clone);
       });
+
+      renderRefundedPagination(); // ✅ 페이징 호출
+    }
+
+
+    function renderRefundedPagination() {
+      const totalPages = Math.ceil(refundedFiltered.length / refundedPageSize);
+      const container = document.getElementById("refundPaginationContainer");
+      container.innerHTML = "";
+      if (totalPages <= 1) return;
+
+      const pageGroupSize = 5;
+      let currentGroup = Math.floor((refundedCurrentPage - 1) / pageGroupSize);
+      let groupStart = currentGroup * pageGroupSize + 1;
+      let groupEnd = Math.min(groupStart + pageGroupSize - 1, totalPages);
+
+      if (groupEnd === totalPages && groupEnd - groupStart + 1 < pageGroupSize) {
+        groupStart = Math.max(1, totalPages - pageGroupSize + 1);
+      }
+
+      const prev = document.createElement("button");
+      prev.className = "page-btn";
+      prev.innerHTML = "&lt;";
+      prev.disabled = groupStart === 1;
+      prev.onclick = () => {
+        refundedCurrentPage = groupStart - 1;
+        renderAlreadyRefunded(refundedFiltered);
+      };
+      container.appendChild(prev);
+
+      for (let i = groupStart; i <= groupEnd; i++) {
+        const btn = document.createElement("button");
+        btn.className = `page-btn${i === refundedCurrentPage ? " active" : ""}`;
+        btn.textContent = i;
+        btn.onclick = () => {
+          refundedCurrentPage = i;
+          renderAlreadyRefunded(refundedFiltered);
+        };
+        container.appendChild(btn);
+      }
+
+      const next = document.createElement("button");
+      next.className = "page-btn";
+      next.innerHTML = "&gt;";
+      next.disabled = groupEnd === totalPages;
+      next.onclick = () => {
+        refundedCurrentPage = groupEnd + 1;
+        renderAlreadyRefunded(refundedFiltered);
+      };
+      container.appendChild(next);
     }
 
   </script>
@@ -479,11 +679,11 @@
               <h4 class="fw-bold" style="color: #016ad3;">▪</h4>
             </div>
             <div class="col ">
-              <h4 class="fw-bold" style="color: #484b4e;">환불 대기자 명단</h4>
+              <h4 class="fw-bold" style="color: #383838;">환불 대기자 명단</h4>
             </div>
           </div>
           <!-- 리스트 헤더 -->
-          <div class="row mx-auto fw-bold text-center border-bottom bg-light py-2">
+          <div class="row mx-auto fw-bold text-center border-bottom bg-light py-2" style="color: #383838;">
             <div class="col-1 border-end">번호</div>
             <div class="col-2 border-end">이름</div>
             <div class="col-1 border-end">강의실명</div>
@@ -501,7 +701,7 @@
             </div>
           </div>
 
-
+          <div id="cancelDonePaginationContainer" class="text-center mt-3"></div>
         </div>
 
 
@@ -572,10 +772,10 @@
               <h4 class="fw-bold" style="color: #016ad3;">▪</h4>
             </div>
             <div class="col ">
-              <h4 class="fw-bold" style="color: #484b4e;">환불 승인 명단</h4>
+              <h4 class="fw-bold" style="color: #383838;">환불 승인 명단</h4>
             </div>
           </div>
-          <div class="row mx-auto fw-bold text-center border-bottom bg-light py-2">
+          <div class="row mx-auto fw-bold text-center border-bottom bg-light py-2" style="color: #383838;">
             <div class="col-1 border-end">번호</div>
             <div class="col-2 border-end">이름</div>
             <div class="col-1 border-end">강의실명</div>
@@ -592,6 +792,10 @@
               <div class="col">정보를 불러오는 중입니다...</div>
             </div>
           </div>
+          <div class="pagination-wrapper">
+            <div id="refundPaginationContainer"></div>
+          </div>
+
           <!--  -->
 
           <div class="template-reserve-row d-none">
