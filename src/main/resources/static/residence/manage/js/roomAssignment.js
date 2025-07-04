@@ -236,12 +236,11 @@ function assignRoom() {
         const assignedApplications = [];
 
         roomEl.querySelectorAll(".spanBuildingRoomSlotInfo").forEach(span => {
-            const applicationId = span.dataset.applicationId;
-            if (applicationId) {
-                assignedApplications.push(applicationId);
+            if ((!span.dataset.assigned || span.dataset.assigned === "false") && span.dataset.applicationId) {
+                assignedApplications.push(span.dataset.applicationId);
             }
         });
-
+        
         if (assignedApplications.length > 0) {
             roomAssignments.push({
                 roomId: parseInt(roomId),
