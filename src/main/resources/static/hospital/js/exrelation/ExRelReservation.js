@@ -28,26 +28,30 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 function bindStatusDropdown() {
-    document
-        .querySelectorAll('#statusDropdownMenu .dropdown-item')
-        .forEach(el => {
-            el.addEventListener('click', e => {
-                e.preventDefault();
-                const status = el.dataset.status;
-                // 버튼 라벨 교체
-                document.getElementById('statusDropdownBtn').innerText = el.innerText;
+    const items = document.querySelectorAll('#statusDropdownMenu .dropdown-item');
 
-                // 필터링 & 시간순 정렬
-                let filtered = status === 'all'
-                    ? currentSequenceList
-                    : currentSequenceList.filter(item => getStatus(item) === status);
+    items.forEach(el => {
+        el.addEventListener('click', e => {
+            e.preventDefault();
+            const status = el.dataset.status;
 
-                filtered = filtered.sort((a,b) => getStatusTime(b) - getStatusTime(a));
-                renderPersonalSequence(filtered);
-            });
+            // 1) active 클래스 토글: 모든 아이템에서 제거 → 클릭된 것만 추가
+            items.forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+
+            // 2) 버튼 라벨 교체
+            document.getElementById('statusDropdownBtn').innerText = el.innerText;
+
+            // 3) 필터링 & 정렬
+            let filtered = status === 'all'
+                ? currentSequenceList
+                : currentSequenceList.filter(item => getStatus(item) === status);
+
+            filtered = filtered.sort((a,b) => getStatusTime(b) - getStatusTime(a));
+            renderPersonalSequence(filtered);
         });
+    });
 }
-
 // 상태별로 화면에 찍히는 시각을 Date 객체로 반환
 function getStatusTime(item) {
     if (!item.enter) {
