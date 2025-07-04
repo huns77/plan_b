@@ -7,6 +7,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.job.consult.dto.CounselHistoryDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.CounselTypeDto;
@@ -140,5 +141,17 @@ public class ConsultRequestService {
     //상담사
     public void insertRequest(CounselRequestSaveDto dto){
         jobConsultSqlMapper.saveRequest(dto);
+    }
+
+
+    //내가 신청한 상담내역
+    public List<CounselHistoryDto> findRecentCounsels(int studentId){
+        System.out.println(jobConsultSqlMapper.selectRecentCounsels(studentId));
+        return jobConsultSqlMapper.selectRecentCounsels(studentId);
+    }
+
+    //완료상담내역
+    public List<CounselHistoryDto> findCompleteCounsels(int studentId){
+        return jobConsultSqlMapper.selectCompleteCounsels(studentId);
     }
 }

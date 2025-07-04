@@ -106,9 +106,14 @@ public class LeFundingAdminController {
     // 펀딩 상태 수정
     @PostMapping("/updateStatus")
     public String updateFundingStatus(@RequestParam("id") int id,
-            @RequestParam("status") String status) {
+                                      @RequestParam("status") String status,
+                                      @RequestParam(name = "redirect", required = false, defaultValue = "list") String redirect) {
         leFundingAdminService.updateFundingStatus(id, status);
-        return "redirect:/lifeedu/admin/funding";
+        if ("detail".equals(redirect)) {
+            return "redirect:/lifeedu/admin/funding/" + id;
+        } else {
+            return "redirect:/lifeedu/admin/funding";
+        }
     }
 
     // 펀딩 삭제
