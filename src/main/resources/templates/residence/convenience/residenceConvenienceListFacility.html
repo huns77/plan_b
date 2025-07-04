@@ -9,6 +9,14 @@
     <link rel="stylesheet" href="/residence/manage/css/common.css">
 
     <script src="/residence/manage/js/common.js"></script>
+    
+    <style>
+        .modal-content,
+        .modal-dialog {
+            border-radius: 0 !important;
+        }
+    </style>
+
 </head>
 <body>
     <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
@@ -71,7 +79,12 @@
                                                 <td>
                                                     <div class="d-flex justify-content-center gap-2">
                                                         <a href="#" class="btn btn-sm btn-primary"
-                                                           th:attr="data-id=${facility.id}" onclick="/* modal */">
+                                                            th:attr="data-id=${facility.id}, 
+                                                                    data-name=${facility.name}, 
+                                                                    data-tel=${facility.tel}, 
+                                                                    data-operatinghour=${facility.operatingHour}, 
+                                                                    data-waydescription=${facility.wayDescription}"
+                                                            onclick="openEditModal(this)">
                                                             <i class="bi bi-pencil-square"></i> 수정
                                                         </a>
                                                         <a th:href="@{/admin/residence/convenience/delete(id=${facility.id})}"
@@ -87,6 +100,42 @@
                                             </tr>
                                             </tbody>
                                         </table>
+
+                                        <div class="modal" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+                                            <div class="modal-dialog modal-lg rounded-0">
+                                                <form class="modal-content rounded-0" method="post" th:action="@{/admin/residence/convenience/update}">
+                                                <div class="modal-header" style="background-color: #244568; color: white; border-top-right-radius : 0; border-top-left-radius : 0;">
+                                                    <h5 class="modal-title" id="editModalLabel">편의시설 수정</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1);"></button>
+                                                </div>
+                                                <div class="modal-body row g-3 px-4">
+                                                    <input type="hidden" name="id" id="editId" />
+
+                                                    <div class="col-6">
+                                                    <label class="form-label">이름</label>
+                                                    <input type="text" class="form-control" name="name" id="editName" />
+                                                    </div>
+                                                    <div class="col-6">
+                                                    <label class="form-label">전화번호</label>
+                                                    <input type="text" class="form-control" name="tel" id="editTel" />
+                                                    </div>
+                                                    <div class="col-12">
+                                                    <label class="form-label">운영시간</label>
+                                                    <input type="text" class="form-control" name="operatingHour" id="editOperatingHour" />
+                                                    </div>
+                                                    <div class="col-12">
+                                                    <label class="form-label">찾아오는 길</label>
+                                                    <textarea class="form-control" name="wayDescription" id="editWayDescription"></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn" data-bs-dismiss="modal" style="background-color: #f7f7f9; border: 0.2px solid #a3a2a2;">닫기</button>
+                                                    <button type="submit" class="btn btn-primary">저장</button>
+                                                </div>
+                                                </form>
+                                            </div>
+                                            </div>
+
                                     </div>
                                 </div>
                             </div>
@@ -99,7 +148,23 @@
 
         </div>
     </div>
+    <script>
+        function openEditModal(button) {
+            const id = button.getAttribute('data-id');
+            const name = button.getAttribute('data-name');
+            const tel = button.getAttribute('data-tel');
+            const operatingHour = button.getAttribute('data-operatinghour');
+            const wayDescription = button.getAttribute('data-waydescription');
 
+            document.getElementById("editId").value = id;
+            document.getElementById("editName").value = name;
+            document.getElementById("editTel").value = tel;
+            document.getElementById("editOperatingHour").value = operatingHour;
+            document.getElementById("editWayDescription").value = wayDescription;
+
+            new bootstrap.Modal(document.getElementById("editModal")).show();
+        }
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

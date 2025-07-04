@@ -207,7 +207,7 @@ function popupModal(chart) {
                 div.innerHTML = `
                 <strong>${med.name}</strong>
                 <div>횟수: ${item.frequency} / 일일 ${item.count}회 / ${item.duration}일</div>
-                <div>주의사항: ${item.caution || '-'}</div>`;
+<!--                <div>주의사항: ${item.caution || '-'}</div>-->`;
                 list.append(div);
             }
         });
