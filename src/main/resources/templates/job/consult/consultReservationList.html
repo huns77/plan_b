@@ -27,6 +27,39 @@
     .table-no-top-border td, .table-no-top-border th {
         border-top: none !important;
     }
+    .badge {
+    font-size: 0.85rem;
+    padding: 0.35em 0.7em;
+    border-radius: 0 !important; /* 둥근 모서리 제거 */
+    font-weight: 500;
+    }
+    
+    .reserve-btn {
+    background-color: #16325c; /* 파란색 */
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 0;  /* 네모 */
+    display: inline-block;
+    line-height: 1;
+    }
+
+    .reserve-btn:hover {
+        background-color: #16325c; /* hover 시 살짝 어두운 톤 */
+    }
+    .notice-box {
+        background-color: #ffffff; /* 완전 흰 배경 */
+        border: 1px solid rgba(0, 0, 0, 0.05); /* 투명한 느낌의 테두리 */
+        box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.08); /* 부드러운 그림자 */
+        border-radius: 0.5rem; /* 모서리는 살짝 둥글게 (0으로 하면 네모) */
+        padding: 1.2rem 1.5rem;
+        margin-bottom: 2rem;
+        font-size: 0.95rem;
+        color: #333;
+        line-height: 1.6;
+    }
     </style>
 </head>
 <body>
@@ -75,8 +108,13 @@
                 </div>
 
                 <!-- 개인 내용 여기에 작성하세요 -->
+                <div class="notice-box mt-3">
+                    상담 후기는 상담 완료 후 7일 이내 작성할 수 있습니다. <br>
+                    작성한 후기는 관리자 승인 후 공개됩니다. <br>
+                    후기는 상담 품질 향상과 상담사 평가에 활용됩니다.
+                </div>
                 <h5 class="fw-bold mt-5 mb-3">최근 상담 내역</h5>
-               <table class="table text-center align-middle table-no-top-border table-blue-top-border">
+                  <table class="table text-center align-middle table-no-top-border table-blue-top-border">
                     <thead class="table-light">
                         <tr>
                             <th>상담사</th>
@@ -85,14 +123,21 @@
                             <th>상담 방식</th>
                             <th>상태</th>
                         </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>서지훈</td>
-                            <td>심리</td>
-                            <td>2025-07-24</td>
-                            <td>대면</td>
-                            <td><span class="badge bg-primary">접수중</span></td>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${recentList}">
+                            <td th:text="${c.counselorName}"></td>
+                            <td th:text="${c.counselType}"></td>
+                            <td th:text="${c.counselDate}"></td>
+                            <td th:text="${c.counselLocation}"></td>
+                            <td>
+                                <span th:text="${c.counselState}"
+                                        th:classappend="
+                                        ${c.counselState == '승인'} ? 'badge bg-primary' :
+                                        (${c.counselState == '반려'} ? 'badge bg-danger' :
+                                        (${c.counselState == '대기'} ? 'badge bg-success' : 'badge bg-secondary'))">
+                                </span>
+                                </td>
                         </tr>
                     </tbody>
                 </table>
@@ -110,16 +155,25 @@
                             <th>후기 작성</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td>이윤서</td>
-                            <td>진로</td>
-                            <td>2025-07-10</td>
-                            <td>전화</td>
-                            <td><span class="badge bg-warning text-dark">완료</span></td>
-                            <td><button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#reviewModal">작성하기</button></td>
+                   <tbody>
+                        <tr th:each="c : ${completeList}">
+                            <td th:text="${c.counselorName}">이름</td>
+                            <td th:text="${c.counselType}">분야</td>
+                            <td th:text="${c.counselDate}">날짜</td>
+                            <td th:text="${c.counselLocation}">방식</td>
+                            <td>
+                                <span th:text="${c.counselState}"
+                                        th:classappend="
+                                        ${c.counselState == '승인'} ? 'badge bg-primary' :
+                                        (${c.counselState == '반려'} ? 'badge bg-danger' :
+                                        (${c.counselState == '대기'} ? 'badge bg-success' : 'badge bg-secondary'))">
+                                </span>
+                                </td>
+                            <td>
+                                <button class="reserve-btn" data-bs-toggle="modal" data-bs-target="#reviewModal">작성하기</button>
+                            </td>
                         </tr>
-                    </tbody>
+                        </tbody>
                 </table>
 
                 <h5 class="fw-bold mt-5 mb-3">가장 높은 별점을 준 상담</h5>
@@ -136,14 +190,13 @@
                     </thead>
                 <tbody>
                     <tr>
-                    <td>서지훈</td>
-                    <td>심리</td>
+                    <td>이제논</td>
+                    <td>이력서</td>
                     <td>2025-07-10</td>
                     <td>대면</td>
-                    <td>⭐ 5.0</td>
+                    <td>5.0</td>
                     <td>
-                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#reviewModal">보기</button>
-                    </td>
+                        <button class="reserve-btn" data-bs-toggle="modal" data-bs-target="#reviewModal">보기</button>
                     </tr>
                 </tbody>
                 </table>

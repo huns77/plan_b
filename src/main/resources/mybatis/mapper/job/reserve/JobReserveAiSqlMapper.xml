@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.choongang.univ.job.reserve.mapper.JobReserveAiSqlMapper">
+    <select id="getAvailableRoomsByDate">
+        SELECT 
+            rm.id AS id,
+            rm.name AS roomName,
+            rm.capacity,
+            rm.room_floor AS roomFloor,
+            rm.area,
+            rm.status,
+            rm.description,
+            rm.img_link AS imgLink,
+            rm.facility_fee AS facilityFee,
+            b.id AS buildingId,
+            b.name AS buildingName,
+            c.id AS collegeId,
+            c.name AS collegeName
+        FROM job_room rm
+        JOIN job_building b ON rm.building_id = b.id
+        JOIN job_college c ON b.college_id = c.id
+        WHERE rm.is_deleted = 'N'
+        AND rm.id NOT IN (
+            SELECT r.room_id
+            FROM job_lecture_reserve r
+            WHERE r.reserve_date = #{reserveDate}
+                AND r.is_cancel IN ('N', 'R')
+        )
+        ORDER BY rm.id DESC
+        LIMIT 3
+    </select>
+</mapper>

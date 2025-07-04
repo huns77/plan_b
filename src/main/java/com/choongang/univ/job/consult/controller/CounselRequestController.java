@@ -3,6 +3,7 @@ package com.choongang.univ.job.consult.controller;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.barrierfree.linku.controller.AdminController;
+import com.choongang.univ.job.consult.dto.CounselHistoryDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
 import com.choongang.univ.job.consult.dto.PagingResultDto;
@@ -116,43 +118,43 @@ public class CounselRequestController {
     }
 
     //상담신청내역은 여기에서..
-    @RequestMapping("consultReservationList")
-    public String consultReservationList(@RequestParam(value = "counselTypeId", required = false) Integer counselTypeId,
-                                        @RequestParam(value = "feedbackFilter", required = false, defaultValue = "ALL") String feedbackFilter,
-                                        @RequestParam(value = "page", required = false, defaultValue = "1") int page,
-                                        @RequestParam(value = "size", required = false, defaultValue = "10") int size,
-                                        HttpSession session,
-                                        Model model){
-        model.addAttribute("currentMenu", "consultReservationList");
-        //로그인..
-        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
-        if(student == null){
-            return "redirect:/portal/studentLoginPage";
-        }
-        model.addAttribute("student", student);
-        model.addAttribute("currentMenu", "consultReservationList");
+    // @RequestMapping("consultReservationList")
+    // public String consultReservationList(@RequestParam(value = "counselTypeId", required = false) Integer counselTypeId,
+    //                                     @RequestParam(value = "feedbackFilter", required = false, defaultValue = "ALL") String feedbackFilter,
+    //                                     @RequestParam(value = "page", required = false, defaultValue = "1") int page,
+    //                                     @RequestParam(value = "size", required = false, defaultValue = "10") int size,
+    //                                     HttpSession session,
+    //                                     Model model){
+    //     model.addAttribute("currentMenu", "consultReservationList");
+    //     //로그인..
+    //     StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+    //     if(student == null){
+    //         return "redirect:/portal/studentLoginPage";
+    //     }
+    //     model.addAttribute("student", student);
+    //     model.addAttribute("currentMenu", "consultReservationList");
 
-        //위에 아이디 기준으로 상담내역 조회하는 메서드 호출 ㄱㄱ <- 얘는예전거..
-        // List<Map<String, Object>> reservations = consultRequestService.getReservationsByStudentId(student.getId());
+    //     //위에 아이디 기준으로 상담내역 조회하는 메서드 호출 ㄱㄱ <- 얘는예전거..
+    //     // List<Map<String, Object>> reservations = consultRequestService.getReservationsByStudentId(student.getId());
         
-        //카테고리별조회 //필터망하면얘로되돌리자..
-        // if(counselTypeId == null){
-        //     reservations = consultRequestService.getReservationsByStudentId(student.getId());
-        // }else{
-        //     reservations = consultRequestService.getReservationsByStudentId(student.getId(), counselTypeId);
-        // }
+    //     //카테고리별조회 //필터망하면얘로되돌리자..
+    //     // if(counselTypeId == null){
+    //     //     reservations = consultRequestService.getReservationsByStudentId(student.getId());
+    //     // }else{
+    //     //     reservations = consultRequestService.getReservationsByStudentId(student.getId(), counselTypeId);
+    //     // }
 
-        PagingResultDto result = 
-            consultRequestService.getReservaionsByStudentIdWithFilterAndPaging(student.getId(), counselTypeId, feedbackFilter, page, size);
-        model.addAttribute("reservations", result.getReservations());
-        model.addAttribute("totalPages", result.getTotalPages());
-        model.addAttribute("counselTypeId", counselTypeId);
-        model.addAttribute("feedbackFilter", feedbackFilter);
-        model.addAttribute("currentPage", page);
-        model.addAttribute("pageSize", size);
+    //     PagingResultDto result = 
+    //         consultRequestService.getReservaionsByStudentIdWithFilterAndPaging(student.getId(), counselTypeId, feedbackFilter, page, size);
+    //     model.addAttribute("reservations", result.getReservations());
+    //     model.addAttribute("totalPages", result.getTotalPages());
+    //     model.addAttribute("counselTypeId", counselTypeId);
+    //     model.addAttribute("feedbackFilter", feedbackFilter);
+    //     model.addAttribute("currentPage", page);
+    //     model.addAttribute("pageSize", size);
 
-        return "job/consult/consultReservationList";
-    }
+    //     return "job/consult/consultReservationList";
+    // }
 
     @RequestMapping("studentFeedbackForm")
     public String studentFeedbackForm(@RequestParam("counselRequestId") int requestId, 
@@ -230,6 +232,28 @@ public class CounselRequestController {
         consultRequestService.insertRequest(dto);
         System.out.println(dto);
         return "redirect:/job/consult/consultRequestComplete";
+    }
+
+
+    //새로운 상담내역이요..
+    @RequestMapping("consultReservationList")
+    public String consultReservationList(Model model, HttpSession session){
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        if(student == null){
+            return "redirect:/portal/studentLoginPage";
+        }
+        System.out.println(student);
+        List<CounselHistoryDto> recentList = consultRequestService.findRecentCounsels(student.getId());
+        if(recentList == null){
+            recentList = new ArrayList<>();
+        }
+        List<CounselHistoryDto> completeList = consultRequestService.findCompleteCounsels(student.getId());
+        model.addAttribute("student", student);
+        model.addAttribute("recentList", recentList);
+        model.addAttribute("completeList", completeList);
+        System.out.println(recentList);
+        System.out.println("완료된 상담 내역..." + completeList);
+        return "job/consult/consultReservationList";
     }
 
 }

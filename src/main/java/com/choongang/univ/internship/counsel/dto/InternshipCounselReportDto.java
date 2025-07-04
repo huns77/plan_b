@@ -13,4 +13,5 @@ public class InternshipCounselReportDto {
 	private String content;
 	private String isFixed;
 	private LocalDateTime createdAt;
+	private String isDeleted;
 }
