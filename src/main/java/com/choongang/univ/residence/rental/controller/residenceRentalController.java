@@ -117,6 +117,15 @@ public class residenceRentalController {
     @RequestMapping("adminRentalStatus")
     public String adminRentalStatus(Model model, HttpServletRequest request){
         model.addAttribute("currentUri", request.getRequestURI());
+        int totalItems = rentalService.getAllItemCount();
+        model.addAttribute("totalItems", totalItems);
+        int rentalItems = rentalService.getRentalItemCount();
+        model.addAttribute("rentalItems", rentalItems);
+        int getAllRentalCount = rentalService.getAllRentalCount();
+        model.addAttribute("allRentalCount", getAllRentalCount);
+
+        int getOverdueItemsCount = rentalService.getOverdueItemsCount();
+        model.addAttribute("overdueItemsCount", getOverdueItemsCount);
         return "residence/rental/adminRentalStatus";
     }
     @RequestMapping("adminItemIssuesPage")
@@ -129,22 +138,5 @@ public class residenceRentalController {
     public String adminRentalPointStatus(Model model, HttpServletRequest request){
         model.addAttribute("currentUri", request.getRequestURI());
         return "residence/rental/adminRentalPointStatus";
-    }
-    @RequestMapping("adminRentalStatistics")
-    public String adminRentalStatistics(Model model, HttpServletRequest request){
-        model.addAttribute("currentUri", request.getRequestURI());
-
-        int totalItems = rentalService.getAllItemCount();
-        model.addAttribute("totalItems", totalItems);
-        int rentalItems = rentalService.getRentalItemCount();
-        model.addAttribute("rentalItems", rentalItems);
-        int getAllRentalCount = rentalService.getAllRentalCount();
-        model.addAttribute("allRentalCount", getAllRentalCount);
-
-        int getOverdueItemsCount = rentalService.getOverdueItemsCount();
-        model.addAttribute("overdueItemsCount", getOverdueItemsCount);
-        
-
-        return "residence/rental/adminRentalStatistics";
     }
 }
