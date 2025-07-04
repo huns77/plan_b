@@ -50,6 +50,7 @@
         let fullStudentList = [];
         const index = 0;
         window.addEventListener("DOMContentLoaded", () => {
+            fetchBuildingList();
             renderStudentPointTable();
 
             // 검색창 입력 시 필터링 작동
@@ -58,6 +59,31 @@
                 renderStudentPointTable();
             });
         });
+
+        function fetchBuildingList() {
+            fetch("/api/residence/rental/getBuildings")
+                .then(response => response.json())
+                .then(buildings => {
+                    const select = document.getElementById("selectBuilding");
+
+                    for(buildingInfo of buildings){
+                        const option = document.createElement("option");
+                        option.value = buildingInfo.buildingId;
+                        option.textContent = buildingInfo.buildingName;
+                        select.appendChild(option);
+                    }
+
+                    // buildings.forEach(building => {
+                    //     const option = document.createElement("option");
+                    //     option.value = building;
+                    //     option.textContent = building;
+                    //     select.appendChild(option);
+                    // });
+                })
+                .catch(error => {
+                    console.error("건물 목록 불러오기 실패:", error);
+                });
+        }
 
         function searchItems() {
             const building = document.getElementById("selectBuilding").value.trim().toLowerCase();
