@@ -43,6 +43,10 @@ public class SeminarRoomImageServiceImpl {
         seminarAdminSqlMapper.updateRoomImage(seminarRoomId, roomImg);
     }
 
+    public List<InternshipSeminarRoomDto> getSeminarRoomById(int id){
+        return seminarAdminSqlMapper.selectSeminarRoomById(id);
+    }
+
     public int seminarRoomCapacity(int id){
         return seminarSqlMapper.seminarRoomCapacity(id);
     }

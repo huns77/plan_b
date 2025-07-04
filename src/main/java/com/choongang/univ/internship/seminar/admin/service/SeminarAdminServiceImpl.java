@@ -122,5 +122,8 @@ public class SeminarAdminServiceImpl {
     public List<Map<String,Object>> getCategoryAgencyCount(InternshipDashboardDto internshipDashboardDto){
         return seminarAdminSqlMapper.getCategoryAgencyCount(internshipDashboardDto);
     }
+    public int getParticipatingAgencyCount(InternshipDashboardDto internshipDashboardDto){
+        return seminarAdminSqlMapper.getParticipatingAgencyCount(internshipDashboardDto);
+    }
 }
   

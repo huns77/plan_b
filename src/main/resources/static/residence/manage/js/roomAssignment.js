@@ -97,6 +97,9 @@ function createSlots(container, count, assignments = []) {
         if (assigned) {
             span.innerText = assigned.studentName;
             span.dataset.assigned = "true";
+            span.dataset.applicationId = assigned.id;
+            slot.classList.remove("empty-slot");
+            slot.classList.remove("temp-assigned");
         } else {
             span.innerText = "(비어있음)";
             slot.classList.add("empty-slot");
@@ -107,30 +110,50 @@ function createSlots(container, count, assignments = []) {
                 const application = JSON.parse(e.dataTransfer.getData("application/json"));
                 const applicationId = application.id.toString();
 
-                // 같은 지원자 이미 할당되어 있으면 기존 슬롯 초기화
                 document.querySelectorAll(".divBuildingRoomSlot .spanBuildingRoomSlotInfo").forEach(s => {
                     if (s.dataset.applicationId === applicationId) {
                         s.innerText = "(비어있음)";
                         delete s.dataset.applicationId;
                         s.closest(".divBuildingRoomSlot").classList.remove("temp-assigned");
+                        s.closest(".divBuildingRoomSlot").classList.add("empty-slot");
+                        s.closest(".divBuildingRoomSlot").style.cursor = "";
                     }
                 });
 
-                // 드롭된 지원자 카드에서 임시 배정 클래스 제거 (새 슬롯으로 이동 시)
-                document.querySelectorAll(".applicant-card.temp-assigned-applicant").forEach(card => {
-                    if (card.dataset.applicationId === applicationId) {
-                        card.classList.remove("temp-assigned-applicant");
+                const currentSlotApplicationId = span.dataset.applicationId;
+                if (currentSlotApplicationId && currentSlotApplicationId !== applicationId) {
+                    const prevApplicantCard = document.querySelector(`.divApplication[data-application-id="${currentSlotApplicationId}"]`);
+                    if (prevApplicantCard) {
+                        prevApplicantCard.classList.remove("temp-assigned-applicant");
                     }
-                });
+                }
 
                 span.innerText = application.studentName;
                 span.dataset.applicationId = applicationId;
+                slot.classList.remove("empty-slot");
                 slot.classList.add("temp-assigned");
+                slot.style.cursor = "pointer";
 
-                // 지원자 카드에 임시 배정 클래스 추가
                 const applicantCard = document.querySelector(`.divApplication[data-application-id="${applicationId}"]`);
                 if (applicantCard) {
                     applicantCard.classList.add("temp-assigned-applicant");
+                }
+            });
+
+            slot.addEventListener("click", () => {
+                if (slot.classList.contains("temp-assigned") && !span.dataset.assigned) {
+                    const applicationId = span.dataset.applicationId;
+                    if (applicationId) {
+                        const applicantCard = document.querySelector(`.divApplication[data-application-id="${applicationId}"]`);
+                        if (applicantCard) {
+                            applicantCard.classList.remove("temp-assigned-applicant");
+                        }
+                    }
+                    span.innerText = "(비어있음)";
+                    delete span.dataset.applicationId;
+                    slot.classList.remove("temp-assigned");
+                    slot.classList.add("empty-slot");
+                    slot.style.cursor = "";
                 }
             });
         }
@@ -192,7 +215,6 @@ function renderApplications(list) {
         divApplication.querySelector(".spanName").innerText = application.studentName;
         divApplication.querySelector(".spanStudentNo").innerText = application.studentNo;
 
-        // 할당 여부 아이콘 색상 및 클래스
         const spanIsAssigned = divApplication.querySelector(".spanIsAssigned");
         if (application.isAssigned) {
             spanIsAssigned.classList.add("text-success");
@@ -272,17 +294,18 @@ window.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("buttonCancel").addEventListener("click", () => {
         document.querySelectorAll(".divBuildingRoomSlot .spanBuildingRoomSlotInfo").forEach(span => {
-            if (!span.dataset.assigned) {
+            if (!span.dataset.assigned || span.dataset.assigned === "false") {
                 const applicationId = span.dataset.applicationId;
                 if (applicationId) {
                     const applicantCard = document.querySelector(`.divApplication[data-application-id="${applicationId}"]`);
                     if (applicantCard) {
-                        applicantCard.classList.remove("temp-assigned-applicant"); // 임시 배정 카드 제거
+                        applicantCard.classList.remove("temp-assigned-applicant");
                     }
                 }
                 span.innerText = "(비어있음)";
                 delete span.dataset.applicationId;
                 span.closest(".divBuildingRoomSlot").classList.remove("temp-assigned");
+                span.closest(".divBuildingRoomSlot").classList.add("empty-slot");
             }
         });
     });

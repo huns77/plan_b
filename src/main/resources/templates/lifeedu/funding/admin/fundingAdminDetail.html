@@ -135,11 +135,12 @@
                 <div class="mt-4 d-flex gap-2 justify-content-start">
                   <th:block th:if="${funding.status != 'CLOSED_SUCCESS' and funding.status != 'CLOSED_FAIL'}">
                     <form
-                      th:action="@{/lifeedu/admin/funding/update-status}"
+                      th:action="@{/lifeedu/admin/funding/updateStatus}"
                       method="post"
                       style="flex: 1 1 0; max-width: 150px"
                     >
                       <input type="hidden" name="id" th:value="${funding.id}" />
+                      <input type="hidden" name="redirect" value="detail" />
                       <select
                         name="status"
                         class="form-select"
@@ -268,13 +269,23 @@
             const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
             modal.show();
           }
-          // 복구
           Array.from(selectElement.options).forEach((opt, i) => {
             if (opt.value === currentStatus) {
               selectElement.selectedIndex = i;
             }
           });
-        } else {
+        } else if (selectedValue === "SUBMITTED") {
+          const confirmText = `[검토] 상태로 변경하시겠습니까?`;
+          if (confirm(confirmText)) {
+            form.submit();
+          } else {
+            Array.from(selectElement.options).forEach((opt, i) => {
+              if (opt.value === currentStatus) {
+                selectElement.selectedIndex = i;
+              }
+            });
+          }
+        } else if (selectedValue === "APPROVED") {
           const confirmText = `[승인] 상태로 변경하시겠습니까?`;
           if (confirm(confirmText)) {
             form.submit();

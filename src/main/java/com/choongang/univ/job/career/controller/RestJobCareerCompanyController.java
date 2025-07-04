@@ -67,16 +67,16 @@ public class RestJobCareerCompanyController {
         map.put("topReadCountTitle", topReadCountTitle);
 
         // 통계값 Service 에서 받아오기
-        int active   = jobCareerCompanyService.findActiveRecruitmentCountByCompanyId(companyDto.getId());
-        int closed   = jobCareerCompanyService.findClosedRecruitmentCountByCompanyId(companyDto.getId());
-        double avg   = jobCareerCompanyService.findAvgApplyPerPostingByCompanyId(companyDto.getId());
+        int active = jobCareerCompanyService.findActiveRecruitmentCountByCompanyId(companyDto.getId());
+        int closed = jobCareerCompanyService.findClosedRecruitmentCountByCompanyId(companyDto.getId());
+        double avg = jobCareerCompanyService.findAvgApplyPerPostingByCompanyId(companyDto.getId());
         Map<String,Object> statusCnt = jobCareerCompanyService.findStatusCountByCompanyId(companyDto.getId());
 
         // JSON 삽입
         map.put("activeRecruitmentCount", active);
         map.put("closedRecruitmentCount", closed);
-        map.put("avgApplyPerPosting"   , avg);
-        map.put("statusCount"          , statusCnt);
+        map.put("avgApplyPerPosting" , avg);
+        map.put("statusCount", statusCnt);
 
 
         return map;
