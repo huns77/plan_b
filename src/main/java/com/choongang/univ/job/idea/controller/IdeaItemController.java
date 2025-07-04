@@ -24,6 +24,7 @@ import com.choongang.univ.job.idea.dto.IdeaParticipationDto;
 import com.choongang.univ.job.idea.dto.LikeDto;
 import com.choongang.univ.job.idea.dto.MyIdeaDto;
 import com.choongang.univ.job.idea.dto.MyIdeaSummaryDto;
+
 import com.choongang.univ.job.idea.dto.MyParticipationIdeaDto;
 import com.choongang.univ.job.idea.service.AdminNoticeServiceImpl;
 import com.choongang.univ.job.idea.service.CategoryServiceImpl;
@@ -91,7 +92,7 @@ public class IdeaItemController {
         model.addAttribute("currentMenu", "ideaMainPage");
         // 4. 아이디어 등록 페이지로 이동
         return "job/idea/ideaInsertPage";
-            }
+        }
         
 
         @RequestMapping("ideaInsertProccess")
@@ -282,9 +283,11 @@ public class IdeaItemController {
         MyIdeaSummaryDto summary = ideaService.selectMySummary(studentId);
 
         List<MyParticipationIdeaDto> myParticipationIdeas = ideaService.selectMyParticipatedIdeas(studentId);
+  
         model.addAttribute("myIdeas", myIdeas);
         model.addAttribute("summary", summary);
         model.addAttribute("myParticipationIdeas", myParticipationIdeas);
+        
         return "job/idea/myIdeaListPage";
 
     }
@@ -293,6 +296,7 @@ public class IdeaItemController {
     public String studentNoticeList(Model model){
         List<AdminNoticeDto> noticeList = ideaService.selectStudentNoticeList();
         model.addAttribute("noticeList", noticeList);
+        model.addAttribute("currentMenu", "noticeList");
         return "job/idea/studentNoticeListPage";
     }
     @RequestMapping("noticeDetail")

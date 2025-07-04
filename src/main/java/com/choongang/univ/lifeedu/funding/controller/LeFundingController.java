@@ -199,6 +199,9 @@ public class LeFundingController {
         // status가 CLOSED인 경우, CLOSED_SUCCESS와 CLOSED_FAIL 모두를 포함하도록 처리
         if ("CLOSED".equals(status)) {
         statusList = List.of("CLOSED_SUCCESS", "CLOSED_FAIL");
+    } else if ("".equals(status) || "전체".equals(status)) {
+        // 전체일 때 SUBMITTED, REJECTED 제외
+        statusList = List.of("APPROVED", "OPENED", "CLOSED_SUCCESS", "CLOSED_FAIL");
     }
 
         List<Map<String, Object>> fundingList = leFundingService.getFundingListByKeyword(keyword, category, status, statusList, sort);
