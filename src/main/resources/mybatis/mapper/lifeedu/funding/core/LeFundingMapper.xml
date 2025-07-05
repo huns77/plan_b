@@ -22,8 +22,8 @@
         category = #{category}, title = #{title}, thumbnail_url = #{thumbnailUrl}, goal_count =
         #{goalCount}, open_date = #{openDate}, close_date = #{closeDate}, content = #{content},
         reward = #{reward}, updated_at = NOW() WHERE id = #{id} AND student_id = #{studentId} </update>
-   
-        <!-- 📌 펀딩 삭제 Delete (괸라자만) ok-->
+
+    <!-- 📌 펀딩 삭제 Delete (괸라자만) ok-->
     <!-- deleteFundingById -->
     <delete id="deleteFundingById"> DELETE FROM le_funding WHERE id = #{id} </delete>
 
@@ -36,7 +36,13 @@
     <!-- 📌 펀딩 목록 조회 (진행 중, 오픈예정, 마감) -->
     <!-- selectFundingList (with filter by status) -->
     <select id="selectFundingList" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto">
-        SELECT * FROM le_funding WHERE status = #{status} ORDER BY created_at DESC </select>
+        SELECT * FROM le_funding <where>
+            <choose>
+                <when test="status != null and status != '' and status != '전체'"> status = #{status} </when>
+                <otherwise> status IN ('APPROVED', 'OPENED', 'CLOSED_SUCCESS', 'CLOSED_FAIL') </otherwise>
+            </choose>
+        </where>
+        ORDER BY created_at DESC </select>
 
     <!-- 📌 펀딩 인기순 Top 3 조회 (참여자 수 기준) -->
     <!-- selectTop3PopularFunding -->
@@ -92,16 +98,13 @@
             <if
                 test="category != null and category != '' and category != '전체'"> AND f.category =
         #{category} </if>
-            <if test="statusList != null and statusList.size() > 0">
-              AND f.status IN
-              <foreach item="item" collection="statusList" open="(" separator="," close=")">
-                #{item}
-              </foreach>
+            <if test="statusList != null and statusList.size() > 0"> AND f.status IN <foreach
+                    item="item" collection="statusList" open="(" separator="," close=")"> #{item} </foreach>
             </if>
-            <if test="statusList == null or statusList.size() == 0">
-              <if test="status != null and status != '' and status != '전체'">
-                AND f.status = #{status}
-              </if>
+            <if
+                test="statusList == null or statusList.size() == 0">
+                <if test="status != null and status != '' and status != '전체'"> AND f.status =
+        #{status} </if>
             </if>
         </trim> GROUP BY f.id <choose>
             <when test="sort == 'recent'"> ORDER BY f.open_date DESC </when>

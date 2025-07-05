@@ -296,6 +296,7 @@ public class HospExRelRestController {
     public List<HospResDetailDto> reservationCheck(
             @RequestParam("id") int id
     ) {
+        System.out.println("id = " + id);
         return hospStdService.getStudentReservation(id);
     }
 
