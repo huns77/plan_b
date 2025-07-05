@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.rental.dto.rentalApplyDTO;
 import com.choongang.univ.residence.rental.dto.residenceDamagedItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceLostItemDTO;
@@ -343,8 +344,19 @@ public class residenceRentalRestController {
         return residenceRentalService.categoryItemsChart();
     }
 
-    @RequestMapping("")
-    public List<Map<String, Object>> renderDetailItemChart(){
-        return residenceRentalService.detailCategoryItemsChart();
+    @RequestMapping("getBuildings")
+    public List<Map<String, Object>> getBuildings(){
+        List<Map<String, Object>> list = new ArrayList<>();
+        List<ResidenceBuildingDto> buildingDtoList = residenceRentalService.getBuildings();
+        for(ResidenceBuildingDto buildingDto : buildingDtoList){
+            Map<String, Object> map = new HashMap<>();
+            String buildingName = buildingDto.getName();
+            int buildingId = buildingDto.getId();
+            map.put("buildingName", buildingName);
+            map.put("buildingId", buildingId);
+            list.add(map);
+        }
+
+        return list;
     }
 }

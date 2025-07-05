@@ -23,7 +23,7 @@ import org.springframework.beans.factory.annotation.Value;
 @RequiredArgsConstructor
 public class HospStdOpenAiServiceImpl implements HospStdOpenAiService {
 
-    @Value("${OPENAI_API_KEY:default_api_key}")
+    @Value("${OPENAI_API_JJ_KEY:default_api_key}")
     private String apiKey;
 
     public String generateText(String prompt) {

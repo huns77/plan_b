@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
 import com.choongang.univ.residence.rental.dto.rentalApplyDTO;
@@ -304,6 +305,11 @@ public class residenceRentalService {
             newResult.add(map);
         }}
         return newResult;
+    }
+
+    // 건물 목록
+    public List<ResidenceBuildingDto> getBuildings(){
+        return residenceRentalMapper.findBuildings();
     }
 
     // 반납 처리
