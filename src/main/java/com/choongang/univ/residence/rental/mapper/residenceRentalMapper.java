@@ -5,6 +5,7 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
 import com.choongang.univ.residence.rental.dto.rentalApplyDTO;
@@ -135,6 +136,8 @@ public interface residenceRentalMapper {
 
     public List<residenceRentalItemDTO> findlItemDtoListByItemName(String name);
 
+    public int findItemIdByApplyId(int id);
+
     // 물품 삭제
     public void deleteItemByItemId(int id);
 
@@ -196,6 +199,9 @@ public interface residenceRentalMapper {
     // 차트
     public List<residenceRentalItemCategoryDTO> findBigCateDtoList();
     public int findItemCountByBigCateId(int categoryId);
+
+    // 건물
+    public List<ResidenceBuildingDto> findBuildings();
 
     // 포인트
     public void createRentalPointLog(residencePointLogDTO residencePointLogDTO);
