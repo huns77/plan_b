@@ -51,120 +51,132 @@
                         <div class="col">
                             <span class="fs-5 fw-bold border-start border-2 ps-2">물품 대여 내역</span>
                         </div>
+                        <div class="col-auto px-0">
+                            <i class="bi bi-paperclip"></i>
+                        </div>
+                        <div class="col-auto pe-5">
+                            <input type="text" id="searchItemInput" class="form-control form-control-sm" placeholder="물품명으로 검색" style="width: 200px;">
+                        </div>
+                        <div class="col-auto px-0">
+                            <i class="bi bi-person-circle"></i>
+                        </div>
+                        <div class="col-auto">
+                            <input type="text" id="searchNameInput" class="form-control form-control-sm" placeholder="학생 이름으로 검색" style="width: 200px;">
+                        </div>
                     </div>
 
                     <hr>
 
-                <div class="row mt-4" id="summaryStats">
-                    <div class="col-3">
-                        <div class="card text-center p-3 shadow-sm">
-                            <h5 class="card-title text-muted">총 물품 수
-                                <a href="/residence/rental/adminAllItemPage" class="ms-2 text-decoration-none"
-                                    title="대여 물품 목록 보기">
-                                    <i class="bi bi-box-arrow-up-right small"></i>
-                                </a>
-                            </h5>
-                            <p class="card-text fs-3 fw-bold" th:text="${totalItems}">0</p>
+                    <div class="row mt-4" id="summaryStats">
+                        <div class="col-3">
+                            <div class="card text-center p-3 shadow-sm">
+                                <h5 class="card-title text-muted">총 물품 수
+                                    <a href="/residence/rental/adminAllItemPage" class="ms-2 text-decoration-none"
+                                        title="대여 물품 목록 보기">
+                                        <i class="bi bi-box-arrow-up-right small"></i>
+                                    </a>
+                                </h5>
+                                <p class="card-text fs-3 fw-bold" th:text="${totalItems}">0</p>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="card text-center p-3 shadow-sm">
+                                <h5 class="card-title text-muted">대여 중인 물품
+                                    <a href="/residence/rental/adminApproveRequestPage" class="ms-2 text-decoration-none"
+                                        title="대여 중인 물품 보기">
+                                        <i class="bi bi-box-arrow-up-right small"></i>
+                                    </a>
+                                </h5>
+                                <p class="card-text fs-3 fw-bold" id="rentalItems"th:text="${rentalItems}">0</p>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="card text-center p-3 shadow-sm">
+                                <h5 class="card-title text-muted">연체 중인 물품
+                                    <a href="/residence/rental/adminApproveRequestPage"
+                                        class="ms-2 text-decoration-none" title="대여 중인 물품 보기">
+                                        <i class="bi bi-box-arrow-up-right small"></i>
+                                    </a>
+                                </h5>
+                                <p class="card-text fs-3 fw-bold" id="overdueRentalItems"th:text="${overdueItemsCount}">0</p>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="card text-center p-3 shadow-sm">
+                                <h5 class="card-title text-muted">총 누적 대여
+                                    <a href="/residence/rental/adminRentalStatus" class="ms-2 text-decoration-none"
+                                        title="물품 사용 현황 보기">
+                                        <i class="bi bi-box-arrow-up-right small"></i>
+                                    </a>
+                                </h5>
+                                <p class="card-text fs-3 fw-bold" id="totalRentalRecords"th:text="${allRentalCount}">0</p>
+                            </div>
                         </div>
                     </div>
-                    <div class="col-3">
-                        <div class="card text-center p-3 shadow-sm">
-                            <h5 class="card-title text-muted">대여 중인 물품
-                                <a href="/residence/rental/adminApproveRequestPage" class="ms-2 text-decoration-none"
-                                    title="대여 중인 물품 보기">
-                                    <i class="bi bi-box-arrow-up-right small"></i>
-                                </a>
-                            </h5>
-                            <p class="card-text fs-3 fw-bold" id="rentalItems"th:text="${rentalItems}">0</p>
+
+                    <div class="table bg-white py-3">
+                        <table class="table table-bordered align-middle text-center mb-0" style="table-layout: fixed; width: 100%;">
+                            <colgroup>
+                                <col style="width:5%">
+                                <col style="width:5%">
+                                <col style="width:19%">
+                                <col style="width:9%">
+                                <col style="width:12%">
+                                <col style="width:12%">
+                                <col style="width:7%">
+                                <col style="width:15%">
+                                <col style="width:11%">
+                                <col style="width:14%">
+                            </colgroup>
+                            <thead class="table-light">
+                                <tr>
+                                    <th rowspan="2" scope="col" class="align-middle">No</th>
+                                    <th colspan="2" scope="col">물품 정보</th>
+                                    <th colspan="5" scope="col">대여 학생 정보</th>
+                                    <th rowspan="2" scope="col" class="align-middle">상태</th>
+                                    <th rowspan="2" scope="col" class="align-middle">기록</th>
+                                </tr>
+                                <tr>
+                                    <th scope="col">번호</th>
+                                    <th scope="col">물품명</th>
+
+                                    <th scope="col">이름</th>
+                                    <th scope="col">학번</th>
+                                    <th scope="col">건물명</th>
+                                    <th scope="col">방호수</th>
+                                    <th scope="col">휴대폰</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rentalItemListBox">
+                                <!-- JavaScript에서 렌더링 -->
+                            </tbody>
+                            <template id="rentalItemTemplete">
+                                <tr class="rentalItemListWrapper bg-light">
+                                    <td class="number text-muted"></td>
+
+                                    <!-- 물품 정보 -->
+                                    <td class="itemId fw-normal"></td>
+                                    <td class="itemName px-3 p-0 text-truncate text-muted">
+                                        <span class="d-inline-block w-100"
+                                            style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></span>
+                                    </td>
+                                    <!-- 학생 정보 -->
+                                    <td class="studentName"></td>
+                                    <td class="studentNumber text-muted"></td>
+                                    <td class="buildingName text-muted"></td>
+                                    <td class="roomNumber text-muted"></td>
+                                    <td class="phone text-muted"></td>
+
+                                    <td class="status"></td>
+                                    <td class="record text-muted"></td>
+                                </tr>
+                            </template>
+                        </table>
+                        <!-- 표 아래에 추가 -->
+                        <div class="mt-3 text-center" id="paginationContainer">
+                            <!-- JS에서 페이지 버튼 생성됨 -->
                         </div>
                     </div>
-                    <div class="col-3">
-                        <div class="card text-center p-3 shadow-sm">
-                            <h5 class="card-title text-muted">연체 중인 물품
-                                <a href="/residence/rental/adminApproveRequestPage"
-                                    class="ms-2 text-decoration-none" title="대여 중인 물품 보기">
-                                    <i class="bi bi-box-arrow-up-right small"></i>
-                                </a>
-                            </h5>
-                            <p class="card-text fs-3 fw-bold" id="overdueRentalItems"th:text="${overdueItemsCount}">0</p>
-                        </div>
-                    </div>
-                    <div class="col-3">
-                        <div class="card text-center p-3 shadow-sm">
-                            <h5 class="card-title text-muted">총 누적 대여
-                                <a href="/residence/rental/adminRentalStatus" class="ms-2 text-decoration-none"
-                                    title="물품 사용 현황 보기">
-                                    <i class="bi bi-box-arrow-up-right small"></i>
-                                </a>
-                            </h5>
-                            <p class="card-text fs-3 fw-bold" id="totalRentalRecords"th:text="${allRentalCount}">0</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="table bg-white py-3">
-                    <table class="table table-bordered align-middle text-center mb-0" style="table-layout: fixed; width: 100%;">
-                        <colgroup>
-                            <col style="width:5%">
-                            <col style="width:5%">
-                            <col style="width:19%">
-                            <col style="width:9%">
-                            <col style="width:12%">
-                            <col style="width:12%">
-                            <col style="width:7%">
-                            <col style="width:15%">
-                            <col style="width:11%">
-                            <col style="width:14%">
-                        </colgroup>
-                        <thead class="table-light">
-                            <tr>
-                                <th rowspan="2" scope="col" class="align-middle">No</th>
-                                <th colspan="2" scope="col">물품 정보</th>
-                                <th colspan="5" scope="col">대여 학생 정보</th>
-                                <th rowspan="2" scope="col" class="align-middle">상태</th>
-                                <th rowspan="2" scope="col" class="align-middle">기록</th>
-                            </tr>
-                            <tr>
-                                <th scope="col">번호</th>
-                                <th scope="col">물품명</th>
-
-                                <th scope="col">이름</th>
-                                <th scope="col">학번</th>
-                                <th scope="col">건물명</th>
-                                <th scope="col">방호수</th>
-                                <th scope="col">휴대폰</th>
-                            </tr>
-                        </thead>
-                        <tbody id="rentalItemListBox">
-                            <!-- JavaScript에서 렌더링 -->
-                        </tbody>
-                        <template id="rentalItemTemplete">
-                            <tr class="rentalItemListWrapper bg-light">
-                                <td class="number text-muted"></td>
-
-                                <!-- 물품 정보 -->
-                                <td class="itemId fw-normal"></td>
-                                <td class="itemName px-3 p-0 text-truncate text-muted">
-                                    <span class="d-inline-block w-100"
-                                        style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></span>
-                                </td>
-                                <!-- 학생 정보 -->
-                                <td class="studentName"></td>
-                                <td class="studentNumber text-muted"></td>
-                                <td class="buildingName text-muted"></td>
-                                <td class="roomNumber text-muted"></td>
-                                <td class="phone text-muted"></td>
-
-                                <td class="status"></td>
-                                <td class="record text-muted"></td>
-                            </tr>
-                        </template>
-                    </table>
-                    <!-- 표 아래에 추가 -->
-                    <div class="mt-3 text-center" id="paginationContainer">
-                        <!-- JS에서 페이지 버튼 생성됨 -->
-                    </div>
-                </div>
                 </div>
             </div>
         </div>
@@ -193,6 +205,38 @@
                     renderRentalItemRecordTable(1);  // 첫 페이지 렌더링
                     populateYearSelect();
                 });
+            
+            // 학생 이름 검색 이벤트 등록
+            document.getElementById("searchNameInput").addEventListener("input", (e) => {
+                const keyword = e.target.value.trim().toLowerCase();
+
+                if (keyword === "") {
+                    // 검색어 없으면 전체
+                    filteredRentalItems = allRentalItems;
+                } else {
+                    filteredRentalItems = allRentalItems.filter(item =>
+                        (item.studentName || "").toLowerCase().includes(keyword)
+                    );
+                }
+
+                currentPage = 1;
+                renderRentalItemRecordTable(currentPage);
+            });
+            // 물품명 검색
+            document.getElementById("searchItemInput").addEventListener("input", (e) => {
+                const keyword = e.target.value.trim().toLowerCase();
+
+                if (keyword === "") {
+                    filteredRentalItems = allRentalItems;
+                } else {
+                    filteredRentalItems = allRentalItems.filter(item =>
+                        (item.itemName || "").toLowerCase().includes(keyword)
+                    );
+                }
+
+                currentPage = 1;
+                renderRentalItemRecordTable(currentPage);
+            });
         });
     
         

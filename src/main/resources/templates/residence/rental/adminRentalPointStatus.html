@@ -52,12 +52,6 @@
         window.addEventListener("DOMContentLoaded", () => {
             fetchBuildingList();
             renderStudentPointTable();
-
-            // 검색창 입력 시 필터링 작동
-            document.getElementById("searchNameInput").addEventListener("input", () => {
-                currentPage = 1;
-                renderStudentPointTable();
-            });
         });
 
         function fetchBuildingList() {
@@ -68,17 +62,11 @@
 
                     for(buildingInfo of buildings){
                         const option = document.createElement("option");
-                        option.value = buildingInfo.buildingId;
+                        option.value = buildingInfo.buildingName;
                         option.textContent = buildingInfo.buildingName;
                         select.appendChild(option);
                     }
 
-                    // buildings.forEach(building => {
-                    //     const option = document.createElement("option");
-                    //     option.value = building;
-                    //     option.textContent = building;
-                    //     select.appendChild(option);
-                    // });
                 })
                 .catch(error => {
                     console.error("건물 목록 불러오기 실패:", error);
@@ -86,13 +74,13 @@
         }
 
         function searchItems() {
-            const building = document.getElementById("selectBuilding").value.trim().toLowerCase();
+            const building = document.getElementById("selectBuilding").value.trim(); 
             const name = document.getElementById("inputStudentName").value.trim().toLowerCase();
             const phone = document.getElementById("inputPhone").value.trim();
             const studentNumber = document.getElementById("inputStudentNumber").value.trim();
 
             const filtered = fullStudentList.filter(point => {
-                const matchBuilding = !building || (point.buildingName || "").toLowerCase().includes(building);
+                const matchBuilding = !building || (point.buildingName || "") === building;
                 const matchName = !name || (point.studentName || "").toLowerCase().includes(name);
                 const matchPhone = !phone || (point.studentPhone || "").includes(phone);
                 const matchNumber = !studentNumber || (point.studentNumber || "").includes(studentNumber);
@@ -173,15 +161,10 @@
         }
         function renderStudentPointPage() {
             const itemListBox = document.getElementById("pointStudent");
-            const searchName = document.getElementById("searchNameInput").value.trim().toLowerCase();
-
-            const filteredList = fullStudentList.filter(point =>
-                point.studentName.toLowerCase().includes(searchName)
-            );
 
             const start = (currentPage - 1) * itemsPerPage;
             const end = start + itemsPerPage;
-            const paginatedList = filteredList.slice(start, end);
+            const paginatedList = fullStudentList.slice(start, end);
 
             itemListBox.innerHTML = "";
 
@@ -247,18 +230,11 @@
                         <div class="col">
                             <span class="fs-5 fw-bold border-start border-2 ps-2">학생 포인트 현황</span>
                         </div>
-                        <div class="col-auto px-0">
-                            <i class="bi bi-search"></i>
-                        </div>
-                        <div class="col-auto">
-                            <input type="text" id="searchNameInput" class="form-control form-control-sm" placeholder="학생 이름으로 검색" style="width: 200px;">
-                        </div>
                     </div>
-
                     <hr>
                 </div>
 
-                <div class="row mt-3 pe-0">
+                <div class="row pe-0">
                     <div class="col-12 pe-0">
                         <div class="card">
                             <div class="card-header fw-bold">검색 조건</div>
