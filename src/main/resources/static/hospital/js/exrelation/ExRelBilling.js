@@ -19,6 +19,7 @@ function personalSequence(date) {
                 row.querySelector('.colPersonalDoc').innerText       = info.hospDocDto.name;
                 row.querySelector('.colPersonalAmount').innerText    =
                     info.hospDxDetailDto.hospReceiptDetailDto.amount.toLocaleString('ko-KR') + '원';
+
                 const spanStatus = row.querySelector('.spanPersonalStatus');
                 spanStatus.innerText = statusText;
                 if (onClick) {
@@ -26,6 +27,15 @@ function personalSequence(date) {
                     spanStatus.addEventListener('click', onClick);
                 }
                 row.querySelector('.spanPersonalStatusTime').innerText = timeText;
+
+                // ★ 상태에 따라 circle 색상 변경
+                const circleIcon = row.querySelector('.circle i');
+                if (statusText === '수납 대기') {
+                    circleIcon.style.color = 'rgb(255, 123, 0)';
+                } else if (statusText === '수납 완료') {
+                    circleIcon.style.color = 'gray';
+                }
+
                 container.appendChild(row);
             }
 
