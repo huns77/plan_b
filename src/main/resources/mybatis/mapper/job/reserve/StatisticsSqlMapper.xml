@@ -7,7 +7,7 @@
             SUM(room.facility_fee) AS amount
         FROM job_lecture_reserve r
         JOIN job_room room ON r.room_id = room.id
-        WHERE r.reserve_date BETWEEN CURDATE() - INTERVAL 30 DAY AND CURDATE() - INTERVAL 1 DAY
+        WHERE r.reserve_date BETWEEN CURDATE() - INTERVAL 7 DAY AND CURDATE() - INTERVAL 1 DAY
         AND r.is_cancel = 'N'
         GROUP BY r.reserve_date
         ORDER BY r.reserve_date
@@ -17,7 +17,7 @@
             r.reserve_date AS date,
             COUNT(*) AS count
         FROM job_lecture_reserve r
-        WHERE r.reserve_date BETWEEN CURDATE() - INTERVAL 30 DAY AND CURDATE() - INTERVAL 1 DAY
+        WHERE r.reserve_date BETWEEN CURDATE() - INTERVAL 7 DAY AND CURDATE() - INTERVAL 1 DAY
         AND r.is_cancel = 'N'
         GROUP BY r.reserve_date
         ORDER BY r.reserve_date
@@ -29,7 +29,7 @@
             ROUND((6 - COUNT(*)) * 100.0 / 6, 1) AS vacancyRate
         FROM job_lecture_reserve r
         WHERE r.is_cancel = 'N'
-        AND r.reserve_date BETWEEN CURDATE() - INTERVAL 30 DAY AND CURDATE() - INTERVAL 1 DAY
+        WHERE r.reserve_date BETWEEN CURDATE() - INTERVAL 7 DAY AND CURDATE() - INTERVAL 1 DAY
         GROUP BY r.reserve_date
         ORDER BY r.reserve_date
     </select>    
@@ -52,19 +52,39 @@
         LEFT JOIN job_lecture_reserve r
             ON r.reserve_time = t.hour
             AND r.is_cancel = 'N'
-            AND r.reserve_date BETWEEN CURDATE() - INTERVAL 30 DAY AND CURDATE() - INTERVAL 1 DAY
+            AND r.reserve_date BETWEEN CURDATE() - INTERVAL 7 DAY AND CURDATE() - INTERVAL 1 DAY
         GROUP BY t.hour
         ORDER BY t.hour
     </select>    
     <select id="getWeeklyVacancyRates">
         SELECT 
-            DATE_FORMAT(MIN(r.reserve_date), '%Y-%m-%d') AS weekStartDate,
-            COUNT(*) AS reservedCount,
-            ROUND(GREATEST((14 - COUNT(*)) * 100.0 / 14, 0), 1) AS vacancyRate
+            r.reserve_date AS date,
+            COUNT(DISTINCT CONCAT(r.reserve_date, '-', r.reserve_time, '-', r.room_id)) AS reservedCount,
+            ROUND(
+                (
+                    (9 * (SELECT COUNT(*) FROM job_room WHERE is_deleted = 'N')) 
+                    - COUNT(DISTINCT CONCAT(r.reserve_date, '-', r.reserve_time, '-', r.room_id))
+                ) * 100.0 / (9 * (SELECT COUNT(*) FROM job_room WHERE is_deleted = 'N')),
+            1) AS vacancyRate
         FROM job_lecture_reserve r
+        JOIN job_room rm ON r.room_id = rm.id
         WHERE r.is_cancel = 'N'
-            AND r.reserve_date >= CURDATE() - INTERVAL 12 WEEK
-        GROUP BY FLOOR(DATEDIFF(CURDATE(), r.reserve_date) / 7)
-        ORDER BY MIN(r.reserve_date)
+        AND r.reserve_time BETWEEN '09:00:00' AND '17:00:00'
+        AND r.reserve_date BETWEEN CURDATE() - INTERVAL 7 DAY AND CURDATE() - INTERVAL 1 DAY
+        AND rm.is_deleted = 'N'
+        GROUP BY r.reserve_date
+        ORDER BY r.reserve_date
     </select>
+    <select id="getDailyReservationStats">
+    SELECT 
+        r.reserve_date AS date,
+        COUNT(*) AS reserveCount,
+        SUM(room.facility_fee) AS totalAmount
+    FROM job_lecture_reserve r
+    JOIN job_room room ON r.room_id = room.id
+    WHERE r.is_cancel = 'N'
+        AND r.reserve_date BETWEEN CURDATE() - INTERVAL 8 DAY AND CURDATE() - INTERVAL 1 DAY
+    GROUP BY r.reserve_date
+    ORDER BY r.reserve_date
+    </select>    
 </mapper>
