@@ -64,7 +64,7 @@ public class AdminController {
         model.addAttribute("totalPage", totalPage);
 
 
-        return "barrierFree/linku/admin/linkuMainBoardtManagement";
+        return "barrierfree/linku/admin/linkuMainBoardtManagement";
     }
 
     @RequestMapping("linkuReadArticleManagement")
@@ -107,7 +107,7 @@ public class AdminController {
         }
 
 
-        return "barrierFree/linku/admin/linkuReadArticleManagement";
+        return "barrierfree/linku/admin/linkuReadArticleManagement";
     }
 
     @RequestMapping("linkuNoticeRegistration")
@@ -119,7 +119,7 @@ public class AdminController {
         }
         System.out.println("관리자 세션: " + administrationDto);
 
-        return "barrierFree/linku/admin/linkuNoticeRegistration";
+        return "barrierfree/linku/admin/linkuNoticeRegistration";
     }
 
     @RequestMapping("linkuNoticeRegistrationProcess")
