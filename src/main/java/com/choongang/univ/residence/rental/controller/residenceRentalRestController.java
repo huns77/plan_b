@@ -295,14 +295,16 @@ public class residenceRentalRestController {
     // 수리 완료
     @RequestMapping("approveRepair")
     public Map<String, Object> approveRepair(
-        @RequestParam("itemId") int itemId, @RequestParam("repairCost") Integer repairCost, @RequestParam("repairDetail") String repairDetail
+        @RequestParam("applyId") int applyId, @RequestParam("repairCost") Integer repairCost, @RequestParam("repairDetail") String repairDetail
     ){
         residenceDamagedItemDTO damagedItemDTO = new residenceDamagedItemDTO();
-        int applyId = residenceRentalService.getApplyIdByDamagedItemId(itemId);
+
         damagedItemDTO.setApplyId(applyId);
         damagedItemDTO.setRepairPrice(repairCost);
         damagedItemDTO.setRepairMemo(repairDetail);
         residenceRentalService.updateDamagedInfo(damagedItemDTO);
+
+        int itemId = residenceRentalService.getItemIdByApplyId(applyId);
 
         residenceRentalService.updateStatusToAvailableByItemId(itemId);
 
@@ -322,6 +324,7 @@ public class residenceRentalRestController {
     public residenceDamagedItemDTO detailRepairInfo(@RequestParam("itemId")int itemId){
         int applyId = residenceRentalService.getRecentApplyIdByItemId(itemId);
         residenceDamagedItemDTO damagedItemDTO = residenceRentalService.getDamagedItemDtoByApplyId(applyId);
+        System.out.println(damagedItemDTO);
         
         return damagedItemDTO;
     }

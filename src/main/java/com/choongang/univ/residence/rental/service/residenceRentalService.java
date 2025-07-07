@@ -898,6 +898,10 @@ public class residenceRentalService {
         return list;
     }
 
+    public int getItemIdByApplyId(int id){
+        return residenceRentalMapper.findItemIdByApplyId(id);
+    }
+
     public int getOverdueItemsCount(){
         int overdueCount = 0;
         int onTimeCount = 0;

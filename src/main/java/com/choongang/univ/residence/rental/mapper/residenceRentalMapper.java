@@ -136,6 +136,8 @@ public interface residenceRentalMapper {
 
     public List<residenceRentalItemDTO> findlItemDtoListByItemName(String name);
 
+    public int findItemIdByApplyId(int id);
+
     // 물품 삭제
     public void deleteItemByItemId(int id);
 
