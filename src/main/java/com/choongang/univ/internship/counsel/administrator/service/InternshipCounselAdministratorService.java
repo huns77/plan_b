@@ -80,32 +80,43 @@ public class InternshipCounselAdministratorService {
 
   // @Scheduled(cron = "0 * * * * *")
   @Scheduled(cron = "0 0 0 5 * *")
-  public void resisterAllTimeService(){
-    List<InternshipCounselScheduleDto> adminisrtatorList = administratorMapper.availableAllTime();
-    LocalDate now = LocalDate.now();
-    
-    for(InternshipCounselScheduleDto e : adminisrtatorList){
-     
-      if(now.plusMonths(1).withDayOfMonth(1).isEqual(e.getStartDay())){
-    
-      LocalDate start = e.getStartDay();
-      LocalDate end = e.getEndDay();
-      String day = e.getRecurrenceDay().toUpperCase(); // "Monday" → "MONDAY"
-      DayOfWeek recurrenceDay = DayOfWeek.valueOf(day); // String → Enum
+    public void resisterAllTimeService(){
+        List<InternshipCounselScheduleDto> adminisrtatorList = administratorMapper.availableAllTime();
+        LocalDate now = LocalDate.now();
+        for(InternshipCounselScheduleDto e : adminisrtatorList){
 
-        for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
-          if (date.getDayOfWeek() == recurrenceDay) {
-              InternshipCounselTimeDto internshipCounselTimeDto = new InternshipCounselTimeDto();
-              internshipCounselTimeDto.setCounselScheduleId(e.getId());
-              internshipCounselTimeDto.setCounselDate(date);
-              internshipCounselTimeDto.setCounselTime(e.getRecurrenceTime());
-              internshipCounselTimeDto.setAdministratorId(e.getAdministratorId());
-              administratorMapper.resisterCounselTime(internshipCounselTimeDto);
-          }
+            if(now.plusMonths(1).withDayOfMonth(1).isEqual(e.getStartDay())){
+
+                LocalDate start = e.getStartDay();
+                LocalDate end = e.getEndDay();
+                String day = e.getRecurrenceDay().toUpperCase(); // "Monday" → "MONDAY"
+                DayOfWeek recurrenceDay = DayOfWeek.valueOf(day); // String → Enum
+
+                for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
+                    if (date.getDayOfWeek() == recurrenceDay) {
+                        InternshipCounselTimeDto internshipCounselTimeDto = new InternshipCounselTimeDto();
+                        internshipCounselTimeDto.setCounselScheduleId(e.getId());
+                        internshipCounselTimeDto.setCounselDate(date);
+                        internshipCounselTimeDto.setCounselTime(e.getRecurrenceTime());
+                        internshipCounselTimeDto.setAdministratorId(e.getAdministratorId());
+
+                        // ⭐ 중복 체크 로직 추가 시작 ⭐
+                        Integer existingCount = administratorMapper.countExistingCounselTime(internshipCounselTimeDto);
+
+                        if (existingCount == 0) { // 중복되는 데이터가 없을 경우에만 등록
+                            administratorMapper.resisterCounselTime(internshipCounselTimeDto);
+                            // System.out.println("상담 시간 등록: " + internshipCounselTimeDto.getCounselDate() + " " + internshipCounselTimeDto.getCounselTime());
+                        } else {
+                            // System.out.println("중복된 상담 시간: " + internshipCounselTimeDto.getCounselDate() + " " + internshipCounselTimeDto.getCounselTime() + " - 등록 건너김");
+                        }
+                        // ⭐ 중복 체크 로직 추가 끝 ⭐
+                    }
+                }
+            }
         }
+    }
 
-    }}
-  }
+
 @Scheduled(cron = "0 2 0 5 * *")
 public void updateCounselSchduleService() {
     LocalDate now = LocalDate.now();
@@ -141,8 +152,8 @@ public void updateCounselSchduleService() {
     for (InternshipCounselScheduleDto e : counselScheduleDtos) {
         InternshipCounselScheduleDto newDto = new InternshipCounselScheduleDto();
         newDto.setAdministratorId(e.getAdministratorId());
-        newDto.setStartDay(e.getStartDay().plusMonths(2));
-        newDto.setEndDay(e.getEndDay().plusMonths(2));
+        newDto.setStartDay(e.getStartDay().plusMonths(1));
+        newDto.setEndDay(e.getEndDay().plusMonths(1));
         newDto.setStartTime(e.getStartTime());
         newDto.setEndTime(e.getEndTime());
         newDto.setRecurrenceDay(e.getRecurrenceDay());
@@ -151,6 +162,8 @@ public void updateCounselSchduleService() {
         administratorMapper.resisterCounselSchedule(newDto);
     }
 }
+
+
 
   public List<InternshipCounselTimeDto> availableAllTimeService(){
     List<InternshipCounselTimeDto> internshipCounselTimeList = administratorMapper.allCounselTime();
