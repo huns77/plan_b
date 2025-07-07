@@ -25,7 +25,7 @@ public class HospStdServiceImpl implements  HospStdService{
 
     @Override
     public List<HospResDetailDto> getStudentReservation(int id) {
-//        System.out.println("id = " + id);
+        System.out.println("id = " + id);
         return hospStdSqlMapper.selectStudentReservation(id);
     }
 
