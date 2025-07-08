@@ -69,10 +69,12 @@ window.addEventListener("DOMContentLoaded", () => {
     studentUnivBtnAction();
     studentLoginBtnAction();
     centerBtnAction();
-    studentLogoutAction();
+    // studentLogoutAction();
     setActiveByPath();
     // configureActorRow();
     studentSessionCheck();
+    handleKakaoConnectToggle(); // 카카오 연결 버튼 토글 추가
+    handleLogoutToggle();
 });
 
 // “올림포스 대학교” 로고 클릭 → 홈으로
@@ -149,5 +151,45 @@ function studentLogoutAction() {
                 window.location.href = returnUrl;
             });
     };
+}
+
+/** 기존 세션 체크 + 연결 버튼 토글 */
+function handleKakaoConnectToggle() {
+    fetch('/api/portal/auth/studentSessionCheck', { credentials: 'include' })
+        .then(res => res.json())
+        .then(json => {
+            const connectDiv = document.getElementById('kakaoConnectDiv');
+            if (json.login && !json.hasKakao) {
+                connectDiv.classList.remove('d-none');
+                connectDiv.querySelector('button').onclick = () => {
+                    location.href = '/api/portal/auth/kakao/connect';
+                };
+            } else {
+                connectDiv.classList.add('d-none');
+            }
+        });
+}
+
+/** 2) 로그아웃 핸들러 */
+function handleLogoutToggle() {
+    const logoutBtn = document.getElementById('studentLogoutBtn');
+    logoutBtn.addEventListener('click', () => {
+        fetch('/api/portal/auth/studentSessionCheck', { credentials: 'include' })
+            .then(res => res.json())
+            .then(json => {
+                if (json.login && json.hasKakao) {
+                    // 카카오 로그인된 유저는 카카오 로그아웃 페이지로
+                    location.href = '/api/portal/auth/kakao/logout';
+                } else {
+                    // 일반 로그인된 유저는 서비스 세션만 무효화
+                    fetch('/api/portal/auth/logout', {
+                        method: 'POST',
+                        credentials: 'include'
+                    }).then(() => {
+                        location.href = '/portal/studentLoginPage';
+                    });
+                }
+            });
+    });
 }
 

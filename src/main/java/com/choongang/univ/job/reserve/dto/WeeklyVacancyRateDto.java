@@ -4,7 +4,7 @@ import lombok.Data;
 
 @Data
 public class WeeklyVacancyRateDto {
-    private String weekStartDate;   // 예: "2025-06-24" (해당 주의 시작일)
-    private int reservedCount;      // 주간 총 예약 건수
-    private double vacancyRate;     // 주간 공실률
+    private String date;          // 예: "2025-07-01"
+    private int reservedCount;    // 해당 날짜의 예약 수
+    private double vacancyRate;    // 주간 공실률
 }
