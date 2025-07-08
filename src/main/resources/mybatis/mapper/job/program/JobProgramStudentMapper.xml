@@ -14,7 +14,7 @@
     </select>
 
 
-    <!-- 1. [학생] 전체 프로그램 목록 조회 (접수 + 카테고리 필터 + 신청인원 진행바 추가?) -->
+    <!-- 1. [학생] 전체 프로그램 목록 조회 (접수 + 카테고리 필터) -->
     <select id="findProgramListByFilter" resultType="map">
         SELECT 
             jp.program_id AS programId,
@@ -79,9 +79,14 @@
             AND jpc.category_name = #{category}
         </if>
 
+        
+
         ORDER BY 
         jp.is_highlight DESC,
         jp.run_start_date DESC
+
+        <!-- limit (n-1)*8 ~ n*8; -->
+        limit 0, 8;
     </select>
 
 
@@ -440,6 +445,105 @@
 
 
 
+
+<!-- 1. 페이징 적용된 프로그램 목록 조회 -->
+<select id="getProgramListPaged" resultType="map">
+    SELECT 
+        jp.program_id AS programId,
+        jp.program_title AS programTitle,
+        jp.run_start_date AS runStartDate,
+        jp.run_end_date AS runEndDate,
+        jp.thumbnail_path AS thumbnailPath,
+        jp.recruit_limit_count AS recruitLimitCount,
+        jp.program_view_count AS programViewCount,
+        jp.is_highlight AS isHighlight,
+
+        (
+            SELECT COUNT(*)
+            FROM job_program_apply jpa
+            WHERE jpa.program_id = jp.program_id
+        ) AS applicantCount,
+
+        jpc.category_name AS categoryName,
+
+        <!-- 스크랩 여부 -->
+        CASE
+            WHEN (
+                <choose>
+                    <when test="studentId != null">
+                        SELECT COUNT(*) FROM job_program_scrap s
+                        WHERE s.program_id = jp.program_id
+                        AND s.student_id = #{studentId}
+                    </when>
+                    <otherwise>0</otherwise>
+                </choose>
+            ) > 0 THEN TRUE
+            ELSE FALSE
+        END AS isScrapped,
+
+        CASE
+            WHEN NOW() &lt; jp.apply_start_date THEN '접수예정'
+            WHEN NOW() BETWEEN jp.apply_start_date AND jp.apply_end_date THEN '접수중'
+            ELSE '접수마감'
+        END AS applyStatus
+
+    FROM job_program jp
+    INNER JOIN job_program_category jpc ON jp.category_id = jpc.category_id
+
+    WHERE 1=1
+
+    <if test="applyStatus != null and applyStatus.size() > 0">
+        AND (
+            <foreach item="status" collection="applyStatus" open="" separator=" OR " close="">
+                (
+                    (NOW() &lt; jp.apply_start_date AND #{status} = '접수예정') OR
+                    (NOW() BETWEEN jp.apply_start_date AND jp.apply_end_date AND #{status} = '접수중') OR
+                    (NOW() &gt; jp.apply_end_date AND #{status} = '접수마감')
+                )
+            </foreach>
+        )
+    </if>
+
+    <if test="category != null and category != ''">
+        AND jpc.category_name = #{category}
+    </if>
+
+    <if test="searchKeyword != null and searchKeyword != ''">
+        AND jp.program_title LIKE CONCAT('%', #{searchKeyword}, '%')
+    </if>
+
+    ORDER BY 
+        jp.is_highlight DESC,
+        jp.run_start_date DESC
+
+    LIMIT #{offset}, #{size}
+</select>
+
+
+<!-- 2. 전체 개수 조회 -->
+<select id="getTotalProgramCount" resultType="int">
+    SELECT COUNT(*)
+    FROM job_program jp
+    INNER JOIN job_program_category jpc ON jp.category_id = jpc.category_id
+
+    WHERE 1=1
+
+    <if test="applyStatus != null and applyStatus.size() > 0">
+        AND (
+            <foreach item="status" collection="applyStatus" open="" separator=" OR " close="">
+                (
+                    (NOW() &lt; jp.apply_start_date AND #{status} = '접수예정') OR
+                    (NOW() BETWEEN jp.apply_start_date AND jp.apply_end_date AND #{status} = '접수중') OR
+                    (NOW() &gt; jp.apply_end_date AND #{status} = '접수마감')
+                )
+            </foreach>
+        )
+    </if>
+
+    <if test="category != null and category != ''">
+        AND jpc.category_name = #{category}
+    </if>
+</select>
 
 
 

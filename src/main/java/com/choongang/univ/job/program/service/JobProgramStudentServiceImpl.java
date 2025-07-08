@@ -321,8 +321,24 @@ public class JobProgramStudentServiceImpl {
 
 
 
-
-
+    public List<Map<String, Object>> getProgramListPaged(
+        int offset,
+        int size,
+        List<String> applyStatusList,
+        String category,
+        Integer studentId,
+        String searchKeyword
+    ) {
+        return jobProgramStudentMapper.getProgramListPaged(offset, size, applyStatusList, category, studentId, searchKeyword);
+    }
     
+
+    public int getTotalProgramCount(
+        List<String> applyStatusList,
+        String category
+    ) {
+        return jobProgramStudentMapper.getTotalProgramCount(applyStatusList, category);
+    }
+
 
 }
