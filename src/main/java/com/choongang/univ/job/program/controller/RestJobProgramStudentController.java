@@ -132,7 +132,7 @@ public class RestJobProgramStudentController {
     public Map<String, Object> getPagedProgramList(
         @RequestParam(value = "page", defaultValue = "1") int page,
         @RequestParam(value = "size", defaultValue = "8") int size,
-        @RequestParam(value = "applyStatus", required = false) List<String> applyStatusList,
+        @RequestParam(value = "applyStatus", required = false) String applyStatusList,
         @RequestParam(value = "category", required = false) String category,
         @RequestParam(value = "searchKeyword", required = false) String searchKeyword,
         
@@ -147,13 +147,15 @@ public class RestJobProgramStudentController {
             offset, size, applyStatusList, category, studentId, searchKeyword
         );
 
-        int totalCount = jobProgramStudentService.getTotalProgramCount(applyStatusList, category);
+        int totalCount = jobProgramStudentService.getTotalProgramCount(applyStatusList, category, searchKeyword);
 
         Map<String, Object> response = new HashMap<>();
         response.put("programs", pagedList);
         response.put("totalCount", totalCount);
         response.put("page", page);
         response.put("size", size);
+
+
 
         return response;
     }

@@ -492,17 +492,14 @@
 
     WHERE 1=1
 
-    <if test="applyStatus != null and applyStatus.size() > 0">
-        AND (
-            <foreach item="status" collection="applyStatus" open="" separator=" OR " close="">
-                (
-                    (NOW() &lt; jp.apply_start_date AND #{status} = '접수예정') OR
-                    (NOW() BETWEEN jp.apply_start_date AND jp.apply_end_date AND #{status} = '접수중') OR
-                    (NOW() &gt; jp.apply_end_date AND #{status} = '접수마감')
-                )
-            </foreach>
-        )
-    </if>
+<if test="applyStatus != null and applyStatus != ''">
+  AND (
+    (NOW() &lt; jp.apply_start_date AND #{applyStatus} = '접수예정') OR
+    (NOW() BETWEEN jp.apply_start_date AND jp.apply_end_date AND #{applyStatus} = '접수중') OR
+    (NOW() &gt; jp.apply_end_date AND #{applyStatus} = '접수마감')
+  )
+</if>
+
 
     <if test="category != null and category != ''">
         AND jpc.category_name = #{category}
@@ -522,28 +519,30 @@
 
 <!-- 2. 전체 개수 조회 -->
 <select id="getTotalProgramCount" resultType="int">
-    SELECT COUNT(*)
-    FROM job_program jp
-    INNER JOIN job_program_category jpc ON jp.category_id = jpc.category_id
+  SELECT COUNT(*)
+  FROM job_program jp
+  INNER JOIN job_program_category jpc ON jp.category_id = jpc.category_id
+  WHERE 1=1
 
-    WHERE 1=1
+<if test="applyStatus != null and applyStatus != ''">
+  AND
+  CASE
+    WHEN NOW() &lt; jp.apply_start_date THEN '접수예정'
+    WHEN NOW() BETWEEN jp.apply_start_date AND jp.apply_end_date THEN '접수중'
+    ELSE '접수마감'
+  END = #{applyStatus}
+</if>
 
-    <if test="applyStatus != null and applyStatus.size() > 0">
-        AND (
-            <foreach item="status" collection="applyStatus" open="" separator=" OR " close="">
-                (
-                    (NOW() &lt; jp.apply_start_date AND #{status} = '접수예정') OR
-                    (NOW() BETWEEN jp.apply_start_date AND jp.apply_end_date AND #{status} = '접수중') OR
-                    (NOW() &gt; jp.apply_end_date AND #{status} = '접수마감')
-                )
-            </foreach>
-        )
-    </if>
 
-    <if test="category != null and category != ''">
-        AND jpc.category_name = #{category}
-    </if>
+  <if test="category != null and category != ''">
+    AND jpc.category_name = #{category}
+  </if>
+
+  <if test="searchKeyword != null and searchKeyword != ''">
+    AND jp.program_title LIKE CONCAT('%', #{searchKeyword}, '%')
+  </if>
 </select>
+
 
 
 

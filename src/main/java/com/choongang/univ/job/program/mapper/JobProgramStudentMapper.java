@@ -142,19 +142,19 @@ public interface JobProgramStudentMapper {
 
     // 페이징
     // 1. 페이징 적용된 프로그램 목록 조회
-    List<Map<String, Object>> getProgramListPaged(
+    public List<Map<String, Object>> getProgramListPaged(
         @Param("offset") int offset,
         @Param("size") int size,
-        @Param("applyStatus") List<String> applyStatusList,
+        @Param("applyStatus") String applyStatusList,
         @Param("category") String category,
         @Param("studentId") Integer studentId,
         @Param("searchKeyword") String searchKeyword
     );
 
     // 2. 페이징용 전체 프로그램 수 조회
-    int getTotalProgramCount(
-        @Param("applyStatus") List<String> applyStatusList,
-        @Param("category") String category
-    );
-
+public int getTotalProgramCount(
+  @Param("applyStatus") String applyStatusList,
+  @Param("category") String category,
+  @Param("searchKeyword") String searchKeyword
+);
 }

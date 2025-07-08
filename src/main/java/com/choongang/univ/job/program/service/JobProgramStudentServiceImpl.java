@@ -324,7 +324,7 @@ public class JobProgramStudentServiceImpl {
     public List<Map<String, Object>> getProgramListPaged(
         int offset,
         int size,
-        List<String> applyStatusList,
+        String applyStatusList,
         String category,
         Integer studentId,
         String searchKeyword
@@ -333,12 +333,18 @@ public class JobProgramStudentServiceImpl {
     }
     
 
-    public int getTotalProgramCount(
-        List<String> applyStatusList,
-        String category
-    ) {
-        return jobProgramStudentMapper.getTotalProgramCount(applyStatusList, category);
-    }
+public int getTotalProgramCount(String applyStatusList, String category, String searchKeyword) {
+
+    // System.out.println("applyStatus = " + applyStatusList);
+    // System.out.println("category = " + category);
+    // System.out.println("searchKeyword = " + searchKeyword);
+
+    // int count = jobProgramStudentMapper.getTotalProgramCount(applyStatusList, category, searchKeyword);
+
+    // System.out.println("getTotalProgramCount 반환값 = " + count);
+
+  return jobProgramStudentMapper.getTotalProgramCount(applyStatusList, category, searchKeyword);
+}
 
 
 }
