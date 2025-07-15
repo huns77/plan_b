@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -125,5 +126,38 @@ public class RestJobProgramStudentController {
         }).collect(Collectors.toList());
     }
 
+
+
+    @GetMapping("/pagedList")
+    public Map<String, Object> getPagedProgramList(
+        @RequestParam(value = "page", defaultValue = "1") int page,
+        @RequestParam(value = "size", defaultValue = "8") int size,
+        @RequestParam(value = "applyStatus", required = false) String applyStatusList,
+        @RequestParam(value = "category", required = false) String category,
+        @RequestParam(value = "searchKeyword", required = false) String searchKeyword,
+        
+        HttpSession session
+    ) {
+        StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
+        Integer studentId = (loginUser != null) ? loginUser.getId() : null;
+
+        int offset = (page - 1) * size;
+
+        List<Map<String, Object>> pagedList = jobProgramStudentService.getProgramListPaged(
+            offset, size, applyStatusList, category, studentId, searchKeyword
+        );
+
+        int totalCount = jobProgramStudentService.getTotalProgramCount(applyStatusList, category, searchKeyword);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("programs", pagedList);
+        response.put("totalCount", totalCount);
+        response.put("page", page);
+        response.put("size", size);
+
+
+
+        return response;
+    }
 
 }

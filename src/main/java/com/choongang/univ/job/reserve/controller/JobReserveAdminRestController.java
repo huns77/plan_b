@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.job.reserve.dto.DailyAmountDto;
 import com.choongang.univ.job.reserve.dto.DailyCountDto;
+import com.choongang.univ.job.reserve.dto.DailyReserveStatsDto;
 import com.choongang.univ.job.reserve.dto.HourlyVacancyDto;
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobReservationViewDto;
@@ -43,6 +44,11 @@ public class JobReserveAdminRestController {
 
     @Autowired
     private JobReserveStdServiceImpl jobReserveStdService;
+
+    @GetMapping("dailyStats")
+    public List<DailyReserveStatsDto> getDailyStats() {
+        return statisticService.getProcessedDailyReservationStats();
+    }
 
     @GetMapping("weeklyVacancyRate")
     public ResponseEntity<List<WeeklyVacancyRateDto>> getWeeklyVacancyRates() {

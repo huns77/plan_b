@@ -215,3 +215,8 @@ WHERE std.id = 81
         OR t.date > CURDATE()
     )
 ORDER BY t.date ASC, t.time ASC;
+
+
+update student
+set kakao_id = null
+where id = 62;
