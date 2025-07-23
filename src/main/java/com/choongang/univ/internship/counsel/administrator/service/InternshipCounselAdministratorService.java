@@ -79,7 +79,7 @@ public class InternshipCounselAdministratorService {
   }
 
   // @Scheduled(cron = "0 * * * * *")
-  @Scheduled(cron = "0 0 0 5 * *")
+  @Scheduled(cron = "0 0 0 * * *")
     public void resisterAllTimeService(){
         List<InternshipCounselScheduleDto> adminisrtatorList = administratorMapper.availableAllTime();
         LocalDate now = LocalDate.now();
@@ -117,7 +117,7 @@ public class InternshipCounselAdministratorService {
     }
 
 
-@Scheduled(cron = "0 2 0 5 * *")
+@Scheduled(cron = "0 0 0 * * *")
 public void updateCounselSchduleService() {
     LocalDate now = LocalDate.now();
 
