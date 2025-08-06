@@ -1,6 +1,6 @@
 // StudentLogin.js
 window.addEventListener("DOMContentLoaded", () => {
-    kakaoLogin();
+    kakaoLoginAction();
     studentLoginAction();
 
     // [학생 자동 로그인 활성화/비활성화 제어 부분 시작]
@@ -17,13 +17,13 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 
-const kakaoLogin = function () {
-    const studentKakaoLoginBtn = document.getElementById('studentKakaoLoginBtn');
-    console.log(studentKakaoLoginBtn);
-    studentKakaoLoginBtn.onclick = () => {
-        studentKakaoLoginAction();
-    };
-};
+// const kakaoLogin = function () {
+//     const studentKakaoLoginBtn = document.getElementById('studentKakaoLoginBtn');
+//     console.log(studentKakaoLoginBtn);
+//     studentKakaoLoginBtn.onclick = () => {
+//         studentKakaoLoginAction();
+//     };
+// };
 
 const studentKakaoLoginAction = function () {
     // location.href = `https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=${APIKEY}&redirect_uri=${REDIRECT_URI}`;
@@ -69,4 +69,14 @@ function tryAutoLoginStudent() {
         document.getElementById('studentLogin')
             .dispatchEvent(new Event('submit', { bubbles:true, cancelable:true }));
     }
+}
+
+
+// ① 카카오 로그인 버튼 누르면 OAuth 시작
+function kakaoLoginAction() {
+    document.getElementById('studentKakaoLoginBtn')
+        .addEventListener('click', () => {
+            // 카카오 로그인용 리다이렉트 엔드포인트
+            location.href = '/api/portal/auth/kakao/login';
+        });
 }

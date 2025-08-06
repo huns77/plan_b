@@ -146,6 +146,7 @@
     }
 
     .section-title {
+      color: #1C1C1E;
       font-weight: bold;
       font-size: 1.2rem;
       margin-top: 2rem;
@@ -317,7 +318,14 @@
     }
   </style>
   <script>
+    function showAlertModal(message) {
+      const body = document.getElementById("alertModalBody");
+      if (body) body.textContent = message;
 
+      const modalEl = document.getElementById("alertModal");
+      const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+      modal.show();
+    }
     function showPreparingAlert() {
       alert("준비중인 결제 기능입니다.");
     }
@@ -384,6 +392,7 @@
       const option = document.getElementById("kakaoOption");
       option.classList.toggle("selected");
     }
+
     document.addEventListener("DOMContentLoaded", function () {
 
       const masterCheckbox = document.getElementById("agree0");
@@ -403,13 +412,15 @@
       const area = parseFloat(areaStr);
       if (!isNaN(area)) {
         const approx = Math.round(area * 0.3); // 소수점 없이 정수로 반올림
-        document.getElementById("approxAreaText").textContent = approx + " 평";
+        document.getElementById("approxAreaText").textContent = approx + " 평)";
       }
+
     });
 
     function showReservationModal() {
       if (!selectedDateStr) {
-        alert("날짜를 선택해주세요.");
+        // alert("날짜를 선택해주세요.");
+        showAlertModal("날짜를 선택해주세요.");
         return;
       }
 
@@ -417,13 +428,17 @@
         .map(slot => slot.dataset.time);
 
       if (selectedTimes.length === 0) {
-        alert("시간을 선택해주세요.");
+        // alert("시간을 선택해주세요.");
+        showAlertModal("시간을 선택해주세요.");
+
         return;
       }
 
       checkUserReservation(selectedDateStr, roomId).then(exists => {
         if (exists) {
-          alert("해당 날짜에 대해 예약이 존재합니다.");
+          // alert("해당 날짜에 대해 예약이 존재합니다.");
+          showAlertModal("해당 날짜에 대해 예약이 존재합니다.");
+
           return;
         }
 
@@ -586,7 +601,8 @@
           newSlot.classList.remove("available");
           newSlot.classList.add("reserved");
           newSlot.addEventListener("click", () => {
-            alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
+            // alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
+            showAlertModal(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
           });
           return;
         }
@@ -599,7 +615,8 @@
             newSlot.classList.remove("available");
             newSlot.classList.add("reserved");
             newSlot.addEventListener("click", () => {
-              alert(`지나간 시간 (${time})은 예약 불가능합니다.`);
+              // alert(`지나간 시간 (${time})은 예약 불가능합니다.`);
+              showAlertModal(`지나간 시간 (${time})은 예약 불가능합니다.`);
             });
             return;
           }
@@ -608,13 +625,15 @@
         // ✅ 3. 클릭 가능한 경우
         newSlot.addEventListener("click", () => {
           if (newSlot.classList.contains("reserved")) {
-            alert(`해당 시간 (${time})은 선택할 수 없습니다.`);
+            // alert(`해당 시간 (${time})은 선택할 수 없습니다.`);
+            showAlertModal(`해당 시간 (${time})은 선택할 수 없습니다.`);
             return;
           }
 
           const selectedCount = document.querySelectorAll(".time-slot.selected").length;
           if (!newSlot.classList.contains("selected") && selectedCount >= 3) {
-            alert("최대 3개까지만 선택할 수 있습니다.");
+            // alert("최대 3개까지만 선택할 수 있습니다.");
+            showAlertModal("최대 3개까지만 선택할 수 있습니다.");
             return;
           }
 
@@ -623,103 +642,7 @@
         });
       });
     }
-    // function renderReservedTimes(reservedTimes) {
-    //   const allSlots = document.querySelectorAll(".time-slot");
 
-    //   allSlots.forEach(slot => {
-    //     const time = slot.dataset.time;
-    //     slot.classList.remove("reserved", "selected", "available");
-
-    //     // 모든 슬롯을 기본 상태로 되돌리고
-    //     slot.classList.add("available");
-
-    //     // 클릭 이벤트 초기화 (중복 방지용)
-    //     slot.replaceWith(slot.cloneNode(true));  // 이벤트 제거용
-
-    //     const newSlot = document.querySelector(`.time-slot[data-time="${time}"]`);
-
-    //     if (reservedTimes.includes(time)) {
-    //       // 예약된 시간인 경우 reserved로 표시하고 클릭 이벤트 연결
-    //       newSlot.classList.remove("available");
-    //       newSlot.classList.add("reserved");
-
-    //       newSlot.addEventListener("click", () => {
-    //         alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
-    //       });
-    //     } else {
-
-    //       newSlot.addEventListener("click", () => {
-    //         if (newSlot.classList.contains("reserved")) {
-    //           alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
-    //           return;
-    //         }
-
-    //         const selectedCount = document.querySelectorAll(".time-slot.selected").length;
-
-    //         // 새로 선택하려고 할 때, 이미 3개 선택되어 있으면 막기
-    //         if (!newSlot.classList.contains("selected") && selectedCount >= 3) {
-    //           alert("최대 3개까지만 선택할 수 있습니다.");
-    //           return;
-    //         }
-
-    //         newSlot.classList.toggle("selected");
-    //         console.log("선택한 시간:", time);
-    //         updateTotalFeeDisplay();
-    //       });
-    //     }
-    //   });
-    // }
-
-    // function renderReservedTimes(reservedTimes) {
-
-
-    //   const allSlots = document.querySelectorAll(".time-slot");
-
-    //   allSlots.forEach(slot => {
-    //     const time = slot.dataset.time;
-    //     slot.classList.remove("reserved", "selected", "available");
-
-    //     // 모든 슬롯을 기본 상태로 되돌리고
-    //     slot.classList.add("available");
-
-
-
-    //     // 클릭 이벤트 초기화 (중복 방지용)
-    //     slot.replaceWith(slot.cloneNode(true));  // 이벤트 제거용
-
-    //     const newSlot = document.querySelector(`.time-slot[data-time="${time}"]`);
-
-    //     if (reservedTimes.includes(time)) {
-    //       // 예약된 시간인 경우 reserved로 표시하고 클릭 이벤트 연결
-    //       newSlot.classList.remove("available");
-    //       newSlot.classList.add("reserved");
-
-    //       newSlot.addEventListener("click", () => {
-    //         alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
-    //       });
-    //     } else {
-
-    //       newSlot.addEventListener("click", () => {
-    //         if (newSlot.classList.contains("reserved")) {
-    //           alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
-    //           return;
-    //         }
-
-    //         const selectedCount = document.querySelectorAll(".time-slot.selected").length;
-
-    //         // 새로 선택하려고 할 때, 이미 3개 선택되어 있으면 막기
-    //         if (!newSlot.classList.contains("selected") && selectedCount >= 3) {
-    //           alert("최대 3개까지만 선택할 수 있습니다.");
-    //           return;
-    //         }
-
-    //         newSlot.classList.toggle("selected");
-    //         console.log("선택한 시간:", time);
-    //         updateTotalFeeDisplay();
-    //       });
-    //     }
-    //   });
-    // }
     async function submitReserveIntent(payload) {
       const res = await fetch("/api/job/pay/submit-reserve-intent", {
         method: "POST",
@@ -748,7 +671,8 @@
       const data = await res.json();
       if (!data || !data.next_redirect_pc_url) {
         console.error("카카오 응답 오류:", data);
-        alert("❌ 카카오페이 준비 실패");
+        // alert("❌ 카카오페이 준비 실패");
+        showAlertModal("카카오페이 결제 준비에 실패했습니다. 다시 시도해주세요.");
         return null;
       }
 
@@ -758,7 +682,8 @@
 
     async function submitReservation() {
       if (!selectedDateStr) {
-        alert("날짜를 선택해주세요.");
+        // alert("날짜를 선택해주세요.");
+        showAlertModal("날짜를 선택해주세요.");
         return;
       }
 
@@ -783,7 +708,8 @@
         // ✅ 1. 중복 확인
         const exists = await checkUserReservation(payload.date, payload.roomId);
         if (exists) {
-          alert("❗ 이미 해당 날짜에 예약이 존재합니다.");
+          // alert("❗ 이미 해당 날짜에 예약이 존재합니다.");
+          showAlertModal("이미 해당 날짜에 예약이 존재합니다");
           return;
         }
 
@@ -858,10 +784,12 @@
         const maxQty = parseInt(document.getElementById("maxQty")?.value || "1");
 
         if (isNaN(value) || value < 1) {
-          alert("최소 신청인원은 1명입니다.");
+          // alert("최소 신청인원은 1명입니다.");
+          showAlertModal("최소 신청인원은 1명입니다.");
           value = 1;
         } else if (value > maxQty) {
-          alert(`최대 신청인원은 ${maxQty}명입니다.`);
+          // alert(`최대 신청인원은 ${maxQty}명입니다.`);
+          showAlertModal(`최대 신청인원은 ${maxQty}명입니다.`);
           value = maxQty;
         }
 
@@ -888,10 +816,12 @@
         value += delta;
 
         if (value < 1) {
-          alert("예약 신청인원은 1명부터 입니다.");
+          // alert("예약 신청인원은 1명부터 입니다.");
+          showAlertModal("예약 신청인원은 1명부터 입니다.");
           value = 1;
         } else if (value > maxQty) {
-          alert("최대 신청인원은 " + maxQty + " 명입니다.");
+          // alert("최대 신청인원은 " + maxQty + " 명입니다.");
+          showAlertModal("최대 신청인원은 " + maxQty + " 명입니다.");
           value = maxQty;
         }
 
@@ -952,10 +882,10 @@
             <div class="d-flex align-items-center gap-2">
               <div style="width: 4px; height: 1.7rem; background-color: #d1d1d1fb; margin-top: 0.25em;">
               </div>
-              <span class="fw-bold main-title">강의실 안내 내역</span>
+              <span class="fw-bold main-title">강의실 예약 신청</span>
             </div>
-            <p class="description mt-2 mb-0 text-muted ps-3" style="font-size: 0.9rem;">
-              강의실 예약 신청 전에 절차 및 사용 유의사항을 확인해주세요.
+            <p class="description mt-2 mb-0 text-muted ps-4" style="font-size: 0.9rem;">
+              예약을 원하시는 날짜를 달력에서 선택하고 이용 정보를 확인해 주세요.
             </p>
           </div>
           <!-- main title end -->
@@ -1001,10 +931,10 @@
             <!-- <h2><span th:text="${jobRoomDto.name}"></span> <span th:text="|${roomInfo.roomFloor}층 |"></span><span th:text="${roomInfo.status}"></span></h2> -->
             <div style="font-size: 2rem;"><span th:text="|${jobRoomDto.name} |"></span><span
                 th:text="|${roomInfo.roomFloor}층 |"></span><span th:text="${roomInfo.status}"></span></div>
-            <div style="font-size: 1.2rem; color: #3f3f3f; margin-bottom: 0.25;"><span
+            <div style="font-size: 1.2rem; color: #3f3f3f; margin-bottom: 0.25;padding-left: 0.4rem;"><span
                 th:text="|${roomInfo.collegeName}-|"></span><span style="font-size: 1.2rem;"
                 th:text="${roomInfo.buildingName}"></span></div>
-            <p class="text-muted"><i class="bi bi-geo-alt-fill"></i><span
+            <p class="text-muted font-0-9" style="padding-left: 0.4rem;"><i class="bi bi-geo-alt-fill"></i><span
                 th:text="${roomInfo.buildingAddress}"></span>서울 동대문구</p>
 
             <div class="alert alert-light border d-flex align-items-start" style="background-color: #f9f9f9;">
@@ -1020,7 +950,7 @@
             <!-- 공간 정보 -->
             <div class="section-title">공간 정보</div>
             <!-- <p>책과 대화 공간을 벗어나면 멋진 관경 연출이 가능합니다...</p> -->
-            <div class="space-info">
+            <div class="space-info" style="padding-left: 0.4rem;">
               <div class="space-description">
                 이 공간은 <span style="font-weight: bold;" th:text="|${roomInfo.capacity}명|">12</span>까지 수용 가능한 소규모 <span
                   style="font-weight: bold;" th:text="${roomInfo.status}">실습실</span>용도의 강의실입니다.
@@ -1038,13 +968,13 @@
 
             <!-- 시설 정보 -->
             <div class="section-title">시설 정보</div>
-            <table class="table table-bordered mt-2">
+            <table class="table table-bordered mt-2" >
               <tbody>
 
                 <tr>
                   <th class="table-light">면적</th>
                   <!-- <td>100평 = 약 330.5㎡</td> -->
-                  <td><span th:text="|${roomInfo.area}㎡ = 약 |"></span><span id="approxAreaText">20 <span>평</span></td>
+                  <td><span th:text="|${roomInfo.area}㎡ (약 |"></span><span id="approxAreaText">20 <span>평)</span></td>
                   <input type="hidden" id="area" th:value="${roomInfo.area}" />
                 </tr>
                 <tr>
@@ -1071,14 +1001,18 @@
 
             <!-- 주의사항 -->
             <div class="section-title">주의사항</div>
-            <ul>
-              <li>해당 시설은 정식 사전 협의 없이는 대관이 불가합니다.</li>
-              <li>기물 파손 시 손해 배상 책임이 있습니다.</li>
+            <ul class="font-0-9" style="color: #1C1C1E;">
+              <li>해당 강의실은 <strong>사전 현장 점검 후에만 대여가 가능합니다.</strong> 필요 시 관리팀에 문의해 주세요.</li>
+              <li><strong>키 분실 시 복구 비용이 청구</strong>되오니, 보관에 유의해 주세요.</li>
+              <li><strong>사용 후 정리 정돈 및 쓰레기 분리수거는 필수</strong>입니다. 다음 이용자를 위해 협조 부탁드립니다.</li>
+              <li><strong>음식물 반입 및 취식은 제한</strong>될 수 있으므로, 사전 허가 없이 이용하지 마세요.</li>
+              <li>기기(빔프로젝터, 스피커 등) 사용 시 <strong>장비 손상에 대한 책임</strong>은 사용자에게 있습니다.</li>
+              <li>지정된 시간 외 무단 이용 시 <strong>추가 요금이 부과</strong>될 수 있습니다.</li>
             </ul>
 
             <!-- 환불규정 -->
             <div class="section-title mb-2">환불규정</div>
-            <ul class="font-0-9">
+            <ul class="font-0-9" style="color: #1C1C1E;">
               <li>이용일 기준 <strong>7일 전</strong>까지 취소: <strong>전액 환불</strong></li>
               <li>이용일 기준 <strong>3일 전</strong>까지 취소: <strong>50% 환불</strong></li>
               <li>천재지변 등 <strong>불가항력적 사유</strong> 발생 시: <strong>전액 환불</strong></li>
@@ -1093,7 +1027,7 @@
               <div class="col">
                 <!-- 지도 -->
                 <div class="section-title">위치</div>
-                <div id="map" style=" width: 100%; height: 300px;"></div>
+                <div id="map" style="margin-top:1.04rem; width: 100%; height: 300px;"></div>
 
                 <input type="hidden" id="buildingAddress" th:value="${jobBuildingDto.address}" />
 
@@ -1252,30 +1186,51 @@
               <!-- 날짜 및 시간 -->
               <div class="pt-1 mb-2 mt-1" style="background-color:#f9f9f9; font-size: 0.875rem;">
                 <h6 class="fw-bold mb-2 ms-3">강의실 예약 정보</h6>
-                <p class="my-0"><span class="text-secondary ms-4">선택한 날짜:</span> <span id="modalDate"></span></p>
-                <p class="my-0"><span class="text-secondary ms-4">선택한 시간:</span> <span id="modalTimes"
-                    class="ms-2"></span></p>
-                <p class="my-0"><span class="text-secondary ms-4">강의실:</span> <span th:text="${jobRoomDto.name}"></span>
-                </p>
-                <p class="my-0"><span class="text-secondary ms-4">예약 인원:</span> <span class="modalQty">1</span>명</p>
+
+                <div class="container-fluid px-4">
+                  <div class="row mb-1">
+                    <div class="col-3 text-secondary fw-normal">선택한 날짜</div>
+                    <div class="col-9" id="modalDate">2025-07-16</div>
+                  </div>
+                  <div class="row mb-1">
+                    <div class="col-3 text-secondary fw-normal">선택한 시간</div>
+                    <div class="col-9" id="modalTimes">10:00</div>
+                  </div>
+                  <div class="row mb-1">
+                    <div class="col-3 text-secondary fw-normal">강의실</div>
+                    <div class="col-9"><span th:text="${jobRoomDto.name}">A304호</span></div>
+                  </div>
+                  <div class="row mb-1">
+                    <div class="col-3 text-secondary fw-normal">예약 인원</div>
+                    <div class="col-9"><span class="modalQty">1</span>명</div>
+                  </div>
+                </div>
               </div>
 
               <div class="mb-2 pt-1" style="background-color: #f9f9f9; font-size: 0.875rem;">
                 <h6 class="fw-bold mb-2 ms-3">예약자 정보</h6>
 
-                <div>
-                  <span class="text-secondary ms-4">이름:</span>
-                  <span th:text="${session.studentLoginInfo.name}">홍길동</span>
-                </div>
+                <div class="container-fluid px-4">
+                  <div class="row mb-1">
+                    <div class="col-2 text-secondary fw-normal">이름</div>
+                    <div class="col-9">
+                      <span th:text="${session.studentLoginInfo.name}">홍길동</span>
+                    </div>
+                  </div>
 
-                <div>
-                  <span class="text-secondary ms-4">전화 번호:</span>
-                  <span th:text="${session.studentLoginInfo.phone}">010-1234-5678</span>
-                </div>
+                  <div class="row mb-1">
+                    <div class="col-2 text-secondary fw-normal">번호</div>
+                    <div class="col-9">
+                      <span th:text="${session.studentLoginInfo.phone}">010-1234-5678</span>
+                    </div>
+                  </div>
 
-                <div>
-                  <span class="text-secondary ms-4">학과:</span>
-                  <span th:text="${departName}">컴퓨터공학과</span>
+                  <div class="row mb-1">
+                    <div class="col-2 text-secondary fw-normal">학과</div>
+                    <div class="col-9">
+                      <span th:text="${departName}">컴퓨터공학과</span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -1415,6 +1370,79 @@
 
         <!-- Footer -->
 
+      </div>
+      <style>
+        .modal-header {
+          background-color: #253b78;
+          padding: 0.75rem 1.25rem;
+          border-top-left-radius: 0.5rem;
+          border-top-right-radius: 0.5rem;
+        }
+
+        .modal-title {
+          font-weight: 700;
+          font-size: 1.125rem;
+          margin: 0;
+        }
+
+        .modal-body {
+          padding: 2rem 2rem 1.5rem;
+        }
+
+        .modal-body i {
+          font-size: 2.75rem;
+          color: #f4b400;
+          margin-bottom: 1rem;
+        }
+
+        .modal-body p {
+          font-size: 1.05rem;
+          line-height: 1.6;
+          font-weight: 600;
+          color: #222;
+        }
+
+        .modal-footer {
+          padding-bottom: 1.5rem;
+        }
+
+        .modal-footer .btn {
+          padding: 0.5rem 1.75rem;
+          font-weight: 500;
+        }
+      </style>
+      <div class="modal fade" id="alertModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered no-radius">
+          <div class="modal-content rounded-2 border-0 shadow-sm no-radius">
+
+            <!-- 헤더: 진한 파랑 계열 (#253b78) -->
+            <div class="modal-header py-2 no-radius" style="background-color: #253b78;">
+              <h5 class="modal-title text-white fw-bold mb-0">
+                알림
+              </h5>
+            </div>
+
+            <!-- 바디 -->
+            <div class="modal-body text-center py-4">
+
+              <!-- 아이콘 (얇고 깔끔한 경고 아이콘) -->
+              <i class="bi bi-exclamation-triangle-fill" style="font-size: 2.25rem; color: #f4b400;"></i>
+
+              <!-- 메시지 -->
+              <p id="alertModalBody" class="mt-3 mb-0 fw-semibold" style="font-size: 1.05rem;">
+                날짜를 선택해주세요.
+              </p>
+            </div>
+
+            <!-- 푸터 -->
+            <div class="modal-footer justify-content-center border-0 pt-0 pb-3">
+              <button type="button" class="btn btn-secondary px-4 rounded-1 no-radius" data-bs-dismiss="modal">
+                확인
+              </button>
+            </div>
+
+          </div>
+        </div>
       </div>
 
 

@@ -50,14 +50,105 @@
         let fullStudentList = [];
         const index = 0;
         window.addEventListener("DOMContentLoaded", () => {
+            fetchBuildingList();
             renderStudentPointTable();
-
-            // 검색창 입력 시 필터링 작동
-            document.getElementById("searchNameInput").addEventListener("input", () => {
-                currentPage = 1;
-                renderStudentPointTable();
-            });
         });
+
+        function fetchBuildingList() {
+            fetch("/api/residence/rental/getBuildings")
+                .then(response => response.json())
+                .then(buildings => {
+                    const select = document.getElementById("selectBuilding");
+
+                    for(buildingInfo of buildings){
+                        const option = document.createElement("option");
+                        option.value = buildingInfo.buildingName;
+                        option.textContent = buildingInfo.buildingName;
+                        select.appendChild(option);
+                    }
+
+                })
+                .catch(error => {
+                    console.error("건물 목록 불러오기 실패:", error);
+                });
+        }
+
+        function searchItems() {
+            const building = document.getElementById("selectBuilding").value.trim(); 
+            const name = document.getElementById("inputStudentName").value.trim().toLowerCase();
+            const phone = document.getElementById("inputPhone").value.trim();
+            const studentNumber = document.getElementById("inputStudentNumber").value.trim();
+
+            const filtered = fullStudentList.filter(point => {
+                const matchBuilding = !building || (point.buildingName || "") === building;
+                const matchName = !name || (point.studentName || "").toLowerCase().includes(name);
+                const matchPhone = !phone || (point.studentPhone || "").includes(phone);
+                const matchNumber = !studentNumber || (point.studentNumber || "").includes(studentNumber);
+
+                return matchBuilding && matchName && matchPhone && matchNumber;
+            });
+
+            currentPage = 1;
+            renderStudentPointPageFromList(filtered);
+        }
+
+        function renderStudentPointPageFromList(list) {
+            const itemListBox = document.getElementById("pointStudent");
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const paginatedList = list.slice(start, end);
+
+            itemListBox.innerHTML = "";
+
+            paginatedList.forEach((point, index) => {
+                const template = document.getElementById("pointStudentTemplete");
+                const clone = template.content.firstElementChild.cloneNode(true);
+
+                clone.querySelector(".number").textContent = start + index + 1;
+                clone.querySelector(".studentName").textContent = point.studentName;
+                clone.querySelector(".studentNumber").textContent = point.studentNumber;
+                clone.querySelector(".studentGrade").textContent = point.studentGrade;
+                clone.querySelector(".studentMajor").textContent = point.studentMajor;
+                clone.querySelector(".phone").textContent = point.studentPhone;
+                clone.querySelector(".buildingName").textContent = point.buildingName;
+                clone.querySelector(".roomNumber").textContent = point.roomNumber;
+                const pointStatus = clone.querySelector(".pointStatus");
+                pointStatus.textContent = point.sumPoint;
+                if (point.sumPoint < 0) pointStatus.style.color = "#d94a4a";
+
+                itemListBox.appendChild(clone);
+            });
+
+            renderStudentPaginationForList(list.length, list);
+        }
+
+        function renderStudentPaginationForList(totalCount, list) {
+            const container = document.getElementById("paginationContainer");
+            container.innerHTML = "";
+
+            const totalPages = Math.ceil(totalCount / itemsPerPage);
+            if (totalPages <= 1) return;
+
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement("button");
+                btn.className = "pagination-btn" + (i === currentPage ? " active" : "");
+                btn.textContent = i;
+                btn.addEventListener("click", () => {
+                    currentPage = i;
+                    renderStudentPointPageFromList(list);
+                });
+                container.appendChild(btn);
+            }
+        }
+
+        function resetSearch() {
+            document.getElementById("selectBuilding").value = "";
+            document.getElementById("inputStudentName").value = "";
+            document.getElementById("inputPhone").value = "";
+            document.getElementById("inputStudentNumber").value = "";
+            currentPage = 1;
+            renderStudentPointPage();
+        }
 
         function renderStudentPointTable(){
             fetch('/api/residence/rental/renderStudentPointTable')
@@ -70,15 +161,10 @@
         }
         function renderStudentPointPage() {
             const itemListBox = document.getElementById("pointStudent");
-            const searchName = document.getElementById("searchNameInput").value.trim().toLowerCase();
-
-            const filteredList = fullStudentList.filter(point =>
-                point.studentName.toLowerCase().includes(searchName)
-            );
 
             const start = (currentPage - 1) * itemsPerPage;
             const end = start + itemsPerPage;
-            const paginatedList = filteredList.slice(start, end);
+            const paginatedList = fullStudentList.slice(start, end);
 
             itemListBox.innerHTML = "";
 
@@ -144,19 +230,12 @@
                         <div class="col">
                             <span class="fs-5 fw-bold border-start border-2 ps-2">학생 포인트 현황</span>
                         </div>
-                        <div class="col-auto px-0">
-                            <i class="bi bi-search"></i>
-                        </div>
-                        <div class="col-auto">
-                            <input type="text" id="searchNameInput" class="form-control form-control-sm" placeholder="학생 이름으로 검색" style="width: 200px;">
-                        </div>
                     </div>
-
                     <hr>
                 </div>
 
-                <div class="row mt-3">
-                    <div class="col-12">
+                <div class="row pe-0">
+                    <div class="col-12 pe-0">
                         <div class="card">
                             <div class="card-header fw-bold">검색 조건</div>
                             <div class="card-body">
@@ -182,24 +261,7 @@
                                         <input type="text" class="form-control" id="inputStudentNumber" placeholder="학번 입력">
                                     </div>
                                 </div>
-
-                                <!-- 4행: 물품번호, 방호수 -->
-                                <div class="row">
-                                    <div class="col">
-                                        <label class="form-label" for="inputItemName">물품명</label>
-                                        <input type="text" class="form-control" id="inputItemName" placeholder="물품명 입력">
-                                    </div>
-                                    <div class="col">
-                                        <label class="form-label" for="selectStatus">상태</label>
-                                        <select class="form-select" id="selectStatus">
-                                            <option value="">전체</option>
-                                            <option value="승인대기">승인대기</option>
-                                            <option value="대여중">대여중</option>
-                                            <option value="반납대기">반납대기</option>
-                                            <option value="반납완료">반납완료</option>
-                                        </select>
-                                    </div>
-                                </div>
+                                
 
                                 <!-- 5행: 검색 버튼 -->
                                 <div class="row mt-3">

@@ -120,7 +120,7 @@
                         </div>
 
                         <!-- 시간 -->
-                        <div class="mb-4">
+                        <div class="mb-4" data-filter-type="time">
                             <h6 class="fw-bold">시간</h6>
                             <hr>
                             <!-- 시간대 구분 뱃지 -->
@@ -144,7 +144,7 @@
                         </div>
 
                         <!-- 상황 -->
-                        <div class="mb-4">
+                        <div class="mb-4" data-filter-type="type">
                             <h6 class="fw-bold">유형</h6>
                             <hr>
                             <div class="d-flex flex-wrap gap-2">
@@ -155,13 +155,13 @@
                         </div>
 
                         <!-- 증상 -->
-                        <div class="mb-4">
+                        <div class="mb-4" data-filter-type="place">
                             <h6 class="fw-bold">장소</h6>
                             <hr>
                             <div class="d-flex flex-wrap gap-2">
-                            <button class="btn-custom-tag">대면 상담</button>
-                            <button class="btn-custom-tag">화상 상담</button>
-                            <button class="btn-custom-tag">전화 상담</button>
+                            <button class="btn-custom-tag">대면</button>
+                            <button class="btn-custom-tag">화상</button>
+                            <button class="btn-custom-tag">전화</button>
                             </div>
                         </div>
                         </div>
@@ -178,7 +178,11 @@
                         <!-- 상담사 카드 리스트 -->
                         <div class="row row-cols-1 row-cols-md-2 g-4">
                             <!-- 상담사 카드 1 예시 -->
-                            <div class="col" th:each="counselor : ${counselors}">
+                         <div class="col counselor-card"
+                                th:each="counselor : ${counselors}"
+                                th:attr="data-time=${counselor.availableTimeName ?: ''},
+                                        data-type=${counselor.counselTypeName ?: ''},
+                                        data-place=${counselor.counselLocation ?: ''}">
                                 <a th:href="@{/job/consult/counselorDetail(id=${counselor.id})}" style="text-decoration: none; color: inherit;">
                                     <div class="card h-100 shadow-sm border-0 p-3">
                                         <div class="d-flex align-items-center gap-3">
@@ -231,12 +235,51 @@
     </div>
 
     <script>
-        document.querySelectorAll('.btn-custom-tag').forEach(btn => {
-        btn.addEventListener('click', () => {
-            btn.classList.toggle('active');
+    const selectedFilters = {
+        time: null,
+        type: null,
+        place: null
+    };
+
+    document.querySelectorAll('.btn-custom-tag').forEach(button => {
+        button.addEventListener('click', () => {
+        const parent = button.closest('[data-filter-type]');
+        const filterType = parent.dataset.filterType;
+        const value = button.innerText.trim();
+
+        // 동일 그룹 내 버튼 초기화
+        parent.querySelectorAll('.btn-custom-tag').forEach(btn => btn.classList.remove('active'));
+
+        // 토글 처리
+        if (selectedFilters[filterType] === value) {
+            selectedFilters[filterType] = null;
+            button.classList.remove('active');
+        } else {
+            selectedFilters[filterType] = value;
+            button.classList.add('active');
+        }
+
+        applyFilter(); // 필터 적용
         });
+    });
+
+    function applyFilter() {
+        document.querySelectorAll('.counselor-card').forEach(card => {
+        const time = card.dataset.time;
+        const type = card.dataset.type;
+        const place = card.dataset.place;
+
+        const matchTime = !selectedFilters.time || selectedFilters.time === time;
+        const matchType = !selectedFilters.type || selectedFilters.type === type;
+        const matchPlace = !selectedFilters.place || selectedFilters.place === place;
+
+        if (matchTime && matchType && matchPlace) {
+            card.style.display = '';
+        } else {
+            card.style.display = 'none';
+        }
         });
-        
+    }
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"

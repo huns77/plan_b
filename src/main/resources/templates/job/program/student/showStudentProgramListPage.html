@@ -55,7 +55,8 @@
         fetch(`/api/job/program/student/isScrapped?programId=${programId}`)
             .then(response => response.json())
             .then(json => {
-                const scrapBox = document.getElementById("scrapBox");
+            const scrapBox = document.getElementById("scrapBox");
+            if (!scrapBox) return; // 존재하지 않으면 함수 탈출
 
                 if (json.result === true) {
                     scrapBox.classList.add("bi-bookmark-fill");
@@ -195,6 +196,15 @@ const calendar = new FullCalendar.Calendar(calendarEl, {
     calendar.render();
   }
 });
+
+
+
+
+
+
+
+
+
 </script>
 
 
@@ -203,7 +213,7 @@ const calendar = new FullCalendar.Calendar(calendarEl, {
 
 
 
-    <style>
+<style>
 
   @media (max-width: 430px) {
     html {
@@ -534,7 +544,7 @@ const calendar = new FullCalendar.Calendar(calendarEl, {
                     <div class="d-flex align-items-center shadow-sm rounded-pill px-3 gap-2"
                         style="background-color: #f8f9fa; border: 1px solid #dee2e6; max-width: 720px; width: 45rem; height: 42px;">
                     <!-- 진행 상태 -->
-                    <select class="form-select border-0 bg-transparent py-0" name="applyStatus"
+                    <select class="form-select border-0 bg-transparent py-0" name="applyStatus" id="applyStatusSelect"
                             style="width: 130px; font-size: 0.9rem; height: 100%;">
                         <option value="" th:selected="${param.applyStatus == null}">진행여부</option>
                         <option value="접수예정" th:selected="${param.applyStatus == '접수예정'}">접수예정</option>
@@ -546,7 +556,7 @@ const calendar = new FullCalendar.Calendar(calendarEl, {
                     <div style="width: 1px; height: 24px; background-color: #dee2e6;"></div>
 
                     <!-- 검색 입력창 -->
-                    <input type="text" name="searchKeyword" class="form-control border-0 bg-transparent py-0"
+                    <input type="text" name="searchKeyword" class="form-control border-0 bg-transparent py-0" id="searchKeywordInput"
                             th:value="${param.searchKeyword}" placeholder="검색어를 입력하세요."
                             style="flex-grow: 1; font-size: 0.9rem; height: 100%;">
 
@@ -606,7 +616,7 @@ const calendar = new FullCalendar.Calendar(calendarEl, {
                 <div id="cardViewSection" style="display: block;">
                     <!-- 카드형 목록 들어갈 자리 -->
                     <!-- 카드 1줄 4개, 포스터 비율 유지 -->
-                    <div class="row g-5" style="margin-top: 0.8rem; padding-left: 2rem; padding-right: 2rem;" th:if="${programList != null}">
+                    <div class="row g-5" id="programCardContainer" style="margin-top: 0.8rem; padding-left: 2rem; padding-right: 2rem;" th:if="${programList != null}">
                         <div class="col-12 col-md-6 col-lg-3 mb-4"
                             th:each="program : ${programList}"
                             th:if="${program['programId'] != null}">
@@ -676,21 +686,7 @@ const calendar = new FullCalendar.Calendar(calendarEl, {
                                             th:text="|${#dates.format(program['runStartDate'], 'yyyy.MM.dd')} ~ ${#dates.format(program['runEndDate'], 'yyyy.MM.dd')}|">
                                             2025.07.08 ~ 2025.07.18
                                         </div>
-        
-                                        <!-- 신청 인원 + 진행률
-                                        <div class="mt-1" style="font-size: 0.8rem;">
-                                            신청 인원:
-                                            <span th:text="${program.applicantCount}">0</span> /
-                                            <span th:text="${program.recruitLimitCount}">10</span>
-                                        </div>
-        
-                                        <div class="progress mt-2" style="height: 6px;">
-                                            <div class="progress-bar"
-                                                role="progressbar"
-                                                th:style="'width: ' + (${program.recruitLimitCount == 0 ? 0 : program.applicantCount * 100 / program.recruitLimitCount}) + '%'"
-                                                th:classappend="${program.recruitLimitCount == 0 ? 'bg-secondary' : (program.applicantCount * 100 / program.recruitLimitCount >= 90 ? 'bg-danger' : (program.applicantCount * 100 / program.recruitLimitCount >= 70 ? 'bg-warning' : 'bg-success'))}">
-                                            </div>
-                                        </div> -->
+
                                     </div>
         
         
@@ -708,7 +704,7 @@ const calendar = new FullCalendar.Calendar(calendarEl, {
                     </div>
         
                     <!-- 페이지네이션 (디자인용 껍데기) -->
-                    <div class="mt-5 text-center mb-5">
+                    <div class="mt-5 text-center mb-5" id="paginationContainer">
                     <nav aria-label="프로그램 목록 페이지">
                         <ul class="pagination justify-content-center" style="gap: 0.5rem;">
         
@@ -743,6 +739,9 @@ const calendar = new FullCalendar.Calendar(calendarEl, {
         
         
                     </div>
+
+                  <div id="paginationContainer" class="mt-5 text-center mb-5"></div>
+
                 </div>
 
                 <!-- 달력형 보기 영역 -->
@@ -782,10 +781,27 @@ const calendar = new FullCalendar.Calendar(calendarEl, {
   });
 
   // ✅ 카테고리 버튼 클릭 시 hidden input에 값 넣고 form 전체 submit
-  function submitCategory(category) {
-    document.getElementById('selectedCategoryInput').value = category;
-    document.getElementById('filterForm').submit();
-  }
+function submitCategory(category) {
+  // hidden input 값 갱신
+  document.getElementById('selectedCategoryInput').value = category;
+
+  // 1️⃣ 모든 카테고리 버튼에서 selected 클래스 제거
+  document.querySelectorAll('.category-btn').forEach(btn => {
+    btn.classList.remove('selected');
+  });
+
+  // 2️⃣ 현재 누른 버튼에만 selected 추가
+  document.querySelectorAll('.category-btn').forEach(btn => {
+    if (btn.textContent.trim() === category || (category === '' && btn.textContent.trim() === '전체')) {
+      btn.classList.add('selected');
+    }
+  });
+
+  // 3️⃣ 목록 다시 불러오기
+  fetchProgramList(1);
+}
+
+
 </script>
 
 <!-- ✅ Bootstrap Bundle -->
@@ -794,6 +810,186 @@ const calendar = new FullCalendar.Calendar(calendarEl, {
         crossorigin="anonymous">
 </script>
 
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  fetchProgramList(1); // 첫 로딩
+
+  // 검색 submit 방지 + Ajax 전환
+  const form = document.getElementById("filterForm");
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault(); // 기본 submit 막기
+      fetchProgramList(1); // Ajax로 재검색
+    });
+  }
+
+  // 상태 필터
+  document.getElementById("applyStatusSelect")?.addEventListener("change", function () {
+    fetchProgramList(1);
+  });
+});
+
+
+function fetchProgramList(page) {
+  const category = document.getElementById('selectedCategoryInput')?.value || "";
+  const applyStatus = document.getElementById('applyStatusSelect')?.value || "";
+    console.log("📌 선택된 applyStatus:", applyStatus);
+    
+
+  const searchKeyword = document.getElementById('searchKeywordInput')?.value || "";
+
+  const params = new URLSearchParams({
+    page: page,
+    size: 8,
+    category: category,
+    applyStatus: applyStatus,
+    searchKeyword: searchKeyword
+  });
+
+  fetch(`/api/job/program/student/pagedList?` + params.toString())
+    .then(res => res.json())
+    .then(data => {
+        console.log("📘 받은 totalCount:", data.totalCount);
+
+      renderProgramCards(data.programs);
+      renderPagination(data.totalCount, data.page, data.size);
+    });
+}
+
+
+
+function renderProgramCards(programs) {
+  const container = document.getElementById("programCardContainer");
+  container.innerHTML = "";
+
+  if (!programs || programs.length === 0) {
+    container.innerHTML = `<div class="text-center text-muted mt-5">
+      <i class="bi bi-exclamation-circle"></i> 현재 진행 중인 프로그램이 없습니다.
+    </div>`;
+    return;
+  }
+
+  programs.forEach(program => {
+    const cardCol = document.createElement("div");
+    cardCol.className = "col-12 col-md-6 col-lg-3 mb-4";
+    cardCol.innerHTML = `
+      <a href="/job/program/student/showStudentProgramDetailPage?programId=${program.programId}" style="text-decoration: none; color: inherit;">
+        <div class="card border shadow-s round" style="background-color: #ffffff; height: 27rem;">
+          <div class="thumbnail-wrapper position-relative shadow-sm overflow-hidden" style="height: 23rem;">
+            ${program.isHighlight === 'Y' ? `
+              <div class="position-absolute px-3 py-1 round fw-semibold"
+                   style="top: 0.25em; left: 0.25em; z-index: 10; font-size: 0.75rem; background-color: #fce8e6; color: #d93025;">
+                중요
+              </div>` : ''}
+            <div class="position-absolute px-3 py-1 round fw-semibold"
+                 style="top: 0.25em; right:0.25em; z-index: 10; font-size: 0.75rem;
+                        ${program.apply_status === '접수예정' ? 'background-color:#edf4ff; color:#1a73e8' :
+                          program.apply_status === '접수중' ? 'background-color:#e6f4ea; color:#188038' :
+                          'background-color:#f1f3f4; color:#5f6368'}">
+              ${program.applyStatus}
+            </div>
+            <img src="${program.thumbnailPath}" class="w-100 h-100 round-img" style="object-fit: cover;">
+            <div class="overlay position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center text-white text-center px-2">
+              <div class="fw-bold mb-1" style="font-size: 1.05rem;">${program.programTitle}</div>
+              <div style="font-size: 0.85rem;">${formatDate(program.runStartDate)} ~ ${formatDate(program.runEndDate)}</div>
+            </div>
+          </div>
+
+          <div class="card-body px-3 pt-3">
+            <div class="d-flex justify-content-between align-items-start">
+              <h6 class="fw-bold text-dark mb-0 text-truncate" style="font-size: 1rem; max-width: 85%;">
+                ${program.programTitle}
+              </h6>
+              <button type="button" class="scrap-btn bi ${program.isScrapped ? 'bi-bookmark-fill' : 'bi-bookmark'}"
+                      data-program-id="${program.programId}"
+                      style="background: none; border: none; font-size: 1.2rem; color: #1c2c50;"></button>
+            </div>
+            <div class="text-muted" style="font-size: 0.85rem;">
+              ${formatDate(program.runStartDate)} ~ ${formatDate(program.runEndDate)}
+            </div>
+          </div>
+        </div>
+      </a>
+    `;
+
+    container.appendChild(cardCol);
+  });
+
+  bindScrapButtonEvent(); // 스크랩 토글 재연결
+}
+
+function renderPagination(totalCount, page, size) {
+  const totalPages = Math.ceil(totalCount / size);
+  const container = document.getElementById("paginationContainer");
+  console.log("🧭 페이징 시작! 총 페이지 수:", totalPages);
+
+  if (!container) {
+    console.warn("❌ paginationContainer가 HTML에 없음!");
+    return;
+  }
+
+  // if (totalPages <= 1) return;
+
+  let html = `<nav><ul class="pagination justify-content-center" style="gap: 0.5rem;">`;
+
+  // 이전
+  html += `<li class="page-item ${page === 1 ? 'disabled' : ''}">
+    <a class="page-link round px-3 border-0 ${page === 1 ? 'text-secondary bg-light' : 'text-dark bg-white'}"
+       href="#" onclick="fetchProgramList(${page - 1}); return false;">
+       <i class="bi bi-chevron-left"></i></a></li>`;
+
+  for (let i = 1; i <= totalPages; i++) {
+    html += `<li class="page-item ${i === page ? 'active' : ''}">
+      <a class="page-link round px-3 border-0 ${i === page ? 'text-white' : 'text-dark bg-light'}"
+         style="${i === page ? 'background-color: #1c2c50;' : ''}"
+         href="#" onclick="fetchProgramList(${i}); return false;">${i}</a></li>`;
+  }
+
+  // 다음
+  html += `<li class="page-item ${page === totalPages ? 'disabled' : ''}">
+    <a class="page-link round px-3 border-0 ${page === totalPages ? 'text-secondary bg-light' : 'text-dark bg-white'}"
+       href="#" onclick="fetchProgramList(${page + 1}); return false;">
+       <i class="bi bi-chevron-right"></i></a></li>`;
+
+  html += `</ul></nav>`;
+  container.innerHTML = html;
+}
+
+// 날짜 포맷 YYYY-MM-DD → YYYY.MM.DD
+function formatDate(dateStr) {
+  if (!dateStr) return "";
+  return dateStr.substring(0, 10).replace(/-/g, '.');
+}
+
+// 스크랩 버튼 이벤트 재연결
+function bindScrapButtonEvent() {
+  document.querySelectorAll(".scrap-btn").forEach(button => {
+    button.addEventListener("click", function () {
+      const programId = this.getAttribute("data-program-id");
+
+      if (mySessionId == null) {
+        if (confirm("로그인 후 이용 가능합니다. 로그인하시겠습니까?")) {
+          location.href = "/portal/studentLoginPage";
+        }
+        return;
+      }
+
+      const isScrapped = this.classList.contains("bi-bookmark-fill");
+      const url = isScrapped
+        ? `/api/job/program/student/unscrap?programId=${programId}`
+        : `/api/job/program/student/scrap?programId=${programId}`;
+
+      fetch(url)
+        .then(response => response.json())
+        .then(() => {
+          this.classList.toggle("bi-bookmark-fill");
+          this.classList.toggle("bi-bookmark");
+        });
+    });
+  });
+}
+</script>
 
 
 

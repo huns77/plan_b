@@ -317,4 +317,34 @@ public class JobProgramStudentServiceImpl {
         return jobProgramStudentMapper.findProgramListForCalendar();
     }
 
+
+
+
+
+    public List<Map<String, Object>> getProgramListPaged(
+        int offset,
+        int size,
+        String applyStatusList,
+        String category,
+        Integer studentId,
+        String searchKeyword
+    ) {
+        return jobProgramStudentMapper.getProgramListPaged(offset, size, applyStatusList, category, studentId, searchKeyword);
+    }
+    
+
+public int getTotalProgramCount(String applyStatusList, String category, String searchKeyword) {
+
+    // System.out.println("applyStatus = " + applyStatusList);
+    // System.out.println("category = " + category);
+    // System.out.println("searchKeyword = " + searchKeyword);
+
+    // int count = jobProgramStudentMapper.getTotalProgramCount(applyStatusList, category, searchKeyword);
+
+    // System.out.println("getTotalProgramCount 반환값 = " + count);
+
+  return jobProgramStudentMapper.getTotalProgramCount(applyStatusList, category, searchKeyword);
+}
+
+
 }

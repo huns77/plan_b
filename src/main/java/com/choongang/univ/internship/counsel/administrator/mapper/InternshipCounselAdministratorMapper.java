@@ -59,6 +59,7 @@ public void registerChoiceReason(InternshipCounselChangeReasonDto internshipCoun
 public InternshipCounselPlaceDto findCounselPlaceByCounselId(int counselId);
 public List<Map<String,Object>> findSeminar(int studentId);
 public List<Map<String,Object>> findIsp(int studentId);
+public Integer countExistingCounselTime(InternshipCounselTimeDto dto);
 
 public List<AdministrationDto> findcounselAdminList();
 public void updateChoiceCounselPlaceByCounselId(@Param("counselId") int counselId,@Param("placeId") int placeId);

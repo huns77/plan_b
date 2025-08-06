@@ -49,4 +49,24 @@ public interface MemberAuthSqlMapper {
     void insertProf(ProfessorDto professorDto);
     ProfessorDto findProfDtoForLogin(ProfessorDto professorDto);
 
+    /**
+     * ① student_no 로 kakao_id 조회
+     *    -- XML: <select id="findKakaoIdByStudentNo" ...>
+     */
+    String findKakaoIdByStudentNo(@Param("studentNo") String studentNo);
+
+    /**
+     * ② 세션 로그인 학생의 kakao_id 저장
+     *    -- XML: <update id="updateStudentKakaoId" parameterType="StudentDto">
+     */
+//    void updateStudentKakaoId(StudentDto studentDto);
+
+    /**
+     * ③ kakao_id 로 StudentDto 조회 (카카오 로그인)
+     *    -- XML: <select id="findByKakaoId" ... resultType="StudentDto">
+     */
+    StudentDto findByKakaoId(@Param("kakaoId") String kakaoId);
+
+    StudentDto findById(@Param("id") int id);
+
 }

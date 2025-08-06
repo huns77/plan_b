@@ -103,6 +103,11 @@
         // const studentId = urlParam.get("studentId");
         const studentId = `[[${sessionLeStudentDto.id}]]`;
 
+        // 페이징용
+        const pageSize = 10;            // 한 페이지에 보여줄 항목 수
+        let currentPage = 1;            // 현재 페이지
+        let lectureApplyListData = [];  // fetch로 받아온 전체 데이터
+
         window.addEventListener("DOMContentLoaded", () => {
             showLectureApplyList();
         });
@@ -128,61 +133,188 @@
             });
         });
 
-        function showLectureApplyList() {
-            const condition = document.getElementById('searchCondition')?.value || '';
-            const keyword = document.getElementById('searchKeyword')?.value.trim() || '';
+        // function showLectureApplyList() {
+        //     const condition = document.getElementById('searchCondition')?.value || '';
+        //     const keyword = document.getElementById('searchKeyword')?.value.trim() || '';
+        //
+        //     const query = `/api/exRelation/lifeEduStudent/getLectureApplyList?studentId=${studentId}&condition=${condition}&keyword=${encodeURIComponent(keyword)}`;
+        //     console.log("sdfd - " + condition);
+        //
+        //     fetch(query)
+        //         .then(response => response.json())
+        //         .then(json => {
+        //             const lectureApplyList = document.getElementById("lectureApplyList");
+        //             lectureApplyList.innerHTML = "";
+        //
+        //             for (const lectureApplyData of json) {
+        //                 const template = document.getElementById("templete");
+        //                 const lectureListWrapper = template.content.querySelector(".lectureListWrapper").cloneNode(true);
+        //
+        //                 const lectureName = lectureListWrapper.querySelector(".lectureName");
+        //                 lectureName.innerText = lectureApplyData.leLectureDto.title;
+        //                 lectureName.setAttribute("onclick", `showLectureDetailInfo(${lectureApplyData.leLectureSectionDto.id})`);
+        //
+        //                 lectureListWrapper.querySelector(".lectureSectionClass").innerText = lectureApplyData.leLectureSectionDto.classification;
+        //                 lectureListWrapper.querySelector(".lecturerName").innerText = lectureApplyData.leLecturerDto.name;
+        //                 lectureListWrapper.querySelector(".lectureMaxPeople").innerText = lectureApplyData.leLectureSectionDto.maxEnrollment;
+        //                 lectureListWrapper.querySelector(".lecturAppliedPeople").innerText = lectureApplyData.lectureAppliedPeople;
+        //
+        //                 const start = new Date(lectureApplyData.leLectureSectionDto.startDate);
+        //                 lectureListWrapper.querySelector(".lecturerSectionStartDate").innerText =
+        //                     `${String(start.getFullYear()).slice(2)}.${String(start.getMonth() + 1).padStart(2, '0')}.${String(start.getDate()).padStart(2, '0')}`;
+        //
+        //                 const end = new Date(lectureApplyData.leLectureSectionDto.endDate);
+        //                 lectureListWrapper.querySelector(".lecturerSectionEndDate").innerText =
+        //                     `${String(end.getFullYear()).slice(2)}.${String(end.getMonth() + 1).padStart(2, '0')}.${String(end.getDate()).padStart(2, '0')}`;
+        //
+        //                 const enrollBtn = lectureListWrapper.querySelector(".enrollInLectureButton");
+        //                 if (lectureApplyData.enrollmentLectureStatus === true) {
+        //                     enrollBtn.innerText = "신청 완료";
+        //                     enrollBtn.className = "btn btn-sm btn-outline-secondary enrollInLectureButton";
+        //                     enrollBtn.disabled = true;
+        //                 } else if (lectureApplyData.lecturePeopleCount === true) {
+        //                     enrollBtn.innerText = "신청 마감";
+        //                     enrollBtn.className = "btn btn-sm btn-danger enrollInLectureButton";
+        //                     enrollBtn.disabled = true;
+        //                 } else {
+        //                     enrollBtn.innerText = "수강 신청";
+        //                     enrollBtn.className = "btn btn-sm btn-color enrollInLectureButton";
+        //                     enrollBtn.disabled = false;
+        //                     enrollBtn.setAttribute("onclick", `showEnrollmentAgreeInfo(${studentId}, ${lectureApplyData.leLectureSectionDto.id})`);
+        //                 }
+        //
+        //                 lectureApplyList.appendChild(lectureListWrapper);
+        //             }
+        //         });
+        // }
 
-            const query = `/api/exRelation/lifeEduStudent/getLectureApplyList?studentId=${studentId}&condition=${condition}&keyword=${encodeURIComponent(keyword)}`;
-            console.log("sdfd - " + condition);
+
+        // 1) 데이터 가져오기 → 저장 → 첫 화면 렌더
+        function showLectureApplyList() {
+            const condition = document.getElementById('searchCondition').value;
+            const keyword   = document.getElementById('searchKeyword').value.trim();
+            const query = `/api/exRelation/lifeEduStudent/getLectureApplyList`
+                + `?studentId=${studentId}`
+                + `&condition=${condition}`
+                + `&keyword=${encodeURIComponent(keyword)}`;
 
             fetch(query)
-                .then(response => response.json())
+                .then(res => res.json())
                 .then(json => {
-                    const lectureApplyList = document.getElementById("lectureApplyList");
-                    lectureApplyList.innerHTML = "";
-
-                    for (const lectureApplyData of json) {
-                        const template = document.getElementById("templete");
-                        const lectureListWrapper = template.content.querySelector(".lectureListWrapper").cloneNode(true);
-
-                        const lectureName = lectureListWrapper.querySelector(".lectureName");
-                        lectureName.innerText = lectureApplyData.leLectureDto.title;
-                        lectureName.setAttribute("onclick", `showLectureDetailInfo(${lectureApplyData.leLectureSectionDto.id})`);
-
-                        lectureListWrapper.querySelector(".lectureSectionClass").innerText = lectureApplyData.leLectureSectionDto.classification;
-                        lectureListWrapper.querySelector(".lecturerName").innerText = lectureApplyData.leLecturerDto.name;
-                        lectureListWrapper.querySelector(".lectureMaxPeople").innerText = lectureApplyData.leLectureSectionDto.maxEnrollment;
-                        lectureListWrapper.querySelector(".lecturAppliedPeople").innerText = lectureApplyData.lectureAppliedPeople;
-
-                        const start = new Date(lectureApplyData.leLectureSectionDto.startDate);
-                        lectureListWrapper.querySelector(".lecturerSectionStartDate").innerText =
-                            `${String(start.getFullYear()).slice(2)}.${String(start.getMonth() + 1).padStart(2, '0')}.${String(start.getDate()).padStart(2, '0')}`;
-
-                        const end = new Date(lectureApplyData.leLectureSectionDto.endDate);
-                        lectureListWrapper.querySelector(".lecturerSectionEndDate").innerText =
-                            `${String(end.getFullYear()).slice(2)}.${String(end.getMonth() + 1).padStart(2, '0')}.${String(end.getDate()).padStart(2, '0')}`;
-
-                        const enrollBtn = lectureListWrapper.querySelector(".enrollInLectureButton");
-                        if (lectureApplyData.enrollmentLectureStatus === true) {
-                            enrollBtn.innerText = "신청 완료";
-                            enrollBtn.className = "btn btn-sm btn-outline-secondary enrollInLectureButton";
-                            enrollBtn.disabled = true;
-                        } else if (lectureApplyData.lecturePeopleCount === true) {
-                            enrollBtn.innerText = "신청 마감";
-                            enrollBtn.className = "btn btn-sm btn-danger enrollInLectureButton";
-                            enrollBtn.disabled = true;
-                        } else {
-                            enrollBtn.innerText = "수강 신청";
-                            enrollBtn.className = "btn btn-sm btn-color enrollInLectureButton";
-                            enrollBtn.disabled = false;
-                            enrollBtn.setAttribute("onclick", `showEnrollmentAgreeInfo(${studentId}, ${lectureApplyData.leLectureSectionDto.id})`);
-                        }
-
-                        lectureApplyList.appendChild(lectureListWrapper);
-                    }
+                    lectureApplyListData = json;
+                    currentPage = 1;
+                    renderTable();
+                    renderPagination();
                 });
         }
 
+
+        // 2) 테이블 바디를 현재 페이지에 맞춰 렌더
+        function renderTable() {
+            const tbody = document.getElementById("lectureApplyList");
+            tbody.innerHTML = "";
+
+            const start = (currentPage - 1) * pageSize;
+            const end   = start + pageSize;
+            const pageItems = lectureApplyListData.slice(start, end);
+
+            pageItems.forEach(data => {
+                const tmpl = document.getElementById("templete").content;
+                const row  = tmpl.querySelector(".lectureListWrapper").cloneNode(true);
+
+                row.querySelector(".lectureName").innerText = data.leLectureDto.title;
+                row.querySelector(".lectureName")
+                    .setAttribute("onclick", `showLectureDetailInfo(${data.leLectureSectionDto.id})`);
+                row.querySelector(".lectureSectionClass").innerText    = data.leLectureSectionDto.classification;
+                row.querySelector(".lecturerName").innerText           = data.leLecturerDto.name;
+                row.querySelector(".lectureMaxPeople").innerText       = data.leLectureSectionDto.maxEnrollment;
+                row.querySelector(".lecturAppliedPeople").innerText    = data.lectureAppliedPeople;
+
+                const formatDate = iso => {
+                    const d = new Date(iso);
+                    return `${String(d.getFullYear()).slice(2)}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+                };
+                row.querySelector(".lecturerSectionStartDate").innerText = formatDate(data.leLectureSectionDto.startDate);
+                row.querySelector(".lecturerSectionEndDate").innerText   = formatDate(data.leLectureSectionDto.endDate);
+
+                const btn = row.querySelector(".enrollInLectureButton");
+                if (data.enrollmentLectureStatus) {
+                    btn.innerText = "신청 완료";
+                    btn.className = "btn btn-sm btn-outline-secondary";
+                    btn.disabled  = true;
+                } else if (data.lecturePeopleCount) {
+                    btn.innerText = "신청 마감";
+                    btn.className = "btn btn-sm btn-danger";
+                    btn.disabled  = true;
+                } else {
+                    btn.innerText = "수강 신청";
+                    btn.className = "btn btn-sm btn-color";
+                    btn.disabled  = false;
+                    btn.setAttribute("onclick",
+                        `showEnrollmentAgreeInfo(${studentId}, ${data.leLectureSectionDto.id})`
+                    );
+                }
+
+                tbody.appendChild(row);
+            });
+        }
+
+
+        // 3) 부트스트랩 스타일의 페이징 버튼 생성 및 클릭 핸들러
+        function renderPagination() {
+            const totalPages = Math.ceil(lectureApplyListData.length / pageSize);
+            const ul = document.getElementById("pagination");
+            ul.innerHTML = "";
+
+            // ◀ 이전
+            ul.append(createPageItem("&laquo;", currentPage > 1 ? currentPage - 1 : 1, currentPage === 1));
+
+            // 1,2,3 ... 버튼
+            for (let i = 1; i <= totalPages; i++) {
+                ul.append(createPageItem(i, i, currentPage === i));
+            }
+
+            // ▶ 다음
+            ul.append(createPageItem("&raquo;", currentPage < totalPages ? currentPage + 1 : totalPages, currentPage === totalPages));
+
+            // 클릭 이벤트 일괄 등록
+            ul.querySelectorAll("a.page-link").forEach(a => {
+                a.addEventListener("click", e => {
+                    e.preventDefault();
+                    const page = parseInt(a.dataset.page);
+                    if (page >= 1 && page <= totalPages) {
+                        currentPage = page;
+                        renderTable();
+                        renderPagination();
+                    }
+                });
+            });
+        }
+
+
+
+        // helper: <li class="page-item"><a class="page-link" data-page="X">…</a></li>
+        function createPageItem(label, page, disabledOrActive) {
+            const li = document.createElement("li");
+            li.className = "page-item" + (disabledOrActive ? (label==="" ? "" :
+                label=="&laquo;" || label=="&raquo;" ? " disabled" : " active") : "");
+
+            if (disabledOrActive && (label != "&laquo;" && label != "&raquo;")) {
+                // active 상태
+                li.classList.add("active");
+            }
+            if ((label=="&laquo;" && currentPage===1) || (label=="&raquo;" && page===currentPage)) {
+                li.classList.add("disabled");
+            }
+
+            const a = document.createElement("a");
+            a.className = "page-link";
+            a.href = "#";
+            a.innerHTML = label;
+            a.dataset.page = page;
+            li.appendChild(a);
+            return li;
+        }
 
         function showEnrollmentAgreeInfo(studentId, lectureSectionId) {
             fetch(`/api/exRelation/lifeEduStudent/showEnrollmentAgreeInfo?studentId=${studentId}&lectureSectionId=${lectureSectionId}`)
@@ -439,27 +571,36 @@
                     <div class="row mt-2">
                         <div class="col px-0 d-flex justify-content-center">
                             <nav aria-label="Page navigation example">
-                            <ul class="pagination">
-                                <li class="page-item disabled">
-                                    <a class="page-link" href="#" aria-label="Previous">
-                                        <span aria-hidden="true">&laquo;</span>
-                                    </a>
-                                </li>
-                                <li class="page-item active">
-                                    <a class="page-link" href="#">1</a>
-                                </li>
-                                <li class="page-item">
-                                    <a class="page-link" href="#">2</a>
-                                </li>
-                                <li class="page-item disabled">
-                                    <a class="page-link" href="#" aria-label="Next">
-                                        <span aria-hidden="true">&raquo;</span>
-                                    </a>
-                                </li>
-                            </ul>
+                                <ul id="pagination" class="pagination">
+                                    <!-- JS에서 동적으로 생성 -->
+                                </ul>
                             </nav>
                         </div>
                     </div>
+<!--                    <div class="row mt-2">-->
+<!--                        <div class="col px-0 d-flex justify-content-center">-->
+<!--                            <nav aria-label="Page navigation example">-->
+<!--                            <ul class="pagination">-->
+<!--                                <li class="page-item disabled">-->
+<!--                                    <a class="page-link" href="#" aria-label="Previous">-->
+<!--                                        <span aria-hidden="true">&laquo;</span>-->
+<!--                                    </a>-->
+<!--                                </li>-->
+<!--                                <li class="page-item active">-->
+<!--                                    <a class="page-link" href="#">1</a>-->
+<!--                                </li>-->
+<!--                                <li class="page-item">-->
+<!--                                    <a class="page-link" href="#">2</a>-->
+<!--                                </li>-->
+<!--                                <li class="page-item disabled">-->
+<!--                                    <a class="page-link" href="#" aria-label="Next">-->
+<!--                                        <span aria-hidden="true">&raquo;</span>-->
+<!--                                    </a>-->
+<!--                                </li>-->
+<!--                            </ul>-->
+<!--                            </nav>-->
+<!--                        </div>-->
+<!--                    </div>-->
 
                     <!-- ✅ 유의사항 안내 박스 (페이징 바로 아래) -->
                     <div class="alert alert-light border mt-3 mb-2 px-4 py-3" role="alert">
@@ -500,7 +641,7 @@
     <div class="modal-content border-0 shadow-sm">
       
       <!-- Header -->
-      <div class="modal-header bg-white">
+      <div class="modal-header bg-light border-0">
         <h1 class="modal-title fs-5 fw-bold" id="exampleModalLabel">수강 신청</h1>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
@@ -574,7 +715,7 @@
     <div class="modal-content border-0 shadow-sm rounded-3">
 
       <!-- 헤더 -->
-      <div class="modal-header border-bottom-0 pb-2 mt-2">
+      <div class="modal-header bg-light border-0">
         <h5 class="modal-title fw-bold text-dark" id="institutionTitle">강의 상세 정보</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
       </div>

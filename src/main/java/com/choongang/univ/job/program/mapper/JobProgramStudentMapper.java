@@ -6,8 +6,10 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
 import com.choongang.univ.job.program.dto.JobProgramApplicationDto;
 import com.choongang.univ.job.program.dto.JobProgramApplyDto;
+import com.choongang.univ.job.program.dto.JobProgramCategoryDto;
 import com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramReviewDto;
@@ -31,7 +33,7 @@ public interface JobProgramStudentMapper {
     // public List<Map<String, Object>> findProgramListByCategory(@Param("category") String category);
 
 
-    // 1. [학생] 전체 프로그램 목록 조회 (접수 + 카테고리 필터 + 신청인원 진행바 추가?)
+    // 1. [학생] 전체 프로그램 목록 조회 (접수 + 카테고리 필터)
     public List<Map<String, Object>> findProgramListByFilter(
                                                     @Param("filter") Map<String, Object> filter,
                                                     @Param("applyStatus") List<String> applyStatus,
@@ -135,4 +137,24 @@ public interface JobProgramStudentMapper {
     // 달력형 보기
     public List<JobProgramDto> findProgramListForCalendar();
 
+
+
+
+    // 페이징
+    // 1. 페이징 적용된 프로그램 목록 조회
+    public List<Map<String, Object>> getProgramListPaged(
+        @Param("offset") int offset,
+        @Param("size") int size,
+        @Param("applyStatus") String applyStatusList,
+        @Param("category") String category,
+        @Param("studentId") Integer studentId,
+        @Param("searchKeyword") String searchKeyword
+    );
+
+    // 2. 페이징용 전체 프로그램 수 조회
+public int getTotalProgramCount(
+  @Param("applyStatus") String applyStatusList,
+  @Param("category") String category,
+  @Param("searchKeyword") String searchKeyword
+);
 }
